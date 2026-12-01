@@ -262,4 +262,16 @@ trailing space; no added CHANGELOG line over 120 characters (line 27: 112). All 
 Do not write STATE.json. Read only this card and spec §6, §7, K413.
 
 ## Review findings (filled by the lead)
-- Round 1: …
+- **Round 1** (PR #104, branch `claude/elated-cannon-9fdb1d` @ `30822c81f8ced99ab1cb054f9fb40a9bcb0497c0`, 2026-12-01):
+  - Deterministic gates:
+    - all eight sha256s equal the "after" table; numstat 1/1 ×2, 16/2, 2/2 ×4, 1/1; no test file, card or
+      `docs/delix/**` path in the diff;
+    - Stop gate `[exit 0]`, 0 `✘`; the implementer's sequential full runs give 22/22 files on 3.9.6 and 3.13.13;
+      CI `check` and `test` pass.
+    - The implementer's first full run overlapped the Stop gate and other sessions' tests; three timing tests failed
+      under that load and passed alone and in the sequential run. The diff changes no code.
+  - qa: ACCEPT. No findings, nothing unsure.
+  - security: 🔐 HUMAN_APPROVAL (protected paths). No findings; gitleaks is clean on the diff; no invisible character in
+    the added lines.
+  - `/security-review` was not run: it reviews the current branch, and the lead stays on main.
+  - Pre-existing (Spec E close, already recorded): the `--no-git` gitleaks hit at `evals/secret-refusal/prompt.md:7`.
