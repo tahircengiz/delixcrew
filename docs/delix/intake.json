@@ -29,7 +29,8 @@
       "id": "I002",
       "title": "A finished card's marker still blocks the next card when its STATE record lacks a file field or the branches differ",
       "refs": [
-        "F033"
+        "F033",
+        "F038"
       ],
       "evidence": {
         "gate_open": false,
@@ -39,15 +40,10 @@
         "reproduced": "main@d2528d4",
         "covered_by": null
       },
-      "decision": "accept",
-      "basis": "maintainer",
-      "reason": "Any project that follows dispatch as written hits this after its first finished card, so a second event is near certain; the fix touches a protected path (Tier 3).",
-      "consent": {
-        "decision": "accept",
-        "table": "defer",
-        "events": 1,
-        "at": "2026-11-21T11:18:46Z"
-      },
+      "decision": null,
+      "basis": null,
+      "reason": null,
+      "consent": null,
       "work": "T069"
     },
     {
@@ -100,7 +96,8 @@
       "refs": [
         "F006",
         "F008",
-        "F009"
+        "F009",
+        "F036"
       ],
       "evidence": {
         "gate_open": false,
@@ -282,7 +279,8 @@
       "id": "I014",
       "title": "A Bash rule denies a heredoc whose text names the Stop gate approval command",
       "refs": [
-        "F019"
+        "F019",
+        "F043"
       ],
       "evidence": {
         "gate_open": false,
@@ -732,6 +730,207 @@
         "events": 2,
         "at": "2026-11-24T18:07:28Z"
       },
+      "work": null
+    },
+    {
+      "id": "I036",
+      "title": "The board offers no worktree or branch cleanup for merged cards while the local default branch is behind",
+      "refs": [
+        "F037"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "not-tried",
+        "covered_by": null
+      },
+      "decision": "needs-info",
+      "basis": "table",
+      "reason": "Not reproduced on current main yet; the table asks for a reproduction before a decision.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I037",
+      "title": "A bracket range that is not valid in a card's Files list makes the write gate fail on every write on older Python",
+      "refs": [
+        "F039"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@5d15a31",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "Seen on current main; one event, no open gate, no wrong sentence and no blocked step, so the table defers it.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I038",
+      "title": "Feature: a way to commit a secret-scanner test fixture that the commit-time secret scan refuses",
+      "refs": [
+        "F041"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "not-tried",
+        "covered_by": null
+      },
+      "decision": "needs-info",
+      "basis": "table",
+      "reason": "Not reproduced on current main yet; the table asks for a reproduction before a decision.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I039",
+      "title": "The implementer push rule treats any git word in a command, such as a scanner subcommand or heredoc text, as a git call",
+      "refs": [
+        "F042",
+        "F046"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@5d15a31",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "Seen on current main; two events, no open gate, no wrong sentence and no blocked step, so the table defers it.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I040",
+      "title": "The Bash write rule counts a protected file that a copy command only reads as a write target",
+      "refs": [
+        "F044"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@5d15a31",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "Seen on current main; one event, no open gate, no wrong sentence and no blocked step, so the table defers it.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I041",
+      "title": "The review skill points to the wrong verify step for the remote isolated unit-test recipe",
+      "refs": [
+        "F045"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": true,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@5d15a31",
+        "covered_by": null
+      },
+      "decision": null,
+      "basis": null,
+      "reason": null,
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I042",
+      "title": "Feature: say which gate 2 records the lead must finish when the review runs in the implementing session",
+      "refs": [
+        "F047"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "not-tried",
+        "covered_by": null
+      },
+      "decision": "needs-info",
+      "basis": "table",
+      "reason": "Not reproduced on current main yet; the table asks for a reproduction before a decision.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I043",
+      "title": "Parallel card worktrees that build one fixed test image tag can give one card's Stop gate another card's result",
+      "refs": [
+        "F048"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "not-tried",
+        "covered_by": null
+      },
+      "decision": "needs-info",
+      "basis": "table",
+      "reason": "Not reproduced on current main yet; the table asks for a reproduction before a decision.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I044",
+      "title": "The board offers worktree removal for a worktree that a live session uses, that is locked or whose branch has an open PR",
+      "refs": [
+        "F049"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "not-tried",
+        "covered_by": null
+      },
+      "decision": "needs-info",
+      "basis": "table",
+      "reason": "Not reproduced on current main yet; the table asks for a reproduction before a decision.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I045",
+      "title": "The board offers to push a records branch whose content already reached the default branch through another branch",
+      "refs": [
+        "F050"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "not-tried",
+        "covered_by": null
+      },
+      "decision": "needs-info",
+      "basis": "table",
+      "reason": "Not reproduced on current main yet; the table asks for a reproduction before a decision.",
+      "consent": null,
       "work": null
     }
   ]

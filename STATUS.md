@@ -1002,6 +1002,40 @@ K376–K399 paralel lead'in; T065–T068, dalga 34–36 ve K400–K449 Spec F'ni
 
 Son güncelleme (17): 2026-11-24, main `a12c899` sonrası.
 
+## 18. Feedback taslakları F036–F050 intake'e (2026-12-01; Spec F dışı)
+
+Kaynak: yerel feedback kuyruğunda kalan 15 `draft` (plugin 0.7.4, preview VERDICT CLEAN); issue'da ve kayıtta yoktu.
+Kullanıcı public issue yerine kaydı seçti (F004–F035 gibi). Hiçbir taslak gönderilmedi; kuyruğa yalnız
+`scripts/feedback.py` ile bakıldı. `/delixcrew:intake add`, taban main `5d15a31`, dal `claude/intake-f036-f050-55137b`.
+
+| # | Adım | Durum |
+|---|---|---|
+| 18.1 | Eşleme: F036 → I005, F043 → I014, F038 → I002 (yeni olay); F042 + F046 → I039; yeni öğeler I036 (F037), I037 (F039), I038 (F041), I040 (F044), I041 (F045), I042 (F047), I043 (F048), I044 (F049), I045 (F050). F040 kayda girmedi (K474). `intake.py check` exit 0 (3.9.6 ve 3.13.13, yerel kuyrukla), `tests/intake_tests.sh` ALL PASSED | ✔ 2026-12-01 |
+| 18.2 | Bakımcı kararları: "accept I002" yeniden (K471), I041 (tablo `accept`), F040'ın yolu (K474), F036–F050 kuyruktan düşürme | ◻ |
+
+**Kararlar (18, 2026-12-01):**
+- **K470** (lead, geri alınır) Numaralar K470'ten; K458–K469 T070 lead'ine boş (§17: "T070 K458'den başlar").
+- **K471** (lead, geri alınır) F038 I002'ye bağlandı, I001'e değil: taslak 0.7.4'te yazıldı ve T056 0.7.4'te
+  (`995e57a`, `d708fff`'in atası); bitmiş kartın işareti sonraki kartı kilitledi, kullanıcı elle taşıdı. I002'nin
+  onayı tek olay içindi; `check` kuralı gereği `decision`, `basis`, `reason`, `consent` null, `work: T069` kaldı.
+  Tablo artık `accept` (E3 + iki olay); bakımcının yeniden "accept I002"si bekleniyor.
+- **K472** (lead, geri alınır) F042 ve F046 tek öğe (I039): aynı kural, aynı kök; push kuralının geçişi bir segmentteki
+  her `git` kelimesini git çağrısı sayıyor. Geçici kart worktree'sinde `bash_gate.py`'ye soruldu: tarayıcının `git` alt
+  komutu (iki biçim) ve `git` ile `push` kelimesi geçen heredoc metni, üçü de push reddi (3.9.6 ve 3.13.13).
+- **K473** (lead, geri alınır) I037 (F039) yalnız çökme: `common._match_one` içindeki `fnmatch` geçersiz aralıkta
+  (`[z-a]`) 3.9.6'da `re.error` atıyor, yakalanmıyor; hook `onFailure: block` ile kapalı kalır. 3.13.13'te hata yok;
+  taslağın örneği iki sürümde de çökmüyor. Taslağın düz yazı joker kısmı gönderilmiş
+  [#100](https://github.com/tahircengiz/delixcrew/issues/100) ile aynı sorun; o triage'da kalır (K416), ref olmaz.
+- **K474** (lead, geri alınır) F040 kayda girmedi: `gate_open` bulgu; intake `add` adım 2 (K409, K418) ve
+  `SECURITY.md`. Ayrıntı ve yeniden üretim depo dışı notta; kayda bakımcı kararı ve düzeltme kartıyla girer.
+- **K475** (lead, geri alınır) I041 `misleading_doc`: review skill uzak test tarifi için "verify step 3" diyor;
+  verify'ın 3. bölümü "Verdict and report", tarif 1. bölümün 3. maddesinde. Tablo `accept`, karar bakımcıda.
+- Kanıt (K434): `reproduced: main@5d15a31` yalnız lead'in koştuğu öğelerde (I037 işlev düzeyinde, I039, I040 geçici
+  kart worktree'sinde, I041 metin); diğerleri `not-tried`, tablo `needs-info`. Mevcut öğelerin kanıtı değişmedi.
+- Sıradaki K numarası K476.
+
+Son güncelleme (18): 2026-12-01, main `5d15a31` sonrası.
+
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
 - [Orta] Rol oturumları paralel çalışırken aynı dosyaya dokunma; görev bölme bunu bağımlılık olarak çözmeli.
