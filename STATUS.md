@@ -1011,7 +1011,7 @@ Kullanıcı public issue yerine kaydı seçti (F004–F035 gibi). Hiçbir taslak
 | # | Adım | Durum |
 |---|---|---|
 | 18.1 | Eşleme: F036 → I005, F043 → I014, F038 → I002 (yeni olay); F042 + F046 → I039; yeni öğeler I036 (F037), I037 (F039), I038 (F041), I040 (F044), I041 (F045), I042 (F047), I043 (F048), I044 (F049), I045 (F050). F040 kayda girmedi (K474). `intake.py check` exit 0 (3.9.6 ve 3.13.13, yerel kuyrukla), `tests/intake_tests.sh` ALL PASSED | ✔ 2026-12-01 |
-| 18.2 | Bakımcı kararları: "accept I002" yeniden (K471), I041 (tablo `accept`), F040'ın yolu (K474), F036–F050 kuyruktan düşürme | ◻ |
+| 18.2 | Bakımcı kararları. Kullanıcı "drop F036–F050": 15 taslak `feedback.py drop` ile düştü (kuyrukta 0 `draft`, 4 `sent`, 47 `dropped`). Kullanıcı "accept I002" (2026-12-01T18:36:27Z): `basis: table` (tablo `accept`, 2 olay), `work: T069`, `check` exit 0. F040'ın yolu depo dışı notta (K474). I041 (tablo `accept`) bakımcıda | ◐ |
 
 **Kararlar (18, 2026-12-01):**
 - **K470** (lead, geri alınır) Numaralar K470'ten; K458–K469 T070 lead'ine boş (§17: "T070 K458'den başlar").
@@ -1032,9 +1032,10 @@ Kullanıcı public issue yerine kaydı seçti (F004–F035 gibi). Hiçbir taslak
   verify'ın 3. bölümü "Verdict and report", tarif 1. bölümün 3. maddesinde. Tablo `accept`, karar bakımcıda.
 - Kanıt (K434): `reproduced: main@5d15a31` yalnız lead'in koştuğu öğelerde (I037 işlev düzeyinde, I039, I040 geçici
   kart worktree'sinde, I041 metin); diğerleri `not-tried`, tablo `needs-info`. Mevcut öğelerin kanıtı değişmedi.
-- Sıradaki K numarası K476.
+- K476, K477 (lead) depo dışı notta (K474).
+- Sıradaki K numarası K478.
 
-Son güncelleme (18): 2026-12-01, main `5d15a31` sonrası.
+Son güncelleme (18): 2026-12-01, main `5d15a31` sonrası (I002 onayı).
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.

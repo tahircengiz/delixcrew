@@ -40,10 +40,15 @@
         "reproduced": "main@d2528d4",
         "covered_by": null
       },
-      "decision": null,
-      "basis": null,
-      "reason": null,
-      "consent": null,
+      "decision": "accept",
+      "basis": "table",
+      "reason": "Two events of the same block in the card flow; the fix (T069) is merged on main and ships with the next release.",
+      "consent": {
+        "decision": "accept",
+        "table": "accept",
+        "events": 2,
+        "at": "2026-12-01T18:36:27Z"
+      },
       "work": "T069"
     },
     {
