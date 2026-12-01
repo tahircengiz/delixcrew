@@ -35,7 +35,8 @@ Hepsi `$.fs` ve `$.process.run` ile; Node/DOM yok.
 | `docs/delix/metrics.md` | kart satırı olan markdown tablolar: ilk hücrede `T\d{3}` geçen satırdan maliyet (ilk sayı, Türkçe ondalık virgül), tur, süre (`N dk`, `N,N dk`, `N sn`, `HH:MM–HH:MM`) | Serbest metin; yalnız STATE'te olmayan değerleri doldurur. Bulunamayan "ölçülmedi" |
 | `git worktree list --porcelain -z` | worktree yolu + dal → kart eşlemesi (`.delix/card`, yoksa dal adındaki `T\d{3}`) | `board.py` ile aynı kural; NUL ile ayrılmış alanlardan biri `\n` ya da `\r` içerirse liste boş sayılır (K263) |
 | `<worktree>/.delix/report.md` | Status (DONE…BLOCKED), PR, tek satır özet | `board.py` `report_summary` mantığı |
-| `<worktree>/.delix/test-result.txt` | son 12 satır + GEÇTİ/KALDI/PASS/FAIL sayısı | Kart ayrıntısında "test sonucu" |
+| `<worktree>/.delix/test-result.txt` | son 12 satır + GEÇTİ/KALDI/PASS/FAIL sayısı; `.delix/card`'lı worktree'de ayrıca boyut, mtime ve komut blokları | Kart ayrıntısında "test sonucu"; yerel kapı durumu (Spec H REQ-1, §5) |
+| `<worktree>/docs/delix/delix.json` (`.delix/card`'lı worktree) | `test_command` (boşsa `pytest -q`) + `extra_checks` (dizge listesiyse), en çok 20 | Yerel kapının komut listesi; okunamazsa `["pytest -q"]` (Spec H REQ-1) |
 | STATE `previous` (arşiv STATE yolu) | önceki spec'in kartlarının status, tier, rounds, pr, cost kaydı | Uygulamada eklendi: güncel STATE'te olmayan ama dosyası duran kart **arşiv kartı** sayılır; kaydı arşiv STATE'ten okunur, wave'i yoktur, **kapı tutmaz**, panoda "Önceki spec" grubunda en sonda durur. Eski Türkçe anahtarlar (`kartlar`, `kademe`, `rol`, `tur`, `kabul`…) da okunur |
 | `git for-each-ref refs/heads refs/remotes --format=%(refname)%09%(objectname)%09%(upstream)%09%(upstream:track,nobracket)%09%(committerdate:unix)` | dal ucu, upstream, ahead/behind, commit zamanı | Ağ yok; listede `refs/remotes/origin/HEAD` yoksa hiçbir kart merge'e hazır olmaz (K277) |
 | worktree başına `git --no-lazy-fetch status --porcelain`; `.delix/card`'ı hiçbir biçimde (dosya, bağlantı, dizin, okunamayan dosya) olmayan ve STATE'i commit'lenmemiş olmayan worktree'de `git --no-lazy-fetch diff --no-ext-diff --quiet origin/<default>...HEAD -- docs/delix/STATE.json` | commit'lenmemiş dosya sayısı; lead tespiti (çıkış 1 = dal STATE'i değiştirmiş) | Üç noktalı, merge-base'e göre (Spec C REQ-1); `--no-ext-diff` dış diff yardımcısını çalıştırmaz (K275); `--no-lazy-fetch` kısmi klonda eksik nesneyi çekmez (K284, K294); kart kuralı K293 |
@@ -85,6 +86,18 @@ komutları (`ssh build-host '… bash tests/run_all.sh'`, `scripts/build.sh`, `g
 - **Bitince:** toast (`run_all.sh bitti: 670 GEÇTİ / 0 KALDI · 10 dk 47 sn`; KALDI > 0 ise "KALDI" önde) ve status
   satırı temizlenir. Koşu sürerken status satırı: `delix · run_all.sh 6:12 · 410/670`.
 - Liste son 20 koşuyu tutar (`$.state`); geçmiş süre/sayım özeti son 10 koşu `$.store`'da.
+- **Yerel kapı (Spec H, T074).** `.delix/card`'lı her worktree'nin `.delix/test-result.txt`'i, o worktree'nin
+  `delix.json` komut listesiyle (en çok 20) okunur; board hiçbir şey çalıştırmaz. Blok k `$ <komut>` başlığıyla
+  başlar; k < N için sonraki komutun başlığı görününce, son blok için metin `[exit n]\n\n` ya da `[timeout]\n\n`
+  ile bitince tamam sayılır; çıktıdaki tek bir `[exit 0]` satırı bloğu bitirmez (K506). Durumlar: metin `[not run:`
+  ile başlıyorsa onaysız; tüm bloklar tamam ve hepsi `[exit 0]` ise geçti, değilse kaldı; eksik blok varken dosya
+  `L = min(540 × N, 600) + 60` sn'den kısa süredir değişmediyse sürüyor, değilse yarım kaldı. Başlangıç yalnız dosya
+  0 bayttayken görülen mtime'dır (K505) ve kart başına `gates` atomunda (`$.state`) tutulur; sonradan açılan
+  oturumda başlangıç bilinmez, süre uydurulmaz. Sürüyor görülen kapı bitince oturum başına tek toast
+  (`delix · T074 yerel kapı geçti · 4 dk 10 sn`; kaldı ve yarım kaldı önde; başlangıç bilinmiyorsa süresiz).
+  Başlangıcı bilinen geçti koşusu `stop-gate:<kart>` geçmişini yazar; sonraki koşunun band çubuğu ondan gelir. Kart
+  worktree'sindeki oturumda band ve toast yalnız kendi kartını izler, pane hepsini gösterir (K495). Satır bilgi
+  amaçlıdır; kararı Stop kapısı verir (K490).
 
 ## 6. Görünümler
 
@@ -118,6 +131,8 @@ merge kapısı yok (LLMPortal'ın kaydı; board.py bunu ayırmıyor); `escalated
 **(b) Bekleme.** Aktif koşu kartı: ikon, etiket, komutun kısaltılmışı, geçen süre (tabular), ilerleme çubuğu (beklenen
 süre varsa), takım ve kontrol sayaçları (GEÇTİ yeşil, KALDI kırmızı), son 8 satır (mono). Altında çalışan inceleyici alt
 ajanlar ve son biten 5 koşu (sonuç ikonu, süre, sayım). Koşu yoksa: "Bekleyen koşu yok" + izlenen desenlerin listesi.
+Altında **Yerel kapılar** (Spec H): `.delix/card`'lı her worktree'nin kapısı, kart sırasıyla; sürüyorsa
+başlangıçtan beri geçen süre. Bilgi amaçlıdır.
 
 **(c) Kart ayrıntısı.** Başlık, üst bilgiler (rol, tier, wave, durum, PR, maliyet, onay), Files listesi (Create/Modify/
 Test etiketli), worktree ve rapor durumu + özeti, test sonucu (sayım + son satırlar), qa / security kararı (STATE'ten,
@@ -128,9 +143,11 @@ Medium/Orta, Low/Düşük, P0–P2), **Kayıt** bölümü (Spec C `agents` liste
 değer taralı/soluk çubuk + "ölçülmedi". Üstte her seri için sparkline (kart sırasıyla) ve toplam/ortalama. Kapı sayısı
 türetilir ve öyle etiketlenir: kart onayı 1 + Tier 3 ise 🔐 1 + merge 1. Altta verifications maliyetleri.
 
-**Band (AbovePrompt).** Tek satır, öncelik sırasıyla: (1) koşu sürüyorsa etiket, süre, mini çubuk, sayaç;
-(2) bekleyen kapı varsa "2 kapı bekliyor: T011 kilit · T012 merge"; (3) yoksa band boş (`next(e)`). Sağda "Panoyu aç"
-düğmesi. `hasSurvey` iken çekilir. delix projesi değilse ve koşu yoksa hiç görünmez.
+**Band (AbovePrompt).** Tek satır, öncelik sırasıyla (Spec H REQ-5): (1) koşu sürüyorsa etiket, süre, mini
+çubuk, sayaç; (2) sürüyor durumunda yerel kapı varsa `T074 · yerel kapı 3:12` (başlangıç bilinmiyorsa
+`T074 · yerel kapı sürüyor`), kartın son geçen koşusu varsa mini çubuk, birden çoksa `+k`; kart worktree'sindeki
+oturumda yalnız kendi kartı; (3) bekleyen kapı varsa "2 kapı bekliyor: T011 kilit · T012 merge"; (4) yoksa band boş
+(`next(e)`). Sağda "Panoyu aç" düğmesi. `hasSurvey` iken çekilir. delix projesi değilse ve koşu yoksa hiç görünmez.
 
 **Komut:** `/delix-board [pano|bekleme|kart <Tnnn>|olcum]` paneli açar ve görünümü seçer.
 **Açılış:** etkileşimli oturumda delix projesi bulunursa pane `session.start`'ta bir kez açılır.
@@ -199,10 +216,13 @@ plugins/delix-board/
   hooks/data.ts                   kök bulma, mtime önbelleği, $.fs/$.process okuma → Snapshot
   hooks/wait.ts                   desenler, koşu modeli, arka plan tail, bitiş, geçmiş
   hooks/views.tsx                 Pano, Bekleme, Kart, Ölçüm, Band, boş durum
+  hooks/gate.ts                   saf (I/O yok): Stop kapısının komut listesi ve test-result.txt'ten
+                                  yerel kapı durumu (Spec H)
   hooks/gfx.tsx                   palet, Icon, Bar, StackBar, Spark: Svg (masaüstü) / Raster + glif (terminal)
   types/index.d.ts                PluginState sözleşmesi: snapshot, runs, view, selected (Shaped)
   tests/fixtures.ts               STATE, kart, metrics, run_all çıktısı örnekleri (dize sabitleri)
   tests/*.test.tsx                kabul ölçütü 2
+  tests/gate.test.ts              Spec H REQ-1, REQ-2, REQ-5 (yerel kapı)
   README.md                       kurulum, görünümler, ekran görüntüsü
 ```
 

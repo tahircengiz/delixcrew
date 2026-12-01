@@ -90,6 +90,8 @@ export type Card = {
   test: TestResult | null
   /** The STATE ledger of who dispatched and who reviewed the card, in list order. */
   agents: AgentRecord[]
+  /** Spec H REQ-1: the Stop gate of the card's worktree from its `.delix/test-result.txt`; null without `.delix/card` and that file, or when it is not read. */
+  gate: GateState | null
 }
 
 export type Wave = { wave: number; cards: string[]; note: string }
@@ -126,6 +128,8 @@ export type Snapshot = {
   actions: Action[]
   /** The newest FETCH_HEAD mtime (s). */
   fetchedAt: number | 'never fetched'
+  /** The session checkout's card when it holds `.delix/card` (Spec H REQ-2); the band and toasts then follow only it. */
+  selfCard: string | null
 }
 
 export type RunStatus = 'running' | 'passed' | 'failed' | 'silent'
@@ -155,6 +159,15 @@ export type Run = {
 
 export type View = 'pano' | 'bekleme' | 'kart' | 'olcum'
 
+/** The local Stop gate as read from `.delix/test-result.txt` (Spec H REQ-1). */
+export type GateKind = 'none' | 'running' | 'passed' | 'failed' | 'notRun' | 'stalled'
+
+/** `blocks` finished command blocks; the file's size and mtime as stat gave them. */
+export type GateState = { state: GateKind; blocks: number; size: number; mtimeMs: number }
+
+/** One card's gate across looks: the start seen at 0 bytes (K505) and the expected duration from history. */
+export type GateTrack = { state: GateKind; startedAt: number | null; expectedMs: number | null }
+
 declare module 'claude-code' {
   interface PluginState {
     'delix-board': {
@@ -163,6 +176,7 @@ declare module 'claude-code' {
       view: View
       selected: string | null
       now: number
+      gates: Shaped<Record<string, GateTrack>>
     }
   }
 }

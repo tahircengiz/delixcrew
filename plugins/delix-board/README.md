@@ -51,7 +51,7 @@ Switch views with the tabs, the keys `1`–`4`, or the command:
 | Command | View | Shows |
 |---|---|---|
 | `/delix-board` or `/delix-board pano` | Pano (board) | card count, rounds, cost, a status bar, pending gates (Tier 3 approval, merge, escalation), the Spec C sections Leads (with the time each lead's STATE last changed), Ajanlar (agents: role, worktree, branch, upstream, where the changes land, uncommitted files; below it, a dimmed second line with who opened the card and its last review round), Seni bekliyor (waiting on you) and Merge'e hazır (ready to merge), both with who opened each card and its last review round, and Git işleri (git actions: each command as text; the pane never runs it), cards by wave, cards of the previous spec, verifications |
-| `/delix-board bekleme` | Bekleme (wait) | tracked long runs: elapsed time, suites and PASS/FAIL counts, the last output lines, the expected duration from earlier runs |
+| `/delix-board bekleme` | Bekleme (wait) | tracked long runs: elapsed time, suites and PASS/FAIL counts, the last output lines, the expected duration from earlier runs; Yerel kapılar (local gates): the Stop gate of each card worktree, informational |
 | `/delix-board kart T010` | Kart (card) | one card: header, review verdicts, Files list, the worktree report and test result, review rounds with finding severities; Kayıt: the card's `agents` ledger (who opened it, every qa / security record) |
 | `/delix-board olcum` | Ölçüm (metrics) | cost, rounds, duration and gates per card as bars, with totals; unmeasured values are marked, never guessed |
 
@@ -61,6 +61,14 @@ Switch views with the tabs, the keys `1`–`4`, or the command:
 A Bash command matching `run_all.sh`, `upgrade_restore_drill`, `install_trial`, `release.sh`, `build.sh`,
 `gh run watch`, `gh pr checks --watch` or `docker build`, and every `delixcrew:*` subagent, is tracked as a run. While it
 runs, the band above the prompt shows it; the `extraPatterns` option adds patterns of your own.
+
+Each card worktree (one with `.delix/card`) also gets a local gate line: the board reads the delixcrew Stop gate's
+`.delix/test-result.txt` and the command list in that worktree's `docs/delix/delix.json`, and runs nothing.
+The gate is running, passed, failed, stalled (unfinished and unchanged for longer than the gate may run) or not run
+(its commands are not approved). The band shows a running gate after the session's own run and before pending gates:
+`T074 · yerel kapı 3:12` from the start the session saw, else `T074 · yerel kapı sürüyor`, with a bar once the card
+has a passed gate whose start was seen. In a card worktree's own session the band shows only that card. A toast says
+when a gate seen running ends. The line is informational: the Stop gate still decides whether the card can close.
 
 ![Band above the prompt](assets/board-terminal-band.png)
 
