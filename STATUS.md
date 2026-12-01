@@ -1068,6 +1068,58 @@ K490–K529 (2026-12-01'de genişletildi). Taban main `270a2d8`.
 kartında. Kayıtlar main'de: `af3192d`, `346a3a9`, `2e0dd02`, `f3e2b21`, `4c7c188`. Son güncelleme: 2026-12-01
 (lead oturumu compaction aldı; T074 incelemesi ve kapı 2 yeni lead oturumunda sürebilir).
 
+## 20. F040 düzeltmesi: push öncesi gizli tarama (2026-12-01; intake I047, `gate_open`; Spec F dışı)
+
+Kaynak: yerel feedback taslağı F040 (K474). Ayrıntı, yeniden üretim, vaka tabloları ve kalıntılar depo dışı notlarda;
+`SECURITY.md` ve intake `add` adım 2 gereği düzeltme birleşmeden burada yazılmaz (K532). Bakımcı GitHub'da bir Security
+Advisory taslağı açtı (yayımlanmadı, CVE yok). `/delixcrew:start` ile ayrı lead oturumu, dal
+`claude/elegant-lehmann-8c8d7c`, taban main `270a2d8`. Size S · Tier 3 🔐.
+
+| # | Adım | Durum |
+|---|---|---|
+| 20.1 | Yeniden üretim (main `270a2d8`) ve tasarım: bakımcı üç seçenekten önerileni, push öncesi taramayı seçti (K530) | ✔ 2026-12-01 |
+| 20.2 | T077 kartı ve özel brif. Lead prototipi: yeni test taban kodda 16 ✔ / 29 ✘, değişiklikle 45 ✔ / 0 ✘ (3.9.6, 3.13.13; gitleaks'siz 33 ✔ ve bir atlama satırı). Brifi ayrıştıran bağımsız uygulayıcı dört dosyayı prototiple bayt bayt aynı üretti. Architect tur 1: FIX (4 P1, 6 P2); tur 2: FIX (2 P1, 4 P2); tur 3: FIX (1 P1, 2 P2); tur 4: FIX (1 P2, karttaki dalga numarası); hepsi işlendi, kart kapı 1'e hazır. Tam takım: 23 dosya, kırmızı yok (3.9.6, 3.13). | ✔ 2026-12-01 |
+| 20.3 | Kapı 1: bakımcı kartı 🔐 onayladı ve öğeyi kabul etti ("Evet T077, accept I046"; öğe I047 oldu, K537); kartta Approved satırı, I047 `accept` (`basis: table`, `work: T077`). Kayıt PR'ı #105, main `67ae08b` üstüne yeniden kuruldu | ✔ 2026-12-01 |
+| 20.4 | Uygulayıcı oturumu, inceleme, kapı 2 | ◻ |
+| 20.5 | Belge ve sürüm kartı, advisory yayını (K534) | ◻ |
+
+**Kararlar (20, 2026-12-01):**
+- **K530** (kullanıcı, geri alınır) F040'ın düzeltmesi tek 🔐 Tier 3 kod kartı, T077: kart worktree'sinde bir push,
+  gönderdiği commit'leri gitleaks ile tarar; commit öncesi tarama erken uyarı olarak kalır. Seçilmeyen iki seçenek
+  depo dışı notta.
+- **K531** (lead, geri alınır) Numaralar: T077, dalga 44, K530–K539. Neden: T070 (§17), Spec G taslağı (T071–T073,
+  dalga 39–40, K460–K489) ve Spec H (§19: T074–T076, dalga 41–43, K490–K529) sonrası ilk boş numaralar. İlk seçim
+  (T071, dalga 38, K478) Spec G taslağıyla çakıştı. İkinci seçim (K520–K529), Spec H aralığını K529'a genişletip
+  K520'yi kullanınca çakıştı (main `a61b600`); PR #105 birleşmeden önce K530–K539'a kaydı. Bununla kod yorumları
+  ve iki dosyanın after sha256'sı değişti; bağımsız uygulayıcı yine bayt bayt aynı üretti, yeni test 45 ✔.
+- **K532** (lead, geri alınır) K378 deseni: kart, dispatch dosyası, commit, PR başlığı ve gövdesi, STATUS ve intake
+  biçim adı taşımaz. Düzeltme metni (W1–W9), test dosyası, vaka tabloları, kalıntılar ve PR gövdesi depo dışındaki
+  özel brifte (`T077-private-brief.md`), dispatch istemine eklenir, commit edilmez. PR açılınca kod ve test farkı
+  herkese açık olur (K377 emsali).
+- **K533** (lead, geri alınır) Taramanın ayrıntısı, ret durumları ve değişen test satırları özel brifte (K532);
+  `LINE_DENY` ve `PUSH_PEERS` değişmez; gitleaks yoksa commit taramasıyla aynı uyarı satırı.
+- **K534** (lead, geri alınır) Kart sürüm ve belge içermez: CHANGELOG, README hook paragrafı ve Known limits, site,
+  sürüm ve advisory'nin düzeltilmiş sürümü sonraki bir kartla. 0.8.0 (T068) düzeltmesiz çıktı (`05d7ac9`); düzeltme sonraki sürümde.
+- **K535** (lead, geri alınır) Architect tur 1 (FIX: 4 P1, 6 P2) işlendi: public kart satır numarası ve ipucu cümlesi
+  taşımaz (çapalar yalnız özel brifte); tarama, okuduğu geçmişi ve çıktıyı sabitler, kapanan biçimler ve yeni kalıntılar
+  özel brifte. Prototip: `bash_gate.py` +55/−1, yeni test 148 satır.
+- **K536** (lead, geri alınır) Bir mevcut ret mesajının metin güncellemesi K534'ün kartına; bu kart mevcut mesajları
+  bayt bayt korur.
+- **K537** (lead, geri alınır) Intake numarası I047: I046'yı T074 lead'i main'de aldı (`bf9168c`); bu öğe commit
+  edilmeden önce I047 oldu. Bakımcının "accept I046" onayı bu öğeye (F040, T077) verildi, I047'ye taşındı.
+- Sıradaki K numarası K538 (K538–K539 bu iş için ayrılı).
+
+**Açık riskler (20):**
+- [Orta] Düzeltme birleşip sürüm çıkana dek kurulumlar düzeltmesiz (0.8.0 dahil); advisory taslak.
+- [Düşük] PR açılınca kod ve test farkı herkese açık olur (K532).
+- [Düşük] Kartın kapatmadığı kalıntılar depo dışı notta; birleşmeden sonra bakımcı kararı (K418).
+
+Kayıtlar: kart `docs/delix/tasks/T077-hooks-push-secret-scan.md`, STATE `cards.T077` ve dalga 44, intake I047
+(`work: T077`). Özel brif ve notlar depo dışında.
+
+Son güncelleme (20): 2026-12-01, main `67ae08b` üstünde. 20.4 (dispatch, inceleme, kapı 2) bu bölüm ve özel
+brifle ayrı bir lead oturumunda sürer.
+
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
 - [Orta] Rol oturumları paralel çalışırken aynı dosyaya dokunma; görev bölme bunu bağımlılık olarak çözmeli.

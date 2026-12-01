@@ -1,7 +1,7 @@
 {
   "spec": "docs/delix/specs/F-intake-decisions.md",
   "size": "M",
-  "updated": "2026-12-01T20:46:12Z",
+  "updated": "2026-12-01T20:50:18Z",
   "env_owner": null,
   "waves": [
     {
@@ -254,6 +254,13 @@
         "T074"
       ],
       "note": "Spec H wave 1 (K490, K495-K497, K505, K506, K509, K511, K512): delix-board derives each card worktree's Stop gate state from .delix/test-result.txt (no hook, no process) and shows it in the band, a toast and Bekleme; card session shows only its own card. Tier 2 frontend; new gate.ts and gate.test.ts, parse.ts unchanged; no CHANGELOG item (K511: shared G+H release card). Card by architect job B on 270a2d8, job C: no conflict once the CHANGELOG item left the card. M1 (lead, no code) runs in this wave too. T075 (CI, Tier 3) follows after T074, T070 and, if Spec G is approved, T073 merge."
+    },
+    {
+      "wave": 44,
+      "cards": [
+        "T077"
+      ],
+      "note": "intake I047 (F040, gate_open; private until the fix ships, SECURITY.md, K532), size S, gate 1 = card approval, outside Spec F. T077 \ud83d\udd10 Tier 3 backend (scripts/bash_gate.py; existing tests/push_gate_tests.sh and tests/push_line_tests.sh, listed lines only; new tests/push_scan_tests.sh): a secret scan before a push over the commits it sends (K530, the maintainer's design; K533). Anchors from the lead's prototype on 270a2d8, checked by an independent applier of the private brief. CHANGELOG, README, the version and the advisory go with a later card (K534). T070 keeps its own numbers (K458-K469)."
     }
   ],
   "cards": {
@@ -2529,6 +2536,16 @@
         "head": "a51b82e29003d97984e16226422c2b5cb18f7cba",
         "at": "2026-12-01T20:35:05Z"
       }
+    },
+    "T077": {
+      "file": "docs/delix/tasks/T077-hooks-push-secret-scan.md",
+      "role": "backend",
+      "tier": 3,
+      "status": "open",
+      "pr": null,
+      "rounds": 0,
+      "cost_usd": null,
+      "spec": null
     }
   },
   "status_values": [
