@@ -962,6 +962,31 @@
       "reason": "Not on main yet: the behaviour ships with T074 (PR #103). After the merge, check whether T075's docs change can carry one sentence.",
       "consent": null,
       "work": null
+    },
+    {
+      "id": "I047",
+      "title": "A gap in the implementer secret scan; the details stay private until the fix ships",
+      "refs": [
+        "F040"
+      ],
+      "evidence": {
+        "gate_open": true,
+        "misleading_doc": true,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@270a2d8",
+        "covered_by": null
+      },
+      "decision": "accept",
+      "basis": "table",
+      "reason": "The maintainer accepts the fix as one Tier 3 code card, T077 (K530); the details stay private until it ships (K532).",
+      "consent": {
+        "decision": "accept",
+        "table": "accept",
+        "events": 1,
+        "at": "2026-12-01T20:50:18Z"
+      },
+      "work": "T077"
     }
   ]
 }
