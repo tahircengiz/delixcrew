@@ -247,3 +247,7 @@ Yeni dosya yazılmaz. `$.store`'da yalnız `history-1` içine `stop-gate:<kart>`
   bildirimleri geçtiden önce gider (T074 D5, test I6).
 - K513 (lead, geri alınır): T075 `Snapshot`'a `slug` eklerken atom şeklini `snapshot-7`'ye çıkarır; şekil artışı
   ucuzdur ve G'nin bir kartı da `Snapshot`'ı değiştirirse sıradan bağımsız kalır.
+- K515 (ölçüm, M1, 2026-12-01): no-go. `$.store` masaüstünde oturumlar arasında paylaşılmıyor (açık B ve taze C,
+  A'nın yazdığı `install_trial` geçmişini görmedi; A kendi çubuğunu gördü). T076 açılmaz; T075 README'ye bilinen sınır
+  ve `docs/spec/delix-board.md` §5'teki "oturumlar arası" geçmiş cümlesinin düzeltmesini ekler. `stop-gate:<kart>`
+  çubuğu (K500) yalnız aynı oturumda görülen geçen koşudan gelir.

@@ -1047,7 +1047,7 @@ K490–K519. Taban main `270a2d8`.
 |---|---|---|
 | 19.1 | Grill (K490–K493), spec rev 1, architect job A FIX (P1×6, P2×1) ve security FINDINGS (Medium×3, Low×4); bulgular kaynakta doğrulandı, rev 2'ye işlendi, biri §8'de. `gh pr checks -R github.com/…` `/`'dan ölçüldü (K502). Kapı 1 onayı 2026-12-01; rev 3: CHANGELOG maddesi sürüm kartına (K511) | ✔ |
 | 19.2 | T074 kartı (frontend, Tier 2, dalga 41): architect job B + C, taban `270a2d8`; taban testi 51 geçti. Kayıt `af3192d`; uygulayıcı oturumu `delix-t074-board-yerel-k` (dal `claude/strange-mccarthy-48a239`) 2026-12-01'de başladı, `in_progress` | ◐ |
-| 19.3 | M1 ölçümü (lead, kod yok): iki masaüstü oturumunda `$.store` paylaşımı; go ise T076 | ◻ |
+| 19.3 | M1 ölçümü (2026-12-01, kurulu delix-board 0.1.7, masaüstü): **no-go** (K515). B'nin başarısız koşusu geçmiş yazmadı (toast "başarısız"), etiketin eski geçmişi yoktu; A `sleep 3 # install_trial` ile yazdı ve kendi band'inde çubuğu gördü (kontrol); açık B ve sonradan açılan taze C çubuk göstermedi. T076 açılmaz | ✔ |
 | 19.4 | T075 (CI, Tier 3 🔐, dalga 42): T074, T070 ve (G onaylanırsa) T073 birleştikten sonra | ◻ |
 | 19.5 | G+H ortak sürüm kartı: delix-board 0.2.0, CHANGELOG maddeleri, gerçek kanal doğrulaması | ◻ |
 
@@ -1059,7 +1059,11 @@ K490–K519. Taban main `270a2d8`.
 - **K497** (lead) yeni mantık `gate.ts` / `ci.ts`'te, `parse.ts` değişmez; T074 G'nin T071'ini beklemez.
 - **K503–K508** (lead) CI kapsamı açık durumlar (STATE'teki 45 `accepted` PR'ı kapsamaz), turda en çok 10 PR,
   depo kimliği ortak config'ten include'suz, `gh` `/`'da `-R github.com/…` ile, yalnız `githubChecks === true`.
-- `STATE.json.spec` Spec F'de kaldı (T068 açık); T074 kaydı kendi `spec` alanını taşır.
+- **K514** (lead, geri alınır) `STATE.json.spec` Spec F'de kaldı (T068 açık); T074 kaydı kendi `spec` alanını taşır.
+- **K515** (ölçüm, M1) delix-board `$.store` oturumlar arasında paylaşılmıyor: açık oturum da yeni açılan oturum da
+  başka oturumun yazdığını görmüyor (gözlem: kullanıcı, üç band). T076 açılmaz; T075 README'ye bilinen sınır yazar.
+  Yolda çıktı: `docs/spec/delix-board.md`'deki "oturumlar arası" geçmiş iddiası masaüstünde tutmuyor; geçmiş çubuğu
+  yalnız aynı oturumda görülen koşudan gelir. Düzeltme T075'in belge kısmına (K509) eklenecek.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
