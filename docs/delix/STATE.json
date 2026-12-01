@@ -2485,6 +2485,22 @@
           "sha": "3ef38c11405c89e9b5e37c4cf2bf7fe841c6d91c",
           "verdict": "CLEAN",
           "at": "2026-12-01T20:08:09Z"
+        },
+        {
+          "role": "qa",
+          "by": "main",
+          "round": 2,
+          "sha": "a51b82e29003d97984e16226422c2b5cb18f7cba",
+          "verdict": "ACCEPT_WITH_NOTES",
+          "at": "2026-12-01T20:26:48Z"
+        },
+        {
+          "role": "security",
+          "by": "main",
+          "round": 2,
+          "sha": "a51b82e29003d97984e16226422c2b5cb18f7cba",
+          "verdict": "CLEAN",
+          "at": "2026-12-01T20:31:49Z"
         }
       ]
     }

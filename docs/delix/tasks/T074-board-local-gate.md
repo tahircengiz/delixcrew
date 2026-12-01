@@ -380,3 +380,8 @@ Do not write `STATE.json`. Read only this card and spec §3–§6 and §9.
   - Security "unsure about", not confirmed and not fixed here: the stat-then-read race in `readIfChanged`
     (pre-existing, `data.ts:109-116`); cross-card `.delix/card` spoofing (pre-existing, spec §6 accepts it); `gate:`
     cache entries kept for removed worktrees until the session ends.
+- Round 2 (`a51b82e29003d97984e16226422c2b5cb18f7cba`, 2026-12-01): qa ACCEPT_WITH_NOTES, security CLEAN.
+  - R1.1 is fixed as written (`gate.ts:45`, U10). The lead's run from `git archive a51b82e` gives 68 pass, 0 fail;
+    the Stop gate gives `[exit 0]` for both commands; CI `test` passes.
+  - P2, no fix: a gate command with a line break shows no gate line, and the docs do not say so (K518); intake I046.
+  - One security Low, not fixed here: it waits in the lead's out-of-repo note for the maintainer's decision (K418).

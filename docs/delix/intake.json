@@ -942,6 +942,26 @@
       "reason": "Not reproduced on current main yet; the table asks for a reproduction before a decision.",
       "consent": null,
       "work": null
+    },
+    {
+      "id": "I046",
+      "title": "delix-board docs do not say that a gate command with a line break shows no local gate line",
+      "refs": [
+        "T074.R2"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "not-tried",
+        "covered_by": null
+      },
+      "decision": "needs-info",
+      "basis": "table",
+      "reason": "Not on main yet: the behaviour ships with T074 (PR #103). After the merge, check whether T075's docs change can carry one sentence.",
+      "consent": null,
+      "work": null
     }
   ]
 }
