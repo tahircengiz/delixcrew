@@ -4,7 +4,7 @@
 
 import type { EngineInterface } from 'claude-code'
 
-import type { Card, CardReport, Snapshot, TestResult } from '../types'
+import type { Card, CardReport, GateState, Snapshot, TestResult } from '../types'
 import {
   BRANCH_RE,
   derive,
@@ -23,6 +23,7 @@ import {
   type Raw,
   type RawWorktree,
 } from './parse'
+import { commandList, gateState } from './gate'
 
 type Cached<T> = { mtimeMs: number; value: T }
 
@@ -83,7 +84,7 @@ export async function findTop($: EngineInterface, cwd: string): Promise<string> 
  * that is not a link, the last part as a file that is not a link. `$.fs.stat`'s `isLink` speaks of the path itself
  * only, so each part is asked. Any throw is null.
  */
-async function safeStat($: EngineInterface, base: string, rel: string): Promise<{ path: string; mtimeMs: number } | null> {
+async function safeStat($: EngineInterface, base: string, rel: string): Promise<{ path: string; mtimeMs: number; size: number } | null> {
   const parts = rel.split('/')
   if (rel === '' || rel.startsWith('/') || parts.some(p => p === '' || p === '.' || p === '..')) return null
   try {
@@ -93,7 +94,7 @@ async function safeStat($: EngineInterface, base: string, rel: string): Promise<
     }
     const path = join(base, rel)
     const file = await $.fs.stat(path)
-    return file.kind === 'file' && file.isLink === false && file.size <= MAX_FILE_BYTES ? { path, mtimeMs: file.mtimeMs } : null
+    return file.kind === 'file' && file.isLink === false && file.size <= MAX_FILE_BYTES ? { path, mtimeMs: file.mtimeMs, size: file.size } : null
   } catch {
     return null
   }
@@ -266,6 +267,25 @@ async function withFiles($: EngineInterface, cache: Cache, facts: GitLook['workt
   return out
 }
 
+/** The Stop gate's command list from a worktree's delix.json text (Spec H REQ-1); unparsable is `pytest -q`. */
+function parseCommands(text: string): string[] {
+  try {
+    return commandList(JSON.parse(text))
+  } catch {
+    return commandList(null)
+  }
+}
+
+/** A card worktree's local gate (Spec H REQ-1, D1): `.delix/test-result.txt` through `safeStat` and the commands of its delix.json; null when the file is not read. Runs nothing. */
+async function gateOf($: EngineInterface, cache: Cache, tree: string, now: number): Promise<GateState | null> {
+  const stat = await safeStat($, tree, '.delix/test-result.txt')
+  if (stat === null) return null
+  const text = await readIfChanged($, cache, tree, '.delix/test-result.txt', 'gate', t => t)
+  if (text === null) return null
+  const commands = (await readIfChanged($, cache, tree, 'docs/delix/delix.json', 'commands', parseCommands)) ?? commandList(null)
+  return gateState(text, stat.size, stat.mtimeMs, now, commands)
+}
+
 const emptySnapshot = (root: string): Snapshot => ({
   isDelix: false,
   root,
@@ -285,6 +305,7 @@ const emptySnapshot = (root: string): Snapshot => ({
   queue: { waiting: [], ready: [], done: [] },
   actions: [],
   fetchedAt: 'never fetched',
+  selfCard: null,
 })
 
 /** One pass over the project seen from the session's checkout `top`: STATE, cards, metrics, worktrees and their .delix files. */
@@ -310,7 +331,8 @@ export async function readSnapshot($: EngineInterface, top: string, cache: Cache
     if (card) parsedCards[id] = { ...card, file: path }
   }
 
-  const reports: Record<string, { path: string; branch: string; report: CardReport | null; test: TestResult | null }> = {}
+  const reports: Record<string, { path: string; branch: string; report: CardReport | null; test: TestResult | null; gate: GateState | null }> = {}
+  let selfCard: string | null = null
   for (const tree of trees) {
     const dot = join(tree.path, '.delix')
     const entries = await $.fs.list(dot).catch(() => [])
@@ -323,6 +345,7 @@ export async function readSnapshot($: EngineInterface, top: string, cache: Cache
     }
     id ??= /(T\d{3})/.exec(tree.branch || basename(tree.path))?.[1] ?? null
     if (id === null) continue
+    if (cardEntry && tree.path === top) selfCard = id
     const reportEntry = byName.get('report.md')
     const testEntry = byName.get('test-result.txt')
     reports[id] = {
@@ -330,6 +353,7 @@ export async function readSnapshot($: EngineInterface, top: string, cache: Cache
       branch: tree.branch,
       report: reportEntry ? await readIfChanged($, cache, tree.path, '.delix/report.md', 'report', parseReport) : null,
       test: testEntry ? await readIfChanged($, cache, tree.path, '.delix/test-result.txt', 'test', parseTestResult) : null,
+      gate: cardEntry && testEntry ? await gateOf($, cache, tree.path, now) : null,
     }
   }
 
@@ -376,6 +400,7 @@ export async function readSnapshot($: EngineInterface, top: string, cache: Cache
       report: r?.report ?? null,
       test: r?.test ?? null,
       agents,
+      gate: r?.gate ?? null,
     }
   })
   cards.sort((a, b) => Number(a.isArchived) - Number(b.isArchived) || (a.wave ?? 99) - (b.wave ?? 99) || a.id.localeCompare(b.id))
@@ -399,5 +424,6 @@ export async function readSnapshot($: EngineInterface, top: string, cache: Cache
     queue: derived.queue,
     actions: derived.actions,
     fetchedAt: derived.fetched_at,
+    selfCard,
   }
 }

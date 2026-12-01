@@ -5,12 +5,14 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface } from 'claude-code'
 
-import type { Run, RunStatus } from '../types'
+import type { GateTrack, Run, RunStatus, Snapshot } from '../types'
 import { formatDuration, notificationStatus, runProgress } from './parse'
+import { stepGate } from './gate'
 
 // The board's values; the same atoms in each file that reads them, as the module scan requires.
 const runsAtom = atom({ plugin: 'delix-board', key: 'runs' } as const, [], { shape: 'runs-1' })
 const nowAtom = atom({ plugin: 'delix-board', key: 'now' } as const, 0)
+const gatesAtom = atom({ plugin: 'delix-board', key: 'gates' } as const, {}, { shape: 'gates-1' })
 
 type History = Record<string, { durationMs: number; suites: number; checks: number }>
 
@@ -117,5 +119,38 @@ export async function onAppended($: EngineInterface, originKind: string, content
     if (status === null) continue
     const output = run.outputPath ? await $.fs.read(run.outputPath).catch(() => undefined) : undefined
     await finishRun($, run.id, status === 'completed' ? 'passed' : 'failed', typeof output === 'string' ? output : null)
+  }
+}
+
+const GATE_WORD = { passed: 'geçti', failed: 'kaldı', stalled: 'yarım kaldı' } as const
+
+/**
+ * One look at the local gates (Spec H REQ-2, D4, D5, D7): every card with a gate is tracked; a gate seen running
+ * that ends sends one toast, failed and stalled before passed, and a passed one with a known start writes the
+ * `stop-gate:<id>` history. Toasts and history follow `selfCard` when the session is a card worktree's (K495).
+ */
+export async function followGates($: EngineInterface, snap: Snapshot, now: number) {
+  const prev = await read($, gatesAtom)
+  const next: Record<string, GateTrack> = {}
+  const ended: { id: string; state: 'passed' | 'failed' | 'stalled'; ms: number | null }[] = []
+  for (const card of snap.cards) {
+    if (card.gate === null) continue
+    const was = prev[card.id]
+    const step = stepGate(was, card.gate)
+    next[card.id] = step.track.state === 'running' && was?.state !== 'running'
+      ? { ...step.track, expectedMs: (await expected($, `stop-gate:${card.id}`)).expectedMs }
+      : step.track
+    if (step.ended && (snap.selfCard === null || card.id === snap.selfCard)) ended.push({ id: card.id, ...step.ended })
+  }
+  if (JSON.stringify(prev) !== JSON.stringify(next)) await update($, gatesAtom, () => next)
+  if (Object.values(next).some(t => t.state === 'running')) await update($, nowAtom, () => now)
+  ended.sort((a, b) => Number(a.state === 'passed') - Number(b.state === 'passed'))
+  for (const e of ended) {
+    $.ui.toast(`delix · ${e.id} yerel kapı ${GATE_WORD[e.state]}${e.ms === null ? '' : ` · ${formatDuration(e.ms)}`}`)
+    if (e.state === 'passed' && e.ms !== null) {
+      const history = ((await $.store.get(HISTORY_KEY).catch(() => undefined)) ?? {}) as History
+      history[`stop-gate:${e.id}`] = { durationMs: e.ms, suites: 0, checks: 0 }
+      await $.store.set(HISTORY_KEY, history).catch(() => undefined)
+    }
   }
 }

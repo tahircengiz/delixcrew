@@ -5,7 +5,7 @@
 import { atom, update } from 'claude-code'
 import type { EngineInterface, RenderElement } from 'claude-code'
 
-import type { Card, Run, Snapshot, View } from '../types'
+import type { Card, GateKind, GateTrack, Run, Snapshot, View } from '../types'
 import { ACCENT, BAD, GOOD, MERGE, MUTED, STATUS_COLORS, WARN, severityTone, statusColor, verdictTone, type IconName, type Kit } from './gfx'
 import { DEFAULT_PATTERNS, clock, cut, formatDuration, plain, trimSlashes, usd } from './parse'
 
@@ -47,6 +47,16 @@ const utcMinute = (seconds: number) => `${new Date(seconds * 1000).toISOString()
 
 export const base = (p: string) => trimSlashes(p).split('/').pop() ?? p
 
+type ShownGate = Exclude<GateKind, 'none'>
+
+/** Spec H: the words and colours of a local gate (D9). */
+const WORD: Record<ShownGate, string> = { running: 'sürüyor', passed: 'geçti', failed: 'kaldı', stalled: 'yarım kaldı', notRun: 'onaysız' }
+const TONE: Record<ShownGate, string> = { running: ACCENT, passed: GOOD, failed: BAD, stalled: WARN, notRun: WARN }
+
+/** A local gate's line: the card id and fixed words only, never text from the file; a running gate with a known start shows its clock. */
+export const gateText = (id: string, state: ShownGate, startedAt: number | null, now: number) =>
+  state === 'running' && startedAt !== null ? `${id} · yerel kapı ${clock(now - startedAt)}` : `${id} · yerel kapı ${WORD[state]}`
+
 export type Ctx = {
   k: Kit
   snap: Snapshot | null
@@ -54,6 +64,7 @@ export type Ctx = {
   view: View
   selected: string | null
   now: number
+  gates: Record<string, GateTrack>
 }
 
 function header($: EngineInterface, { k, snap, view }: Ctx): RenderElement {
@@ -385,6 +396,24 @@ function runBlock(ctx: Ctx, run: Run): RenderElement {
   )
 }
 
+/** Spec H Bekleme: every card worktree's local gate in card order (K495: the pane is not scoped); informational. */
+function gateRows(ctx: Ctx): RenderElement | null {
+  const { k, snap, gates, now } = ctx
+  const { Box, Text } = k
+  const shown: { id: string; state: ShownGate }[] = []
+  for (const c of snap?.isDelix ? snap.cards : []) if (c.gate && c.gate.state !== 'none') shown.push({ id: c.id, state: c.gate.state })
+  if (shown.length === 0) return null
+  return (
+    <Box flexDirection="column">
+      {sectionHead(k, 'flask', ACCENT, 'Yerel kapılar', shown.length)}
+      {shown.map(g => (
+        <Text color={TONE[g.state]}>{gateText(g.id, g.state, gates[g.id]?.startedAt ?? null, now)}</Text>
+      ))}
+      <Text dimColor size="caption">Bilgi amaçlı; kartı Stop kapısı kapatır.</Text>
+    </Box>
+  )
+}
+
 function bekleme(ctx: Ctx): RenderElement {
   const { k, runs } = ctx
   const { Box, Text } = k
@@ -403,6 +432,7 @@ function bekleme(ctx: Ctx): RenderElement {
       ) : (
         running.map(r => runBlock(ctx, r))
       )}
+      {gateRows(ctx)}
       {done.length > 0 ? (
         <Box flexDirection="column">
           <Text weight="semibold">Son koşular</Text>
@@ -640,13 +670,14 @@ export function pane($: EngineInterface, ctx: Ctx): RenderElement {
   )
 }
 
-/** The band: a running wait first, else the pending gates, else nothing (null). */
+/** The band (REQ-5): the session's own running wait, else the first running local gate in scope (`selfCard`), else the pending gates, else nothing (null). */
 export function band(ctx: Ctx, openPane: () => unknown): RenderElement | null {
   const { k, snap, runs, now } = ctx
   const { Box, Text, Button } = k
   const run = runs.find(r => r.status === 'running')
   const pending = snap?.isDelix ? snap.cards.filter(c => c.gates.length > 0) : []
-  if (!run && pending.length === 0) return null
+  const gates = snap?.isDelix ? snap.cards.filter(c => c.gate?.state === 'running' && (snap.selfCard === null || c.id === snap.selfCard)) : []
+  if (!run && gates.length === 0 && pending.length === 0) return null
   const open = <Button key="band-open" label="Pano" onPress={openPane} />
   if (run) {
     const elapsed = Math.max(now, run.startedAt) - run.startedAt
@@ -665,6 +696,21 @@ export function band(ctx: Ctx, openPane: () => unknown): RenderElement | null {
             {run.expectedChecks ? <Text dimColor> ({checks}/{run.expectedChecks})</Text> : null}
           </Text>
         ) : null}
+        {open}
+      </Box>
+    )
+  }
+  const first = gates[0]
+  if (first) {
+    const track = ctx.gates[first.id]
+    const startedAt = track?.startedAt ?? null
+    const expectedMs = track?.expectedMs ?? null
+    return (
+      <Box flexDirection="row" gap={1} alignItems="center">
+        {k.icon('flask', ACCENT)}
+        <Text weight="semibold">{gateText(first.id, 'running', startedAt, now)}</Text>
+        {startedAt !== null && expectedMs ? k.bar('band-gate-bar', 12, Math.min(1, Math.max(0, now - startedAt) / expectedMs), ACCENT) : null}
+        {gates.length > 1 ? <Text dimColor>{'+' + (gates.length - 1)}</Text> : null}
         {open}
       </Box>
     )
