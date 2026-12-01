@@ -128,6 +128,22 @@ test('U9 linear: three 1 MiB texts with 20 commands each take < 500 ms; 128 KiB 
   console.log(`T074 timing · gateState 128 KiB: ${small.map(x => x.toFixed(2)).join(' / ')} ms · 1 MiB: ${large.map(x => x.toFixed(2)).join(' / ')} ms · x8 ratios ${ratios.join(' ')}`)
 })
 
+test('U10 a command with a line break gives no state and costs no quadratic search; a long command without one still runs fast (T074.R1)', () => {
+  const timed = (commands: string[], text: string) => {
+    const t = performance.now()
+    const gate = gateState(text, text.length, NOW - 1000, NOW, commands)
+    return { gate, ms: performance.now() - t }
+  }
+  const broken = timed(['x', 'b' + '\n'.repeat(1 << 16)], '$ x\n' + '\n'.repeat(1 << 17))
+  expect(broken.gate.state).toBe('none')
+  expect(broken.gate.blocks).toBe(0)
+  expect(broken.ms).toBeLessThan(500)
+  const long = timed(['x', 'a'.repeat(1 << 18) + 'b'], '$ x\n\n$ ' + 'a'.repeat(1 << 19) + '\n')
+  expect(long.gate.state).toBe('running')
+  expect(long.ms).toBeLessThan(500)
+  console.log(`T074 timing · U10 line break: ${broken.ms.toFixed(2)} ms · long command: ${long.ms.toFixed(2)} ms`)
+})
+
 // ---- integration: the board ----
 
 const P = '/p'

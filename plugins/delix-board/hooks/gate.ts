@@ -41,6 +41,8 @@ function lastLine(text: string, start: number, end: number): string {
 export function gateState(text: string | null, size: number, mtimeMs: number, now: number, commands: string[]): GateState {
   if (text === null) return { state: 'none', blocks: 0, size, mtimeMs }
   const list = (commands.length === 0 ? [DEFAULT_COMMAND] : commands).slice(0, MAX_COMMANDS)
+  // A command with a line break would make the header search quadratic (T074.R1): no state for it.
+  if (list.some(c => c.includes('\n'))) return { state: 'none', blocks: 0, size, mtimeMs }
   const n = list.length
   const header = (k: number) => `$ ${list[k]}\n`
   const results: string[] = []
