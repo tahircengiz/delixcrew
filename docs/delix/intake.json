@@ -852,10 +852,15 @@
         "reproduced": "main@5d15a31",
         "covered_by": null
       },
-      "decision": null,
-      "basis": null,
-      "reason": null,
-      "consent": null,
+      "decision": "accept",
+      "basis": "table",
+      "reason": "The review skill sends the lead to the wrong verify step for the remote test recipe; the fix is one sentence of the skill.",
+      "consent": {
+        "decision": "accept",
+        "table": "accept",
+        "events": 1,
+        "at": "2026-12-01T18:42:31Z"
+      },
       "work": null
     },
     {

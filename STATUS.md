@@ -1011,7 +1011,7 @@ Kullanıcı public issue yerine kaydı seçti (F004–F035 gibi). Hiçbir taslak
 | # | Adım | Durum |
 |---|---|---|
 | 18.1 | Eşleme: F036 → I005, F043 → I014, F038 → I002 (yeni olay); F042 + F046 → I039; yeni öğeler I036 (F037), I037 (F039), I038 (F041), I040 (F044), I041 (F045), I042 (F047), I043 (F048), I044 (F049), I045 (F050). F040 kayda girmedi (K474). `intake.py check` exit 0 (3.9.6 ve 3.13.13, yerel kuyrukla), `tests/intake_tests.sh` ALL PASSED | ✔ 2026-12-01 |
-| 18.2 | Bakımcı kararları. Kullanıcı "drop F036–F050": 15 taslak `feedback.py drop` ile düştü (kuyrukta 0 `draft`, 4 `sent`, 47 `dropped`). Kullanıcı "accept I002" (2026-12-01T18:36:27Z): `basis: table` (tablo `accept`, 2 olay), `work: T069`, `check` exit 0. F040'ın yolu depo dışı notta (K474). I041 (tablo `accept`) bakımcıda | ◐ |
+| 18.2 | Bakımcı kararları. Kullanıcı "drop F036–F050": 15 taslak `feedback.py drop` ile düştü (kuyrukta 0 `draft`, 4 `sent`, 47 `dropped`). Kullanıcı "accept I002" (2026-12-01T18:36:27Z): `basis: table` (tablo `accept`, 2 olay), `work: T069`, `check` exit 0. F040'ın yolu depo dışı notta (K474). PR #101 birleşti (`270a2d8`). Kullanıcı "accept I041" (2026-12-01T18:42:31Z): `basis: table`, `work` boş (iş `/delixcrew:start I041` ile), `check` exit 0 | ✔ 2026-12-01 |
 
 **Kararlar (18, 2026-12-01):**
 - **K470** (lead, geri alınır) Numaralar K470'ten; K458–K469 T070 lead'ine boş (§17: "T070 K458'den başlar").
