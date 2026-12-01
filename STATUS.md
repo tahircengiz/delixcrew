@@ -1037,6 +1037,30 @@ Kullanıcı public issue yerine kaydı seçti (F004–F035 gibi). Hiçbir taslak
 
 Son güncelleme (18): 2026-12-01, main `5d15a31` sonrası (I002 onayı).
 
+## 19. Spec H: delix-board'da yerel kapı ve GitHub CI durumu (2026-12-01, `docs/delix/specs/H-board-ci-status.md`)
+
+Kaynak: bakımcının isteği (band'de GitHub CI, yerel CI ve build durumu; seçenek 1). `/delixcrew:start`: Size M ·
+Tier 3. Numaralar Spec G taslağından (T071–T073, dalga 39–40, K460–K489) ve T070'ten sonra: T074–T076, dalga 41–43,
+K490–K519. Taban main `270a2d8`.
+
+| # | Adım | Durum |
+|---|---|---|
+| 19.1 | Grill (K490–K493), spec rev 1, architect job A FIX (P1×6, P2×1) ve security FINDINGS (Medium×3, Low×4); bulgular kaynakta doğrulandı, rev 2'ye işlendi, biri §8'de. `gh pr checks -R github.com/…` `/`'dan ölçüldü (K502). Kapı 1 onayı 2026-12-01; rev 3: CHANGELOG maddesi sürüm kartına (K511) | ✔ |
+| 19.2 | T074 kartı (frontend, Tier 2, dalga 41): architect job B + C, taban `270a2d8`; taban testi 51 geçti | ◐ |
+| 19.3 | M1 ölçümü (lead, kod yok): iki masaüstü oturumunda `$.store` paylaşımı; go ise T076 | ◻ |
+| 19.4 | T075 (CI, Tier 3 🔐, dalga 42): T074, T070 ve (G onaylanırsa) T073 birleştikten sonra | ◻ |
+| 19.5 | G+H ortak sürüm kartı: delix-board 0.2.0, CHANGELOG maddeleri, gerçek kanal doğrulaması | ◻ |
+
+**Kararlar (19, 2026-12-01):** K490–K513 spec'in §9'unda; özet:
+- **K490** (kullanıcı) Yerel kapı `test-result.txt`'tan, `classic.Stop` sarılmaz. **K491** (kullanıcı) kart dışı
+  oturum açık kartların, kart oturumu kendi PR'ını sorgular. **K492** (kullanıcı) paylaşım önce M1 ile ölçülür.
+  **K493** (kullanıcı) H, G'den sonra; delix-board 0.2.0 tek sürüm kartı. **K511** (kullanıcı) CHANGELOG maddesi
+  sürüm kartında, çünkü dağıtılmamış T068 `## Unreleased`'ı 0.8.0'a çeviriyor.
+- **K497** (lead) yeni mantık `gate.ts` / `ci.ts`'te, `parse.ts` değişmez; T074 G'nin T071'ini beklemez.
+- **K503–K508** (lead) CI kapsamı açık durumlar (STATE'teki 45 `accepted` PR'ı kapsamaz), turda en çok 10 PR,
+  depo kimliği ortak config'ten include'suz, `gh` `/`'da `-R github.com/…` ile, yalnız `githubChecks === true`.
+- `STATE.json.spec` Spec F'de kaldı (T068 açık); T074 kaydı kendi `spec` alanını taşır.
+
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
 - [Orta] Rol oturumları paralel çalışırken aynı dosyaya dokunma; görev bölme bunu bağımlılık olarak çözmeli.

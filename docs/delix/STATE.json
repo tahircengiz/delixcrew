@@ -1,7 +1,7 @@
 {
   "spec": "docs/delix/specs/F-intake-decisions.md",
   "size": "M",
-  "updated": "2026-11-24T18:27:13Z",
+  "updated": "2026-12-01T19:16:41Z",
   "env_owner": null,
   "waves": [
     {
@@ -247,6 +247,13 @@
         "T069"
       ],
       "note": "intake I002 (F033, accepted by the maintainer), size S, gate 1 = card approval (2026-11-21), outside Spec F. T069 \ud83d\udd10 Tier 3 backend (scripts/common.py, scripts/write_gate.py): the MARKER_DENY message gains one Cause sentence (H1 record without file, H2 finished on origin/<default_branch> while origin/HEAD points elsewhere); the decision does not change (K344, K345, K352, K353); skills/dispatch asks for file and checks origin/HEAD, skills/implement quotes the deny; new tests/finished_marker_tests.sh. Anchors by architect job B on c74146b; the lead's independent applier: red 10/24, green 34/0, full suite on 3.9.6 and 3.13. README, README.tr, site and CHANGELOG go to T070 after T068 merges (K452)."
+    },
+    {
+      "wave": 41,
+      "cards": [
+        "T074"
+      ],
+      "note": "Spec H wave 1 (K490, K495-K497, K505, K506, K509, K511, K512): delix-board derives each card worktree's Stop gate state from .delix/test-result.txt (no hook, no process) and shows it in the band, a toast and Bekleme; card session shows only its own card. Tier 2 frontend; new gate.ts and gate.test.ts, parse.ts unchanged; no CHANGELOG item (K511: shared G+H release card). Card by architect job B on 270a2d8, job C: no conflict once the CHANGELOG item left the card. M1 (lead, no code) runs in this wave too. T075 (CI, Tier 3) follows after T074, T070 and, if Spec G is approved, T073 merge."
     }
   ],
   "cards": {
@@ -2430,6 +2437,16 @@
         "head": "2d59c88a95d8e38d05ed160d545faf3d0d9f88e8",
         "at": "2026-11-21T16:43:42Z"
       }
+    },
+    "T074": {
+      "file": "docs/delix/tasks/T074-board-local-gate.md",
+      "role": "frontend",
+      "tier": 2,
+      "status": "open",
+      "pr": null,
+      "rounds": 0,
+      "cost_usd": null,
+      "spec": "docs/delix/specs/H-board-ci-status.md"
     }
   },
   "status_values": [
