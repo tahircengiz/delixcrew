@@ -5,7 +5,7 @@
 > CHANGELOG maddesi sürüm kartına, K511–K513)
 > Source: bakımcının isteği (2026-12-01: "delixCrew açık oturumlarda github ve local CI ve build gibi durumları bu
 > şekilde göstermemiz mümkün mü?", band ekran görüntüsüyle; seçenek 1 onayı). Grill kararları K490–K493 (kullanıcı),
-> lead kararları K494–K513 (K511 kullanıcı). K aralığı K490–K519 (Spec G taslağı K460–K489). Kartlar T074–T076, dalgalar 41–43
+> lead kararları K494–K513 (K511 kullanıcı). K aralığı K490–K529 (K520'den sonrası 2026-12-01'de eklendi; Spec G taslağı K460–K489). Kartlar T074–T076, dalgalar 41–43
 > (T070 I002 lead'ine, T071–T073 Spec G'ye ayrılı). Satır numaraları main `270a2d8`'e göredir. Önceki board tasarımı:
 > [`docs/spec/delix-board.md`](../../spec/delix-board.md) (delix-board 0.1.7); önceki spec: [`G-claude-security.md`](G-claude-security.md) (taslak).
 
@@ -257,3 +257,8 @@ Yeni dosya yazılmaz. `$.store`'da yalnız `history-1` içine `stop-gate:<kart>`
   Ölçüm (`3ef38c1`, `claude plugin test`): `['x', 'b' + '\n'.repeat(m)]` ile başlık araması karesel, 512 KiB'de tek
   bakış 28,7 sn. Satır sonu olmayan komutlarda arama sınırlı kalır (dört kötü durum kalıbı 512 KiB'de ≤ 0,1 ms).
   Böyle bir komutun kapı satırı görünmez; satır bilgi amaçlı (K490).
+- K519 (lead, geri alınır): T074 tur 2'de qa ve security, Stop kapısı ve CI bitmeden başladı (K517 gibi); ikisi sonra
+  yeşil geldi (`[exit 0]` ×2, CI `test`).
+- K520 (kullanıcı, geri alınır, 2026-12-01): T074.R2'nin security Low bulgusu T075'te düzeltilir; ayrıntısı düzeltilene
+  dek depo dışı lead notunda (K418). T075 kartının Files'ına `plugins/delix-board/hooks/gate.ts` ve
+  `plugins/delix-board/tests/gate.test.ts` girer; kartı yazarken lead nottaki bulguyu ve önerilen testi architect'e verir.
