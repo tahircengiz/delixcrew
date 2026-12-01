@@ -352,4 +352,31 @@ when a gate seen running ends. The line is informational: the Stop gate still de
 Do not write `STATE.json`. Read only this card and spec §3–§6 and §9.
 
 ## Review findings (filled by the lead)
-- Round 1: …
+- Round 1 (`3ef38c11405c89e9b5e37c4cf2bf7fe841c6d91c`, 2026-12-01): qa ACCEPT_WITH_NOTES, security CLEAN with one
+  "unsure" note. The lead measured that note and it holds, so it is a Medium finding to fix (K518).
+  - **R1.1 [security Medium, fix]** `plugins/delix-board/hooks/gate.ts:52`
+    (`const at = text.indexOf('\n' + header(k + 1), body - 1)`): a command that contains `\n` makes the header
+    search quadratic in this runtime. Measured on `3ef38c1` with `claude plugin test`, commands
+    `['x', 'b' + '\n'.repeat(m)]`, text `'$ x\n' + '\n'.repeat(2 * m)`: m = 2^12 to 2^18 gives 7.8 / 31 / 161 / 369 /
+    1681 / 5819 / 28718 ms; the ratios per x2 step are 4.0 5.2 2.3 4.6 3.5 4.9. A worktree's `docs/delix/delix.json`
+    (a card branch or a cloned repo) and its `.delix/test-result.txt` can hold this; the lead's board then stalls
+    about 29 s per look at 512 KiB.
+    - Fix: in `gateState`, right after line 43 at `3ef38c1`
+      (`  const list = (commands.length === 0 ? [DEFAULT_COMMAND] : commands).slice(0, MAX_COMMANDS)`), add:
+      `  if (list.some(c => c.includes('\n'))) return { state: 'none', blocks: 0, size, mtimeMs }`
+      The lead tried it in a scratch copy: the same shape takes 0.001 ms at every size; four shapes without a line
+      break (forward runs, backward runs, `$` runs, a mismatch in the middle) take at most 0.1 ms at 512 KiB; the 67
+      existing tests pass.
+    - Test U10 (new, in `plugins/delix-board/tests/gate.test.ts`; red before the fix):
+      (a) commands `['x', 'b' + '\n'.repeat(1 << 16)]`, text `'$ x\n' + '\n'.repeat(1 << 17)`, mtime `NOW - 1000`
+      gives `state` `'none'`, `blocks` 0, and one call takes < 500 ms;
+      (b) commands `['x', 'a'.repeat(1 << 18) + 'b']`, text `'$ x\n\n$ ' + 'a'.repeat(1 << 19) + '\n'` gives `state`
+      `'running'`, and one call takes < 500 ms. Expected: 68 pass, 0 fail.
+  - P2, no fix:
+    - the Stop gate output's `[exit 1]` (`feedback_tests.sh`): the lead's sequential run from `git archive 3ef38c1`
+      passed 22/22 suites, 67 tests and both validations; CI `test` passed;
+    - 16 new tests instead of 15 (I3a/I3b), accepted (K516);
+    - `wait.ts:507` ticks `nowAtom` for gates outside `selfCard`: D7 asks for it.
+  - Security "unsure about", not confirmed and not fixed here: the stat-then-read race in `readIfChanged`
+    (pre-existing, `data.ts:109-116`); cross-card `.delix/card` spoofing (pre-existing, spec §6 accepts it); `gate:`
+    cache entries kept for removed worktrees until the session ends.

@@ -1046,7 +1046,7 @@ K490–K519. Taban main `270a2d8`.
 | # | Adım | Durum |
 |---|---|---|
 | 19.1 | Grill (K490–K493), spec rev 1, architect job A FIX (P1×6, P2×1) ve security FINDINGS (Medium×3, Low×4); bulgular kaynakta doğrulandı, rev 2'ye işlendi, biri §8'de. `gh pr checks -R github.com/…` `/`'dan ölçüldü (K502). Kapı 1 onayı 2026-12-01; rev 3: CHANGELOG maddesi sürüm kartına (K511) | ✔ |
-| 19.2 | T074 kartı (frontend, Tier 2, dalga 41): architect job B + C, taban `270a2d8`; taban testi 51 geçti. Kayıt `af3192d`; uygulayıcı oturumu `delix-t074-board-yerel-k` (dal `claude/strange-mccarthy-48a239`) 2026-12-01'de başladı, `in_progress` | ◐ |
+| 19.2 | T074 kartı (frontend, Tier 2, dalga 41): architect job B + C, taban `270a2d8`; taban testi 51 geçti. Kayıt `af3192d`; uygulayıcı oturumu `delix-t074-board-yerel-k` (dal `claude/strange-mccarthy-48a239`) 2026-12-01'de başladı. PR #103 (`3ef38c1`, DONE_WITH_CONCERNS, 16 yeni test), `in_review` (`4c7c188`). İnceleme tur 1: deterministik kapılar yeşil (CI `test` geçti; lead'in `git archive 3ef38c1`'den sıralı koşusu 22/22 paket, 67 test; Stop çıktısındaki `[exit 1]` tekrarlanmadı), qa ACCEPT_WITH_NOTES, security CLEAN + "emin değilim" notu. Lead notu ölçtü: satır sonu içeren komutla başlık araması karesel (512 KiB'de 28,7 sn), Medium (K518). Durum `fixing`, tur 1 düzeltmesi uygulayıcı oturumuna gönderildi | ◐ |
 | 19.3 | M1 ölçümü: ilk deneme (2026-12-01) **geçersiz**, K515 geri çekildi. Geçerli kalan: başarısız koşu geçmiş yazmıyor (B adım 0, toast "başarısız"); A kendi yazdığı geçmişi okuyor (kontrol, çubuk). Geçersiz: B'nin adım 1 ve 3'ü ile C'nin koşusu hiç başlamadı, harness `sleep 40; false` komutunu "Blocked: sleep 40 followed by: false" diye engelledi (B ve C transkriptleri); "çubuk yok" gözlemi koşusuz banda bakıyordu. Yeniden yapılacak, `sleep` olmayan bir iş yüküyle | ◻ |
 | 19.4 | T075 (CI, Tier 3 🔐, dalga 42): T074, T070 ve (G onaylanırsa) T073 birleştikten sonra | ◻ |
 | 19.5 | G+H ortak sürüm kartı: delix-board 0.2.0, CHANGELOG maddeleri, gerçek kanal doğrulaması | ◻ |
@@ -1063,6 +1063,11 @@ K490–K519. Taban main `270a2d8`.
 - **K515** (ölçüm, M1) **geri çekildi** (2026-12-01): "no-go" sonucu geçersiz, çünkü B ve C'deki 40 saniyelik
   koşular harness tarafından engellendi ve hiç başlamadı. Oturumlar arası paylaşım hâlâ ölçülmedi; T076 kararı M1'in
   yeniden yapılmasına kadar açık. `docs/spec/delix-board.md` §5'teki "oturumlar arası" iddiası da doğrulanmadı.
+
+**Açık riskler (19):** T075, T070, T068 ve G'nin T073'ünü bekliyor; yerel kapı satırı bilgi amaçlı, test çıktısı
+`[exit 0]` işaretini taklit edebilir (REQ-1 blok sınırı bunu daraltır, kaldırmaz); gerçek kanal doğrulaması sürüm
+kartında. Kayıtlar main'de: `af3192d`, `346a3a9`, `2e0dd02`, `f3e2b21`, `4c7c188`. Son güncelleme: 2026-12-01
+(lead oturumu compaction aldı; T074 incelemesi ve kapı 2 yeni lead oturumunda sürebilir).
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.

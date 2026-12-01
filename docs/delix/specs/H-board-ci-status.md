@@ -250,3 +250,10 @@ Yeni dosya yazılmaz. `$.store`'da yalnız `history-1` içine `stop-gate:<kart>`
 - K515 (ölçüm, M1, 2026-12-01): **geri çekildi**. İlk denemede B ve C'deki `sleep 40; false # install_trial` koşuları
   harness tarafından engellendi ve hiç başlamadı; "çubuk yok" gözlemi bir şey ölçmüyor. Geçerli kalan: başarısız koşu
   geçmiş yazmıyor, A kendi yazdığı geçmişi okuyor. M1 `sleep` olmayan bir iş yüküyle yeniden yapılacak.
+- K516 (lead, geri alınır): T074 15 yerine 16 yeni testle kabul; kart I3(b)'yi "ayrı test" diye tanımlıyor (I3a, I3b).
+- K517 (lead, geri alınır): T074 tur 1'de qa ve security, CI yeşilken yerel sıralı koşu bitmeden başladı; yerel koşu
+  sonra 22/22 paket ve 67 test geçti.
+- K518 (lead, geri alınır; T074.R1): satır sonu içeren bir kapı komutu varsa `gateState` arama yapmaz, durum `none`.
+  Ölçüm (`3ef38c1`, `claude plugin test`): `['x', 'b' + '\n'.repeat(m)]` ile başlık araması karesel, 512 KiB'de tek
+  bakış 28,7 sn. Satır sonu olmayan komutlarda arama sınırlı kalır (dört kötü durum kalıbı 512 KiB'de ≤ 0,1 ms).
+  Böyle bir komutun kapı satırı görünmez; satır bilgi amaçlı (K490).

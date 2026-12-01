@@ -2454,9 +2454,9 @@
       "file": "docs/delix/tasks/T074-board-local-gate.md",
       "role": "frontend",
       "tier": 2,
-      "status": "in_review",
+      "status": "fixing",
       "pr": 103,
-      "rounds": 0,
+      "rounds": 1,
       "cost_usd": null,
       "spec": "docs/delix/specs/H-board-ci-status.md",
       "agents": [
@@ -2469,6 +2469,22 @@
           "at": "2026-12-01T19:20:39Z",
           "branch": "claude/strange-mccarthy-48a239",
           "session": "delix-t074-board-yerel-k"
+        },
+        {
+          "role": "qa",
+          "by": "main",
+          "round": 1,
+          "sha": "3ef38c11405c89e9b5e37c4cf2bf7fe841c6d91c",
+          "verdict": "ACCEPT_WITH_NOTES",
+          "at": "2026-12-01T20:04:41Z"
+        },
+        {
+          "role": "security",
+          "by": "main",
+          "round": 1,
+          "sha": "3ef38c11405c89e9b5e37c4cf2bf7fe841c6d91c",
+          "verdict": "CLEAN",
+          "at": "2026-12-01T20:08:09Z"
         }
       ]
     }
