@@ -111,14 +111,19 @@ test('U9 linear: three 1 MiB texts with 20 commands each take < 500 ms; 128 KiB 
     '$ c0\n' + 'x'.repeat(bytes),
     '$ c0\n'.repeat(Math.floor(bytes / 5)),
   ]
+  // Five runs each: every run is held to the limit, the fastest is logged, so a GC pause does not read as growth.
   const time = (text: string) => {
-    const t = performance.now()
-    gateState(text, text.length, NOW - 1000, NOW, commands)
-    return performance.now() - t
+    const runs: number[] = []
+    for (let i = 0; i < 5; i++) {
+      const t = performance.now()
+      gateState(text, text.length, NOW - 1000, NOW, commands)
+      runs.push(performance.now() - t)
+    }
+    for (const ms of runs) expect(ms).toBeLessThan(500)
+    return Math.min(...runs)
   }
   const small = texts(1 << 17).map(time)
   const large = texts(1 << 20).map(time)
-  for (const ms of large) expect(ms).toBeLessThan(500)
   const ratios = large.map((ms, i) => (ms / Math.max(small[i] ?? 0, 0.001)).toFixed(1))
   console.log(`T074 timing · gateState 128 KiB: ${small.map(x => x.toFixed(2)).join(' / ')} ms · 1 MiB: ${large.map(x => x.toFixed(2)).join(' / ')} ms · x8 ratios ${ratios.join(' ')}`)
 })
