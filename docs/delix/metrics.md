@@ -388,3 +388,62 @@ got no user message besides their dispatch):
 Not counted: the two context summaries and the task notifications (system messages).
 
 **No single-session baseline** exists for this feature.
+
+## Spec F: feedback intake decision record (closed 2026-12-01; SPEC `docs/delix/specs/F-intake-decisions.md`, cards T065–T068)
+
+Sources: `STATE.json`, `gh pr view`, and `message.usage` summed once per assistant message (deduplicated by message id,
+then `uuid`). The lead ran in three sessions in a row, each started from the one before: the grill, spec and wave 34
+(from the Spec D lead's brief, 2026-11-20T21:07Z); wave 35, the seed and its decisions (from 2026-11-21T11:03Z); T068
+and this close (from 2026-11-22T14:40Z). Each lead transcript is counted whole; the first two also hold a few turns
+after their hand-over (side-session notices, the start of the I002 lead, T064 coordination). The transcripts of the
+T065, T066 and T067 implementer sessions are no longer on disk, so their tokens and session lengths are not measured;
+their dispatch and PR times come from `STATE.json` and `gh`.
+
+Session cost in USD: not measured.
+
+| card | tier | PR | fix rounds | dispatch → PR open | PR open → merge | implementer tokens (out / cache read / cache write) | note |
+|---|---|---|---|---|---|---|---|
+| T065 `scripts/intake.py` checker | 2 | #95 | 1 | 23 min | 41 min | not measured | security FIX (Low, raised to P1 by the lead, K433); round 2 CLEAN |
+| T066 intake entry points (skills) | 2 | #94 | 0 | 13 min | 51 min | not measured | |
+| T067 docs: README, site, CHANGELOG | 2 | #96 | 0 | 12 min | 3.0 h | not measured | seven files byte for byte the lead's prototype |
+| T068 release 0.8.0 | 3 | #104 | 0 | 29 min | 23 min | 48K / 12.2M / 172K | 🔐; eight files byte for byte the lead's prototype; session 44 min |
+
+T068 waited 6.9 days between its 🔐 approval (2026-11-24T20:47Z) and the session start (2026-12-01T19:53Z); that wait is
+not in the table. Its first full test run overlapped the Stop gate and other sessions' tests, and three timing tests
+failed under that load (intake I050).
+
+Implementers, 1 session measured: output 48K, cache read 12.2M, cache write 172K.
+
+Lead sessions, 3: output 551K, cache read 138.5M, cache write 4.05M; subagents (16: architect for the spec reviews, the
+cards and the drift check; qa and security for the spec and the four PRs): output 417K, cache read 19.0M, cache write
+1.79M.
+
+**Gates and interventions** (counted from the three lead transcripts and the T068 implementer transcript; the T068
+implementer got no user message besides its dispatch):
+- `AskUserQuestion` calls: 4 (grill 3: K400, K401, K402; gate 1).
+- Gates, 6 in all:
+  - spec approval (gate 1);
+  - 🔐 card approval: T068 ("Evet, T068", with the marketplace sentence);
+  - 4 merges (#94, #95, #96, #104), each run by the user with `--match-head-commit`; the #104 merge was also the
+    🔐 gate 2 answer.
+- Interventions outside gates, 19 in all (4.75 per card; target ≤ 5, met):
+  - the request (the Spec D lead's brief): 1;
+  - grill answers: 3;
+  - "Evet, dispatch" and one status question: 2;
+  - the seed decisions the spec asks of the maintainer ("accept I002", "accept I032"): 2;
+  - scope and order decisions ("Evet, T068'e ekle" K437, "Evet, T064'ü bekle" K438, "Tamam, T064 birleşince haber
+    ver", "Evet, devam ettir"): 4;
+  - "Başlattım": 1;
+  - session starts the user clicked on a proposal card: 6 (T065, T066, T067 and T068 implementers; the wave 35 lead;
+    the T068 lead).
+- Not counted: the I002 lead's card (I002 is not Spec F work); the `v0.8.0` tag and plugin update, which had not run
+  at this close; context summaries, task notifications and side-session notices (system messages).
+
+**Decision table vs maintainer (K411).** Seed round (2026-11-21): of the two items the maintainer decided, one followed
+the table (I032, `accept`) and one did not (I002: table `defer` at one event, maintainer `accept`). From the seed to
+this close, 6 consents: 4 followed the table (I032; I034 `duplicate`; I041 `accept`; I002 again at its second event,
+when the table also gave `accept`) and 2 did not (I002 at the seed; I035: table `duplicate` through `covered_by`,
+maintainer `accept`). Both times the maintainer chose more work than the table; the table never asked for work the
+maintainer refused. The thresholds stay as they are (K411).
+
+**No single-session baseline** exists for this feature.

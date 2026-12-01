@@ -987,6 +987,71 @@
         "at": "2026-12-01T20:50:18Z"
       },
       "work": "T077"
+    },
+    {
+      "id": "I048",
+      "title": "A closed spec keeps text that decisions after gate 1 changed: output lines, exit codes, a setup path and page scope",
+      "refs": [
+        "F.close.1",
+        "F.close.4",
+        "F.close.5",
+        "F.close.6",
+        "F.close.7",
+        "F.close.8"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@67ae08b",
+        "covered_by": null
+      },
+      "decision": null,
+      "basis": null,
+      "reason": null,
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I049",
+      "title": "README and the site leave a gate_open decision out of the cases that need the maintainer's consent",
+      "refs": [
+        "F.close.3"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": true,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@67ae08b",
+        "covered_by": null
+      },
+      "decision": null,
+      "basis": null,
+      "reason": null,
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I050",
+      "title": "Timing tests of the hook gates fail when several full test runs share the machine",
+      "refs": [
+        "T068.R1.1"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "not-tried",
+        "covered_by": null
+      },
+      "decision": "needs-info",
+      "basis": "table",
+      "reason": "Seen once in a card session while two full test runs and other sessions shared the machine; each test passed alone and in a sequential run. Not reproduced on main yet; the table asks for a reproduction.",
+      "consent": null,
+      "work": null
     }
   ]
 }
