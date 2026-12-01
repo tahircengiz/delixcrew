@@ -1046,7 +1046,7 @@ K490–K519. Taban main `270a2d8`.
 | # | Adım | Durum |
 |---|---|---|
 | 19.1 | Grill (K490–K493), spec rev 1, architect job A FIX (P1×6, P2×1) ve security FINDINGS (Medium×3, Low×4); bulgular kaynakta doğrulandı, rev 2'ye işlendi, biri §8'de. `gh pr checks -R github.com/…` `/`'dan ölçüldü (K502). Kapı 1 onayı 2026-12-01; rev 3: CHANGELOG maddesi sürüm kartına (K511) | ✔ |
-| 19.2 | T074 kartı (frontend, Tier 2, dalga 41): architect job B + C, taban `270a2d8`; taban testi 51 geçti | ◐ |
+| 19.2 | T074 kartı (frontend, Tier 2, dalga 41): architect job B + C, taban `270a2d8`; taban testi 51 geçti. Kayıt `af3192d`; uygulayıcı oturumu `delix-t074-board-yerel-k` (dal `claude/strange-mccarthy-48a239`) 2026-12-01'de başladı, `in_progress` | ◐ |
 | 19.3 | M1 ölçümü (lead, kod yok): iki masaüstü oturumunda `$.store` paylaşımı; go ise T076 | ◻ |
 | 19.4 | T075 (CI, Tier 3 🔐, dalga 42): T074, T070 ve (G onaylanırsa) T073 birleştikten sonra | ◻ |
 | 19.5 | G+H ortak sürüm kartı: delix-board 0.2.0, CHANGELOG maddeleri, gerçek kanal doğrulaması | ◻ |
