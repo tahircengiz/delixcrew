@@ -2454,7 +2454,7 @@
       "file": "docs/delix/tasks/T074-board-local-gate.md",
       "role": "frontend",
       "tier": 2,
-      "status": "fixing",
+      "status": "accepted",
       "pr": 103,
       "rounds": 1,
       "cost_usd": null,
@@ -2502,7 +2502,12 @@
           "verdict": "CLEAN",
           "at": "2026-12-01T20:31:49Z"
         }
-      ]
+      ],
+      "merged": {
+        "sha": "00785b4f0d74533807b0c1a63b6b345345f905fd",
+        "head": "a51b82e29003d97984e16226422c2b5cb18f7cba",
+        "at": "2026-12-01T20:35:05Z"
+      }
     }
   },
   "status_values": [
