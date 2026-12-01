@@ -2,7 +2,7 @@
 
 Earlier versions: git history and the [v0.2.0 release](https://github.com/tahircengiz/delixcrew/releases/tag/v0.2.0).
 
-## Unreleased
+## 0.8.0 — 2026-11-24
 
 - **The intake record and its read-only checker** (K402, K414–K417, K420, K421, K425–K427, K433; #95):
   `scripts/intake.py check | list [--pending] | show I<nnn> [--require accepted]` reads `docs/delix/intake.json`
@@ -24,7 +24,7 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
   nothing before the user's yes in chat. Review findings a card did not fix and close drift findings become work
   only as intake items, and so does a feedback draft in the delixcrew repository; a security finding stays in an
   out-of-repo note until it is fixed. Projects without the file work as before.
-- **README, README.tr and the site name the intake step** (K408, K415): the Flow and Files sections of both
+- **README, README.tr and the site name the intake step** (K408, K415; #96): the Flow and Files sections of both
   READMEs and the usage page's first job, commands and project files name `/delixcrew:intake`,
   `/delixcrew:start I<nnn>` and `docs/delix/intake.json`, which exists only where the user asked for it. The
   Feedback flow now says which finding raises a draft's count: the same kind, component and title (letter case,
@@ -43,6 +43,20 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
   variables, globs, split quotes and targets outside the worktree; Known limits has the details (K384, K387, K389,
   K390). `tests/redirect_gate_tests.sh` holds the cases and 14 growth checks; a security advisory follows the
   release.
+- **A finished card's marker that blocks the next card now names the cause** (🔐 K453, K455, K456; #97): when the
+  write gate denies a new `.delix/card` because the old marker still stands, the message adds one `Cause:`
+  sentence if the old card is in fact finished but its record in the STATE on origin/HEAD has no string `file`
+  field, or if it is finished on `origin/<default_branch>`, the `default_branch` in the worktree's `delix.json`,
+  while `refs/remotes/origin/HEAD` points elsewhere. What counts as finished does not change.
+  `/delixcrew:dispatch` now writes `file` in every card record and, before the first session, checks that
+  origin/HEAD points at `origin/<default_branch>`; `/delixcrew:implement` quotes the deny message above `BLOCKED`.
+- **The docs say where the hooks run from and what a Bash write can reach** (K364, K371; #93): README, README.tr and
+  the site say that with a GitHub install a change without a version bump does not reach the installed copy, while
+  the hooks of a local-folder install ran from the folder itself in a measurement with Claude Code 2.1.328, so a
+  change or a `git pull` there reaches them at once. The one allowed `cat` heredoc can write the worktree's `.git`
+  and a target outside the worktree, and a Bash write outside the worktree, such as into the main checkout, is not
+  in the diff that qa reviews. `/delixcrew:implement` says that Write and Edit never write the worktree's `.git` and
+  gives the `info/exclude` command of the deny message as the one Bash write there.
 
 ## 0.7.4 — 2026-11-20
 

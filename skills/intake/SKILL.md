@@ -1,6 +1,6 @@
 ---
 name: intake
-description: Keeps the intake record (docs/delix/intake.json) where follow-ups, review findings a card did not fix, close drift and, in the delixcrew repository, feedback drafts wait for a decision. Adds items with their evidence, shows the pending ones with the decision of the code table, and records a decision only after the maintainer names it with the item id in chat. Only an accepted item becomes work, through /delixcrew:start I<nnn>. Use when the user says "intake", "add this to intake", "decide the intake items", or "/delixcrew:intake".
+description: Keeps the intake record (docs/delix/intake.json) where follow-ups, review findings a card did not fix, close drift and, in the delixcrew repository, feedback drafts wait for a decision. Adds items with their evidence, shows the pending ones with the decision of the code table, and records a decision only after the maintainer names it with the item id in chat, except a duplicate, defer or needs-info that the table gives for an item that is not gate_open. Only an accepted item becomes work, through /delixcrew:start I<nnn>. Use when the user says "intake", "add this to intake", "decide the intake items", or "/delixcrew:intake".
 argument-hint: [add | decide | list]
 ---
 
