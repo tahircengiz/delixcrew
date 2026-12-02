@@ -957,11 +957,16 @@
         "reproduced": "not-tried",
         "covered_by": null
       },
-      "decision": "needs-info",
-      "basis": "table",
-      "reason": "Not on main yet: the behaviour ships with T074 (PR #103). After the merge, check whether T075's docs change can carry one sentence.",
-      "consent": null,
-      "work": null
+      "decision": "accept",
+      "basis": "maintainer",
+      "reason": "The release card T078 adds the sentence to the plugin README and the pane spec: a gate command with a line break gets no local gate line. The maintainer accepts it with that card as its work.",
+      "consent": {
+        "decision": "accept",
+        "table": "needs-info",
+        "events": 1,
+        "at": "2026-12-02T17:36:16Z"
+      },
+      "work": "T078"
     },
     {
       "id": "I047",
