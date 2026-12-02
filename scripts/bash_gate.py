@@ -161,6 +161,8 @@ BASE_DENY = ("delixcrew: the secret scan before a push reads the commits from re
              "ref is missing, so run git fetch origin, then push again")
 MERGES_DENY = ("delixcrew: the commits this push sends hold a merge commit or a root commit, whose own changes the "
                "secret scan does not read; rebase onto origin/{0}, then push again")
+SUBMODULE_DENY = ("delixcrew: the commits this push sends add, change or remove a submodule, whose own commits the "
+                  "secret scan does not read; the user pushes this branch from their own terminal")
 GRAFTS_DENY = ("delixcrew: the git dir holds an info/grafts file, which changes the history the secret scan before a "
                "push reads; remove it, then push again")
 GIT_ARG_OPTS = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env", "--attr-source",
@@ -834,7 +836,8 @@ if pushed and committed:  # K530: the scan below reads the commits that exist wh
 # text, no color, no replace refs, the medium format with the default date, no signature, a/ and b/ as path
 # prefixes, no submodule diff); an empty range has
 # nothing to scan. A missing base, a grafts file, a merge or root commit in the range (its own changes have no
-# patch), an exit other than 0 or 2, or a line on gitleaks' stderr denies: gitleaks exits 0 when its git log fails.
+# patch), a submodule change in the range (the submodule's commits are not in the patch), an exit other than 0 or
+# 2, or a line on gitleaks' stderr denies: gitleaks exits 0 when its git log fails.
 gl = shutil.which("gitleaks") if pushed else None
 if gl:
     db = cfg.get("default_branch") or "main"
@@ -850,6 +853,12 @@ if gl:
         deny("delixcrew: git rev-list failed; push blocked")
     if any(len(x.split()) != 2 for x in revs.stdout.splitlines()):
         deny(MERGES_DENY.format(db))
+    raw = git_text("--no-replace-objects", "log", "--no-show-signature", "--format=", "--raw", "--no-abbrev",
+                   "--no-renames", "--ignore-submodules=none", rng)  # a line per path: ":<mode> <mode> ..."
+    if raw is None or raw.returncode != 0:
+        deny("delixcrew: git log failed; push blocked")
+    if any("160000" in x[1:].split()[:2] for x in raw.stdout.splitlines() if x.startswith(":")):  # a gitlink
+        deny(SUBMODULE_DENY)
     if revs.stdout.strip():
         env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "GITLEAKS_"))}  # K212; gitleaks' config
         env.update(GIT_NO_LAZY_FETCH="1", GIT_NO_REPLACE_OBJECTS="1")

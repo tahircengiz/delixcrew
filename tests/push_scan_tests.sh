@@ -2,7 +2,7 @@
 # T077 (K530): in a card worktree bash_gate.py runs gitleaks over the commits a push sends (origin/<default_branch>
 # to HEAD, git's own diff: no external diff, no textconv, binary as text, no color, no replace refs, the medium
 # format with the default date, no signature, a/ and b/ as path prefixes, no submodule diff) and denies the push when gitleaks finds a secret, fails or writes to stderr, when the base ref is missing, when a merge or root
-# commit is in the range or when the git dir holds a grafts file; git commit no longer shares a line with a push. A stub gitleaks checks the hook's side everywhere (CI has no gitleaks);
+# commit or a submodule change is in the range or when the git dir holds a grafts file; git commit no longer shares a line with a push. A stub gitleaks checks the hook's side everywhere (CI has no gitleaks);
 # section 3 runs the real gitleaks when it is on PATH. Words and the fake token are assembled at run time. The file
 # stays ASCII (check marks: octal escapes).
 # Run: bash tests/push_scan_tests.sh
@@ -43,6 +43,7 @@ LD="delixcrew: in an implementer session a $P shares its line only with $G add, 
 PD="delixcrew: an implementer session ${P}es only its own card branch ($G $P [-u] origin <branch>); the default branch and every other $P run from the user's own terminal"
 BD="delixcrew: the secret scan before a $P reads the ${C}s from refs/remotes/origin/main to HEAD; that ref is missing, so run $G fetch origin, then $P again"
 MD="delixcrew: the ${C}s this $P sends hold a merge $C or a root $C, whose own changes the secret scan does not read; rebase onto origin/main, then $P again"
+SD="delixcrew: the ${C}s this $P sends add, change or remove a submodule, whose own ${C}s the secret scan does not read; the user ${P}es this branch from their own terminal"
 GD="delixcrew: the $G dir holds an info/grafts file, which changes the history the secret scan before a $P reads; remove it, then $P again"
 LO="--no-color --no-ext-diff --no-textconv --text --no-show-signature --format=medium --date=default --src-prefix=a/ --dst-prefix=b/ --submodule=short"
 FD="delixcrew: gitleaks found a secret in the ${C}s this $P sends; $P blocked. To see where: gitleaks $G -v --redact --log-opts '$LO "
@@ -154,9 +155,30 @@ if [ -n "$RL" ]; then
   echo t >> "$R14/sub/s.txt"; $GC -C "$R14/sub" $C -q -am t; $GC -C "$R14" add sub; $GC -C "$R14" $C -q -m bump
   printf '#!/bin/sh\n: > "%s"\n' "$T/ran" > "$T/x.sh"; chmod +x "$T/x.sh"
   $G -C "$R14" config diff.submodule diff; $G -C "$R14/sub" config diff.external "$T/x.sh"
-  allow "3o a submodule diff"          "$R14" "$PH"                                         "$RP"
-  check "3p ... runs no program of the submodule" '[ ! -e "$T/ran" ]'
+  $G -C "$R14" config core.fsmonitor "$T/x.sh"
+  deny  "3o a submodule change"        "$R14" "$PH"                                        "$RP" "$SD"
+  check "3p ... runs no program of the repo or the submodule" '[ ! -e "$T/ran" ]'
 else
   echo "- 3 real gitleaks: skipped, not on PATH"
 fi
+
+# ---- 4. a submodule change in the range denies before the scan (stub gitleaks)
+SM4="$T/sm4"; $G init -q "$SM4"; echo s > "$SM4/s.txt"; $GC -C "$SM4" add s.txt; $GC -C "$SM4" $C -q -m s
+GS="$GC -c protocol.file.allow=always"
+mks(){ mk "$1"; $GS -C "$1" submodule -q add "$SM4" sub; $GC -C "$1" $C -q -m sub; }  # <dir>: the submodule after origin/main
+bump(){ echo t >> "$1/sub/s.txt"; $GC -C "$1/sub" $C -q -am t; $GC -C "$1" add sub; $GC -C "$1" $C -q -m bump; }
+S1="$T/s1"; mks "$S1"; $G -C "$S1" update-ref refs/remotes/origin/main HEAD; bump "$S1"
+deny  "4a a submodule change"        "$S1" "$PH"                                         "$ST" "$SD"
+check "4b ... runs no scan"          '[ ! -e "$LA" ]'
+S2="$T/s2"; mks "$S2"
+deny  "4c a submodule added"         "$S2" "$PH"                                         "$ST" "$SD"
+S3="$T/s3"; mks "$S3"; $G -C "$S3" update-ref refs/remotes/origin/main HEAD; $GC -C "$S3" rm -q sub
+$GC -C "$S3" $C -q -m rm
+deny  "4d a submodule removed"       "$S3" "$PH"                                         "$ST" "$SD"
+S4="$T/s4"; mks "$S4"; $G -C "$S4" update-ref refs/remotes/origin/main HEAD; bump "$S4"
+$G -C "$S4" config diff.ignoreSubmodules all
+deny  "4e diff.ignoreSubmodules all" "$S4" "$PH"                                         "$ST" "$SD"
+S5="$T/s5"; mks "$S5"; $G -C "$S5" update-ref refs/remotes/origin/main HEAD
+echo b > "$S5/b.txt"; $GC -C "$S5" add b.txt; $GC -C "$S5" $C -q -m b
+allow "4f a submodule in the base, a file change" "$S5" "$PH"                            "$ST"
 rm -rf "$T"; [ $FAIL -eq 0 ] && echo "ALL PASSED" || { echo "FAILED"; exit 1; }
