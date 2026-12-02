@@ -1,7 +1,7 @@
 {
   "spec": "docs/delix/specs/F-intake-decisions.md",
   "size": "M",
-  "updated": "2026-12-02T18:26:00Z",
+  "updated": "2026-12-02T18:25:30Z",
   "env_owner": null,
   "waves": [
     {
@@ -2956,7 +2956,7 @@
       "file": "docs/delix/tasks/T086-board-lead-line.md",
       "role": "backend",
       "tier": 2,
-      "status": "in_review",
+      "status": "accepted",
       "pr": 112,
       "rounds": 0,
       "cost_usd": null,
@@ -2989,9 +2989,13 @@
           "at": "2026-12-02T18:15:46Z"
         }
       ],
-      "merged": null,
+      "merged": {
+        "sha": "2e483395f9bb306d7341aeb9849b5ef548f8a6de",
+        "head": "baee73cec11ff774d69d1854d6904567e69bcc74",
+        "at": "2026-12-02T18:24:50Z"
+      },
       "session_id": "local_4f099bbf-a7e9-46b2-894a-dbc53ce54c50",
-      "archived_at": null
+      "archived_at": "2026-12-02T18:25:05Z"
     },
     "T087": {
       "file": "docs/delix/tasks/T087-approval-package.md",
