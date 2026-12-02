@@ -1,8 +1,11 @@
 # SPEC — Spec H: delix-board'da yerel kapı ve GitHub CI durumu
 
-> Size: **M** · Tier: 3 · Date: 2026-12-01 · Status: **approved (gate 1, 2026-12-01)** · rev 3 (rev 1: architect job A FIX P1×6 P2×1, security
+> Size: **M** · Tier: 3 · Date: 2026-12-01 · Status: **approved (gate 1, 2026-12-01)**; rev 4 **approved (gate 1,
+> 2026-12-02)** · rev 4 (rev 1: architect job A FIX P1×6 P2×1, security
 > FINDINGS Medium×3 Low×4; on üçü kaynakta doğrulandı ve işlendi, biri §8'de; rev 2 yeniden incelenmedi; rev 3:
-> CHANGELOG maddesi sürüm kartına, K511–K513)
+> CHANGELOG maddesi sürüm kartına, K511–K513; rev 4, 2026-12-02: M1 go (K521) sonrası REQ-7, grill K522–K525,
+> lead K526–K529; rev 4 architect job A FIX P1×3 P2×4, security FINDINGS Low×4 + iki "emin değilim"; hepsi
+> kaynakta doğrulandı ve işlendi, K529; rev 4'ün satır numaraları main `c0b605d`'ye göredir)
 > Source: bakımcının isteği (2026-12-01: "delixCrew açık oturumlarda github ve local CI ve build gibi durumları bu
 > şekilde göstermemiz mümkün mü?", band ekran görüntüsüyle; seçenek 1 onayı). Grill kararları K490–K493 (kullanıcı),
 > lead kararları K494–K513 (K511 kullanıcı). K aralığı K490–K529 (K520'den sonrası 2026-12-01'de eklendi; Spec G taslağı K460–K489). Kartlar T074–T076, dalgalar 41–43
@@ -14,8 +17,10 @@ delix-board'un istemin üstündeki band'i bugün yalnız oturumun kendi başlatt
 `docker build`, `gh run watch` …) ve `delixcrew:*` alt ajanlarını gösteriyor (`plugins/delix-board/hooks/parse.ts:778-787`).
 Uygulayıcı oturumda Stop kapısının koşturduğu testler (hook, Bash aracı değil) ve kimse izlemezken PR'ın GitHub
 kontrolleri hiçbir oturumda görünmüyor. Spec H iki satır ekler: **yerel kapı** (dosyadan, ağsız) ve **GitHub CI**
-(ayarla açılır, varsayılan kapalı). Oturumlar arası koşu paylaşımı önce ölçülür (M1). Başarı: masaüstünde açık bir
-uygulayıcı oturumu kendi kapısını ve PR CI'ını, lead oturumu açık kartlarınkini band'de görür; `githubChecks` açıkça
+(ayarla açılır, varsayılan kapalı). Oturumlar arası koşu paylaşımı önce ölçüldü (M1, go, K521); rev 4 aynı projedeki
+öteki oturumların uzun koşularını ekler (REQ-7). Başarı: masaüstünde açık bir
+uygulayıcı oturumu kendi kapısını ve PR CI'ını, lead oturumu açık kartlarınkini ve uygulayıcıların süren build ve
+testlerini band'de görür; `githubChecks` açıkça
 `true` değilken board hiçbir `gh` süreci başlatmaz. Her iki satır bilgi amaçlıdır; kapı kararı Stop kapısında, merge
 kararı GitHub'da kalır.
 
@@ -24,7 +29,9 @@ kararı GitHub'da kalır.
 - `/delixcrew:status`, `scripts/board.py` ve `parse.ts` (parite ikizi yok, K497).
 - `$.http.fetch` ile GitHub API'si, token okumak, `git fetch`; CI yeniden başlatma, log indirme, PR'a yazma düğmesi.
 - github.com dışındaki uzak depolar (GHE, GitLab): CI satırı yok (K507).
-- Oturumlar arası koşu paylaşımı: M1 sonucuna kadar (K492); "go" ise yeni spec revizyonuyla REQ eklenir, T076 açılır.
+- Öteki oturumların koşuları için toast, geçmiş yazımı ve `delixcrew:*` alt ajan satırları (K522); CI sonucunu
+  oturumlar arasında paylaşmak; `history-1`'in göçü ve projeler arası etiket çakışması (bugün bir etiketin tahmini
+  tüm projelerde ortak, K524).
 - delix-board sürüm artışı ve H'nin CHANGELOG maddesi: G ve H için ortak 🔐 sürüm kartı, ikisi kapandıktan sonra
   (K493, K511).
 
@@ -122,8 +129,9 @@ kontrolün adı) ya da `delix · T075 CI geçti (3/3)`.
 
 ### Requirement: REQ-5 Band önceliği
 The system SHALL band'de tek satır göstermek, öncelik sırasıyla: (1) oturumun kendi koşusu (bugünkü davranış),
-(2) sürüyor durumundaki yerel kapı, (3) kalan CI, (4) süren CI, (5) bekleyen kapılar (bugünkü davranış). Aynı
-sınıfta birden çoksa ilki ve `+k`; hiçbiri yoksa `next(e)` (K496).
+(2) sürüyor durumundaki yerel kapı, (3) öteki oturumun koşusu (REQ-7, yalnız `selfCard === null`), (4) kalan CI,
+(5) süren CI, (6) bekleyen kapılar (bugünkü davranış). Aynı
+sınıfta birden çoksa ilki ve `+k`; hiçbiri yoksa `next(e)` (K496, K522).
 #### Scenario: kapı ve CI birlikte
 - WHEN T074'ün yerel kapısı sürüyor ve T075'in CI'ı kaldı
 - THEN band T074 yerel kapı satırını gösterir; pane'in Bekleme görünümünde ikisi de var
@@ -134,9 +142,84 @@ yazmak; README iki satırın bilgi amaçlı olduğunu söyler. CHANGELOG maddesi
 (K511: T068 `## Unreleased` başlığını 0.8.0'a çeviriyor, `docs/delix/tasks/T068-release-0-8-0.md:90`).
 T075 ayrıca "delix-board runs no git fetch and no gh" bilinen sınır cümlesini `README.md`, `README.tr.md`,
 `site/usage.html` ve `site/tr/usage.html`'de "`githubChecks` açık değilse" koşuluyla günceller (CLAUDE.md site kuralı).
+T076 kök belgelere ve siteye dokunmaz; `docs/spec/delix-board.md:82`'deki "oturumlar arası" cümlesine kanıtı (K521,
+K525) ve `history-1`'in bilinen sınırını (K524) yazar.
 #### Scenario: site testi
 - WHEN T075'in dalında `bash tests/site_tests.sh`
 - THEN geçer; iki usage sayfasında ve iki README'de `githubChecks` geçer
+
+### Requirement: REQ-7 Öteki oturumların uzun koşuları
+The system SHALL delix projesindeki (`Snapshot.isDelix`) etkin her oturumun süren Bash koşularını (`kind === 'bash'`,
+`status === 'running'`) `$.store`'da oturum başına bir anahtara yazmak ve aynı projedeki öteki oturumların girdilerini
+göstermek (K522–K526, K529).
+**Bağlam:** `refresh` (`register.tsx:30-44`) snapshot'ı yazdıktan sonra, kendi try/catch'inde, `share` atomuna
+`ShareCtx` yazar: `key` = `runs-1:${await $.session.id()}`; `project` = `rt.cache.worktrees.git.common_dir ?? rt.top`
+(ana checkout ve worktree'leri için aynı dizgi, `data.ts:182-183`); `where` = `selfCard ?? basename(rt.top)`.
+`isDelix` değilse `share` `null`. `Snapshot` değişmez.
+**Değer:** `sharedEntry(runs, ctx, now)` = `{ v: 1, project, where, at: now, runs }`; `runs` en çok 5 koşu, her biri
+yalnız `{ label, startedAt, pass, fail, expectedMs }`; süren Bash koşusu yoksa `null`. `label` bir `DEFAULT_PATTERNS`
+etiketiyse (`parse.ts:778-787`) olduğu gibi, değilse sabit `özel desen` yazılır, çünkü extraPatterns etiketi komut
+metninin kendisi (`parse.ts:795`). `command`, `tail`, `outputPath`, `taskId` yazılmaz.
+**Yazım:** `wait.ts` `publishRuns($, force)` `share` ve `runs` atomlarını okur; modül en son yazdığı anahtarı ve
+zamanı (`written`) tutar. Değer `null` iken `written` varsa o anahtarı siler, yoksa store'a dokunmaz. Değer varken
+`force`, `written` yok, anahtar değişmiş (önce eskisi silinir) ya da `now − written.at ≥ 20 sn` ise yazar. Çağrılar:
+`startRun` ve `finishRun` sonunda ve `register.tsx:146`'daki ret silmesinden sonra `force: true`; `pollRuns` tikinde
+(`register.tsx:57`) `force: false`. `session.end` (`/clear` dahil) `runs-1:${e.sessionId}`'yi siler.
+**Okuma:** aynı try/catch'te `keys()`'in son 20 `runs-1:` anahtarı için `get` ve `readShared(key, value, ctx, now)`;
+fonksiyon throw etmez, yalnız listelenen alanlarla yeni nesne kurar. Girdi kabulü: düz nesne, `v === 1`,
+`project === ctx.project`, `key !== ctx.key`, `typeof where === 'string'`, `Array.isArray(runs)`,
+`Number.isFinite(at)`, `0 ≤ now − at < 60 sn`. `where` `^T\d{3}$` ya da `^[A-Za-z0-9._-]{1,40}$` değilse `?` olur.
+İlk 5 koşudan şunlar atlanır: `label`'ı `DEFAULT_PATTERNS` etiketi ya da `özel desen` olmayan; `startedAt`, `pass`,
+`fail`'i sonlu ve ≥ 0 olmayan; `expectedMs`'i `null` ya da sonlu > 0 olmayan. Koşusu kalmayan girdi gösterilmez.
+Kabul edilen en çok 10 girdi, `at`'i yeni olan önce, `others` atomuna; `others` boş değilse `now` atomu da güncellenir
+(`wait.ts:146` gibi).
+**Temizlik:** `activate`'te timer'lar kurulduktan sonra beklenmeden (`void`), `isSweepable(value, now)` olan en çok
+64 `runs-1:*` anahtarı silinir: düz nesne değil, `at` sonlu değil, `now − at ≥ 1 sa` ya da `at − now > 60 sn`. Başka
+önekli anahtara dokunulmaz.
+**Gösterim:** Bekleme'de "Diğer oturumlar" bölümü: her koşu için `where · label`, `clock(now − startedAt)`,
+`expectedMs` varsa çubuk, `pass + fail > 0` ise sayaç. Band REQ-5 sınıf (3), yalnız `selfCard === null` iken: tek Text
+`${where} · ${label} ${clock(now − startedAt)}`, `at`'i en yeni girdinin ilk koşusu; `expectedMs` varsa çubuk, sayaç
+yok; `+k` = gösterilen tüm girdilerde kalan koşu sayısı. Toast yok, geçmiş yazılmaz. Store hatası yutulur; debug loga
+yalnız sabit sınıf (`store`) yazılır.
+**Geçmiş:** `finishRun` ve `followGates` `history-1`'i okuyamazsa (`get` reddederse) yazmaz. Bugün red `{}` sayılıyor
+ve anahtar tek girdiyle yeniden yazılıyor (`wait.ts:54-56,151-153`) (K529).
+#### Scenario: yayın ve bitiş
+- WHEN `isDelix` oturum `a` (proje P, `selfCard` T076) `run_all.sh`'yi arka planda başlatır, sonra koşu biter
+- THEN koşu sürerken `runs-1:a` = `{ v: 1, project: P, where: "T076", at, runs: [{ label: "run_all.sh", startedAt,
+  pass, fail, expectedMs }] }`, başka alan yok; bitince `runs-1:a` yok
+#### Scenario: özel desen
+- WHEN `extraPatterns` `deploy.*`, komut `deploy --token x`
+- THEN `runs-1:a`'daki etiket `özel desen`; değerin JSON'unda `token` geçmez
+#### Scenario: lead band'i
+- WHEN store'da `runs-1:b` (proje P, `where` T076, `at` 5 sn önce, `startedAt` 42 sn önce); oturumun projesi P,
+  `selfCard` null, kendi koşusu ve süren yerel kapısı yok
+- THEN band `T076 · run_all.sh 0:42`, 4 sn sonraki refresh'te `T076 · run_all.sh 0:46`; Bekleme'nin "Diğer oturumlar"
+  bölümünde aynı koşu
+#### Scenario: gösterilmeyenler
+- WHEN `runs-1:b`'nin `at`'i 61 sn önce; ya da projesi Q; ya da anahtar oturumun kendisininki; ya da oturumun
+  `selfCard`'ı T075; ya da oturum `isDelix` değil
+- THEN band'de yok; yalnız `selfCard` T075 durumunda Bekleme gösterir
+#### Scenario: heartbeat
+- WHEN `a`'nın arka plan koşusu 90 sn sürer
+- THEN okuyanın gördüğü `now − at` hep < 25 sn
+#### Scenario: alt ajan paylaşılmaz
+- WHEN `a`'da 10 sn boyunca yalnız `delixcrew:qa` sürüyor
+- THEN `store.set` ve `store.delete` çağrısı yok
+#### Scenario: temizlik
+- WHEN açılışta store'da `at`'i 3601 sn önce `runs-1:c`, 61 sn önce `runs-1:d`, değeri `[]` `runs-1:e`, `at`'i 120 sn
+  ileride `runs-1:f` ve `history-1` var
+- THEN `runs-1:c`, `runs-1:e`, `runs-1:f` silinir; `runs-1:d` ve `history-1` kalır
+#### Scenario: okuma ve silme sınırı
+- WHEN store'da 100 bayat ve 30 taze `runs-1:` anahtarı var
+- THEN açılışta en çok 64 silme; refresh başına en çok 20 `runs-1:` `get`'i
+#### Scenario: kötü değer
+- WHEN `runs-1:x`'in `where`'i `"\u001B[2J" + "x".repeat(200)`, ilk 5 koşusundan birinin `startedAt`'i `"abc"`,
+  birinin `label`'ı `rm -rf ~`, üçü geçerli; ayrıca `where: 5`, `runs: {}`, `null` değer ve kendi `__proto__`
+  anahtarı olan girdiler
+- THEN `x` `?` adıyla üç koşu gösterir; ötekiler gösterilmez; refresh hata vermez, snapshot güncellenir
+#### Scenario: okunamayan geçmiş
+- WHEN `get("history-1")` reddeder ve bir koşu geçer
+- THEN `store.set("history-1", …)` çağrısı yok
 
 ## 3b. Ölçüm M1 (lead, kod yok, dalga 41)
 Soru: masaüstünde aynı anda açık A ve B oturumunda A'nın `$.store.set`'i B'nin sonraki `get`'inde görünüyor mu?
@@ -147,7 +230,7 @@ var, `upgrade_restore_drill` ile baştan. (2) A'da `sleep 3 # install_trial` ge�
 başlatılmadan `sleep 15; false # install_trial`: çubuk görünür ve ~3 sn'de dolarsa **go**. Görünmezse B yeniden
 başlatılıp (3) tekrarlanır: çubuk varsa "store oturum açılışında okunuyor", yoksa "paylaşılmıyor"; ikisi de **no-go**.
 Kanıt B band'inin ekran görüntüleri; sonuç STATUS'a K satırı. Go: yeni spec revizyonu + T076 (oturum başına ayrı anahtar);
-no-go: T075'in README cümlesine bilinen sınır.
+no-go: T075'in README cümlesine bilinen sınır. **Sonuç: go** (K521, 2026-12-02); rev 4 REQ-7'yi ekler.
 
 ## 4. Interface contracts
 | Kind | Name | Signature / shape | Consumer |
@@ -162,11 +245,22 @@ no-go: T075'in README cümlesine bilinen sınır.
 | userConfig | `githubChecks` | `{ type: "boolean", default: false }` | `register.tsx` |
 | type | `Snapshot` | `+ selfCard: string \| null`, `+ slug: { owner, name } \| null`; `Card` `+ gate: GateState \| null`; atom şekli `snapshot-5` → `snapshot-6` (`register.tsx:17`) | `views.tsx` |
 | state | `ci` atomu | `Record<kart, CiSummary & { at: number }>`, şekil `ci-1`; yalnız oturumda | `views.tsx` |
-| test | yeni dosyalar | `plugins/delix-board/tests/gate.test.ts` (T074), `ci.test.ts` (T075) | `claude plugin test` |
+| test | yeni dosyalar | `plugins/delix-board/tests/gate.test.ts` (T074), `ci.test.ts` (T075), `share.test.ts` (T076) | `claude plugin test` |
+| function | `share.ts` `sharedEntry(runs: Run[], ctx: ShareCtx, now)` | `→ SharedEntry \| null` (REQ-7 değeri; süren Bash koşusu yoksa null) | `wait.ts` |
+| function | `share.ts` `readShared(key, value: unknown, ctx: ShareCtx, now)` | `→ SharedEntry \| null`; throw etmez (REQ-7 okuma kuralları) | `register.tsx` |
+| function | `share.ts` `isSweepable(value: unknown, now)` | `→ boolean` (REQ-7 temizlik) | `register.tsx` `activate` |
+| function | `wait.ts` `publishRuns($, force: boolean)` | REQ-7 yazım kuralı; modülde `written: { key, at } \| null` | `wait.ts`, `register.tsx` |
+| type | `ShareCtx` | `{ key: string, project: string, where: string }` | `share.ts`, `wait.ts` |
+| store | `runs-1:<session id>` | `SharedEntry = { v: 1, project, where, at, runs: SharedRun[] }`, `SharedRun = { label, startedAt, pass, fail, expectedMs }` | öteki oturumlar |
+| state | `share` atomu | `ShareCtx \| null`, şekil `share-1`; `refresh` yazar, `wait.ts` okur | `wait.ts` |
+| state | `others` atomu | `SharedEntry[]`, şekil `others-1`; yalnız oturumda; `Ctx` `+ others`; `Snapshot` değişmez | `views.tsx` |
+| hook | `session.end` | `runs-1:${e.sessionId}`'yi siler (1,5 sn sınırı içinde) | `register.tsx` |
 
 ## 5. Data and migration
 Yeni dosya yazılmaz. `$.store`'da yalnız `history-1` içine `stop-gate:<kart>` girdileri eklenir; CI sonucu yalnız
 `$.state`'te. Göç yok; atom şekli artışı eski önbelleği bırakır. `githubChecks` yoksa kapalı.
+REQ-7 aynı store dosyasına oturum başına bir `runs-1:<session id>` anahtarı ekler (girdi ≤ ~1 KB); sahibi siler,
+kalıntıyı `activate` temizler. `history-1` değişmez (K524); göç yok.
 
 ## 6. Security note
 - 🔐 T075 `plugins/delix-board/.claude-plugin/plugin.json`'a dokunur (`protected_paths`: `plugins/*/.claude-plugin/**`).
@@ -185,21 +279,38 @@ Yeni dosya yazılmaz. `$.store`'da yalnız `history-1` içine `stop-gate:<kart>`
 - Yerel kapı satırı test çıktısıyla taklit edilebilir (REQ-1 "sahte işaret" bunu tek başlıkta keser); gerçek kapı
   etkilenmez, satır bilgi amaçlıdır. `N` 20 ile sınırlı.
 - Board Stop kapısının zincirine girmez (K490). Global güvenlik kapısının yedi maddesinden hiçbirine girmez.
+- REQ-7 (T076, Tier 2): korumalı yola, `plugin.json`'a ve `userConfig`'e dokunmaz; ağ ve süreç yok, yalnız `$.store`
+  (kullanıcının `~/.claude/plugins/store/` altındaki 0600 dosyası, K526) ve yalnız delix projelerinde. Yazılan yalnız
+  izinli etiket (yerleşik desen adı ya da `özel desen`), sayılar, zamanlar, kart kimliği ya da klasör adı ve git common
+  dir yolu; komut metni, extraPatterns eşleşmesi, çıktı satırları ve dosya yolları yazılmaz, çünkü komutta sır olabilir.
+- Okunan girdi güvenilmez JSON: throw etmeyen tip denetimi, yalnız listelenen alanlarla yeni nesne (spread yok),
+  etiket ve `where` için izin listesi (fail closed: etiket dışı koşu atlanır, `where` `?` olur), sonlu sayılar; okuma
+  refresh başına 20, temizlik açılış başına 64 anahtarla sınırlı. Metin modele, dosyaya ve loga gitmez.
+- Görüntü sahteciliği: kullanıcı olarak çalışan her süreç store'a sahte satır yazabilir; güvenilmeyen bir dizinde
+  (arşivden açılmış klasör) klasör adı ve `.git` yönlendirmesiyle common dir de sahte olabilir. Yeni bir güven sınırı
+  yok; satır bilgi amaçlı, kapı ve merge kararını etkilemez.
+- Store dolması ve kilit: girdi ≤ ~1 KB ve temizlik 4 MiB sınırını pratikte dışlar; `set` kilidi 10 denemede alamazsa
+  hata yutulur, sonraki tikte yeniden yazılır. `history-1` okunamazsa yazılmaz (K529), böylece okunamayan bir store
+  geçmişi tek girdiyle ezmez. `session.end` yetişmezse girdi 60 sn sonra gizlenir, 1 saat sonra silinir.
 
 ## 7. Acceptance criteria (DoD)
-- [ ] Her REQ senaryosu için `gate.test.ts` / `ci.test.ts`'te geçen test; `claude plugin test plugins/delix-board`
+- [ ] Her REQ senaryosu için `gate.test.ts` / `ci.test.ts` / `share.test.ts`'te geçen test; `claude plugin test plugins/delix-board`
       yeşil, `claude plugin validate plugins/delix-board` hatasız
 - [ ] `for t in tests/*_tests.sh; do bash "$t" || exit 1; done` ve `claude plugin validate .` yeşil
-- [ ] T074 ve T075: `qa` ACCEPT; T075: `security` CLEAN + 🔐 bakımcı onayı
+- [ ] T074, T075 ve T076: `qa` ACCEPT; T075: `security` CLEAN + 🔐 bakımcı onayı
 - [ ] M1 sonucu STATUS'ta K satırı ve ekran görüntüsü kanıtıyla
 - [ ] Ortak sürüm kartında kurulu sürümle gerçek kanal doğrulaması: masaüstünde uygulayıcı oturumu band'inde
-      yerel kapı, lead band'inde `githubChecks` açıkken CI satırı (ekran görüntüsü); kapalıyken `ps` ile `gh` yok
+      yerel kapı, lead band'inde `githubChecks` açıkken CI satırı (ekran görüntüsü); kapalıyken `ps` ile `gh` yok;
+      lead band'inde bir uygulayıcı worktree oturumunun süren koşusu (K525, ekran görüntüsü)
 - [ ] PR gövdesinde "How I tested"
 
 ## 8. Open questions
 - P2 (security F6): `cut` UTF-16 birimiyle keser (`parse.ts:821`); astral bir karakter 40. birimde ikiye bölünürse
   tek vekil karakter kalır. Board'un tüm metni için var olan davranış; `parse.ts` değişmediği için (K497) burada
   düzeltilmez, istenirse ayrı intake.
+- P2 (rev 4): `common_dir` ana checkout'ta `join(top, ".git")`, worktree'de git'in verdiği mutlak yol; ikisi bugün aynı
+  dizgi, ama symlink'li bir yolda (`/tmp` ↔ `/private/tmp`) ayrışabilir ve o oturumlar birbirini görmez. Bilgi amaçlı
+  satırda kabul edildi; gerekirse `--path-format=absolute` ayrı intake.
 
 ## 9. Decisions
 - K490 (kullanıcı, geri alınır): yerel kapı `test-result.txt`'tan izlenir; `classic.Stop` sarılmaz. Board kapının
@@ -273,3 +384,36 @@ Yeni dosya yazılmaz. `$.store`'da yalnız `history-1` içine `stop-gate:<kart>`
   09:24:56 UTC). Kanıt: B'nin ekran görüntüsü, depo dışı lead notunda. Sınır: yalnız aynı klasördeki oturumlar
   ölçüldü; kart worktree'sindeki bir oturumla paylaşım ölçülmedi. Sonuç (§3b): yeni spec revizyonu ve T076 (dalga 43);
   K492 kapandı; `docs/spec/delix-board.md:82`'deki "oturumlar arası" iddiası aynı klasör için doğrulandı.
+- K522 (kullanıcı, geri alınır, 2026-12-02): öteki oturumların süren Bash koşuları Bekleme'de hep, band'de yalnız
+  `selfCard === null` iken REQ-5 sınıf (3) olarak; kart oturumunun band'i değişmez (K495). Alt ajan satırları, toast
+  ve geçmiş paylaşılmaz.
+- K523 (kullanıcı, geri alınır): oturum başına anahtar `runs-1:<session id>`; sahip yalnız kendi anahtarını yazar ve
+  siler; 20 sn heartbeat, 60 sn bayatlık, açılışta 1 saatlik temizlik. Komut metni, çıktı ve dosya yolu yazılmaz.
+  Seçilmeyen: koşu başına anahtar (kazancı yok), tek ortak anahtar (get+set arası kilitsiz, yazımlar kaybolur).
+- K524 (kullanıcı, geri alınır): `history-1` olduğu gibi kalır; iki oturum birkaç ms arayla geçerse son yazan kazanır
+  ve bir etiketin tahmini bir koşu gecikir. Bilinen sınır, README'de. Seçilmeyen: etiket başına anahtar (göç),
+  yaz-sonra-doğrula (pencereyi kapatmaz).
+- K525 (kullanıcı, geri alınır): kart worktree oturumları dahil; ayrı ölçüm (M2) yapılmaz. Kanıt K526'nın kod okuması
+  ve M1; gerçek kanal doğrulaması G+H sürüm kartının DoD'unda. Paylaşılmazsa satır yalnız görünmez.
+- K526 (lead, kod okuması, 2026-12-02): masaüstünün Claude Code 2.1.332'sinde `$.store` eklenti başına tek dosya:
+  yol `~/.claude/plugins/store/<eklenti kimliği>-<sha256 ilk 12>.json` (bugün `delix-board_delixcrew-66d063c37510.json`),
+  yalnız eklenti kimliğinden türer, cwd girmez; dosya kipi 0600. `get` ve `keys` her çağrıda dosyayı okur (önbellek
+  yok, M1 ile tutarlı). `set` ve `delete` `<dosya>.lock` kilidini alır (10 deneme, 5–100 ms), dosyayı yeniden okur,
+  yalnız kendi anahtarını birleştirir ve dosyanın tamamını yazar; böylece farklı anahtarlar birbirini ezmez, aynı
+  anahtarda eklentinin get+set'i kilitsizdir (K524). Sınırlar: anahtar ≤ 256 karakter, store ≤ 4 MiB JSON.
+- K527 (lead, geri alınır): T076 (frontend, Tier 2, dalga 43: REQ-7, REQ-5 sınıf 3, REQ-6) T075'i beklemez; T075
+  T070 ve T073'ü bekliyor, T076 kök belgelere ve siteye dokunmuyor. İkisi `register.tsx`, `views.tsx`,
+  `types/index.d.ts`, plugin README ve `docs/spec/delix-board.md`'yi paylaşır; hangisi önce birleşirse öteki onun
+  üstüne kurulur, band sırası REQ-5'te ikisi için sabit. K509'un "43 T076 yalnız M1 go ise" koşulu K521 ile sağlandı.
+- K528 (lead, geri alınır): yeni mantık yeni `share.ts`'te, saf fonksiyonlar `share.test.ts`'te (K497 deseni);
+  `wait.ts` ve `register.tsx` yalnız çağırır. Proje kimliği yeni git çağrısı açmaz, `worktrees()`'ın `common_dir`'ini
+  kullanır (bütçe 4 + 3N değişmez).
+- K529 (lead, geri alınır): rev 4 incelemesi işlendi. Architect: `wait.ts`'e bağlam `share` atomuyla, `Snapshot`
+  değişmez (P1); diğer oturum varken `refresh` `now` atomunu ilerletir (P1); yazım başlangıç, bitiş ve 20 sn
+  heartbeat, 10 sn kısma kuralı ve `suites`/`expectedChecks` çıktı; yalnız yazdığı anahtarı siler, `/clear`
+  `session.end` ile; band satırı tek Text; okuma 20 anahtarla sınırlı. Security: extraPatterns etiketi `özel desen`
+  olur (architect P1 ile aynı bulgu, `parse.ts:795`); `readShared` throw etmez, tip ve izin listesi, `where` `?`;
+  temizlik 64 silme, beklenmeden; `v` farkı tek başına silme nedeni değil (başka sürümdeki canlı oturum). İki "emin
+  değilim": motorun dosya yazımının atomik olduğu ikilide doğrulanamadı, bunun yerine `history-1` okunamazsa yazılmaz;
+  yayın yalnız `isDelix` iken (delix dışı klasörlerin yolu store'a girmez). Mevcut davranış farkı: `history-1`'in red
+  durumunda yazılmaması T076'da `wait.ts:54-56,151-153`'e iki satırlık değişiklik.

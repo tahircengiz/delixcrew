@@ -1,7 +1,7 @@
 {
   "spec": "docs/delix/specs/F-intake-decisions.md",
   "size": "M",
-  "updated": "2026-12-02T09:05:00Z",
+  "updated": "2026-12-02T10:17:37Z",
   "env_owner": null,
   "waves": [
     {
@@ -254,6 +254,13 @@
         "T074"
       ],
       "note": "Spec H wave 1 (K490, K495-K497, K505, K506, K509, K511, K512): delix-board derives each card worktree's Stop gate state from .delix/test-result.txt (no hook, no process) and shows it in the band, a toast and Bekleme; card session shows only its own card. Tier 2 frontend; new gate.ts and gate.test.ts, parse.ts unchanged; no CHANGELOG item (K511: shared G+H release card). Card by architect job B on 270a2d8, job C: no conflict once the CHANGELOG item left the card. M1 (lead, no code) runs in this wave too. T075 (CI, Tier 3) follows after T074, T070 and, if Spec G is approved, T073 merge."
+    },
+    {
+      "wave": 43,
+      "cards": [
+        "T076"
+      ],
+      "note": "Spec H rev 4 (M1 go K521; K522-K529, gate 1 2026-12-02). T076 Tier 2 frontend: REQ-7 (each delix session publishes its running Bash runs under its own $.store key runs-1:<session id>, labels/times/counts only, and reads the same project's other sessions), REQ-5 class 3 (band, only when selfCard is null), REQ-6 (plugin README, docs/spec/delix-board.md). New share.ts and share.test.ts; wait.ts, register.tsx, views.tsx, types change; parse.ts, data.ts, gate.ts and the old tests stay; no CHANGELOG item (K511). Card by architect job B on c0b605d; job C: no file shared with T077; shares register.tsx, views.tsx, types, plugin README and docs/spec/delix-board.md with T075, which is written after T076 merges and builds on it (K527). Lead prototype on c0b605d: 68 old tests pass with the code applied (P11)."
     },
     {
       "wave": 44,
@@ -2536,6 +2543,16 @@
         "head": "a51b82e29003d97984e16226422c2b5cb18f7cba",
         "at": "2026-12-01T20:35:05Z"
       }
+    },
+    "T076": {
+      "file": "docs/delix/tasks/T076-board-shared-runs.md",
+      "role": "frontend",
+      "tier": 2,
+      "status": "open",
+      "pr": null,
+      "rounds": 0,
+      "cost_usd": null,
+      "spec": "docs/delix/specs/H-board-ci-status.md"
     },
     "T077": {
       "file": "docs/delix/tasks/T077-hooks-push-secret-scan.md",
