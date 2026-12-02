@@ -67,9 +67,11 @@ Each card worktree (one with `.delix/card`) also gets a local gate line: the boa
 `.delix/test-result.txt` and the command list in that worktree's `docs/delix/delix.json`, and runs nothing.
 The gate is running, passed, failed, stalled (unfinished and unchanged for longer than the gate may run) or not run
 (its commands are not approved). The band shows a running gate after the session's own run and before pending gates:
-`T074 · yerel kapı 3:12` from the start the session saw, else `T074 · yerel kapı sürüyor`, with a bar once the card
-has a passed gate whose start was seen. In a card worktree's own session the band shows only that card. A toast says
-when a gate seen running ends. The line is informational: the Stop gate still decides whether the card can close.
+`T074 · yerel kapı 3:12` from the start the session saw, else `T074 · yerel kapı sürüyor`, with a bar when the session
+saw this run's start and an earlier passed run of the card, whose start was seen, left its duration. A toast says
+when a gate seen running ends; a passed run whose start was seen leaves its duration for the next run's bar. In a
+card worktree's own session the band and the toast follow only that card, and it writes only that card's duration.
+The line is informational: the Stop gate still decides whether the card can close.
 An unfinished gate whose `test-result.txt` has a modification time more than 60 seconds in the future is shown as
 stalled, not running.
 A worktree whose gate command (`test_command` or an `extra_checks` entry) holds a line break gets no local gate line.
@@ -83,6 +85,7 @@ fail counts and the expected duration. A pattern of your own (`extraPatterns`) i
 no command text, output or other file path is written. The run history (`history-1`) keys such a run by the
 first 32 characters of the text it matched, as before. The key is written when a run starts or ends and every 20
 seconds while one goes on, and deleted when none runs or the session ends (`/clear` too).
+A desktop session nobody has opened yet shares nothing: the board has not started there (see Surfaces).
 Another session's entry older than 60 seconds is not shown, and one older than an hour is deleted when a session
 starts. Bekleme lists these runs under Diğer oturumlar (other sessions). The band shows the newest one after a
 running local gate and before pending gates, only in a session that is not a card worktree's:
@@ -106,7 +109,8 @@ request URL; a card worktree's session asks only about its own card, and there t
 `.delix/report.md`. The band shows a failed check before a running one, both after the other sessions' runs and
 before pending gates: `T075 · CI kaldı: test`, `T075 · CI 2/3 · 1 sürüyor`. Bekleme lists every result under
 GitHub CI (`T075 · CI geçti (3/3)`; `T075 · CI ?` when `gh` is missing, fails, times out or its output cannot be
-read). When a pull request's checks stop being pending, a toast says so once: `delix · T075 CI geçti (3/3)`.
+read). When a pull request's checks stop being pending, a toast says so once, even when
+rounds in between failed (`CI ?`): `delix · T075 CI geçti (3/3)`.
 Check names are cut to 40 characters with control and format characters turned into spaces; the results stay in
 the session's memory and are written to no file, store or log (the debug log gets only `timeout`, `enoent`,
 `exit <k>` or `parse`). Both the CI line and the local gate line are informational: merge decisions stay on GitHub.
@@ -116,8 +120,12 @@ the session's memory and are written to no file, store or log (the debug log get
 ## Surfaces
 
 The terminal draws charts with Raster cells and text glyphs; the desktop app draws SVG icons and bars. Every view reads
-on both. In a headless session (`claude -p`, the delix implementer and reviewer runs) the mod registers nothing and
-draws nothing.
+on both. In a headless session (`claude -p`, the delix implementer and reviewer runs) the mod registers only
+its `/delix-board` command and draws nothing.
+The board starts only in a session someone can see: in the terminal when the session starts, in the desktop app
+when the app is attached at the start or when you open the session later. Until then a desktop session (such as a
+card session the lead started and nobody has opened) tracks and shares no runs, shows no local gate or CI line and
+gives no toast; a run that began before you opened it stays untracked.
 
 ## Development
 

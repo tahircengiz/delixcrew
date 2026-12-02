@@ -170,7 +170,8 @@ async function hasCardEntry($: EngineInterface, tree: string): Promise<boolean> 
 }
 
 /**
- * The 20-second look (Spec C §4, K257, K262): at most 4 + 3N git calls for N worktrees, each in its worktree as `cwd`.
+ * The 20-second look (Spec C §4, K257, K262): at most 4 + 3N git calls for N worktrees
+ * (5 + 3N with githubChecks on: the origin read below, K507), each in its worktree as `cwd`.
  * Four for the repository (common dir, worktree list, refs, the STATE at origin/HEAD), then per worktree
  * `status`, and for a card-less one whose STATE is not uncommitted the three-dot `diff` and, if it holds a STATE,
  * its last commit time. Card-less means no `.delix/card` in any form (`K293`); `status`, `diff` and `log` carry

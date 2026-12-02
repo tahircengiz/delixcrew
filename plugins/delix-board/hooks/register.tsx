@@ -7,7 +7,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { CiRow, CiSummary, Run, ShareCtx, SharedEntry, Slug, Snapshot, View } from '../types'
-import { CI_ENV, CI_LOG, CI_MAX_BYTES, CI_ROUND_MS, CI_TIMEOUT_MS, checksArgv, ciDue, ciTargets, ciToast, parseChecks, rejectClass } from './ci'
+import { CI_ENV, CI_LOG, CI_MAX_BYTES, CI_ROUND_MS, CI_TIMEOUT_MS, checksArgv, ciDue, ciNext, ciTargets, parseChecks, rejectClass } from './ci'
 import { basename, findTop, newCache, readSnapshot, utf8Bytes } from './data'
 import { makeKit } from './gfx'
 import { backgroundOutputPath, matchCommand } from './parse'
@@ -121,9 +121,9 @@ async function ciRound($: EngineInterface) {
     if (slug === null) return
     for (const t of ciDue(targets, rows, now)) {
       const checks = await askChecks($, t.pr, slug)
-      const toast = ciToast(t.id, rows[t.id]?.checks, checks)
-      if (toast !== null) $.ui.toast(toast)
-      rows[t.id] = { pr: t.pr, at: now, checks }
+      const step = ciNext(t, rows[t.id], checks, now)
+      if (step.toast !== null) $.ui.toast(step.toast)
+      rows[t.id] = step.row
       await update($, ciAtom, () => ({ ...rows }))
     }
   } catch {

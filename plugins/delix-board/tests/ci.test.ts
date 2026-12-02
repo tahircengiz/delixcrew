@@ -14,6 +14,7 @@ import {
   checksArgv,
   ciDue,
   ciKind,
+  ciNext,
   ciTargets,
   ciText,
   ciToast,
@@ -706,4 +707,91 @@ test('C19 ritim ve bütçe: the look makes 5 + 3N calls; at most 10 PRs a round,
   expect(gh()).toHaveLength(22)
   await now.advance(60_000)
   expect(gh()).toHaveLength(24)
+})
+
+const TARGET = { id: 'T075', pr: '103' }
+
+test('C20 ciNext: pending, a failed round, then pass give one toast; the failed round still shows CI ? (I055)', () => {
+  const a = ciNext(TARGET, undefined, sum(0, 0, 1), NOW)
+  expect(a).toEqual({ row: { pr: '103', at: NOW, checks: sum(0, 0, 1) }, toast: null })
+  const b = ciNext(TARGET, a.row, null, NOW + 60_000)
+  expect(b.toast).toBeNull()
+  expect(ciText('T075', b.row.checks)).toBe('T075 · CI ?')
+  const c = ciNext(TARGET, b.row, sum(3, 0, 0), NOW + 360_000)
+  expect(c).toEqual({ row: { pr: '103', at: NOW + 360_000, checks: sum(3, 0, 0) }, toast: 'delix · T075 CI geçti (3/3)' })
+  expect(ciNext(TARGET, c.row, sum(3, 0, 0), NOW + 660_000).toast).toBeNull()
+})
+
+test('C21 ciNext: pending, two failed rounds, then a failed check give one toast (I055)', () => {
+  const a = ciNext(TARGET, undefined, sum(1, 0, 2), NOW)
+  const b = ciNext(TARGET, a.row, null, NOW + 60_000)
+  const c = ciNext(TARGET, b.row, null, NOW + 360_000)
+  expect([a.toast, b.toast, c.toast]).toEqual([null, null, null])
+  expect(ciText('T075', c.row.checks)).toBe('T075 · CI ?')
+  const d = ciNext(TARGET, c.row, sum(2, 1, 0, ['test']), NOW + 660_000)
+  expect(d.toast).toBe('delix · T075 CI kaldı: test')
+  expect(ciNext(TARGET, d.row, sum(2, 1, 0, ['test']), NOW + 960_000).toast).toBeNull()
+})
+
+test('C22 ciNext: pending then pass still give one toast (REQ-4)', () => {
+  const a = ciNext(TARGET, undefined, sum(1, 0, 2), NOW)
+  const b = ciNext(TARGET, a.row, sum(3, 0, 0), NOW + 60_000)
+  expect([a.toast, b.toast]).toEqual([null, 'delix · T075 CI geçti (3/3)'])
+  expect(ciNext(TARGET, b.row, sum(3, 0, 0), NOW + 360_000).toast).toBeNull()
+})
+
+test('C23 ciNext: no pending before a result gives no toast, failed rounds or not (I055)', () => {
+  for (const result of [sum(3, 0, 0), sum(2, 1, 0, ['test'])]) {
+    const a = ciNext(TARGET, undefined, result, NOW)
+    const b = ciNext(TARGET, a.row, null, NOW + 300_000)
+    const c = ciNext(TARGET, b.row, result, NOW + 600_000)
+    expect([a.toast, b.toast, c.toast]).toEqual([null, null, null])
+    expect(c.row).toEqual({ pr: '103', at: NOW + 600_000, checks: result })
+  }
+  const failed = ciNext(TARGET, undefined, null, NOW)
+  expect(failed).toEqual({ row: { pr: '103', at: NOW, checks: null }, toast: null })
+  expect(ciNext(TARGET, failed.row, sum(3, 0, 0), NOW + 300_000).toast).toBeNull()
+})
+
+test('C24 ciNext: another PR number starts empty and gives no toast (I055)', () => {
+  const pending = ciNext(TARGET, undefined, sum(0, 0, 1), NOW).row
+  const failed = ciNext(TARGET, pending, null, NOW + 60_000).row
+  const other = { id: 'T075', pr: '104' }
+  expect(ciNext(other, pending, sum(3, 0, 0), NOW + 60_000)).toEqual({ row: { pr: '104', at: NOW + 60_000, checks: sum(3, 0, 0) }, toast: null })
+  expect(ciNext(other, failed, sum(3, 0, 0), NOW + 360_000).toast).toBeNull()
+  expect(ciNext(other, failed, null, NOW + 360_000).row).toEqual({ pr: '104', at: NOW + 360_000, checks: null })
+})
+
+test('C25 kayıp toast: pending, a failed gh round, then pass give one toast through the board, CI ? between (I055)', { ...ON, timeoutMs: 30_000 }, async ($, on) => {
+  const t0 = T(13)
+  let calls = 0
+  const { gh, toasts, now } = ciWorld(on, {
+    top: P,
+    t0,
+    disk: diskOf(DEFAULT, t0),
+    gh: () => {
+      calls += 1
+      if (calls === 1) return checks([{ name: 'test', bucket: 'pending', workflow: 'ci' }], 8)
+      if (calls === 2) return out('', 4)
+      return checks([{ name: 'test', bucket: 'pass', workflow: 'ci' }])
+    },
+  })
+  await start($, P, now)
+  await now.advance(60_000)
+  await now.advance(60_000)
+  expect(gh()).toHaveLength(2)
+  expect(toasts).toEqual([])
+  await bekleme($, 'desktop', async ui => {
+    expect(await ui.find({ type: 'Text', text: 'T075 · CI ?' })).toBeDefined()
+  })
+  await now.advance(240_000)
+  expect(gh()).toHaveLength(2)
+  await now.advance(60_000)
+  expect(gh()).toHaveLength(3)
+  expect(toasts).toEqual(['delix · T075 CI geçti (1/1)'])
+  await bekleme($, 'desktop', async ui => {
+    expect(await ui.find({ type: 'Text', text: 'T075 · CI geçti (1/1)' })).toBeDefined()
+  })
+  await now.advance(60_000)
+  expect(toasts).toHaveLength(1)
 })
