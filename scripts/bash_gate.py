@@ -165,6 +165,8 @@ SUBMODULE_DENY = ("delixcrew: the commits this push sends add, change or remove 
                   "secret scan does not read; the user pushes this branch from their own terminal")
 GRAFTS_DENY = ("delixcrew: the git dir holds an info/grafts file, which changes the history the secret scan before a "
                "push reads; remove it, then push again")
+REPLACE_DENY = ("delixcrew: the repository holds a replace ref, which changes the history the push reads; remove it "
+                "with git replace -d, then push again")
 GIT_ARG_OPTS = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env", "--attr-source",
                 "--shallow-file"}  # R-P2: take the next token
 GIT_FLAG_OPTS = {"-v", "--version", "-h", "--help", "-p", "--paginate", "-P", "--no-pager", "--no-replace-objects",
@@ -835,9 +837,10 @@ if pushed and committed:  # K530: the scan below reads the commits that exist wh
 # reads the patch of each commit from origin/<default_branch> to HEAD (no external diff, no textconv, binary as
 # text, no color, no replace refs, the medium format with the default date, no signature, a/ and b/ as path
 # prefixes, no submodule diff); an empty range has
-# nothing to scan. A missing base, a grafts file, a merge or root commit in the range (its own changes have no
-# patch), a submodule change in the range (the submodule's commits are not in the patch), an exit other than 0 or
-# 2, or a line on gitleaks' stderr denies: gitleaks exits 0 when its git log fails.
+# nothing to scan. A missing base, a grafts file, a replace ref (the push reads history through it), a merge or root
+# commit in the range (its own changes have no patch), a submodule change in the range (the submodule's commits are
+# not in the patch), an exit other than 0 or 2, or a line on gitleaks' stderr denies: gitleaks exits 0 when its git
+# log fails.
 gl = shutil.which("gitleaks") if pushed else None
 if gl:
     db = cfg.get("default_branch") or "main"
@@ -848,6 +851,11 @@ if gl:
     gp = git_text("rev-parse", "--git-path", "info/grafts")
     if gp is None or gp.returncode != 0 or os.path.lexists(os.path.join(cwd, gp.stdout.strip())):
         deny(GRAFTS_DENY)
+    rr = git_text("for-each-ref", "--count=1", "--format=%(refname)", "refs/replace/")  # any replace ref
+    if rr is None or rr.returncode != 0:
+        deny("delixcrew: git for-each-ref failed; push blocked")
+    if rr.stdout.strip():
+        deny(REPLACE_DENY)
     revs = git_text("--no-replace-objects", "rev-list", "--parents", rng)  # a line per commit: it, then its parents
     if revs is None or revs.returncode != 0:
         deny("delixcrew: git rev-list failed; push blocked")

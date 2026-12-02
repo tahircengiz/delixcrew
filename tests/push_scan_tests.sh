@@ -2,7 +2,7 @@
 # T077 (K530): in a card worktree bash_gate.py runs gitleaks over the commits a push sends (origin/<default_branch>
 # to HEAD, git's own diff: no external diff, no textconv, binary as text, no color, no replace refs, the medium
 # format with the default date, no signature, a/ and b/ as path prefixes, no submodule diff) and denies the push when gitleaks finds a secret, fails or writes to stderr, when the base ref is missing, when a merge or root
-# commit or a submodule change is in the range or when the git dir holds a grafts file; git commit no longer shares a line with a push. A stub gitleaks checks the hook's side everywhere (CI has no gitleaks);
+# commit or a submodule change is in the range or when the git dir holds a grafts file or a replace ref; git commit no longer shares a line with a push. A stub gitleaks checks the hook's side everywhere (CI has no gitleaks);
 # section 3 runs the real gitleaks when it is on PATH. Words and the fake token are assembled at run time. The file
 # stays ASCII (check marks: octal escapes).
 # Run: bash tests/push_scan_tests.sh
@@ -45,6 +45,7 @@ BD="delixcrew: the secret scan before a $P reads the ${C}s from refs/remotes/ori
 MD="delixcrew: the ${C}s this $P sends hold a merge $C or a root $C, whose own changes the secret scan does not read; rebase onto origin/main, then $P again"
 SD="delixcrew: the ${C}s this $P sends add, change or remove a submodule, whose own ${C}s the secret scan does not read; the user ${P}es this branch from their own terminal"
 GD="delixcrew: the $G dir holds an info/grafts file, which changes the history the secret scan before a $P reads; remove it, then $P again"
+RD="delixcrew: the repository holds a replace ref, which changes the history the $P reads; remove it with $G replace -d, then $P again"
 LO="--no-color --no-ext-diff --no-textconv --text --no-show-signature --format=medium --date=default --src-prefix=a/ --dst-prefix=b/ --submodule=short"
 FD="delixcrew: gitleaks found a secret in the ${C}s this $P sends; $P blocked. To see where: gitleaks $G -v --redact --log-opts '$LO "
 F0="delixcrew: gitleaks failed (code 0); $P blocked. Output: ERR x"
@@ -129,7 +130,7 @@ if [ -n "$RL" ]; then
   allow "3g a path .gitleaks.toml allows" "$R6" "$PH"                                    "$RP"
   R7="$T/r7"; mk "$R7"; sec "$R7" f.txt; X7="$($G -C "$R7" rev-parse HEAD)"
   $G -C "$R7" replace "$X7" "$($GC -C "$R7" $C-tree -p HEAD~1 -m g "HEAD~1^{tree}")"
-  deny  "3h a replace ref"           "$R7" "$PH"                                         "$RP" "$FD"
+  deny  "3h a replace ref"           "$R7" "$PH"                                         "$RP" "$RD"
   R8="$T/r8"; mk "$R8"; $G -C "$R8" config color.ui always; sec "$R8" f.txt
   deny  "3i color.ui always"         "$R8" "$PH"                                         "$RP" "$FD"
   R9="$T/r9"; mk "$R9"; sec "$R9" f.txt; O9="$($G -C "$R9" rev-parse HEAD:f.txt)"; rm -f "$R9/.git/objects/${O9:0:2}/${O9:2}"
@@ -181,4 +182,14 @@ deny  "4e diff.ignoreSubmodules all" "$S4" "$PH"                                
 S5="$T/s5"; mks "$S5"; $G -C "$S5" update-ref refs/remotes/origin/main HEAD
 echo b > "$S5/b.txt"; $GC -C "$S5" add b.txt; $GC -C "$S5" $C -q -m b
 allow "4f a submodule in the base, a file change" "$S5" "$PH"                            "$ST"
+S6="$T/s6"; mks "$S6"; $G -C "$S6" update-ref refs/remotes/origin/main HEAD
+$G -C "$S6" config -f "$S6/.gitmodules" submodule.sub.ignore all; $GC -C "$S6" add .gitmodules
+$GC -C "$S6" $C -q -m ign; echo t >> "$S6/sub/s.txt"; $GC -C "$S6/sub" $C -q -am t; $GC -C "$S6" add -f sub
+$GC -C "$S6" $C -q -m bump
+deny  "4g .gitmodules ignore all"    "$S6" "$PH"                                         "$ST" "$SD"
+S7="$T/s7"; mk "$S7"; $GS -C "$S7" submodule -q add "$SM4" lib/sub; $GC -C "$S7" $C -q -m sub
+deny  "4h a submodule in a subdirectory" "$S7" "$PH"                                     "$ST" "$SD"
+S8="$T/s8"; mk "$S8"; $G -C "$S8" replace HEAD "$($GC -C "$S8" $C-tree -p HEAD~1 -m r "HEAD^{tree}")"
+deny  "4i a replace ref"             "$S8" "$PH"                                         "$ST" "$RD"
+check "4j ... runs no scan"          '[ ! -e "$LA" ]'
 rm -rf "$T"; [ $FAIL -eq 0 ] && echo "ALL PASSED" || { echo "FAILED"; exit 1; }
