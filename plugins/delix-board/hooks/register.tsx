@@ -6,12 +6,13 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Run, View } from '../types'
-import { findTop, newCache, readSnapshot } from './data'
+import type { Run, ShareCtx, SharedEntry, Snapshot, View } from '../types'
+import { basename, findTop, newCache, readSnapshot } from './data'
 import { makeKit } from './gfx'
 import { backgroundOutputPath, matchCommand } from './parse'
+import { MAX_DELETES, MAX_ENTRIES, MAX_READS, SHARE_PREFIX, STORE_LOG, isSweepable, readShared } from './share'
 import { band, pane, PANE, VIEWS, type Ctx } from './views'
-import { expected, finishRun, followGates, onAppended, patchRun, pollRuns, startRun } from './wait'
+import { endShared, expected, finishRun, followGates, onAppended, patchRun, pollRuns, publishRuns, startRun } from './wait'
 
 // The board's values; the same atoms in each file that reads them, as the module scan requires.
 const snapshotAtom = atom({ plugin: 'delix-board', key: 'snapshot' } as const, null, { shape: 'snapshot-6' })
@@ -20,6 +21,8 @@ const viewAtom = atom({ plugin: 'delix-board', key: 'view' } as const, 'pano')
 const selectedAtom = atom({ plugin: 'delix-board', key: 'selected' } as const, null)
 const nowAtom = atom({ plugin: 'delix-board', key: 'now' } as const, 0)
 const gatesAtom = atom({ plugin: 'delix-board', key: 'gates' } as const, {}, { shape: 'gates-1' })
+const shareAtom = atom({ plugin: 'delix-board', key: 'share' } as const, null, { shape: 'share-1' })
+const othersAtom = atom({ plugin: 'delix-board', key: 'others' } as const, [], { shape: 'others-1' })
 
 const ARG_VIEWS: Record<string, View> = { pano: 'pano', bekleme: 'bekleme', kart: 'kart', olcum: 'olcum', 'ölçüm': 'olcum' }
 
@@ -36,10 +39,51 @@ async function refresh($: EngineInterface) {
     await followGates($, next, now)
     const prev = await read($, snapshotAtom)
     if (JSON.stringify(prev) !== JSON.stringify(next)) await update($, snapshotAtom, () => next)
+    await lookShared($, rt.top, next, now)
   } catch (error) {
     $.ui.log(`delix-board: refresh failed: ${String(error)}`, { to: 'debug' })
   } finally {
     rt.isRefreshing = false
+  }
+}
+
+/** Spec H REQ-7: this session's share context for wait.ts, and the same project's entries of other sessions (K528: no git call). */
+async function lookShared($: EngineInterface, top: string, snap: Snapshot, now: number) {
+  try {
+    const id = snap.isDelix ? await $.session.id().catch(() => null) : null
+    const ctx: ShareCtx | null =
+      id === null ? null : { key: `${SHARE_PREFIX}${id}`, project: rt.cache.worktrees.git.common_dir ?? top, where: snap.selfCard ?? basename(top) }
+    if (JSON.stringify(await read($, shareAtom)) !== JSON.stringify(ctx)) await update($, shareAtom, () => ctx)
+    const seen: SharedEntry[] = []
+    if (ctx !== null) {
+      const keys = (await $.store.keys()).filter(k => k.startsWith(SHARE_PREFIX)).slice(-MAX_READS)
+      for (const key of keys) {
+        const entry = readShared(key, await $.store.get(key), ctx, now)
+        if (entry !== null) seen.push(entry)
+      }
+    }
+    const shown = seen.sort((a, b) => b.at - a.at).slice(0, MAX_ENTRIES)
+    if (JSON.stringify(await read($, othersAtom)) !== JSON.stringify(shown)) await update($, othersAtom, () => shown)
+    if (shown.length > 0) await update($, nowAtom, () => now)
+  } catch {
+    $.ui.log(STORE_LOG, { to: 'debug' })
+  }
+}
+
+/** Spec H REQ-7: at start, at most 64 `runs-1:` keys left by ended sessions go; no other key is touched. */
+async function sweepShared($: EngineInterface) {
+  try {
+    const now = await $.clock.now()
+    let deleted = 0
+    for (const key of await $.store.keys()) {
+      if (deleted >= MAX_DELETES) break
+      if (!key.startsWith(SHARE_PREFIX)) continue
+      if (!isSweepable(await $.store.get(key), now)) continue
+      await $.store.delete(key)
+      deleted += 1
+    }
+  } catch {
+    $.ui.log(STORE_LOG, { to: 'debug' })
   }
 }
 
@@ -54,7 +98,8 @@ async function activate($: EngineInterface, cwd: string) {
   rt.top = await findTop($, cwd)
   await refresh($)
   $.clock.every(4000, () => refresh($))
-  $.clock.every(2000, () => pollRuns($).catch(() => undefined))
+  $.clock.every(2000, () => pollRuns($).catch(() => undefined).then(() => publishRuns($, false)))
+  void sweepShared($)
   if ((await read($, snapshotAtom))?.isDelix) void openPane($)
 }
 
@@ -67,6 +112,7 @@ async function context($: EngineInterface, k: Ctx['k']): Promise<Ctx> {
     selected: await read($, selectedAtom),
     now: await read($, nowAtom),
     gates: await read($, gatesAtom),
+    others: await read($, othersAtom),
   }
 }
 
@@ -144,6 +190,7 @@ export const register: Register = (on, options) => {
     try {
       if (ran.deny !== undefined) {
         await update($, runsAtom, list => list.filter(r => r.id !== id))
+        await publishRuns($, true)
       } else if (ran.isError !== true && ran.result.backgroundTaskId) {
         await patchRun($, id, {
           isBackground: true,
@@ -210,6 +257,11 @@ export const register: Register = (on, options) => {
 
   on('session.append', async ($, e, next) => {
     if (rt.isActive) await onAppended($, e.origin.kind, e.message.content).catch(() => undefined)
+    return next(e)
+  }).catch(($, e, next) => next(e))
+
+  on('session.end', async ($, e, next) => {
+    if (rt.isActive) await endShared($, e.sessionId).catch(() => undefined)
     return next(e)
   }).catch(($, e, next) => next(e))
 

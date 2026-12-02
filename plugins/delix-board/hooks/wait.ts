@@ -8,17 +8,22 @@ import type { EngineInterface } from 'claude-code'
 import type { GateTrack, Run, RunStatus, Snapshot } from '../types'
 import { formatDuration, notificationStatus, runProgress } from './parse'
 import { stepGate } from './gate'
+import { HEARTBEAT_MS, SHARE_PREFIX, STORE_LOG, sharedEntry } from './share'
 
 // The board's values; the same atoms in each file that reads them, as the module scan requires.
 const runsAtom = atom({ plugin: 'delix-board', key: 'runs' } as const, [], { shape: 'runs-1' })
 const nowAtom = atom({ plugin: 'delix-board', key: 'now' } as const, 0)
 const gatesAtom = atom({ plugin: 'delix-board', key: 'gates' } as const, {}, { shape: 'gates-1' })
+const shareAtom = atom({ plugin: 'delix-board', key: 'share' } as const, null, { shape: 'share-1' })
 
 type History = Record<string, { durationMs: number; suites: number; checks: number }>
 
 const HISTORY_KEY = 'history-1'
 const SILENT_MS = 15 * 60_000
 const KEEP = 20
+
+/** Spec H REQ-7: the key this module last wrote and when; publishRuns and endShared read it. */
+let written: { key: string; at: number } | null = null
 
 export async function expected($: EngineInterface, label: string) {
   const history = ((await $.store.get(HISTORY_KEY).catch(() => undefined)) ?? {}) as History
@@ -30,6 +35,7 @@ export async function startRun($: EngineInterface, run: Run) {
   await update($, runsAtom, list => [run, ...list.filter(r => r.id !== run.id)].slice(0, KEEP))
   await update($, nowAtom, () => run.startedAt)
   await statusLine($)
+  await publishRuns($, true)
 }
 
 export async function patchRun($: EngineInterface, id: string, patch: Partial<Run>) {
@@ -51,11 +57,14 @@ export async function finishRun($: EngineInterface, id: string, status: RunStatu
   const head = final === 'passed' ? `${run.label} bitti` : final === 'silent' ? `${run.label} sessiz` : `${run.label} başarısız`
   $.ui.toast(`delix · ${head}: ${tally}${took}`)
   if (final === 'passed' && run.kind === 'bash') {
-    const history = ((await $.store.get(HISTORY_KEY).catch(() => undefined)) ?? {}) as History
-    history[run.label] = { durationMs: endedAt - run.startedAt, suites: counts.suites, checks: counts.pass + counts.fail }
-    await $.store.set(HISTORY_KEY, history).catch(() => undefined)
+    const history = await $.store.get(HISTORY_KEY).then(v => (v ?? {}) as History, () => null)
+    if (history !== null) {
+      history[run.label] = { durationMs: endedAt - run.startedAt, suites: counts.suites, checks: counts.pass + counts.fail }
+      await $.store.set(HISTORY_KEY, history).catch(() => undefined)
+    }
   }
   await statusLine($)
+  await publishRuns($, true)
 }
 
 /** The status line while something runs; cleared when nothing does. */
@@ -148,9 +157,41 @@ export async function followGates($: EngineInterface, snap: Snapshot, now: numbe
   for (const e of ended) {
     $.ui.toast(`delix · ${e.id} yerel kapı ${GATE_WORD[e.state]}${e.ms === null ? '' : ` · ${formatDuration(e.ms)}`}`)
     if (e.state === 'passed' && e.ms !== null) {
-      const history = ((await $.store.get(HISTORY_KEY).catch(() => undefined)) ?? {}) as History
-      history[`stop-gate:${e.id}`] = { durationMs: e.ms, suites: 0, checks: 0 }
-      await $.store.set(HISTORY_KEY, history).catch(() => undefined)
+      const history = await $.store.get(HISTORY_KEY).then(v => (v ?? {}) as History, () => null)
+      if (history !== null) {
+        history[`stop-gate:${e.id}`] = { durationMs: e.ms, suites: 0, checks: 0 }
+        await $.store.set(HISTORY_KEY, history).catch(() => undefined)
+      }
     }
   }
+}
+
+/**
+ * Spec H REQ-7: the session's running Bash runs under its own `runs-1:<session id>` key: written at a run's start
+ * and end (`force`) and every 20 s while one runs, deleted when none does; a store error is swallowed.
+ */
+export async function publishRuns($: EngineInterface, force: boolean) {
+  try {
+    const ctx = await read($, shareAtom)
+    const now = await $.clock.now()
+    const entry = ctx === null ? null : sharedEntry(await read($, runsAtom), ctx, now)
+    if (written !== null && (entry === null || ctx === null || written.key !== ctx.key)) {
+      await $.store.delete(written.key)
+      written = null
+    }
+    if (entry === null || ctx === null) return
+    if (!force && written !== null && now - written.at < HEARTBEAT_MS) return
+    await $.store.set(ctx.key, entry)
+    written = { key: ctx.key, at: now }
+  } catch {
+    $.ui.log(STORE_LOG, { to: 'debug' })
+  }
+}
+
+/** Spec H REQ-7: `session.end` (`/clear` too): the ending session's key goes, and the next refresh keys the new id. */
+export async function endShared($: EngineInterface, sessionId: string) {
+  const key = `${SHARE_PREFIX}${sessionId}`
+  if (written?.key === key) written = null
+  await update($, shareAtom, () => null)
+  await $.store.delete(key)
 }
