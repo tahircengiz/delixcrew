@@ -1305,7 +1305,7 @@ Ek istek (REQ-8): grill ya da architect sonrası eklenecek özellik ve güvenlik
 | 21.3 | Dalga 50 oturumları (Lead, `start_session`, kendi worktree'leri): T085 `delix-t085-lead-py`, T086 `delix-t086-board-lead`, T087 `delix-t087-onay-paketi`. Üçü de son satırı `DELIX T08x DONE PR #n` ile bildirdi (REQ-3 elle denendi): PR #114, #112, #111 | ✔ 2026-12-02 |
 | 21.4 | STATE kaydı: dalga 50–51, kartlar T085–T089 (T085–T087 `in_progress`, implementer kaydı ve `session_id`; `STATE.spec` F'de kalır, K514 emsali); board 5 kartı ve 3 worktree'yi gösteriyor | ✔ 2026-12-02 |
 | 21.5 | İnceleme ve kapı 2 (dalga 50); arşiv kapı 2'de elle (K570; araç T088 ile skill'e girer). Tur 1: Stop gate'ler `[exit 0]`; lead'in dal commit'inden koşusu üç kartta 3.9.6 ve 3.13'te ALL PASSED; qa ×3 ACCEPT, security ×3 CLEAN. T085 security'nin bir Low'u (girdi doğrulama) lead tarafından yeniden üretildi, bu kartta düzeltilmez, depo dışı notta bakımcıya (K418). CI GitHub Actions kesintisi yüzünden geç başladı. T087: CI test ✔, kapı 2'de bakımcı `gh pr merge 111 --squash --match-head-commit d048479…` ile birleştirdi, `29e7ab4` (18:20:14Z); head qa tur 1 SHA'sı, `accepted`; Lead "delix | T087 onay paketi" oturumunu `archive_session` ile arşivledi (`archived_at` 18:20:50Z). M2 ölçümü: arşivden sonra yerel dal, uzak dal ve transcript duruyor; worktree dizini ve `git worktree` kaydı da duruyor (araç belgesindeki "worktree'yi temizler" bu oturumda gözlenmedi). T086: CI test ✔ (5m3s), bakımcı birleştirdi `2e48339` (18:24:50Z), head qa tur 1 SHA'sı, `accepted`, oturum arşivlendi. T085: CI test ✔ (3m41s), bakımcı birleştirdi `bd8a796` (18:26:33Z), head qa tur 1 SHA'sı, `accepted`, oturum arşivlendi. Dalga 50 kapandı. Gerçek kanal: main'de `lead.py check` bu oturumu kaydetti (`registered`, ikinci çağrı `ok`, başka oturum çıkış 3 ve yazım yok); board `Lead: …` satırını ve T077 lead worktree'si için ⚠ uyarısını gösteriyor; oturum sabitlendi (REQ-6, K574) | ✔ 2026-12-02 |
-| 21.6 | Dalga 51 dispatch: T088 dosyaları `d2fd5b5`'ten beri değişmedi; T089'un dört dosyasında T079 (#113) birer satırı yerinde değiştirdi, çapa satırları kaymadı, metinleri main `4d506fc`'de doğrulandı; dispatch dosyaları `85f2750`. Oturumlar: T088 `delix-t088-skill-akisi`, T089 `delix-t089-lead-belge`. M1 ✔: kapı 2 cevabından sonraki turda `start_session` `user_asked` iki kez kabul edildi. Tur 1: T088 PR #115, T089 PR #116; Stop gate'ler `[exit 0]`, lead'in dal commit'inden koşusu iki Python'da yeşil, CI ✔; qa ×2 ACCEPT, security ×2 CLEAN; T088 security'nin bir Low'u (REQ-5 `escalated` sonrası sıradaki kart) depo dışı notta bakımcıya (K418). Uygulama arşivlenen T085/T086 worktree dizinlerini yeni oturumlara yeniden verdi (M2 ek gözlem) | ◐ |
+| 21.6 | Dalga 51 dispatch: T088 dosyaları `d2fd5b5`'ten beri değişmedi; T089'un dört dosyasında T079 (#113) birer satırı yerinde değiştirdi, çapa satırları kaymadı, metinleri main `4d506fc`'de doğrulandı; dispatch dosyaları `85f2750`. Oturumlar: T088 `delix-t088-skill-akisi`, T089 `delix-t089-lead-belge`. M1 ✔: kapı 2 cevabından sonraki turda `start_session` `user_asked` iki kez kabul edildi. Tur 1: T088 PR #115, T089 PR #116; Stop gate'ler `[exit 0]`, lead'in dal commit'inden koşusu iki Python'da yeşil, CI ✔; qa ×2 ACCEPT, security ×2 CLEAN; T088 security'nin bir Low'u (REQ-5 `escalated` sonrası sıradaki kart) depo dışı notta bakımcıya (K418). Uygulama arşivlenen T085/T086 worktree dizinlerini yeni oturumlara yeniden verdi (M2 ek gözlem). Kapı 2 ekranı sunuldu (#115 `8aff67c`, #116 `6d556c5`); bakımcının cevabı bekleniyor: A) iki PR'ı birleştirmek, B) iki Low (T085.R1.1, T088.R1.1) için tek düzeltme kartı. Kayıtlı Lead olarak başka lead'in T090 kartını (§23) da dispatch etti ve inceledi (§23.7, §23.8) | ◐ |
 | 21.7 | Ölçümler M1–M3 ve close | ◻ |
 
 **Kararlar (21):** K570–K599, tam metin spec §9'da. Kullanıcı kararları: K570 arşiv onayı kapı 2'ye bağlı · K571
@@ -1314,20 +1314,20 @@ Lead compaction'da aynı oturumda kalır · K574 Lead kendini sabitler · K575 y
 K586–K589 ana checkout şartı, verify/start/spec istisnası, zorunlu devir `--force --confirm` · K596 döngü sınırı
 (bir otomatik inceleme + istenirse bir yeniden inceleme) · K599 kayıtlı Lead yokken uyarı eki. Lead kararları
 K576–K585, K590–K595, K597, K598 (numaralar T085–T089 ve dalga 50–51; ilk seçim başka lead'lerin T078/T079'uyla
-çakıştı). K600 (lead, geri alınır): yeni kartlara `session_id` ve `archived_at` T085 birleşmeden yazıldı; board ve testler alanlarla geçiyor. K601 (kullanıcı, geri alınır): compaction sonrası Lead bu oturumda kalır (K573'ün ilk uygulaması). Sıradaki K numarası K602.
+çakıştı). K600 (lead, geri alınır): yeni kartlara `session_id` ve `archived_at` T085 birleşmeden yazıldı; board ve testler alanlarla geçiyor. K601 (kullanıcı, geri alınır): compaction sonrası Lead bu oturumda kalır (K573'ün ilk uygulaması). K602 (lead, geri alınır): T085 security Low'u (başlık karakter kümesi) T085'te düzeltilmez, depo dışı lead notunda bakımcıya (K418). K603 (lead, geri alınır): arşivlenen kartların worktree dizinleri silinmedi (M2 ölçümü sürsün). K604 (lead, geri alınır): T085'in birleşmesi dalga 51 onayı sayıldı (K572). K605 (lead, geri alınır): T088 security Low'u (`escalated` sonrası sıradaki kart) T088'de düzeltilmez, aynı notta. K606 (lead, geri alınır): T090 STATE'te kullanıcı oturumu başlatana dek `open` kaldı, sonra `in_review` yazıldı. K607 (lead, geri alınır): T090 tur 1'in üç notu (A2 sayımı kart kusuru, A12 README cümlesi komutlardan söz ediyor, başarısız turdan sonra 5 dk) bulgu değil, kartta not; düzeltme yok. Sıradaki K numarası K608 (başka lead K630–K639'u kullanıyor).
 
 **Açık riskler (21):**
 - [Orta] Aynı klasörde birden çok lead oturumu `STATE.json`'a aynı anda yazabilir (bu spec'in çözdüğü sorun); önlem:
   yazmadan hemen önce fetch ve çalışma ağacı kontrolü, yalnız kendi dosyalarını adıyla commit.
-- [Orta] T089 ile başka lead'in T079 kartı README ve site dosyalarında çakışır; önlem: dalga 51 dispatch'inden önce
-  çapalar ve sha256 yenilenir.
+- [Düşük] İki security Low'u (T085.R1.1, T088.R1.1) düzeltme kartı kararını bekliyor; önlem: kapı 2 ekranında B seçeneği.
+- [Düşük] Depo dışı lead notu geçici klasörde (`scratchpad/review/lead-note-wave50-R1.md`); önlem: bakımcı kararıyla intake'e ya da düzeltme kartına taşınır.
 - [Düşük] M3 (sabitlenmiş oturumun otomatik arşivden muafiyeti) ölçülmedi; yalnız uygulama belgesine dayanıyor.
 
 Bekleyen ayrı iş: genel `~/.claude/CLAUDE.md`'deki "ilk compaction'da yeni oturum" kuralına Lead istisnası (K573),
 ayrı oturumda. Spec I birleşince eski lead oturumları kullanıcı tarafından arşivlenir (önerilen: T088 birleştikten
 sonra). Sürüm ve CHANGELOG bekleyen sürüm kartına.
 
-Son güncelleme (21): 2026-12-02, main `1617fc1` üstünde; taban `d2fd5b5`.
+Son güncelleme (21): 2026-12-02, main `75ea349` üstünde (ikinci compaction sonrası, Lead bu oturumda, K601); taban `d2fd5b5`. Kayıtlar: `f4ad5e2`, `880c328`, `64a5117`, `4d506fc`, `85f2750`, `f80f474`, `fecb34c`, `7326235`.
 
 ## 22. I049: intake onayında `gate_open` kararı (2026-12-02, intake I049, ref F.close.3; Spec F ve Spec I dışı)
 
@@ -1379,8 +1379,8 @@ olduğu için K43 kipi önerilmedi).
 | 23.4 | Lead prototipi: bağımsız uygulayıcı kartı `a3db42b`'nin karalama kopyasına uyguladı; her Find 1, yalnız A1 ile 102 geçti 1 kaldı (C25 toast `[]`), A4–A7 ve A8–A27 sonrası 108 geçti 0 kaldı; numstat ölçülüp karta yazıldı, uzun satır 3, sondaki boşluk 0, Cc/Cf 0; sha256 önekleri kartta | ✔ 2026-12-02 |
 | 23.5 | Kapı 1 (kart onayı ve 🔐): bakımcı "Evet, T090 🔐" (0.2.1 dahil); kartta `**🔐 Approved:** 2026-12-02 tahircengiz` | ✔ 2026-12-02 |
 | 23.6 | STATE: T090 `open`, dalga 52; I053, I055, I056 `work: T090`; `intake.py check` exit 0 (Python 3.9.6 ve 3.13.13); `tests/board_tests.sh` ALL PASSED | ✔ 2026-12-02 |
-| 23.7 | Dispatch: STATE'te kayıtlı Lead'den (Spec I) ya da devirden sonra; dosyalar T088/T089'dan ayrık, onlar sürerken de açılabilir | ◻ |
-| 23.8 | İnceleme (qa + security, Tier 3), kapı 2; birleşince `claude plugin marketplace update delixcrew` ve `claude plugin update delix-board@delixcrew` | ◻ |
+| 23.7 | Dispatch kayıtlı Lead'den (Spec I oturumu, §21): `T090.dispatch.md` (`7326235`), tek tıklık kart; bakımcı başlattı: `delix | T090 board CI toast ve 0.2.1` (`local_94f2323f-30f8-478f-a14a-7e4abfb30b94`, dal `claude/focused-zhukovsky-59cc47`). PR #117, DONE_WITH_CONCERNS: A2'nin ilk satırı `ciKind,` tabanda iki kez geçiyor (import ve C4 başlığı), Find'ın tamamı bir kez; kart yazım kusuru, lead çözdü | ✔ 2026-12-02 |
+| 23.8 | İnceleme tur 1 (`3dc1c43`, Spec I Lead'i): Stop gate iki komutta `[exit 0]`, CI check ve test ✔; lead'in commit'ten koşusu `claude plugin test plugins/delix-board` 108 geçti 0 kaldı, sürüm `0.2.1`, numstat kartla aynı; qa ACCEPT, security 🔐 HUMAN_APPROVAL bulgu yok (korumalı yolda yalnız sürüm satırı), `/security-review` yalıtılmış worktree'de bulgu yok (K558); üç not kartta (K607); T090 `in_review`. Kapı 2 bakımcıda; birleşince `claude plugin marketplace update delixcrew` ve `claude plugin update delix-board@delixcrew` | ◐ |
 
 **Kararlar (23):**
 - **K630** (kullanıcı, geri alınır, 2026-12-02) delix-board `0.2.0` → `0.2.1`; kök `.claude-plugin/plugin.json` `0.8.0`
@@ -1402,14 +1402,13 @@ olduğu için K43 kipi önerilmedi).
 - Sıradaki K numarası K637 (K630–K639 bu işin).
 
 **Açık riskler (23):**
-- [Orta] T090'ı bu oturum açamaz: STATE'te kayıtlı Lead Spec I oturumu ve T088 birleşince dispatch `lead.py check` ister
-  (çıkış 3); önlem: dispatch kayıtlı Lead'den ya da açık kart kalmayınca devirle.
+- [Orta, çözüldü] T090'ı bu oturum açamaz (kayıtlı Lead Spec I oturumu); dispatch, inceleme ve kapı 2'yi kayıtlı Lead yürüttü (§23.7, §23.8).
 - [Düşük] I055'in toast'u gerçek kanalda görülmeyecek (başarısız `gh` turu elle üretilmez); kanıt C20–C25 testleri,
   kapanışta "ölçülmedi" yazılır.
 - [Düşük] Üç kartın Stop kapısı aynı anda koşarsa hook zamanlama testleri dalgalanabilir (I050); kartın 5. adımı başka
   kapı koşmazken.
 
-Son güncelleme (23): 2026-12-02, main `fecb34c` üstünde; taban `a3db42b`.
+Son güncelleme (23): 2026-12-02, main `75ea349` üstünde (23.7 ve 23.8 Spec I Lead'inden); taban `a3db42b`.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.

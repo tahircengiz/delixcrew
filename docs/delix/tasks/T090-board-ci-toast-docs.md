@@ -393,4 +393,16 @@ at most 4 + 3N git calls for N worktrees
 End with the last line the implement skill asks for. Do not write `STATE.json`. Read only this card and the files it names.
 
 ## Review findings (filled by the lead)
-- Round 1: …
+- Round 1 (`3dc1c437ca663e4e017e2adcce3f39cb4a4a8604`, PR #117, 2026-12-02): qa ACCEPT (P0 0, P1 0); security 🔐 HUMAN_APPROVAL with no
+  findings (the protected path `plugins/delix-board/.claude-plugin/plugin.json` changes only line 4, `0.2.0` to `0.2.1`;
+  the Approved line is on main); `/security-review` on the PR head in an isolated worktree: no findings. Stop gate
+  `[exit 0]` on both commands, CI check and test pass; the lead's run from the commit: `claude plugin test
+  plugins/delix-board` 108 pass, 0 fail, version `0.2.1`, numstat equal to the card. No fix.
+- Round 1 notes (not findings):
+  1. Step 1 counts a multi-line Find by its first line; A2's first line `ciKind,` also occurs at base line 309 (C4's
+     title), so the count is 2 while the whole Find occurs once. A card-writing flaw; the implementer reported it as a
+     concern and the lead resolved it (files equal to the base, sha256 equal to the prototype).
+  2. A12's README sentence "registers only its `/delix-board` command" speaks of commands: `register()` also attaches
+     its hook handlers in every session, and they pass through while the board is not started (security, unsure).
+  3. After a failed `gh` round the PR is asked again after 5 minutes (`ciDue`, K635), so the toast can come late; C25
+     tests this on purpose.

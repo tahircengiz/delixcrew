@@ -3144,14 +3144,41 @@
       "file": "docs/delix/tasks/T090-board-ci-toast-docs.md",
       "role": "backend",
       "tier": 3,
-      "status": "open",
-      "pr": null,
+      "status": "in_review",
+      "pr": 117,
       "rounds": 0,
       "cost_usd": null,
       "spec": null,
-      "agents": [],
+      "agents": [
+        {
+          "role": "implementer",
+          "by": "main",
+          "round": 0,
+          "sha": null,
+          "verdict": null,
+          "at": "2026-12-02T19:15:47Z",
+          "branch": null,
+          "session": "delix-t090-board-ci-toas"
+        },
+        {
+          "role": "qa",
+          "by": "main",
+          "round": 1,
+          "sha": "3dc1c437ca663e4e017e2adcce3f39cb4a4a8604",
+          "verdict": "ACCEPT",
+          "at": "2026-12-02T19:39:25Z"
+        },
+        {
+          "role": "security",
+          "by": "main",
+          "round": 1,
+          "sha": "3dc1c437ca663e4e017e2adcce3f39cb4a4a8604",
+          "verdict": "\ud83d\udd10 HUMAN_APPROVAL",
+          "at": "2026-12-02T19:39:25Z"
+        }
+      ],
       "merged": null,
-      "session_id": null,
+      "session_id": "local_94f2323f-30f8-478f-a14a-7e4abfb30b94",
       "archived_at": null
     }
   },
