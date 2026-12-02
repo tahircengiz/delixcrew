@@ -1098,10 +1098,15 @@
         "reproduced": "main@c329324",
         "covered_by": null
       },
-      "decision": null,
-      "basis": null,
-      "reason": null,
-      "consent": null,
+      "decision": "accept",
+      "basis": "table",
+      "reason": "Fixed in T075 as one rule with its test: a gate result dated more than 60 s in the future is not a running gate (K520, K554); the maintainer accepts it.",
+      "consent": {
+        "decision": "accept",
+        "table": "accept",
+        "events": 1,
+        "at": "2026-12-02T17:12:37Z"
+      },
       "work": "T075"
     }
   ]
