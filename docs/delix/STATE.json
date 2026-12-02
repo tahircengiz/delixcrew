@@ -2570,9 +2570,9 @@
       "file": "docs/delix/tasks/T077-hooks-push-secret-scan.md",
       "role": "backend",
       "tier": 3,
-      "status": "in_review",
+      "status": "fixing",
       "pr": 106,
-      "rounds": 1,
+      "rounds": 2,
       "cost_usd": null,
       "spec": null,
       "agents": [

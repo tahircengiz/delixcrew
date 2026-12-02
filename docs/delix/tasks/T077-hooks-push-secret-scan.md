@@ -176,7 +176,8 @@ Do not write STATE.json. Read only this card and the dispatch prompt's private b
   numstat 57 1, 2 1, 7 6, 162 0). Stop gate exit 0; CI `test` pass; the lead's runs give `push_scan` 49 ✔, `push_gate`
   167 ✔, `push_line` 58 ✔ on 3.9.6 and 3.13, 33 ✔ and the skip line without gitleaks. qa ACCEPT, no finding.
   security 🔐 HUMAN_APPROVAL with two Medium; the lead measured both. Text and measurements are private (K532).
-  - **R2.1 [security Medium, approach pending]** An allowed push sends commits the scan does not read. main behaves
-    the same, so this card did not cause it. The maintainer chooses the approach (K540).
-  - **R2.2 [security Medium, fix]** Same class as R1.2, measured at `4dc2e51`; fixed in fix round 2 (K540).
+  - **R2.1 [security Medium, fix]** An allowed push sends commits the scan does not read. main behaves the same, so
+    this card did not cause it. The maintainer chose to fix it here: a push whose commits change a submodule is
+    denied before the scan, and the user pushes such a branch (K541). Fix round 2 closes R2.2 with it.
+  - **R2.2 [security Medium, fix]** Same class as R1.2, measured at `4dc2e51`; fixed in fix round 2 (K540, K541).
   - Two unmeasured notes stay with the residuals, privately.
