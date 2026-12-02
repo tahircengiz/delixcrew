@@ -2577,6 +2577,22 @@
           "at": "2026-12-02T15:11:32Z",
           "branch": "claude/blissful-austin-87e7fb",
           "session": "delix-t075-ci-uygulama"
+        },
+        {
+          "role": "qa",
+          "by": "main",
+          "round": 1,
+          "sha": "77efacb4171ff7d19dccf413fa396bd5632bdbb0",
+          "verdict": "ACCEPT",
+          "at": "2026-12-02T15:43:58Z"
+        },
+        {
+          "role": "security",
+          "by": "main",
+          "round": 1,
+          "sha": "77efacb4171ff7d19dccf413fa396bd5632bdbb0",
+          "verdict": "\ud83d\udd10 HUMAN_APPROVAL",
+          "at": "2026-12-02T15:48:58Z"
         }
       ]
     },

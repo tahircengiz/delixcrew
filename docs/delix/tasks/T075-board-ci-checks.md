@@ -921,3 +921,19 @@ assert only absences.
 Do not write `STATE.json`. Read only this card and spec §3–§6 and §9.
 
 ## Review findings (filled by the lead)
+- Round 1 (head `77efacb`, 2026-12-02): deterministic gates green: CI `check` and `test` passed; the Stop gate's two
+  commands `[exit 0]`; the lead's run from `git archive 77efacb` 102 pass, 0 fail, `claude plugin validate` and
+  `bash tests/site_tests.sh` passed. The diff is the 15 Files paths; the one protected path is `plugin.json` (🔐,
+  approved); no existing test changed (U11 appended). Thirteen of the fourteen prototyped files are byte for byte the
+  lead's prototype; `gate.ts` differs only in `>=` on line 74: the lead box's `gate.ts` prefix `0b760a45e182` came
+  from a prototype taken before the bound became `>=`; the card's text asks for `>=`, and the right prefix is
+  `cd6fba9ab8ba` (the implementer's concern 1, the lead's error). qa **ACCEPT** (P0 0, P1 0, P2 0). security
+  **🔐 HUMAN_APPROVAL** (no finding; the protected path alone). `/security-review` (Tier 3, run on the head commit in
+  an isolated worktree): no vulnerability. Two "unsure" notes, not findings:
+  - A STATE card id that is a built-in object property name (`constructor`) stops the band and Bekleme from
+    drawing. The lead reproduced it in scratch copies on the head and on base `c329324` alike: older than this
+    card. Intake I051 (`T075.R1.1`, `defer` by the table).
+  - The sentence "written to no file, store or log": the engine reference says `$.state` values are held by the
+    host for the session and only `$.store` keeps a value past it; the sentence stands.
+  The implementer's concern 2 (the write gate refused a file outside the worktree) is the documented rule (A13);
+  concern 3 (`gh pr checks` not run by hand): the lead read it, CI green.

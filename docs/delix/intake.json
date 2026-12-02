@@ -1063,6 +1063,26 @@
       "reason": "Seen once in a card session while two full test runs and other sessions shared the machine; each test passed alone and in a sequential run. Not reproduced on main yet; the table asks for a reproduction.",
       "consent": null,
       "work": null
+    },
+    {
+      "id": "I051",
+      "title": "The board stops drawing its band and Wait view when a card id in the state file is a built-in object property name",
+      "refs": [
+        "T075.R1.1"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@c329324",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "Seen only with a hand-made state file whose card id is a built-in property name; delix writes T-number ids. Reproduced on the base before the CI card, so it predates that card. Deferred until a card changes how the board reads card ids.",
+      "consent": null,
+      "work": null
     }
   ]
 }
