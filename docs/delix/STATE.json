@@ -2562,7 +2562,7 @@
       "file": "docs/delix/tasks/T075-board-ci-checks.md",
       "role": "frontend",
       "tier": 3,
-      "status": "in_review",
+      "status": "accepted",
       "pr": 109,
       "rounds": 0,
       "cost_usd": null,
@@ -2594,7 +2594,12 @@
           "verdict": "\ud83d\udd10 HUMAN_APPROVAL",
           "at": "2026-12-02T15:48:58Z"
         }
-      ]
+      ],
+      "merged": {
+        "sha": "c1c8d8c3a00f0472f2581384c58426ed56307a2a",
+        "head": "77efacb4171ff7d19dccf413fa396bd5632bdbb0",
+        "at": "2026-12-02T16:00:48Z"
+      }
     },
     "T076": {
       "file": "docs/delix/tasks/T076-board-shared-runs.md",

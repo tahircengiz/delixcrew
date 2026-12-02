@@ -1083,6 +1083,26 @@
       "reason": "Seen only with a hand-made state file whose card id is a built-in property name; delix writes T-number ids. Reproduced on the base before the CI card, so it predates that card. Deferred until a card changes how the board reads card ids.",
       "consent": null,
       "work": null
+    },
+    {
+      "id": "I052",
+      "title": "A gate result file dated far in the future made the board show a local gate as running; fixed by the CI card",
+      "refs": [
+        "T074.R2.2"
+      ],
+      "evidence": {
+        "gate_open": true,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@c329324",
+        "covered_by": null
+      },
+      "decision": null,
+      "basis": null,
+      "reason": null,
+      "consent": null,
+      "work": "T075"
     }
   ]
 }
