@@ -951,15 +951,18 @@ K436 Spec F'nin K aralığı K400–K449. Sıradaki K numarası K444.
 
 **Açık iş (kapanış drift kontrolü, 2026-12-01; architect, main `67ae08b`):** çekirdek sözleşme (REQ-1–REQ-6, REQ-8)
 spec'le uyuşuyor; sapmaların hepsi spec'e geri yazılmamış lead kararı ya da belge boşluğu. Intake'e girdi:
-- I048 (`F.close.1`, `.4`–`.8`; tablo `accept`, bakımcıda): spec metni kapı 1'den sonraki kararları taşımıyor; `show`'un
-  `table:` satırı (K425), bozuk kuyrukta exit 2 (K433, K426), `list`'in fail closed olması (K427), şablonla kurulum
-  (K430), REQ-5'te `work` yerine `work` ya da `covered_by` (K418), REQ-7'nin index sayfalarındaki kapsamı (T067 D3).
-- I049 (`F.close.3`; tablo `accept`, bakımcıda): README, README.tr ve iki usage sayfası onay gereken hallerden
-  `gate_open` öğesindeki kararı atlıyor (kod `scripts/intake.py:269` istiyor, CHANGELOG yazıyor).
+- I048 (`F.close.1`, `.4`–`.8`; `accept`, bakımcı onayı 2026-12-02, `basis: table`; iş açık): spec metni kapı 1'den
+  sonraki kararları taşımıyor; `show`'un `table:` satırı (K425), bozuk kuyrukta exit 2 (K433, K426), `list`'in fail
+  closed olması (K427), şablonla kurulum (K430), REQ-5'te `work` yerine `work` ya da `covered_by` (K418), REQ-7'nin
+  index sayfalarındaki kapsamı (T067 D3).
+- I049 (`F.close.3`; `accept`, bakımcı onayı 2026-12-02, `basis: table`; iş T070'ten sonra): README, README.tr ve iki
+  usage sayfası onay gereken hallerden `gate_open` öğesindeki kararı atlıyor (kod `scripts/intake.py:269` istiyor,
+  CHANGELOG yazıyor).
 - I050 (`T068.R1.1`; `needs-info`): hook kapılarının zaman testleri makinede birden çok tam koşu varken düşüyor.
 - `F.close.2` kapandı: DoD 4. satırı skill yoluyla denendi (16.5), öğe açılmadı.
 
-Son güncelleme (16): 2026-12-01, main `39f17f9` sonrası (Spec F kapanışı); Spec F lead oturumu `delix-spec-f-t068-s-r-m`.
+Son güncelleme (16): 2026-12-02, main `0597f85` sonrası (I048 ve I049 `accept`); Spec F lead oturumu
+`delix-spec-f-t068-s-r-m`.
 
 ## 17. I002: bitmiş kartın işareti sonraki kartı kilitliyor (2026-11-21, intake I002, F033; Spec F dışı)
 

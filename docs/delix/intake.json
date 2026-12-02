@@ -1007,10 +1007,15 @@
         "reproduced": "main@67ae08b",
         "covered_by": null
       },
-      "decision": null,
-      "basis": null,
-      "reason": null,
-      "consent": null,
+      "decision": "accept",
+      "basis": "table",
+      "reason": "Six close-drift refs show a closed spec still carrying text that later decisions changed. Work: a close note in the spec naming each changed line and the decision behind it.",
+      "consent": {
+        "decision": "accept",
+        "table": "accept",
+        "events": 6,
+        "at": "2026-12-02T10:49:33Z"
+      },
       "work": null
     },
     {
@@ -1027,10 +1032,15 @@
         "reproduced": "main@67ae08b",
         "covered_by": null
       },
-      "decision": null,
-      "basis": null,
-      "reason": null,
-      "consent": null,
+      "decision": "accept",
+      "basis": "table",
+      "reason": "The consent rule in the code also covers a gate_open decision, but README and the site name only accept, wontfix and a decision other than the table's. Work: add the gate_open case to those pages.",
+      "consent": {
+        "decision": "accept",
+        "table": "accept",
+        "events": 1,
+        "at": "2026-12-02T10:49:33Z"
+      },
       "work": null
     },
     {
