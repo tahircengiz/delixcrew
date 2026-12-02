@@ -264,3 +264,40 @@ ve kart PR'larını geri almak; `feedback.py` kuyruğu değişmediği için kayb
   fullmatch (security Low).
 - K421 (lead, geri alınır): çıktı biçimi REQ-4'te sabit (architect P1).
 - K422 (lead, geri alınır): Spec F'nin K numaraları K400'den; K376–K399 paralel lead'e bırakıldı (security Low).
+
+## 10. Close note (drift check, 2026-12-01, main `67ae08b`; intake I048)
+§1–§9 stay as approved at gate 1. Lead decisions taken after gate 1 were recorded only in `STATUS.md` §16 and the
+cards (K432), so the spec lines below no longer describe the merged code. Each entry names the spec line, what holds
+instead and the decision that changed it; read those lines with this note. Refs are I048's, in the order of the close
+drift report. Line numbers are this file's and main `67ae08b`'s; the cited files are unchanged up to `7414987`.
+- `F.close.1` · REQ-7 (lines 139–143) asks for the intake step in Flow and `docs/delix/intake.json` in Files on all
+  four site pages. On `site/index.html` and `site/tr/index.html` only the Topology table's Lead "Writes" cell names
+  the record (`site/index.html:185`); the flow diagram, the rail, the Lead box and the docs/delix box are unchanged.
+  The usage pages and README carry Flow and Files. Decision: T067 D3 and its Out of scope
+  (`docs/delix/tasks/T067-docs-intake-step.md:50`, `:386`).
+- `F.close.4` · REQ-5's `gate_open` bullet (line 114) says the item enters the record with `work` filled. It enters
+  with `work` or `covered_by` filled, as K418 (lines 255–257) and REQ-3(c) (line 76) say. The skill
+  (`skills/intake/SKILL.md:52`) and the code (`scripts/intake.py:274`) follow K418; I034 and I035 are in the record
+  with `covered_by` only. Decision: K418.
+- `F.close.5` · REQ-4's `show` line list (lines 94–96) ends with `work`. `show`, also with `--require accepted`,
+  prints one more line after it: `table: <table(item)>` (`scripts/intake.py:293`). The intake skill reads the
+  table's decision there (`skills/intake/SKILL.md:14`, `:54`, `:61`). Decision: K425 (T065).
+- `F.close.6` · REQ-4 and §4 (lines 90–91, 160–162) give exit 2 only for a shape error, and K417 (lines 248–254)
+  does not define "a feedback queue exists". It exists when `queue_dir()` holds `config.json` or at least one
+  `F<n>.json`; otherwise the term set is `None`, as in CI (`scripts/intake.py:101-113`). When the queue cannot be
+  listed, its `config.json` is unusable, a record is unreadable or an `origin_terms` is not a list of strings,
+  `check`, `list` and `show` exit 2 on a well-formed record with `delixcrew: intake: file: the feedback queue's
+  config.json or a record is unreadable; fix it so its terms apply (K433)` (`scripts/intake.py:98-121`, `:345-349`),
+  so `/delixcrew:start I<nnn>` stops on that machine. Decisions: K426 (T065), K433 (fail closed, T065 round 1).
+- `F.close.7` · REQ-4 (lines 92–96) states fail closed only for `show`. `list` also exits 2 on a shape error,
+  `check` prints nothing on success, a null `consent` prints four `consent.<field>: -` lines in `show`, and `show`
+  exits 2 with `show needs an id like I001`, `<id>: no such item` or `file: <reason>`
+  (`scripts/intake.py:287-293`, `:337-371`). Decision: K427 (T065).
+- `F.close.8` · §5 (line 180) and K415 (lines 242–245) name no template and no setup path; v1 seeds only the
+  delixcrew repo. `templates/intake.json` holds an empty record; the intake skill copies it to
+  `docs/delix/intake.json` in another project only when the user asks (`skills/intake/SKILL.md:11-12`,
+  `README.md:96-98`, `site/usage.html:149`). Without that request other projects behave as K415 says. Decision: K430
+  (T066 card; the template file came with T065).
+
+Not in this note: `F.close.2` closed with the lead's trial of the start skill (`STATUS.md` §16.5); `F.close.3` is I049
+(README and usage pages).

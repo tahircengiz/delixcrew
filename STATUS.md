@@ -932,8 +932,8 @@ Tier 3. K numaraları K400'den başlar: K376–K399 paralel lead'in T063 kartın
   "Yeni takip"); `T065.R1.1` qa unsure (3.9 tamsayı), `T065.R1.2` kuyruk modülünde `origin_terms` traceback'i;
   `lead.2026-11-21.1` ve `.2` T067 kartını yazan architect'in kapsam dışı iki notu (I032, I033).
 
-**Kararlar (16, özet):** K400–K402 ve K437, K438 kullanıcının; K403–K436 ve K439–K443 lead'in (16.1–16.4 satırlarında).
-K436 Spec F'nin K aralığı K400–K449. Sıradaki K numarası K444.
+**Kararlar (16, özet):** K400–K402 ve K437, K438 kullanıcının; K403–K436 ve K439–K443 lead'in (16.1–16.4 satırlarında);
+K444 lead'in (Açık iş, I048). K436 Spec F'nin K aralığı K400–K449. Sıradaki K numarası K445.
 
 **Açık riskler ve notlar (16):**
 - [Orta] İki lead aynı ana checkout'ta ortak kayıt dosyalarını yazıyor (`intake.json`, `STATE.json`, `STATUS.md`);
@@ -951,18 +951,22 @@ K436 Spec F'nin K aralığı K400–K449. Sıradaki K numarası K444.
 
 **Açık iş (kapanış drift kontrolü, 2026-12-01; architect, main `67ae08b`):** çekirdek sözleşme (REQ-1–REQ-6, REQ-8)
 spec'le uyuşuyor; sapmaların hepsi spec'e geri yazılmamış lead kararı ya da belge boşluğu. Intake'e girdi:
-- I048 (`F.close.1`, `.4`–`.8`; `accept`, bakımcı onayı 2026-12-02, `basis: table`; iş açık): spec metni kapı 1'den
-  sonraki kararları taşımıyor; `show`'un `table:` satırı (K425), bozuk kuyrukta exit 2 (K433, K426), `list`'in fail
-  closed olması (K427), şablonla kurulum (K430), REQ-5'te `work` yerine `work` ya da `covered_by` (K418), REQ-7'nin
-  index sayfalarındaki kapsamı (T067 D3).
+- I048 (`F.close.1`, `.4`–`.8`; `accept`, bakımcı onayı 2026-12-02, `basis: table`; ✔ 2026-12-02, `work: spec F`):
+  spec metni kapı 1'den sonraki kararları taşımıyordu; `show`'un `table:` satırı (K425), bozuk kuyrukta exit 2 (K433,
+  K426), `list`'in fail closed olması (K427), şablonla kurulum (K430), REQ-5'te `work` yerine `work` ya da
+  `covered_by` (K418), REQ-7'nin index sayfalarındaki kapsamı (T067 D3). Spec §10 kapanış notu her noktanın spec
+  satırını ve onu değiştiren kararı adlandırıyor; §1–§9 değişmedi. Lead her noktayı main `7414987`'de kodda, skill'de
+  ve sitede doğruladı; dört davranışı (`table:` satırı, kuyrukta exit 2, `list` biçim hatasında exit 2, `check`
+  başarıda sessiz) geçici dosyalarla 3.9.6 ve 3.13.13'te yeniden üretti. `intake.py check` exit 0 (ikisinde de),
+  `tests/intake_tests.sh` geçti. K444 (lead, geri alınır): kart yok, iş lead adımı (`docs/delix/**`); `work` `spec F`.
 - I049 (`F.close.3`; `accept`, bakımcı onayı 2026-12-02, `basis: table`; iş T070'ten sonra): README, README.tr ve iki
   usage sayfası onay gereken hallerden `gate_open` öğesindeki kararı atlıyor (kod `scripts/intake.py:269` istiyor,
   CHANGELOG yazıyor).
 - I050 (`T068.R1.1`; `needs-info`): hook kapılarının zaman testleri makinede birden çok tam koşu varken düşüyor.
 - `F.close.2` kapandı: DoD 4. satırı skill yoluyla denendi (16.5), öğe açılmadı.
 
-Son güncelleme (16): 2026-12-02, main `0597f85` sonrası (I048 ve I049 `accept`); Spec F lead oturumu
-`delix-spec-f-t068-s-r-m`.
+Son güncelleme (16): 2026-12-02, main `7414987` sonrası (I048 kapandı: spec §10 kapanış notu, `work: spec F`); I048
+lead oturumu.
 
 ## 17. I002: bitmiş kartın işareti sonraki kartı kilitliyor (2026-11-21, intake I002, F033; Spec F dışı)
 
