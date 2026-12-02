@@ -6,8 +6,9 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Run, ShareCtx, SharedEntry, Snapshot, View } from '../types'
-import { basename, findTop, newCache, readSnapshot } from './data'
+import type { CiRow, CiSummary, Run, ShareCtx, SharedEntry, Slug, Snapshot, View } from '../types'
+import { CI_ENV, CI_LOG, CI_MAX_BYTES, CI_ROUND_MS, CI_TIMEOUT_MS, checksArgv, ciDue, ciTargets, ciToast, parseChecks, rejectClass } from './ci'
+import { basename, findTop, newCache, readSnapshot, utf8Bytes } from './data'
 import { makeKit } from './gfx'
 import { backgroundOutputPath, matchCommand } from './parse'
 import { MAX_DELETES, MAX_ENTRIES, MAX_READS, SHARE_PREFIX, STORE_LOG, isSweepable, readShared } from './share'
@@ -15,7 +16,7 @@ import { band, pane, PANE, VIEWS, type Ctx } from './views'
 import { endShared, expected, finishRun, followGates, onAppended, patchRun, pollRuns, publishRuns, startRun } from './wait'
 
 // The board's values; the same atoms in each file that reads them, as the module scan requires.
-const snapshotAtom = atom({ plugin: 'delix-board', key: 'snapshot' } as const, null, { shape: 'snapshot-6' })
+const snapshotAtom = atom({ plugin: 'delix-board', key: 'snapshot' } as const, null, { shape: 'snapshot-7' })
 const runsAtom = atom({ plugin: 'delix-board', key: 'runs' } as const, [], { shape: 'runs-1' })
 const viewAtom = atom({ plugin: 'delix-board', key: 'view' } as const, 'pano')
 const selectedAtom = atom({ plugin: 'delix-board', key: 'selected' } as const, null)
@@ -23,19 +24,20 @@ const nowAtom = atom({ plugin: 'delix-board', key: 'now' } as const, 0)
 const gatesAtom = atom({ plugin: 'delix-board', key: 'gates' } as const, {}, { shape: 'gates-1' })
 const shareAtom = atom({ plugin: 'delix-board', key: 'share' } as const, null, { shape: 'share-1' })
 const othersAtom = atom({ plugin: 'delix-board', key: 'others' } as const, [], { shape: 'others-1' })
+const ciAtom = atom({ plugin: 'delix-board', key: 'ci' } as const, {}, { shape: 'ci-1' })
 
 const ARG_VIEWS: Record<string, View> = { pano: 'pano', bekleme: 'bekleme', kart: 'kart', olcum: 'olcum', 'ölçüm': 'olcum' }
 
-type Runtime = { isActive: boolean; top: string | null; isRefreshing: boolean; cache: ReturnType<typeof newCache>; extra: string[] }
+type Runtime = { isActive: boolean; top: string | null; isRefreshing: boolean; cache: ReturnType<typeof newCache>; extra: string[]; isCiOn: boolean; isCiBusy: boolean }
 
-const rt: Runtime = { isActive: false, top: null, isRefreshing: false, cache: newCache(), extra: [] }
+const rt: Runtime = { isActive: false, top: null, isRefreshing: false, cache: newCache(), extra: [], isCiOn: false, isCiBusy: false }
 
 async function refresh($: EngineInterface) {
   if (rt.top === null || rt.isRefreshing) return
   rt.isRefreshing = true
   try {
     const now = await $.clock.now()
-    const next = await readSnapshot($, rt.top, rt.cache, now)
+    const next = await readSnapshot($, rt.top, rt.cache, now, rt.isCiOn)
     await followGates($, next, now)
     const prev = await read($, snapshotAtom)
     if (JSON.stringify(prev) !== JSON.stringify(next)) await update($, snapshotAtom, () => next)
@@ -87,6 +89,50 @@ async function sweepShared($: EngineInterface) {
   }
 }
 
+/** Spec H REQ-3: one `gh pr checks` call; null shows `CI ?`, and the debug log gets only the fixed class (REQ-4). */
+async function askChecks($: EngineInterface, pr: string, slug: Slug): Promise<CiSummary | null> {
+  const failed = (cls: string) => {
+    $.ui.log(CI_LOG + cls, { to: 'debug' })
+    return null
+  }
+  const ran = await $.process.run(checksArgv(pr, slug), { cwd: '/', timeoutMs: CI_TIMEOUT_MS, env: CI_ENV }).then(result => result, (error: unknown) => rejectClass(error))
+  if (typeof ran === 'string') return failed(ran)
+  if (ran.exitCode !== 0 && ran.exitCode !== 1 && ran.exitCode !== 8) return failed(`exit ${ran.exitCode}`)
+  if (ran.isStdoutTruncated || utf8Bytes(ran.stdout) > CI_MAX_BYTES) return failed('parse')
+  return parseChecks(ran.stdout, ran.exitCode) ?? failed('parse')
+}
+
+/** Spec H REQ-3 (K504): every 60 s the due PRs of the cards in scope, at most 10; no round starts while one runs. Results only in the `ci` atom. */
+async function ciRound($: EngineInterface) {
+  if (rt.isCiBusy) return
+  rt.isCiBusy = true
+  try {
+    const now = await $.clock.now()
+    const snap = await read($, snapshotAtom)
+    const slug = snap?.isDelix ? snap.slug : null
+    const targets = snap?.isDelix && slug !== null ? ciTargets(snap.cards, snap.selfCard, slug) : []
+    const prev = await read($, ciAtom)
+    const rows: Record<string, CiRow> = {}
+    for (const t of targets) {
+      const row = prev[t.id]
+      if (row !== undefined && row.pr === t.pr) rows[t.id] = row
+    }
+    if (JSON.stringify(rows) !== JSON.stringify(prev)) await update($, ciAtom, () => ({ ...rows }))
+    if (slug === null) return
+    for (const t of ciDue(targets, rows, now)) {
+      const checks = await askChecks($, t.pr, slug)
+      const toast = ciToast(t.id, rows[t.id]?.checks, checks)
+      if (toast !== null) $.ui.toast(toast)
+      rows[t.id] = { pr: t.pr, at: now, checks }
+      await update($, ciAtom, () => ({ ...rows }))
+    }
+  } catch {
+    // A state error ends the round quietly (REQ-4: nothing but the fixed classes reaches the debug log).
+  } finally {
+    rt.isCiBusy = false
+  }
+}
+
 function openPane($: EngineInterface) {
   return $.ui.open({ id: PANE, title: 'delix' })
 }
@@ -100,6 +146,7 @@ async function activate($: EngineInterface, cwd: string) {
   $.clock.every(4000, () => refresh($))
   $.clock.every(2000, () => pollRuns($).catch(() => undefined).then(() => publishRuns($, false)))
   void sweepShared($)
+  if (rt.isCiOn) $.clock.every(CI_ROUND_MS, () => ciRound($))
   if ((await read($, snapshotAtom))?.isDelix) void openPane($)
 }
 
@@ -113,6 +160,7 @@ async function context($: EngineInterface, k: Ctx['k']): Promise<Ctx> {
     now: await read($, nowAtom),
     gates: await read($, gatesAtom),
     others: await read($, othersAtom),
+    ci: await read($, ciAtom),
   }
 }
 
@@ -122,6 +170,9 @@ export const register: Register = (on, options) => {
     .split(',')
     .map(s => s.trim())
     .filter(Boolean)
+  // Spec H REQ-3 (K508): read once; only `true` turns the CI line on, and a change applies after a restart.
+  rt.isCiOn = options.githubChecks === true
+  rt.isCiBusy = false
 
   on('session.start', async ($, e, next) => {
     const started = await next(e)

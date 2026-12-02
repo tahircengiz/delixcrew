@@ -63,13 +63,15 @@ export function gateState(text: string | null, size: number, mtimeMs: number, no
     }
   }
   const blocks = results.length
+  // K520: an mtime more than 60 s in the future is not a running gate (the same 60 s as share.ts SKEW_MS).
+  const age = now - mtimeMs
   const state: GateKind = text.startsWith('[not run:')
     ? 'notRun'
     : blocks === n
       ? results.every(r => r === '[exit 0]')
         ? 'passed'
         : 'failed'
-      : now - mtimeMs < gateLimitMs(n)
+      : age >= -60_000 && age < gateLimitMs(n)
         ? 'running'
         : 'stalled'
   return { state, blocks, size, mtimeMs }

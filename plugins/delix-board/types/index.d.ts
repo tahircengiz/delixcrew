@@ -74,6 +74,8 @@ export type Card = {
   isArchived: boolean
   rounds: number | null
   pr: string | null
+  /** Spec H REQ-3: STATE's PR field alone, without the report fallback of `pr`; scopes CI outside a card session. */
+  statePr: string | null
   isMerged: boolean
   costUsd: number | null
   durationMin: number | null
@@ -130,6 +132,8 @@ export type Snapshot = {
   fetchedAt: number | 'never fetched'
   /** The session checkout's card when it holds `.delix/card` (Spec H REQ-2); the band and toasts then follow only it. */
   selfCard: string | null
+  /** Spec H REQ-3 (K507): origin's github.com repository when `githubChecks` is on; null otherwise. */
+  slug: Slug | null
 }
 
 export type RunStatus = 'running' | 'passed' | 'failed' | 'silent'
@@ -177,6 +181,15 @@ export type SharedRun = { label: string; startedAt: number; pass: number; fail: 
 /** The `runs-1:<session id>` store value (K523). */
 export type SharedEntry = { v: 1; project: string; where: string; at: number; runs: SharedRun[] }
 
+/** Spec H REQ-3: the GitHub repository of origin (K507). */
+export type Slug = { owner: string; name: string }
+
+/** Spec H REQ-3: one PR's checks: counts by bucket (cancel counts as failed) and the first 5 failed names through `cut`. */
+export type CiSummary = { pass: number; fail: number; pending: number; failed: string[] }
+
+/** One card's last CI answer in this session: the PR asked, when, and its checks; null checks show `CI ?`. */
+export type CiRow = { pr: string; at: number; checks: CiSummary | null }
+
 declare module 'claude-code' {
   interface PluginState {
     'delix-board': {
@@ -188,6 +201,7 @@ declare module 'claude-code' {
       gates: Shaped<Record<string, GateTrack>>
       share: Shaped<ShareCtx | null>
       others: Shaped<SharedEntry[]>
+      ci: Shaped<Record<string, CiRow>>
     }
   }
 }

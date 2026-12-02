@@ -4,7 +4,7 @@
 
 import type { EngineInterface } from 'claude-code'
 
-import type { Card, CardReport, GateState, Snapshot, TestResult } from '../types'
+import type { Card, CardReport, GateState, Slug, Snapshot, TestResult } from '../types'
 import {
   BRANCH_RE,
   derive,
@@ -24,6 +24,7 @@ import {
   type RawWorktree,
 } from './parse'
 import { commandList, gateState } from './gate'
+import { repoSlug } from './ci'
 
 type Cached<T> = { mtimeMs: number; value: T }
 
@@ -34,10 +35,10 @@ export type Cache = {
   files: Map<string, Cached<unknown>>
   /** File texts for derive, kept apart from `files`, where the same path (STATE, a report, a card) is cached parsed. */
   texts: Map<string, Cached<unknown>>
-  worktrees: { at: number; list: { path: string; branch: string }[]; root: string | null; git: GitLook }
+  worktrees: { at: number; list: { path: string; branch: string }[]; root: string | null; slug: Slug | null; git: GitLook }
 }
 
-export const newCache = (): Cache => ({ files: new Map(), texts: new Map(), worktrees: { at: 0, list: [], root: null, git: { worktrees: {} } } })
+export const newCache = (): Cache => ({ files: new Map(), texts: new Map(), worktrees: { at: 0, list: [], root: null, slug: null, git: { worktrees: {} } } })
 
 const STATE = 'docs/delix/STATE.json'
 const REFS_FORMAT = '--format=%(refname)%09%(objectname)%09%(upstream)%09%(upstream:track,nobracket)%09%(committerdate:unix)'
@@ -175,7 +176,7 @@ async function hasCardEntry($: EngineInterface, tree: string): Promise<boolean> 
  * its last commit time. Card-less means no `.delix/card` in any form (`K293`); `status`, `diff` and `log` carry
  * `--no-lazy-fetch` like `cat-file` (`K294`).
  */
-async function worktrees($: EngineInterface, cache: Cache, top: string, now: number) {
+async function worktrees($: EngineInterface, cache: Cache, top: string, now: number, github: boolean) {
   if (now - cache.worktrees.at < 20_000 && cache.worktrees.at !== 0) return cache.worktrees
   const git = (cwd: string, args: string[]) => $.process.run([...GIT, ...args], { cwd, timeoutMs: 5000 }).catch(() => undefined)
   const stdout = (run: Awaited<ReturnType<typeof git>>) => (run?.exitCode === 0 ? run.stdout : null)
@@ -184,6 +185,10 @@ async function worktrees($: EngineInterface, cache: Cache, top: string, now: num
   const listZ = stdout(await git(top, ['worktree', 'list', '--porcelain', '-z']))
   const listText = listZ === null ? null : zList(listZ)
   const list = listText === null ? [] : parseWorktrees(listText)
+  // Spec H REQ-3 (K507): with githubChecks on, origin's URL from the shared config file alone (no include, no
+  // worktree config), in the main checkout: the look's fifth repository call (5 + 3N).
+  const origin = github && common !== null ? stdout(await git(list[0]?.path ?? top, ['config', '--no-includes', '--file', join(common, 'config'), '--get', 'remote.origin.url'])) : null
+  const slug = origin === null ? null : repoSlug(origin.split('\n')[0] ?? '')
   const refs = stdout(await git(top, ['for-each-ref', 'refs/heads', 'refs/remotes', REFS_FORMAT])) ?? ''
   const def = await defaultBranch($, cache, top)
   // R1 (K262), R-G7 (K277): the STATE the lead pushed; `cat-file blob` runs no textconv or filter, `--no-lazy-fetch` keeps
@@ -226,6 +231,7 @@ async function worktrees($: EngineInterface, cache: Cache, top: string, now: num
     at: now,
     list,
     root,
+    slug,
     git: { default_branch: def, trusted_state: trusted, self: top, source: root, common_dir: common, fetch_head_mtimes: fetchHeads, worktree_list: listText ?? '', for_each_ref: refs, worktrees: facts },
   }
   return cache.worktrees
@@ -306,11 +312,12 @@ const emptySnapshot = (root: string): Snapshot => ({
   actions: [],
   fetchedAt: 'never fetched',
   selfCard: null,
+  slug: null,
 })
 
 /** One pass over the project seen from the session's checkout `top`: STATE, cards, metrics, worktrees and their .delix files. */
-export async function readSnapshot($: EngineInterface, top: string, cache: Cache, now: number): Promise<Snapshot> {
-  const seen = await worktrees($, cache, top, now)
+export async function readSnapshot($: EngineInterface, top: string, cache: Cache, now: number, github = false): Promise<Snapshot> {
+  const seen = await worktrees($, cache, top, now, github)
   const trees = seen.list
   const root = seen.root ?? top
   const main = trees[0]?.path ?? root
@@ -385,6 +392,7 @@ export async function readSnapshot($: EngineInterface, top: string, cache: Cache
       isArchived,
       rounds: s?.rounds ?? m?.rounds ?? null,
       pr,
+      statePr: s?.pr ?? null,
       isMerged,
       costUsd: s?.costUsd ?? m?.costUsd ?? null,
       durationMin: m?.durationMin ?? null,
@@ -425,5 +433,6 @@ export async function readSnapshot($: EngineInterface, top: string, cache: Cache
     actions: derived.actions,
     fetchedAt: derived.fetched_at,
     selfCard,
+    slug: seen.slug,
   }
 }

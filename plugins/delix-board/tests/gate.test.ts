@@ -401,3 +401,8 @@ test('I6 within one look failed goes before passed (D5, K512)', async ($, on) =>
   await now.advance(4000)
   expect(toasts).toEqual(['delix · T075 yerel kapı kaldı · 3 sn', 'delix · T074 yerel kapı geçti · 3 sn'])
 })
+
+test('U11 K520: an mtime more than 60 s in the future is not a running gate; 30 s ahead still runs', () => {
+  expect(gateState('', 0, NOW + 1e9, NOW, C2).state).toBe('stalled')
+  expect(gateState('', 0, NOW + 30_000, NOW, C2).state).toBe('running')
+})
