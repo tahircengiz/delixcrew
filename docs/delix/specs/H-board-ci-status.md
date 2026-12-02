@@ -433,3 +433,31 @@ kalıntıyı `activate` temizler. `history-1` değişmez (K524); göç yok.
 - K554 (lead, geri alınır): K520 kartta ve belgelerde yalnız kural ve testiyle geçer; ayrıntı birleşene dek depo dışı
   lead notunda (K418).
 - K555 (kullanıcı, geri alınır, 2026-12-02): kapı 1 🔐 "Evet T075 🔐, I046 hariç"; I046'nın cümlesi sürüm kartına.
+
+## 10. Close note (drift check, 2026-12-02, main `666ed05`; intake I057)
+§1–§9 stay as approved at gate 1 (rev 4). Decisions taken after gate 1 were recorded in `STATUS.md` §19 and the cards,
+so the spec lines below no longer describe the merged code. Each entry names the spec line, what holds instead and the
+decision that changed it; read those lines with this note. Refs are I057's; line numbers are this file's at `666ed05`.
+- `H.close.6` · §4 (lines 247–248): the snapshot atom is `snapshot-7` (`plugins/delix-board/hooks/register.tsx:19`),
+  and the `ci` atom is `Record<kart, CiRow>` with `CiRow = { pr, at, checks: CiSummary | null }`
+  (`plugins/delix-board/types/index.d.ts:191`), so `CI ?` and the PR asked about are kept. `gateState` also returns
+  `size` and `mtimeMs`, and `prNumber` is used in `ci.ts`, not `register.tsx`. Decisions: K513, K553.
+- `H.close.7` · REQ-1 (lines 48–49) has no bound for a future mtime. A result dated more than 60 s ahead is not a
+  running gate: `age >= -60_000` (`plugins/delix-board/hooks/gate.ts:74`), documented in the plugin README.
+  Decisions: K520, K553, K554 (intake I052).
+- `H.close.8` · §2 (lines 35–36) and REQ-6 (lines 142–143) plan one 🔐 release card for G and H, with T068 turning
+  `## Unreleased` into 0.8.0. 0.8.0 shipped before; H shipped alone as delix-board 0.2.0 (T078, PR #110,
+  `plugins/delix-board/.claude-plugin/plugin.json:4`), its items under `## Unreleased` naming delix-board 0.2.0, and
+  the root version stayed 0.8.0. Decisions: K563, K564.
+- `H.close.9` · §7 (lines 301 and 303–305): T075's security verdict was `🔐 HUMAN_APPROVAL` with no finding (the
+  protected path), not `CLEAN`, with the maintainer's 🔐 (K555, K558). The desktop screenshots of the CI line and of
+  the lead band's other-session row were not taken; terminal evidence of the real engine and the store entry stood in
+  (K569). A desktop session the maintainer never opened does not start the board, so it shares no runs (K568,
+  intake I053).
+- `H.close.10` · REQ-7 "Geçmiş" (lines 185–186) still describes the behaviour before T076 (a rejected read counted as
+  `{}` and the key rewritten). Since T076 a rejected read writes nothing (`plugins/delix-board/hooks/wait.ts:60-61`,
+  `:160-161`); a stored value that is a string or a number still skips the write and the run-end delete (intake I054).
+  The header (line 11) also leaves out T078 and wave 45. Decision: K529.
+
+Open work from this close, outside the spec text: I055 (a CI toast is lost after a failed check round) and I056 (the
+pane spec and README trail the code), both `accept`, for the next card that touches the board.

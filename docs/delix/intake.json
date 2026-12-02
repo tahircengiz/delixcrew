@@ -1128,10 +1128,15 @@
         "reproduced": "main@fe4639b",
         "covered_by": null
       },
-      "decision": null,
-      "basis": null,
-      "reason": null,
-      "consent": null,
+      "decision": "accept",
+      "basis": "table",
+      "reason": "Seen on the desktop app: the board starts only when someone can see the session, so a session nobody opened shares no runs and draws no gate or CI line, while the plugin docs say every session shares. The maintainer accepts it; the work is the next card that touches the board.",
+      "consent": {
+        "decision": "accept",
+        "table": "accept",
+        "events": 1,
+        "at": "2026-12-02T18:32:30Z"
+      },
       "work": null
     },
     {
@@ -1153,6 +1158,88 @@
       "reason": "Reproduced with a hand-written history value (a string or a number): no history is written and the shared run entry goes only at the next refresh; toasts still show. Only a process of the same user can write that value. Deferred until a card changes how the board reads history.",
       "consent": null,
       "work": null
+    },
+    {
+      "id": "I055",
+      "title": "The CI result toast never comes when the check round before it failed, though the docs promise one per result",
+      "refs": [
+        "H.close.1"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": true,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@666ed05",
+        "covered_by": null
+      },
+      "decision": "accept",
+      "basis": "table",
+      "reason": "Reproduced with a test on main: pending checks, then a failed check round, then a pass give no toast; the docs say a toast comes once when checks stop being pending. The maintainer accepts it; the work is the next card that touches the board.",
+      "consent": {
+        "decision": "accept",
+        "table": "accept",
+        "events": 1,
+        "at": "2026-12-02T18:35:37Z"
+      },
+      "work": null
+    },
+    {
+      "id": "I056",
+      "title": "The board's pane spec and README trail the code: call count, hook and atom lists, gate history and bar conditions",
+      "refs": [
+        "H.close.2",
+        "H.close.3",
+        "H.close.4",
+        "H.close.5"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@666ed05",
+        "covered_by": null
+      },
+      "decision": "accept",
+      "basis": "table",
+      "reason": "Four close-drift refs: the pane spec's call count, hook and atom lists, and the docs' gate history scope and bar condition trail the merged code. The maintainer accepts it; the work is the board docs in the next card that touches the board.",
+      "consent": {
+        "decision": "accept",
+        "table": "accept",
+        "events": 4,
+        "at": "2026-12-02T18:35:37Z"
+      },
+      "work": null
+    },
+    {
+      "id": "I057",
+      "title": "A closed spec keeps text that later decisions changed: release plan, atom shapes, a time bound, test evidence",
+      "refs": [
+        "H.close.6",
+        "H.close.7",
+        "H.close.8",
+        "H.close.9",
+        "H.close.10"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@666ed05",
+        "covered_by": null
+      },
+      "decision": "accept",
+      "basis": "table",
+      "reason": "Five close-drift refs show the closed spec still carrying text that later decisions changed. Work: a close note in the spec naming each changed line and the decision behind it, as for the earlier spec.",
+      "consent": {
+        "decision": "accept",
+        "table": "accept",
+        "events": 5,
+        "at": "2026-12-02T18:35:37Z"
+      },
+      "work": "spec H"
     }
   ]
 }
