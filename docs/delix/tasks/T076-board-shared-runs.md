@@ -678,4 +678,10 @@ of the red tests; the Verification outputs (also in the evidence file); the `**P
 assumptions; every hook denial. Do not write `STATE.json`. Read only this card and spec §3–§6 and §9.
 
 ## Review findings (filled by the lead)
-- Round 1: …
+- Round 1 (head `72cd98b`, 2026-12-02): deterministic gates green: CI `check` and `test` passed; the Stop gate's two
+  commands `[exit 0]`; the lead's run from `git archive 72cd98b` 81 pass, 0 fail, `claude plugin validate` passed; no
+  protected path, no existing test file changed. qa **ACCEPT** (P0 0, P1 0; two "unsure" notes, not findings).
+  security **FIX**: one Low on documentation (a security sentence of A8/A9 is wider than the code; the sentence comes
+  from this card's own text, not from the implementer), two "unsure" notes on existing behaviour. The lead reproduced
+  the Low in a scratch copy of the head. Details stay in the lead's out-of-repo note (K418) until the maintainer
+  decides. P2: none.
