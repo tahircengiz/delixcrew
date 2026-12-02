@@ -1,7 +1,12 @@
 {
+  "lead": {
+    "session": "local_1cfb9319-82be-440c-9ee2-28e480896d2e",
+    "title": "delix | Lead \u2022 lead oturum y\u00f6netimi",
+    "since": "2026-12-02T18:27:17Z"
+  },
   "spec": "docs/delix/specs/F-intake-decisions.md",
   "size": "M",
-  "updated": "2026-12-02T18:25:30Z",
+  "updated": "2026-12-02T18:27:30Z",
   "env_owner": null,
   "waves": [
     {
@@ -2915,7 +2920,7 @@
       "file": "docs/delix/tasks/T085-lead-script.md",
       "role": "backend",
       "tier": 2,
-      "status": "in_review",
+      "status": "accepted",
       "pr": 114,
       "rounds": 0,
       "cost_usd": null,
@@ -2948,9 +2953,13 @@
           "at": "2026-12-02T18:17:03Z"
         }
       ],
-      "merged": null,
+      "merged": {
+        "sha": "bd8a796c64db4321c287af42111f4154067df8aa",
+        "head": "ad5bd802a55c52b313985ff94ff0c6685fcef85c",
+        "at": "2026-12-02T18:26:33Z"
+      },
       "session_id": "local_7d6450fc-1715-4155-b118-0aeaa9d9b32b",
-      "archived_at": null
+      "archived_at": "2026-12-02T18:26:55Z"
     },
     "T086": {
       "file": "docs/delix/tasks/T086-board-lead-line.md",
