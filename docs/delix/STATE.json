@@ -1,7 +1,7 @@
 {
   "spec": "docs/delix/specs/F-intake-decisions.md",
   "size": "M",
-  "updated": "2026-12-02T06:29:30Z",
+  "updated": "2026-12-02T09:05:00Z",
   "env_owner": null,
   "waves": [
     {
@@ -2541,7 +2541,7 @@
       "file": "docs/delix/tasks/T077-hooks-push-secret-scan.md",
       "role": "backend",
       "tier": 3,
-      "status": "fixing",
+      "status": "in_review",
       "pr": 106,
       "rounds": 1,
       "cost_usd": null,
@@ -2572,6 +2572,22 @@
           "sha": "d762bdcdb044ea166b06064c9c969bf002c1155b",
           "verdict": "\ud83d\udd10 HUMAN_APPROVAL",
           "at": "2026-12-02T06:29:00Z"
+        },
+        {
+          "role": "qa",
+          "by": "claude/agitated-antonelli-110f31",
+          "round": 2,
+          "sha": "4dc2e5133ace70d19cc6f82b2f17db23640b1231",
+          "verdict": "ACCEPT",
+          "at": "2026-12-02T08:50:00Z"
+        },
+        {
+          "role": "security",
+          "by": "claude/agitated-antonelli-110f31",
+          "round": 2,
+          "sha": "4dc2e5133ace70d19cc6f82b2f17db23640b1231",
+          "verdict": "\ud83d\udd10 HUMAN_APPROVAL",
+          "at": "2026-12-02T09:01:00Z"
         }
       ]
     }

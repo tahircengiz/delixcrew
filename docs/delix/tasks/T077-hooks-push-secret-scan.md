@@ -171,3 +171,12 @@ Do not write STATE.json. Read only this card and the dispatch prompt's private b
   - **R1.3 [security Medium, not fixed here]** A further form of a residual the private brief already lists. The
     maintainer decides it after the merge, with the other residuals (K418).
   - Unmeasured and Low notes stay with the residuals, privately.
+- Round 2 (`4dc2e5133ace70d19cc6f82b2f17db23640b1231`, 2026-12-02): fix round 1 verified. The four files equal the
+  lead's prototype byte for byte (`1c150ed98695dead`, `5dd547fe12cfebcd`, `f801695ea4d3788b`, `dfd26a8017ef5fc5`;
+  numstat 57 1, 2 1, 7 6, 162 0). Stop gate exit 0; CI `test` pass; the lead's runs give `push_scan` 49 ✔, `push_gate`
+  167 ✔, `push_line` 58 ✔ on 3.9.6 and 3.13, 33 ✔ and the skip line without gitleaks. qa ACCEPT, no finding.
+  security 🔐 HUMAN_APPROVAL with two Medium; the lead measured both. Text and measurements are private (K532).
+  - **R2.1 [security Medium, approach pending]** An allowed push sends commits the scan does not read. main behaves
+    the same, so this card did not cause it. The maintainer chooses the approach (K540).
+  - **R2.2 [security Medium, fix]** Same class as R1.2, measured at `4dc2e51`; fixed in fix round 2 (K540).
+  - Two unmeasured notes stay with the residuals, privately.
