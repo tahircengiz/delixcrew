@@ -51,7 +51,7 @@ Switch views with the tabs, the keys `1`–`4`, or the command:
 | Command | View | Shows |
 |---|---|---|
 | `/delix-board` or `/delix-board pano` | Pano (board) | card count, rounds, cost, a status bar, pending gates (Tier 3 approval, merge, escalation), the Spec C sections Leads (with the time each lead's STATE last changed), Ajanlar (agents: role, worktree, branch, upstream, where the changes land, uncommitted files; below it, a dimmed second line with who opened the card and its last review round), Seni bekliyor (waiting on you) and Merge'e hazır (ready to merge), both with who opened each card and its last review round, and Git işleri (git actions: each command as text; the pane never runs it), cards by wave, cards of the previous spec, verifications |
-| `/delix-board bekleme` | Bekleme (wait) | tracked long runs: elapsed time, suites and PASS/FAIL counts, the last output lines, the expected duration from earlier runs; Yerel kapılar (local gates): the Stop gate of each card worktree, informational |
+| `/delix-board bekleme` | Bekleme (wait) | tracked long runs: elapsed time, suites and PASS/FAIL counts, the last output lines, the expected duration from earlier runs; Yerel kapılar (local gates): the Stop gate of each card worktree, informational; Diğer oturumlar (other sessions): the running Bash runs of the project's other sessions, informational |
 | `/delix-board kart T010` | Kart (card) | one card: header, review verdicts, Files list, the worktree report and test result, review rounds with finding severities; Kayıt: the card's `agents` ledger (who opened it, every qa / security record) |
 | `/delix-board olcum` | Ölçüm (metrics) | cost, rounds, duration and gates per card as bars, with totals; unmeasured values are marked, never guessed |
 
@@ -69,6 +69,22 @@ The gate is running, passed, failed, stalled (unfinished and unchanged for longe
 `T074 · yerel kapı 3:12` from the start the session saw, else `T074 · yerel kapı sürüyor`, with a bar once the card
 has a passed gate whose start was seen. In a card worktree's own session the band shows only that card. A toast says
 when a gate seen running ends. The line is informational: the Stop gate still decides whether the card can close.
+
+In a delix project the board also shares each session's running Bash runs with the project's other sessions (the
+main checkout and its worktrees) through its own store, a JSON file of the plugin under your Claude Code
+configuration directory (mode 0600). A session writes only its own key, `runs-1:<session id>`: the absolute path
+of the project's git directory, the card id or folder name, and per run the label, the start time, the pass and
+fail counts and the expected duration. A pattern of your own (`extraPatterns`) is written there as `özel desen`;
+no command text, output or other file path is written. The run history (`history-1`) keys such a run by the
+first 32 characters of the text it matched, as before. The key is written when a run starts or ends and every 20
+seconds while one goes on, and deleted when none runs or the session ends (`/clear` too).
+Another session's entry older than 60 seconds is not shown, and one older than an hour is deleted when a session
+starts. Bekleme lists these runs under Diğer oturumlar (other sessions). The band shows the newest one after a
+running local gate and before pending gates, only in a session that is not a card worktree's:
+`T076 · run_all.sh 0:42`. Another session's run brings no toast and no history. The line is informational: any
+process running as you can write the store. Known limit: the expected durations (`history-1`) are one key shared
+by every session and project; when two sessions finish runs a few milliseconds apart, the last write wins and
+one label's estimate comes a run late. When the store cannot be read, no history is written.
 
 ![Band above the prompt](assets/board-terminal-band.png)
 

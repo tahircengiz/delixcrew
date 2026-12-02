@@ -168,6 +168,15 @@ export type GateState = { state: GateKind; blocks: number; size: number; mtimeMs
 /** One card's gate across looks: the start seen at 0 bytes (K505) and the expected duration from history. */
 export type GateTrack = { state: GateKind; startedAt: number | null; expectedMs: number | null }
 
+/** Spec H REQ-7: what `refresh` hands wait.ts to publish this session's runs; null outside a delix project. */
+export type ShareCtx = { key: string; project: string; where: string }
+
+/** One shared run: an allowed label, numbers and times only (K523). */
+export type SharedRun = { label: string; startedAt: number; pass: number; fail: number; expectedMs: number | null }
+
+/** The `runs-1:<session id>` store value (K523). */
+export type SharedEntry = { v: 1; project: string; where: string; at: number; runs: SharedRun[] }
+
 declare module 'claude-code' {
   interface PluginState {
     'delix-board': {
@@ -177,6 +186,8 @@ declare module 'claude-code' {
       selected: string | null
       now: number
       gates: Shaped<Record<string, GateTrack>>
+      share: Shaped<ShareCtx | null>
+      others: Shaped<SharedEntry[]>
     }
   }
 }

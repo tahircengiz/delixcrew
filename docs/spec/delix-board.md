@@ -79,7 +79,8 @@ komutları (`ssh build-host '… bash tests/run_all.sh'`, `scripts/build.sh`, `g
   **Bitiş:** `session.append` hook'u, görev bildirimi satırında bu görev kimliğini ve durumunu (`completed` / `failed` /
   `killed`) görünce koşuyu kapatır. Yedek: çıktı dosyası 15 dk büyümezse "sessiz" işaretlenir (bitti sayılmaz).
 - **İlerleme:** takım sayısı = `=== <ad>` satırları; kontrol sayısı = `GEÇTİ|PASS|ok` ve `KALDI|FAIL` ile başlayan
-  satırlar. Beklenen toplam ve süre, aynı etiketin son başarılı koşusundan (`$.store`, oturumlar arası). İlk koşuda
+  satırlar. Beklenen toplam ve süre, aynı etiketin son başarılı koşusundan (`$.store`, oturumlar arası; aynı
+  klasördeki iki oturumda ölçüldü, Spec H K521; worktree oturumları kod okumasıyla, K525). İlk koşuda
   yalnız sayaç ve geçen süre görünür, yüzde yok (uydurma tahmin yok).
 - **Alt ajanlar:** `on('tool.call', { tool: 'Agent' })` `subagent_type` `delixcrew:*` olanları (qa, security, architect,
   scout) aynı listeye "inceleyici" satırı olarak ekler; ön plan alt ajanı `next` dönünce kapanır.
@@ -98,6 +99,22 @@ komutları (`ssh build-host '… bash tests/run_all.sh'`, `scripts/build.sh`, `g
   Başlangıcı bilinen geçti koşusu `stop-gate:<kart>` geçmişini yazar; sonraki koşunun band çubuğu ondan gelir. Kart
   worktree'sindeki oturumda band ve toast yalnız kendi kartını izler, pane hepsini gösterir (K495). Satır bilgi
   amaçlıdır; kararı Stop kapısı verir (K490).
+- **Öteki oturumlar (Spec H REQ-7, T076).** delix projesindeki her etkin oturum, süren Bash koşularını (alt
+  ajanları değil) `$.store`'da kendi anahtarına yazar: `runs-1:<oturum kimliği>` =
+  `{ v: 1, project, where, at, runs }`. `project` git common dir'idir (ana checkout ve worktree'lerinde aynı;
+  yeni git çağrısı yok, K528), `where` oturumun kartı, yoksa klasör adı; `runs` en çok 5 koşu, her biri yalnız
+  etiket, başlangıç, GEÇTİ ve KALDI sayısı ve beklenen süre. Etiket yerleşik desen adı ya da `özel desen`'dir,
+  çünkü `extraPatterns` etiketi komut metninin kendisidir; komut metni, çıktı ve dosya yolu yazılmaz. Anahtar
+  koşu başlarken ve biterken, koşu sürdükçe 20 sn'de bir yazılır; süren koşu kalmayınca ve oturum bitince
+  (`/clear` dahil) silinir. Okuyan oturum her tazelemede `runs-1:` önekli son 20 anahtarı okur; aynı projenin
+  60 sn'den taze, başka oturuma ait girdisini alan alan denetler (yeni nesne, izinli etiket, sonlu sayılar;
+  `where` `T\d{3}` ya da en çok 40 karakterlik güvenli ad değilse `?`) ve en yeni 10 girdiyi `others`
+  atomunda tutar. Açılışta 1 saatten eski ya da 60 sn'den fazla ileri tarihli en çok 64 `runs-1:` anahtarı
+  silinir. Bekleme hepsini gösterir, band yalnız kart worktree'si olmayan oturumda (K522); toast ve geçmiş
+  yok, store hatası yutulur. Oturumlar arası paylaşım aynı klasördeki iki oturumda ölçüldü (K521); worktree
+  oturumları kod okumasıyla (K525, K526). Bilinen sınır (K524): `history-1` tüm oturumların ve projelerin
+  ortak anahtarıdır; iki oturum birkaç ms arayla geçerse son yazan kazanır ve bir etiketin tahmini bir koşu
+  gecikir. `history-1` okunamazsa yazılmaz (K529).
 
 ## 6. Görünümler
 
@@ -133,6 +150,8 @@ süre varsa), takım ve kontrol sayaçları (GEÇTİ yeşil, KALDI kırmızı), 
 ajanlar ve son biten 5 koşu (sonuç ikonu, süre, sayım). Koşu yoksa: "Bekleyen koşu yok" + izlenen desenlerin listesi.
 Altında **Yerel kapılar** (Spec H): `.delix/card`'lı her worktree'nin kapısı, kart sırasıyla; sürüyorsa
 başlangıçtan beri geçen süre. Bilgi amaçlıdır.
+Altında **Diğer oturumlar** (Spec H REQ-7): aynı projedeki öteki oturumların süren Bash koşuları, `yer · etiket`,
+süre, beklenen süre varsa çubuk, sayım varsa GEÇTİ/KALDI; en yeni girdi önce. Bilgi amaçlıdır.
 
 **(c) Kart ayrıntısı.** Başlık, üst bilgiler (rol, tier, wave, durum, PR, maliyet, onay), Files listesi (Create/Modify/
 Test etiketli), worktree ve rapor durumu + özeti, test sonucu (sayım + son satırlar), qa / security kararı (STATE'ten,
@@ -146,8 +165,10 @@ türetilir ve öyle etiketlenir: kart onayı 1 + Tier 3 ise 🔐 1 + merge 1. Al
 **Band (AbovePrompt).** Tek satır, öncelik sırasıyla (Spec H REQ-5): (1) koşu sürüyorsa etiket, süre, mini
 çubuk, sayaç; (2) sürüyor durumunda yerel kapı varsa `T074 · yerel kapı 3:12` (başlangıç bilinmiyorsa
 `T074 · yerel kapı sürüyor`), kartın son geçen koşusu varsa mini çubuk, birden çoksa `+k`; kart worktree'sindeki
-oturumda yalnız kendi kartı; (3) bekleyen kapı varsa "2 kapı bekliyor: T011 kilit · T012 merge"; (4) yoksa band boş
-(`next(e)`). Sağda "Panoyu aç" düğmesi. `hasSurvey` iken çekilir. delix projesi değilse ve koşu yoksa hiç görünmez.
+oturumda yalnız kendi kartı; (3) kart worktree'si olmayan oturumda aynı projedeki öteki oturumun süren koşusu
+`T076 · run_all.sh 0:42` (en yeni girdinin ilk koşusu; beklenen süre varsa mini çubuk, kalan koşu sayısı `+k`;
+Spec H REQ-7); (4) bekleyen kapı varsa "2 kapı bekliyor: T011 kilit · T012 merge"; (5) yoksa band boş (`next(e)`).
+Sağda "Panoyu aç" düğmesi. `hasSurvey` iken çekilir. delix projesi değilse ve koşu yoksa hiç görünmez.
 
 **Komut:** `/delix-board [pano|bekleme|kart <Tnnn>|olcum]` paneli açar ve görünümü seçer.
 **Açılış:** etkileşimli oturumda delix projesi bulunursa pane `session.start`'ta bir kez açılır.
@@ -192,6 +213,12 @@ oturumda yalnız kendi kartı; (3) bekleyen kapı varsa "2 kapı bekliyor: T011 
   `git remote set-head origin -a` onu kurar. `tool.call` hook'ları çağrıyı değiştirmez, reddetmez (gating hook yok).
   Ağ yok: `git fetch` ve `gh` yok; uzak bilgi son fetch anının hâlidir.
 - Okunan dosyalar proje içi; çıktı dosyası yolu yalnız Bash sonucundan gelir.
+- `$.store` (eklentinin kullanıcı yapılandırma dizinindeki 0600 JSON dosyası, K526) yalnız `history-1`'i ve delix
+  projesinde oturumun kendi `runs-1:<oturum kimliği>` anahtarını yazar (Spec H REQ-7). `runs-1:` girdisi etiket,
+  sayı ve zamanların yanında projenin git common dir mutlak yolunu (`project`) ve kart kimliğini ya da klasör adını
+  (`where`) taşır; komut metni, çıktı ve başka dosya yolu taşımaz. `history-1` ise bir `extraPatterns` koşusunu
+  eşleşen komut metninin ilk 32 karakteriyle anahtarlar (önceki davranış, K524). Her oturum açılışta bir saatten
+  eski `runs-1:` girdilerini siler; öteki oturumların girdisi güvenilmez JSON olarak alan alan denetlenir.
 
 ## 9. Kabul ölçütleri
 
@@ -218,11 +245,14 @@ plugins/delix-board/
   hooks/views.tsx                 Pano, Bekleme, Kart, Ölçüm, Band, boş durum
   hooks/gate.ts                   saf (I/O yok): Stop kapısının komut listesi ve test-result.txt'ten
                                   yerel kapı durumu (Spec H)
+  hooks/share.ts                  saf (I/O yok): öteki oturumlarla paylaşılan koşu girdisi, okuma ve temizlik
+                                  kuralları (Spec H REQ-7)
   hooks/gfx.tsx                   palet, Icon, Bar, StackBar, Spark: Svg (masaüstü) / Raster + glif (terminal)
   types/index.d.ts                PluginState sözleşmesi: snapshot, runs, view, selected (Shaped)
   tests/fixtures.ts               STATE, kart, metrics, run_all çıktısı örnekleri (dize sabitleri)
   tests/*.test.tsx                kabul ölçütü 2
   tests/gate.test.ts              Spec H REQ-1, REQ-2, REQ-5 (yerel kapı)
+  tests/share.test.ts             Spec H REQ-7, REQ-5 sınıf 3 (öteki oturumlar)
   README.md                       kurulum, görünümler, ekran görüntüsü
 ```
 

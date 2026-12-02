@@ -5,7 +5,7 @@
 import { atom, update } from 'claude-code'
 import type { EngineInterface, RenderElement } from 'claude-code'
 
-import type { Card, GateKind, GateTrack, Run, Snapshot, View } from '../types'
+import type { Card, GateKind, GateTrack, Run, SharedEntry, Snapshot, View } from '../types'
 import { ACCENT, BAD, GOOD, MERGE, MUTED, STATUS_COLORS, WARN, severityTone, statusColor, verdictTone, type IconName, type Kit } from './gfx'
 import { DEFAULT_PATTERNS, clock, cut, formatDuration, plain, trimSlashes, usd } from './parse'
 
@@ -65,6 +65,7 @@ export type Ctx = {
   selected: string | null
   now: number
   gates: Record<string, GateTrack>
+  others: SharedEntry[]
 }
 
 function header($: EngineInterface, { k, snap, view }: Ctx): RenderElement {
@@ -414,6 +415,34 @@ function gateRows(ctx: Ctx): RenderElement | null {
   )
 }
 
+/** Spec H REQ-7 Bekleme: the other sessions' running Bash runs of this project, newest entry first; informational. */
+function otherRows(ctx: Ctx): RenderElement | null {
+  const { k, others, now } = ctx
+  const { Box, Text } = k
+  const rows = others.flatMap(e => e.runs.map(r => ({ where: e.where, run: r })))
+  if (rows.length === 0) return null
+  return (
+    <Box flexDirection="column">
+      {sectionHead(k, 'timer', ACCENT, 'Diğer oturumlar', rows.length)}
+      {rows.map(({ where, run }, i) => (
+        <Box flexDirection="row" gap={1}>
+          <Text weight="semibold">{`${where} · ${run.label}`}</Text>
+          <Text tabular>{clock(now - run.startedAt)}</Text>
+          {run.expectedMs ? k.bar('other-bar-' + i, 12, Math.min(1, Math.max(0, now - run.startedAt) / run.expectedMs), ACCENT) : null}
+          {run.pass + run.fail > 0 ? (
+            <Text>
+              <Text color="success">{run.pass}</Text>
+              <Text dimColor>/</Text>
+              <Text color={run.fail > 0 ? 'error' : 'subtle'}>{run.fail}</Text>
+            </Text>
+          ) : null}
+        </Box>
+      ))}
+      <Text dimColor size="caption">Bilgi amaçlı; aynı projedeki öteki oturumların süren koşuları.</Text>
+    </Box>
+  )
+}
+
 function bekleme(ctx: Ctx): RenderElement {
   const { k, runs } = ctx
   const { Box, Text } = k
@@ -433,6 +462,7 @@ function bekleme(ctx: Ctx): RenderElement {
         running.map(r => runBlock(ctx, r))
       )}
       {gateRows(ctx)}
+      {otherRows(ctx)}
       {done.length > 0 ? (
         <Box flexDirection="column">
           <Text weight="semibold">Son koşular</Text>
@@ -670,14 +700,15 @@ export function pane($: EngineInterface, ctx: Ctx): RenderElement {
   )
 }
 
-/** The band (REQ-5): the session's own running wait, else the first running local gate in scope (`selfCard`), else the pending gates, else nothing (null). */
+/** The band (REQ-5): the session's own running wait, else the first running local gate in scope (`selfCard`), else another session's newest run (only when `selfCard` is null, REQ-7), else the pending gates, else nothing (null). */
 export function band(ctx: Ctx, openPane: () => unknown): RenderElement | null {
   const { k, snap, runs, now } = ctx
   const { Box, Text, Button } = k
   const run = runs.find(r => r.status === 'running')
   const pending = snap?.isDelix ? snap.cards.filter(c => c.gates.length > 0) : []
   const gates = snap?.isDelix ? snap.cards.filter(c => c.gate?.state === 'running' && (snap.selfCard === null || c.id === snap.selfCard)) : []
-  if (!run && gates.length === 0 && pending.length === 0) return null
+  const others = snap?.isDelix && snap.selfCard === null ? ctx.others : []
+  if (!run && gates.length === 0 && others.length === 0 && pending.length === 0) return null
   const open = <Button key="band-open" label="Pano" onPress={openPane} />
   if (run) {
     const elapsed = Math.max(now, run.startedAt) - run.startedAt
@@ -711,6 +742,20 @@ export function band(ctx: Ctx, openPane: () => unknown): RenderElement | null {
         <Text weight="semibold">{gateText(first.id, 'running', startedAt, now)}</Text>
         {startedAt !== null && expectedMs ? k.bar('band-gate-bar', 12, Math.min(1, Math.max(0, now - startedAt) / expectedMs), ACCENT) : null}
         {gates.length > 1 ? <Text dimColor>{'+' + (gates.length - 1)}</Text> : null}
+        {open}
+      </Box>
+    )
+  }
+  const newest = others[0]
+  const shared = newest?.runs[0]
+  if (newest && shared) {
+    const rest = others.reduce((n, e) => n + e.runs.length, 0) - 1
+    return (
+      <Box flexDirection="row" gap={1} alignItems="center">
+        {k.icon('timer', ACCENT)}
+        <Text weight="semibold">{`${newest.where} · ${shared.label} ${clock(now - shared.startedAt)}`}</Text>
+        {shared.expectedMs ? k.bar('band-other-bar', 12, Math.min(1, Math.max(0, now - shared.startedAt) / shared.expectedMs), ACCENT) : null}
+        {rest > 0 ? <Text dimColor>{'+' + rest}</Text> : null}
         {open}
       </Box>
     )
