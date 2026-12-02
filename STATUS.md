@@ -975,7 +975,7 @@ K376–K399 paralel lead'in; T065–T068, dalga 34–36 ve K400–K449 Spec F'ni
 | 17.1 | Yeniden üretim ve talep. F033'ün dört vakası main `7b46427`'de tohum notuyla aynı (C1 açık, C2 MARKER_DENY, C3 MARKER_DENY, C4 açık). Kullanıcı talebin yeniden yazımını, K455 tasarımını ve K452 sıralamasını onayladı (2026-11-21) | ✔ 2026-11-21 |
 | 17.2 | T069 kartı: architect job B, taban `c74146b`, E1–E9. Lead'in bağımsız uygulayıcısı (kartı ayrıştıran betik) dokuz çapayı eşledi; satır sayıları 416, 140, 92, 74, 107; yeni test tabanda 10 ✘ / 24 ✔, sonra 34 ✔ / 0 ✘; tüm takım 3.9.6 ve 3.13.13'te exit 0 (21 dosya); `claude plugin validate` tabanla aynı tek uyarı. Kapı 1 ve 🔐: kullanıcı "Evet, T069 🔐" (2026-11-21). I002 `work: T069`, `intake.py check` exit 0 | ✔ 2026-11-21 |
 | 17.3 | T069 uygulama, inceleme, kapı 2. Implementer DONE: PR #97 (`42e9ead`), kırmızı 10/24, yeşil 34/0; Stop gate exit 0, CI geçti, beş dosya lead prototipiyle aynı, `git archive 42e9ead`'den tam takım 3.9.6 ve 3.13.13'te exit 0. Tur 1: qa ACCEPT, security 🔐 HUMAN_APPROVAL (Low S1: H2 cümlesi worktree `delix.json`'daki dal adını kullanıcıya önerilen `set-head` komutuna koyuyor; lead yeniden üretti, main'de yok). İki "unsure" lead ölçümüyle kapandı (reddetme yolu 20 arşivle 0,78–0,81 s, sınır 10 s). Kullanıcı tur 2'yi seçti (K456); prototip kartta. Tur 2 (`2d59c88`): yalnız S1 (iki dosya), sha256 prototiple aynı, Stop gate exit 0, CI geçti; qa ACCEPT, security 🔐 HUMAN_APPROVAL (bulgu yok, S1 kapandı; karar korunan yol yüzünden). T070'e iki doküman notu: dispatch adım 4'te `default_branch`'in kaynağı (ana checkout `delix.json`) ve alan yoksa ne yapılacağı. Merge: kullanıcı #97'yi `--match-head-commit 2d59c88` ile birleştirdi, `05989b8` (2026-11-21T16:43:42Z); birleşen head tur 2 qa SHA'sıyla aynı, `accepted` | ✔ 2026-11-21 |
-| 17.4 | T070: README, README.tr, site, CHANGELOG (iki `Cause:` cümlesi, dispatch'in `file` ve origin/HEAD adımı); T068 birleşince yazılır | ◻ |
+| 17.4 | T070: README, README.tr, site, CHANGELOG (iki `Cause:` cümlesi, dispatch'in `file` ve origin/HEAD adımı); T068 birleşince yazılır. Ön koşul tamam: T068 `05d7ac9` (0.8.0). Kart: architect job B, taban `0597f85`, A1–A13 (dört `Cause:` satırı koddan aynen, `default_branch` yoksa ne yapılacağı K459). Lead'in bağımsız uygulayıcısı 13 çapayı uyguladı: `site_tests` 23 ✔ / 0 ✘, 34 grep 1, numstat README 12/2, README.tr 12/2, CHANGELOG 10/0, iki usage sayfası 4/3, en uzun yeni satır 117 karakter; sonraki sha256 önekleri kartta. Kapı 1: kullanıcı "Evet, T070" (2026-12-02). Sırada: uygulayıcı oturumu, inceleme (qa + security), kapı 2 | ◐ |
 
 **Kararlar (17, 2026-11-21):**
 - **K450** (lead, geri alınır) Numaralar: T069 (T070), dalga 37, K450'den. Neden: iki lead'in ayırdığı aralıklardan
@@ -1000,7 +1000,20 @@ K376–K399 paralel lead'in; T065–T068, dalga 34–36 ve K400–K449 Spec F'ni
   T070 kendi README/site değişikliği için yeni `## Unreleased` altına ayrı bir satır yazar, T069 satırını tekrarlamaz.
   Neden: depoda README ve site değişiklikleri kendi satırını alıyor (ör. intake adımı satırı). T069 satır taslağı lead
   tarafından koda karşı denetlendi (üç düzeltme Spec F lead'ine gönderildi).
-- Sıradaki K numarası K458.
+
+**Kararlar (17, 2026-12-02, T070):**
+- **K458** (lead, geri alınır) T070: dalga 38 (Spec G K478 bu dalgayı T070'e bıraktı), Tier 2 docs, size S, beş
+  dosya (README, README.tr, iki usage sayfası, CHANGELOG), hiçbiri korunan yol değil; inceleme qa + security. K
+  aralığı K458–K459 (K460–K489 Spec G'nin). Neden: T067 ile aynı tür iş; site main'e push'la yayımlanır ama korunan
+  yol yok.
+- **K459** (lead, geri alınır) Yerleşim ve `default_branch` notu: iki `Cause:` cümlesi README hook paragrafında
+  (koddan aynen, `T<nnn>` ve `<branch>` yer tutucularıyla); `file`, origin/HEAD denetimi ve `default_branch`'in ana
+  checkout'tan okunması Flow satırı 3'te ve sitenin dispatch adımında; sitede yeni bir Troubleshooting maddesi.
+  Alan yoksa: remote'un varsayılan dalıyla ana checkout'taki `delix.json`'a eklenir, ilk oturumdan önce commit ve
+  push edilir (denetim alana dayanır, alan yoksa H2 cümlesi çıkmaz). Architect taslağındaki push öncesi sır taraması
+  cümlesi çıkarıldı (T077'nin davranışı, kendi belgesi §20'de). Seçilmeyen: dispatch skill'ine geri dönüş eklemek
+  (kod değişikliği, kapsam dışı).
+- Sıradaki K numarası: §17 için K458–K459 kullanıldı; başka numara gerekirse önce aralık ayrılır.
 
 **Açık riskler ve notlar (17):**
 - [Düşük] H2 worktree'deki `delix.json`'u boyut sınırı olmadan okur; `gate_config` ile aynı yol, T069 ile gelmedi.
@@ -1010,9 +1023,10 @@ K376–K399 paralel lead'in; T065–T068, dalga 34–36 ve K400–K449 Spec F'ni
   0.8.0'da, T070 yalnız kendi doküman satırını yazar.
 - Kayıtlar: kart `docs/delix/tasks/T069-hooks-finished-marker-cause.md`, dispatch `docs/delix/tasks/T069.dispatch.md`,
   STATE `cards.T069` (`accepted`, `merged` `05989b8`), intake I002 `work: T069`, implementer dalı
-  `claude/ecstatic-goldwasser-f25820`. T070 yeni oturumda, K458'den başlar.
+  `claude/ecstatic-goldwasser-f25820`. T070: kart `docs/delix/tasks/T070-docs-finished-marker-cause.md`, dispatch
+  `docs/delix/tasks/T070.dispatch.md`, STATE `cards.T070` (dalga 38).
 
-Son güncelleme (17): 2026-11-24, main `a12c899` sonrası.
+Son güncelleme (17): 2026-12-02, main `a80ff2e` sonrası.
 
 ## 18. Feedback taslakları F036–F050 intake'e (2026-12-01; Spec F dışı)
 
