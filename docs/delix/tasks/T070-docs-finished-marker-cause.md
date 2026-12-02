@@ -366,4 +366,19 @@ Replace: the Find text, then a newline, then this line (8 leading spaces):
 Do not write STATE.json. Read only this card.
 
 ## Review findings (filled by the lead)
-- Round 1: …
+
+### Round 1 (head `dc3b25e109e386965eb9f4c158ab258f3277f127`): qa ACCEPT, security CLEAN
+Deterministic gates: the five files' sha256 prefixes equal the lead's prototype; CI `check` and `test` pass on
+`dc3b25e`; the lead's full suite from `git archive dc3b25e` gives exit 0 in all 23 test files (Python 3.9.6, load
+average about 21). The implementer's Stop gate record ends in `[exit 1]` from one wall-clock check under load
+(`tests/argv_gate_tests.sh` `growth comma values`, t(40000)=3.315 s against 3 s, ratio 4.97); the diff touches no
+script or test, and that file passes in the lead's run and in CI.
+
+- No P0, P1 or P2; no security finding.
+- Notes, no fix (not findings):
+  - qa and security unsure: `skills/dispatch/SKILL.md` step 4 does not name which `delix.json` gives
+    `default_branch`; the docs' "from the main checkout" rests on `scripts/common.py:172` and K456. A skill wording
+    change is outside this card.
+  - security unsure: the H1 sentence (T069 code text) tells the lead to set `file` to the card path in
+    `.delix/card`; for a reused card number the lead should first check that this path is the record's own card.
+    Code or skill text, not this card.
