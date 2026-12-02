@@ -1047,7 +1047,8 @@
       "id": "I050",
       "title": "Timing tests of the hook gates fail when several full test runs share the machine",
       "refs": [
-        "T068.R1.1"
+        "T068.R1.1",
+        "T076.R2.1"
       ],
       "evidence": {
         "gate_open": false,

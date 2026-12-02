@@ -689,3 +689,10 @@ assumptions; every hook denial. Do not write `STATE.json`. Read only this card a
   sentence in `docs/spec/delix-board.md` §8 and the store paragraph of the plugin README now name what `runs-1:` and
   `history-1` really hold, and that every session sweeps stale `runs-1:` keys. The exact text went to the
   implementer session in the fix message; code and tests do not change.
+- Round 2 (head `3c5c712`, comprehensive, 2026-12-02): the fix commit's two files are byte for byte the lead's
+  prototype (sha256). CI `check` and `test` passed; the lead's run from `git archive 3c5c712` 81 pass, 0 fail,
+  validate passed. The Stop gate's suite failed once on a hook timing test (`tests/hook_tests.sh`, 0.141 s against
+  0.1 s, machine load about 22); `scripts`, `tests` and `hooks` are identical to main, the same file run alone
+  failed 1 of 3 times under that load, CI passed: a new event of intake I050 (`T076.R2.1`), not a card finding.
+  qa **ACCEPT** (P0 0, P1 0, P2 0). security **CLEAN** (round-1 Low closed; two documentation wording notes on
+  §5 and the README's fallback path, not findings, kept in the lead's note for the release card).
