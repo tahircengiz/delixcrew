@@ -28,6 +28,10 @@ the protected paths from the project's `docs/delix/delix.json`.
 ## Output
 - `[Critical|High|Medium|Low] <file:line> · <vulnerability class> · <evidence/command output> · <fix>`; only findings you
   can show; "might be" items as single lines under `## Unsure about`.
+- At spec level (the lead gives a SPEC path and no diff, from `/delixcrew:spec` at Tier 3), each finding is
+  `[P0|P1|P2] [fix|add] <finding> · <spec line> · <suggestion>` instead: `fix` brings no new behaviour (a
+  contradiction, a wrong line, a missing test, an approved decision whose definition is incomplete), `add` is a new
+  feature, command, constraint, security measure or scope change; in doubt, `add` (Spec I REQ-8).
 - For every scanner you ran: the command + a summary result (if a tool is missing, write `missing: <tool>`, never skip
   silently).
 - End with a single line: `CLEAN` · `FIX` · `🔐 HUMAN_APPROVAL` (always when a Tier 3 path was touched).
