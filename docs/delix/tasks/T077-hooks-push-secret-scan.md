@@ -157,3 +157,17 @@ differs from the final only in one log option and comments: 23 files, exit 0, no
 Do not write STATE.json. Read only this card and the dispatch prompt's private brief.
 
 ## Review findings (filled by the lead)
+- Round 1 (`d762bdcdb044ea166b06064c9c969bf002c1155b`, 2026-12-02): PR #106. Deterministic gates green: Stop gate
+  exit 0; CI `test` pass; the four sha256 prefixes and the numstat equal the card. The lead's runs at the head give
+  `push_scan` 45 ✔, `push_gate` 167 ✔ and `push_line` 58 ✔ on 3.9.6 and on 3.13, 33 ✔ and the skip line without
+  gitleaks, and the full suite 23 files, exit 0. qa ACCEPT (0 P0, 0 P1). security 🔐 HUMAN_APPROVAL, with no
+  high-confidence finding and five "unsure" notes. The Tier 3 `/security-review` pass gave two Medium. Finding text,
+  measurements and the fix are in the fix message and the lead's private notes; none goes public before the merge
+  (K532).
+  - **R1.1 [security Medium, fix]** Measured by the lead on `d762bdc`: a push sends a commit the scan does not read.
+    The fix is one W4 line and new rows in `tests/push_scan_tests.sh` (K539).
+  - **R1.2 [security Medium, fix]** Came from an "unsure" note; measured by the lead on `d762bdc`. Same class and the
+    same W4 line as R1.1, fixed with it (K539).
+  - **R1.3 [security Medium, not fixed here]** A further form of a residual the private brief already lists. The
+    maintainer decides it after the merge, with the other residuals (K418).
+  - Unmeasured and Low notes stay with the residuals, privately.

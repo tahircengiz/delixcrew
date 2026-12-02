@@ -1090,7 +1090,7 @@ Advisory taslağı açtı (yayımlanmadı, CVE yok). `/delixcrew:start` ile ayr�
 | 20.1 | Yeniden üretim (main `270a2d8`) ve tasarım: bakımcı üç seçenekten önerileni, push öncesi taramayı seçti (K530) | ✔ 2026-12-01 |
 | 20.2 | T077 kartı ve özel brif. Lead prototipi: yeni test taban kodda 16 ✔ / 29 ✘, değişiklikle 45 ✔ / 0 ✘ (3.9.6, 3.13.13; gitleaks'siz 33 ✔ ve bir atlama satırı). Brifi ayrıştıran bağımsız uygulayıcı dört dosyayı prototiple bayt bayt aynı üretti. Architect tur 1: FIX (4 P1, 6 P2); tur 2: FIX (2 P1, 4 P2); tur 3: FIX (1 P1, 2 P2); tur 4: FIX (1 P2, karttaki dalga numarası); hepsi işlendi, kart kapı 1'e hazır. Tam takım: 23 dosya, kırmızı yok (3.9.6, 3.13). | ✔ 2026-12-01 |
 | 20.3 | Kapı 1: bakımcı kartı 🔐 onayladı ve öğeyi kabul etti ("Evet T077, accept I046"; öğe I047 oldu, K537); kartta Approved satırı, I047 `accept` (`basis: table`, `work: T077`). Kayıt PR'ı #105, main `67ae08b` üstüne yeniden kuruldu | ✔ 2026-12-01 |
-| 20.4 | Uygulayıcı oturumu, inceleme, kapı 2. Dispatch 2026-12-02: kullanıcı 🔐 kartı başlattı, oturum `delix-t077-bash-gate-pus`, dal `claude/festive-villani-0b2854`, main ucundan; istem genel kısım + özel brif, commit edilmez (K532, K538) | ◐ |
+| 20.4 | Uygulayıcı oturumu, inceleme, kapı 2. Dispatch 2026-12-02: kullanıcı 🔐 kartı başlattı, oturum `delix-t077-bash-gate-pus`, dal `claude/festive-villani-0b2854`, main ucundan; istem genel kısım + özel brif, commit edilmez (K532, K538). PR #106 (`d762bdc`), DONE: dört sha256 ve numstat kartla aynı, Stop gate ve CI yeşil, lead koşusu push_scan 45 / push_gate 167 / push_line 58 ✔ (3.9.6, 3.13), gitleaks'siz 33 ✔, tam takım 23 dosya exit 0. Tur 1: qa ACCEPT, security 🔐 HUMAN_APPROVAL (beş unsure), Tier 3 `/security-review` iki Medium; lead ölçümüyle iki Medium düzeltmeye (R1.1, R1.2; K539), biri bilinen kalıntının yeni biçimi (R1.3, K418). Düzeltme turu 1 uygulayıcıya gönderildi | ◐ |
 | 20.5 | Belge ve sürüm kartı, advisory yayını (K534) | ◻ |
 
 **Kararlar (20, 2026-12-01):**
@@ -1121,18 +1121,27 @@ Advisory taslağı açtı (yayımlanmadı, CVE yok). `/delixcrew:start` ile ayr�
   Dispatch istemi özel brifin başlığını, §2'nin düzeltme özetini ve §3–§5'i birebir taşır; §1, §6, §7 ve vaka
   tabloları incelemede kullanılır. İstem lead'in referans kopyasının yolunu ve sha256'sını da verir; uygulayıcı ona
   yalnız bir sha256 tutmazsa bakar.
-- Sıradaki K numarası K539 (K539 bu iş için ayrılı).
+- **K539** (lead, geri alınır) Tur 1'in ölçülen iki Medium'u (R1.1 `/security-review`'dan, R1.2 security
+  rolünün bir unsure notundan) bu kartta düzeltilir: W4'teki git log seçenek satırı ve yeni testte dört satır;
+  biçim, ölçüm ve tam metin depo dışı notta (K532). Prototip: yeni test PR ucunda 32 ✔ / 17 ✘, düzeltmeyle
+  49 ✔ (3.9.6, 3.13), gitleaks'siz 33 ✔; push_gate 167, push_line 58 değişmez. R1.3 özel brifteki bir kalıntının
+  yeni biçimi: bu kartta düzeltilmez, birleşmeden sonra bakımcı kararı (K418).
+- Sıradaki K numarası K540 (K530–K539 bu işin; K540 sonrası main'de boş, 2026-12-02).
 
 **Açık riskler (20):**
 - [Orta] Düzeltme birleşip sürüm çıkana dek kurulumlar düzeltmesiz (0.8.0 dahil); advisory taslak.
 - [Düşük] PR açılınca kod ve test farkı herkese açık olur (K532).
 - [Düşük] Kartın kapatmadığı kalıntılar depo dışı notta; birleşmeden sonra bakımcı kararı (K418).
+- [Düşük] Lead kayıt commit'leri (`8dbf877` ve tur 1 kayıtları) main'e push edilmedi: auto mode main'e push'u
+  reddeder, push kullanıcıda; push öncesi origin/main ve öteki lead'ler kontrol edilir.
 
 Kayıtlar: kart `docs/delix/tasks/T077-hooks-push-secret-scan.md`, STATE `cards.T077` ve dalga 44, intake I047
 (`work: T077`). Özel brif ve notlar depo dışında.
 
 Son güncelleme (20): 2026-12-02, main `4367752` üstünde. 20.4 (dispatch, inceleme, kapı 2) bu bölüm ve özel
-brifle ayrı bir lead oturumunda sürer (dal `claude/agitated-antonelli-110f31`).
+brifle ayrı bir lead oturumunda sürer (dal `claude/agitated-antonelli-110f31`; oturum bir kez sıkıştırıldı). Devam
+eden lead için: tur 1 özel notu, düzeltme yaması ve dispatch dosyaları üst oturumun depo dışı not klasöründe;
+sıradaki iş uygulayıcının tur 1 push'unu doğrulamak, sonra tur 2 qa + security.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
