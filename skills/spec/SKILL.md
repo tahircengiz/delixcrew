@@ -44,7 +44,27 @@ if missing, propose them yourself with the `/delixcrew:start` logic).
 - At Tier 3 also call `delixcrew:security` (spec level: protected paths, authorization, secrets, threat model).
 - Size L with EGM installed (the `/egm:egm-draft` skill is visible): offer the user `egm-draft` → `egm-review` →
   `egm-resolve` on the SPEC; run it if accepted. Without EGM, pass silently and say "no EGM" in the report.
-- Fix P0/P1 findings (in the spec only), move P2s to "Open questions"; **do not fix every finding** (over-engineering).
+- `fix` findings: fix P0/P1 in the spec yourself and count each in one line in your report; move P2s to "Open
+  questions"; **do not fix every finding** (over-engineering).
+- **Labels (Spec I REQ-8).** The architect (job A) and, at Tier 3, security mark each finding
+  `[P0|P1|P2] [fix|add] <finding> · <spec line> · <suggestion>`. `fix`: no new behaviour (a contradiction, a wrong
+  line, a missing test, an approved decision whose definition is incomplete). `add`: a new feature, command,
+  constraint, security measure or scope change. Check each label at the source: you may treat a `fix` as an `add`, never
+  the reverse; in doubt it is an `add` (K595).
+- **Approval package.** Write no `add` into the spec before the user decides it. Ask all `add`s at once; each item has
+  four lines, in plain words without technical abbreviations:
+  - **What changes:** one sentence.
+  - **Example:** a concrete use or problem ("if you run dispatch from another window without closing the lead …").
+  - **If we leave it out:** what happens.
+  - **My pick:** yes / no / later, with one reason.
+  The user answers each item `yes`, `no` or `later` in their language (`evet`, `hayır`, `sonra`); `recommended`
+  (`öneri`) applies your pick to every item. `yes`: the item goes into the spec with its decision written as
+  `K<n> (user)` (`K<n> (kullanıcı)` in a Turkish spec). `no` or `later`: it stays out of the spec, gets one line under
+  "Out of scope" and is not proposed again in this spec; `later` also opens an intake item where
+  `docs/delix/intake.json` exists. Gate 1 is not asked while an `add` is undecided.
+- **Loop limit.** After the user decides the package there is no automatic re-review. A re-review runs only when the
+  user asks, at most once per spec; in that round only P0 `add`s go into a package, every other `add` becomes `later`
+  directly (intake).
 
 ## 4. Gate 1
 Ask for approval with AskUserQuestion: `Do you approve the spec?` · 1) approve 2) request changes. On approval, write

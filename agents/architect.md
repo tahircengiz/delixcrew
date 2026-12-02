@@ -20,8 +20,11 @@ written down; (4) if Tier 3 paths (auth, secrets, CI, lockfile, deploy) are touc
 spec longer than its own scope ("a transcript, not a plan"); (6) is there a simpler design that meets the same
 requirements, or a decision that improves UX, DX or AX at the cost of another without a K decision saying so; (7) does
 a UI spec (screen, component, visual change) link `DESIGN.md` or the repo's token file.
-Output: at most 7 findings, each `[P0|P1|P2] <finding> · <spec line> · <suggestion>`; high-confidence only; no style
-comments. End with a single verdict line: `READY` or `FIX`.
+Output: at most 7 findings, each `[P0|P1|P2] [fix|add] <finding> · <spec line> · <suggestion>`; high-confidence only;
+no style comments. End with a single verdict line: `READY` or `FIX`.
+Labels (Spec I REQ-8): `fix` brings no new behaviour (a contradiction, a wrong line, a missing test, an approved
+decision whose definition is incomplete); `add` is a new feature, command, constraint, security measure or scope
+change. In doubt, `add`.
 
 ## B) Task card production
 Read the spec and the repo; split the work into the fewest cards with **disjoint file sets**. Every card carries all
@@ -38,7 +41,9 @@ data → Tier 3; new behaviour / many files / new dependency / template-route �
 Put dependencies in the **wave plan**, not in the cards: cards in the same wave run in parallel (at most 3), waves run
 in order; with interface-first, a dependent card can be written against the signature before its upstream is merged.
 Output: the cards in order, separated by `---`; at the end `## Wave plan` and `## Conflict check` (does the same file
-appear in two cards).
+appear in two cards), and `## Findings`: every finding as
+`[P0|P1|P2] [fix|add] <finding> · <spec line> · <suggestion>` (labels as in A). A behaviour the approved spec does not
+state is an `add` and goes into no card; the lead asks the user before dispatch (Spec I REQ-8).
 
 ## C) Conflict check
 For the given cards, list pairs that touch the same file, missing interface contracts and ambiguous steps.
