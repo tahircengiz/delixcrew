@@ -68,7 +68,7 @@ claude plugin install delix-board@delixcrew
 |---|---|---|
 | 1 | `/delixcrew:start <request>` | Context is read; **size** (S/M/L: process weight) and **tier** (1/2/3: gates) are proposed; `docs/delix/` is set up. For S, a single card. |
 | 2 | `/delixcrew:spec` | Grill (one question at a time, with a pick) → `docs/delix/SPEC.md` (SHALL + WHEN/THEN); `architect` (+ `security` at Tier 3) reviews; EGM at size L. For UI work only, a design-system step: the spec links `DESIGN.md` (or the repo's token file), and produces `DESIGN.md` when neither exists. **Gate 1.** |
-| 3 | `/delixcrew:dispatch` | `architect` writes the cards and the wave plan; conflict check; dispatch prompts; implementer sessions (at most 3 in parallel). Once per repository, before the first session, you approve the Stop gate commands in the main checkout from your own terminal: `python3 <plugin dir>/scripts/trust.py allow`, typing `TRUST <hash>` (see [What this plugin does on your machine](#what-this-plugin-does-on-your-machine)). |
+| 3 | `/delixcrew:dispatch` | `architect` writes the cards and the wave plan; conflict check; dispatch prompts; implementer sessions (at most 3 in parallel). Once per repository, before the first session, you approve the Stop gate commands in the main checkout from your own terminal: `python3 <plugin dir>/scripts/trust.py allow`, typing `TRUST <hash>` (see [What this plugin does on your machine](#what-this-plugin-does-on-your-machine)). Every card record in `STATE.json` gets `file`, the card path exactly as the implementer writes it into `.delix/card`; the hooks count a card as finished only through it. Before the first session the lead checks that `git symbolic-ref --short refs/remotes/origin/HEAD` prints `origin/<default_branch>`, reading `default_branch` from the main checkout's `docs/delix/delix.json`, never from a card worktree's copy, which a card branch can change. Otherwise it stops and gives you `git remote set-head origin <default_branch>` to run in the main checkout. If that file has no `default_branch` (the template sets `"main"`), add it with your remote's default branch, then commit and push the file before the first session: the check needs it, and without it the write hook gives no `Cause:` sentence for an origin/HEAD that points elsewhere. |
 | 4 | `/delixcrew:implement <card>` | In the implementer session: test-first, only the card's files, a PR, `.delix/report.md`. |
 | 5 | `/delixcrew:review <card>` | Deterministic gates → `qa` (+ `security`) with zero context → ≤ 3 fix rounds → **Gate 2 (merge, human).** After your merge the lead records it: the card becomes `accepted`, or `escalated` when the merged head is not the commit the reviewers saw (K297). |
 | 6 | `/delixcrew:close` | STATUS/CHANGELOG, metrics (cost, rounds), drift check, approved memory writes, worktree cleanup. |
@@ -177,7 +177,17 @@ What runs locally, what it writes and when it uses the network. What a feedback 
   worktree's copy), or an archive STATE it lists, holds the card (same id, same `file`) as `accepted` or with a
   `merged` record; then the three hooks stay inactive and print one line on stderr (T056). Any read error
   keeps them active. While the card is not finished, the write hook denies a Write that changes `.delix/card`
-  and any other tool on it. Without `python3` both `PreToolUse` hooks block (see [Requirements](#requirements)).
+  and any other tool on it. When that card is in fact finished but a gap on the lead's side hides it, the deny
+  adds one `Cause:` sentence (T069; at most one, H1 first). H1: the card's record in the STATE on origin/HEAD, not an
+  archive one, is `accepted` or has a `merged` record but no string `file`:
+  `Cause: the record of T<nnn> in the STATE on origin/HEAD is finished but has no file field; the lead sets file to the card path in .delix/card and pushes.`
+  H2: the card is finished in the STATE on `origin/<branch>`, `<branch>` being the `default_branch` in the
+  worktree's `delix.json`, while `refs/remotes/origin/HEAD` is not a symbolic ref to it:
+  `Cause: the card is finished in the STATE on origin/<branch>, the default_branch in the worktree delix.json, but refs/remotes/origin/HEAD does not point at it; the lead runs the origin/HEAD check of /delixcrew:dispatch step 4 with default_branch from the main checkout.`
+  That check reads `default_branch` from the main checkout's `docs/delix/delix.json` (see [Flow](#flow)).
+  The sentence names the branch but gives no command: a card branch can change its own `delix.json`. H2 needs a
+  `default_branch` that is a plain branch name. With neither cause no sentence follows; what counts as finished
+  does not change. Without `python3` both `PreToolUse` hooks block (see [Requirements](#requirements)).
 
 **Files it writes**
 - In your project: `docs/delix/` (spec, cards, `STATE.json` with its `cost_usd` fields, verification reports), written
