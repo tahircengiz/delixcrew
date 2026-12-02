@@ -1276,6 +1276,37 @@ sonra). Sürüm ve CHANGELOG bekleyen sürüm kartına.
 
 Son güncelleme (21): 2026-12-02, main `1617fc1` üstünde; taban `d2fd5b5`.
 
+## 22. I049: intake onayında `gate_open` kararı (2026-12-02, intake I049, ref F.close.3; Spec F ve Spec I dışı)
+
+Hedef: README, README.tr ve iki usage sayfası, sohbette bakımcı onayı gereken kararlara `gate_open` öğesindeki kararı
+da eklesin (`scripts/intake.py:269`; `CHANGELOG.md:31` zaten söylüyor). Lead oturumu `delix | I049 gate_open onay
+cümlesi` (kimlik `local_829e9c54-faca-41a6-9d3f-bcdc13241c4a`), ana checkout. Size S · Tier 2 · tam akış (görev
+böyle istedi; K43 kipi önerildi, seçilmedi).
+
+| # | Adım | Durum |
+|---|---|---|
+| 22.1 | T070'in birleşmesi beklendi (aynı README ve site satırları); T070 `accepted` (main `3606f20`) | ✔ 2026-12-02 |
+| 22.2 | İstek özeti bakımcıya sunuldu, onaylandı ("Onaylıyorum") | ✔ 2026-12-02 |
+| 22.3 | T079 kartı: architect job B, taban `d2fd5b5`, 4 çapa (A1–A4, her biri kendi satırında); lead'in bağımsız uygulayıcısı kartı ayrıştırıp iki kez uyguladı: her Find kendi satırında bir kez, eski metin grep'i 0 ×4, yeni 1 ×4, `site_tests` 23 ✔, numstat `1 1` ×4, boşluk ve görünmez karakter yok, sha256 önekleri kartta. Kapı 1 (kart onayı) bakımcı, 2026-12-02 | ✔ 2026-12-02 |
+| 22.4 | Dispatch: dalga 46, dispatch dosyası, uygulayıcı oturumu (tek tıklık kart; lead başka oturumdan başlatıldı) | ◐ |
+| 22.5 | İnceleme (qa + security) ve kapı 2 | ◻ |
+| 22.6 | I049 `work: T079` (dispatch kaydıyla); `intake.py check` exit 0 (Python 3.9.6 ve 3.13.13) | ✔ 2026-12-02 |
+| 22.7 | T079 birleşince I049 burada bitti olarak işaretlenir | ◻ |
+
+**Kararlar (22):**
+- **K610** (lead, geri alınır) Numaralar: T079, dalga 46, K610–K619. Neden: T078 ve dalga 45 Spec H sürüm kartının;
+  Spec I K570–K599, T085–T089 ve dalga 50–51'i aldı ve §21 "Sıradaki K numarası K600" diyor, bu yüzden K600–K609
+  Spec I'ya boş bırakıldı.
+- **K611** (lead, geri alınır) CHANGELOG karta girmez: `CHANGELOG.md:31` dört durumu zaten sayıyor.
+- **K612** (lead, kartla onaylandı) Kısa açıklama `skills/intake/SKILL.md:35`'ten, "on main" / "main dalında" ile
+  (architect kısalık için atmıştı); TR'de kesme işareti yok, kartın grep'leri tek tırnakla çalışır.
+- Sıradaki K numarası K613 (K610–K619 bu işin).
+
+**Açık riskler (22):** [Düşük] Spec I'nın T089'u (dalga 51) aynı README ve site dosyalarına dokunur; T079 önce
+birleşir, T089'un çapaları sonra yenilenir (§21.6).
+
+Son güncelleme (22): 2026-12-02, main `473b08f` üstünde; taban `d2fd5b5`.
+
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
 - [Orta] Rol oturumları paralel çalışırken aynı dosyaya dokunma; görev bölme bunu bağımlılık olarak çözmeli.
