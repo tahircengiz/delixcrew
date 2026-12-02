@@ -1,7 +1,7 @@
 {
   "spec": "docs/delix/specs/F-intake-decisions.md",
   "size": "M",
-  "updated": "2026-12-02T18:02:53Z",
+  "updated": "2026-12-02T18:18:40Z",
   "env_owner": null,
   "waves": [
     {
@@ -2889,8 +2889,8 @@
       "file": "docs/delix/tasks/T085-lead-script.md",
       "role": "backend",
       "tier": 2,
-      "status": "in_progress",
-      "pr": null,
+      "status": "in_review",
+      "pr": 114,
       "rounds": 0,
       "cost_usd": null,
       "spec": "docs/delix/specs/I-single-lead.md",
@@ -2904,6 +2904,22 @@
           "at": "2026-12-02T17:42:00Z",
           "branch": null,
           "session": "delix-t085-lead-py"
+        },
+        {
+          "role": "qa",
+          "by": "main",
+          "round": 1,
+          "sha": "ad5bd802a55c52b313985ff94ff0c6685fcef85c",
+          "verdict": "ACCEPT",
+          "at": "2026-12-02T18:14:39Z"
+        },
+        {
+          "role": "security",
+          "by": "main",
+          "round": 1,
+          "sha": "ad5bd802a55c52b313985ff94ff0c6685fcef85c",
+          "verdict": "CLEAN",
+          "at": "2026-12-02T18:17:03Z"
         }
       ],
       "merged": null,
@@ -2914,8 +2930,8 @@
       "file": "docs/delix/tasks/T086-board-lead-line.md",
       "role": "backend",
       "tier": 2,
-      "status": "in_progress",
-      "pr": null,
+      "status": "in_review",
+      "pr": 112,
       "rounds": 0,
       "cost_usd": null,
       "spec": "docs/delix/specs/I-single-lead.md",
@@ -2929,6 +2945,22 @@
           "at": "2026-12-02T17:42:00Z",
           "branch": null,
           "session": "delix-t086-board-lead"
+        },
+        {
+          "role": "qa",
+          "by": "main",
+          "round": 1,
+          "sha": "baee73cec11ff774d69d1854d6904567e69bcc74",
+          "verdict": "ACCEPT",
+          "at": "2026-12-02T18:14:28Z"
+        },
+        {
+          "role": "security",
+          "by": "main",
+          "round": 1,
+          "sha": "baee73cec11ff774d69d1854d6904567e69bcc74",
+          "verdict": "CLEAN",
+          "at": "2026-12-02T18:15:46Z"
         }
       ],
       "merged": null,
@@ -2939,8 +2971,8 @@
       "file": "docs/delix/tasks/T087-approval-package.md",
       "role": "docs",
       "tier": 2,
-      "status": "in_progress",
-      "pr": null,
+      "status": "in_review",
+      "pr": 111,
       "rounds": 0,
       "cost_usd": null,
       "spec": "docs/delix/specs/I-single-lead.md",
@@ -2954,6 +2986,22 @@
           "at": "2026-12-02T17:42:00Z",
           "branch": null,
           "session": "delix-t087-onay-paketi"
+        },
+        {
+          "role": "qa",
+          "by": "main",
+          "round": 1,
+          "sha": "d0484797e1cf6836273926b219fb22bbf6cdaa3d",
+          "verdict": "ACCEPT",
+          "at": "2026-12-02T18:08:30Z"
+        },
+        {
+          "role": "security",
+          "by": "main",
+          "round": 1,
+          "sha": "d0484797e1cf6836273926b219fb22bbf6cdaa3d",
+          "verdict": "CLEAN",
+          "at": "2026-12-02T18:10:00Z"
         }
       ],
       "merged": null,

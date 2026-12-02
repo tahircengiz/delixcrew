@@ -81,3 +81,8 @@ a warning line when lead checkouts other than the main checkout, not stale and w
 As T085 (`docs/delix/tasks/T085-lead-script.md`), without the K592 line.
 
 ## Review findings (filled by the lead)
+- Round 1 (`baee73cec11ff774d69d1854d6904567e69bcc74`, 2026-12-02): PR #112. Deterministic gates: Stop gate
+  `[exit 0]`; the lead's run from the commit gives `board_tests` `ALL PASSED` on 3.9.6 and 3.13; the diff is
+  the 2 Files and `tests/board_tests.sh` only gains lines. CI did not start (GitHub Actions outage); gate 2
+  waits for it. qa ACCEPT (0 P0, 0 P1). security CLEAN, no finding. Note, not a finding: the title is plain
+  Markdown text after `code()`, as other STATE fields on the board already are.

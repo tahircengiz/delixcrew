@@ -109,3 +109,9 @@ state is an `add` and goes into no card; the lead asks the user before dispatch 
 As T085 (`docs/delix/tasks/T085-lead-script.md`), without the K592 line.
 
 ## Review findings (filled by the lead)
+- Round 1 (`d0484797e1cf6836273926b219fb22bbf6cdaa3d`, 2026-12-02): PR #111. Deterministic gates: Stop gate
+  `[exit 0]`; the lead's run from the commit gives `approval_tests` `ALL PASSED` on 3.9.6 and 3.13; the diff is
+  the 4 Files; no added line over 120 characters (lead measured). CI did not start (GitHub Actions outage);
+  gate 2 waits for it. qa ACCEPT (0 P0, 0 P1). security CLEAN, no finding. Three notes, not findings, go to
+  the maintainer with the gate 2 screen: SE1's trigger wording, the intake route of a spec-level `later`, and
+  the reviewer agent files outside `protected_paths` (pre-existing).

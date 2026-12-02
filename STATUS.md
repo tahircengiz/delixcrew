@@ -1257,9 +1257,9 @@ Ek istek (REQ-8): grill ya da architect sonrası eklenecek özellik ve güvenlik
 |---|---|---|
 | 21.1 | Grill (K570–K575) ve spec rev 3; architect job A FIX (6 P1, 1 P2) işlendi; REQ-8 `add` paketi kullanıcıya sunuldu, "öneri" ile onaylandı (K586–K589, K596) | ✔ 2026-12-02 |
 | 21.2 | Kapı 1: "Onayla" (2026-12-02). Architect job B: kartlar T085–T089, dalga 50 (T085 `lead.py`, T086 board Lead satırı, T087 onay paketi) ve dalga 51 (T088 skill akışı, T089 `/delixcrew:lead` + README + site); A1 eklendi (K599). Commit `155f394` push edildi: spec, 5 kart, T085–T087 dispatch dosyaları | ✔ 2026-12-02 |
-| 21.3 | Dalga 50 oturumları açıldı (Lead, `start_session`, kendi worktree'leri): T085 `delix-t085-lead-py`, T086 `delix-t086-board-lead`, T087 `delix-t087-onay-paketi`; bildirim bekleniyor (REQ-3 son satırı) | ◐ |
+| 21.3 | Dalga 50 oturumları (Lead, `start_session`, kendi worktree'leri): T085 `delix-t085-lead-py`, T086 `delix-t086-board-lead`, T087 `delix-t087-onay-paketi`. Üçü de son satırı `DELIX T08x DONE PR #n` ile bildirdi (REQ-3 elle denendi): PR #114, #112, #111 | ✔ 2026-12-02 |
 | 21.4 | STATE kaydı: dalga 50–51, kartlar T085–T089 (T085–T087 `in_progress`, implementer kaydı ve `session_id`; `STATE.spec` F'de kalır, K514 emsali); board 5 kartı ve 3 worktree'yi gösteriyor | ✔ 2026-12-02 |
-| 21.5 | İnceleme ve kapı 2 (dalga 50); arşiv kapı 2'de elle (K570; araç T088 ile skill'e girer) | ◻ |
+| 21.5 | İnceleme ve kapı 2 (dalga 50); arşiv kapı 2'de elle (K570; araç T088 ile skill'e girer). Tur 1: Stop gate'ler `[exit 0]`; lead'in dal commit'inden koşusu üç kartta 3.9.6 ve 3.13'te ALL PASSED; qa ×3 ACCEPT, security ×3 CLEAN. T085 security'nin bir Low'u (girdi doğrulama) lead tarafından yeniden üretildi, bu kartta düzeltilmez, depo dışı notta bakımcıya (K418). CI GitHub Actions kesintisi yüzünden başlamadı; kapı 2 CI'ı bekliyor | ◐ |
 | 21.6 | Dalga 51 dispatch: T089 çapaları yenilenir (başka lead'in commit'lenmemiş T079 kartı README ve site'a dokunuyor) | ◻ |
 | 21.7 | Ölçümler M1–M3 ve close | ◻ |
 
@@ -1269,7 +1269,7 @@ Lead compaction'da aynı oturumda kalır · K574 Lead kendini sabitler · K575 y
 K586–K589 ana checkout şartı, verify/start/spec istisnası, zorunlu devir `--force --confirm` · K596 döngü sınırı
 (bir otomatik inceleme + istenirse bir yeniden inceleme) · K599 kayıtlı Lead yokken uyarı eki. Lead kararları
 K576–K585, K590–K595, K597, K598 (numaralar T085–T089 ve dalga 50–51; ilk seçim başka lead'lerin T078/T079'uyla
-çakıştı). Sıradaki K numarası K600.
+çakıştı). K600 (lead, geri alınır): yeni kartlara `session_id` ve `archived_at` T085 birleşmeden yazıldı; board ve testler alanlarla geçiyor. K601 (kullanıcı, geri alınır): compaction sonrası Lead bu oturumda kalır (K573'ün ilk uygulaması). Sıradaki K numarası K602.
 
 **Açık riskler (21):**
 - [Orta] Aynı klasörde birden çok lead oturumu `STATE.json`'a aynı anda yazabilir (bu spec'in çözdüğü sorun); önlem:

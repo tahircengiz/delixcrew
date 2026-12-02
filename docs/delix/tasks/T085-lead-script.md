@@ -153,3 +153,11 @@ rule), §5, §6; K577, K580, K582, K586, K589, K592.
 write `STATE.json`. Read only this card and the spec sections it names.
 
 ## Review findings (filled by the lead)
+- Round 1 (`ad5bd802a55c52b313985ff94ff0c6685fcef85c`, 2026-12-02): PR #114. Deterministic gates: Stop gate
+  `[exit 0]` (full suite, `claude plugin validate .`); the lead's run from the commit gives `lead_tests` and
+  `ledger_tests` `ALL PASSED` on 3.9.6 and 3.13; the diff is exactly the 3 Files. CI did not start (GitHub Actions
+  outage); gate 2 waits for it. qa ACCEPT (0 P0, 0 P1). security CLEAN with one Low (input validation), which
+  the lead reproduced on a synthetic main checkout; the code follows the card, the rule is the card's. Not fixed
+  in this card (review section 3); details stay in the lead's out-of-repo note for the maintainer (K418).
+  Notes, not findings: no file lock (the card asks none), `os.replace` replaces a symlinked STATE, `takeover`
+  checks no caller beyond the main checkout (the user's yes stays the gate, K589).
