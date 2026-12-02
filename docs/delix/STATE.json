@@ -263,6 +263,13 @@
       "note": "Spec H wave 1 (K490, K495-K497, K505, K506, K509, K511, K512): delix-board derives each card worktree's Stop gate state from .delix/test-result.txt (no hook, no process) and shows it in the band, a toast and Bekleme; card session shows only its own card. Tier 2 frontend; new gate.ts and gate.test.ts, parse.ts unchanged; no CHANGELOG item (K511: shared G+H release card). Card by architect job B on 270a2d8, job C: no conflict once the CHANGELOG item left the card. M1 (lead, no code) runs in this wave too. T075 (CI, Tier 3) follows after T074, T070 and, if Spec G is approved, T073 merge."
     },
     {
+      "wave": 42,
+      "cards": [
+        "T075"
+      ],
+      "note": "Spec H wave 2 (K509, K527; K550-K555). T075 Tier 3 frontend \ud83d\udd10 (plugins/delix-board/.claude-plugin/plugin.json): REQ-3 (githubChecks, off by default and read once; with it on, origin's github.com id from the shared config file without includes and one exact read-only gh pr checks call per due PR, from /, every 60 s, at most 10), REQ-4 (names through cut, one toast per pending to not-pending transition), REQ-5 classes 4 and 5 (failed CI, running CI between other sessions' runs and pending gates), REQ-6 (plugin README, docs/spec/delix-board.md, root README, README.tr, both usage pages), and the K520 rule in gateState. New ci.ts and ci.test.ts, U11 appended to gate.test.ts; no CHANGELOG item and no version change (K511). Card by architect job B on 713ee17 (after T070 3606f20 and T076 33ca45f), job C: no conflict; Spec G is not approved, so H does not wait for T073 (K493). Lead prototype from the card alone: 81 old tests and U11 pass, validate and site_tests pass; C9 and C16 follow two measured kit facts (K551, K552). Gate 1 \ud83d\udd10 2026-12-02 (K555: intake I046 not in this card)."
+    },
+    {
       "wave": 43,
       "cards": [
         "T076"
@@ -2550,6 +2557,16 @@
         "head": "a51b82e29003d97984e16226422c2b5cb18f7cba",
         "at": "2026-12-01T20:35:05Z"
       }
+    },
+    "T075": {
+      "file": "docs/delix/tasks/T075-board-ci-checks.md",
+      "role": "frontend",
+      "tier": 3,
+      "status": "open",
+      "pr": null,
+      "rounds": 0,
+      "cost_usd": null,
+      "spec": "docs/delix/specs/H-board-ci-status.md"
     },
     "T076": {
       "file": "docs/delix/tasks/T076-board-shared-runs.md",

@@ -8,7 +8,7 @@
 > kaynakta doğrulandı ve işlendi, K529; rev 4'ün satır numaraları main `c0b605d`'ye göredir)
 > Source: bakımcının isteği (2026-12-01: "delixCrew açık oturumlarda github ve local CI ve build gibi durumları bu
 > şekilde göstermemiz mümkün mü?", band ekran görüntüsüyle; seçenek 1 onayı). Grill kararları K490–K493 (kullanıcı),
-> lead kararları K494–K513 (K511 kullanıcı). K aralığı K490–K529 (K520'den sonrası 2026-12-01'de eklendi; Spec G taslağı K460–K489). Kartlar T074–T076, dalgalar 41–43
+> lead kararları K494–K513 (K511 kullanıcı). K aralığı K490–K529 (K520'den sonrası 2026-12-01'de eklendi; Spec G taslağı K460–K489), T075 için K550–K569. Kartlar T074–T076, dalgalar 41–43
 > (T070 I002 lead'ine, T071–T073 Spec G'ye ayrılı). Satır numaraları main `270a2d8`'e göredir. Önceki board tasarımı:
 > [`docs/spec/delix-board.md`](../../spec/delix-board.md) (delix-board 0.1.7); önceki spec: [`G-claude-security.md`](G-claude-security.md) (taslak).
 
@@ -104,7 +104,8 @@ cancel} olan girdi atlanır; başka çıkış, zaman aşımı, `gh` yok ya da ay
 loga yalnız sabit sınıf (`timeout`, `enoent`, `exit <k>`, `parse`) yazılır, stdout ya da stderr değil.
 #### Scenario: varsayılan kapalı
 - WHEN `githubChecks` ∈ {yok, `null`, `false`, `"false"`, `"true"`, `"0"`, `0`, `1`, `""`}, açık durumlu ve PR'lı 3 kart, 10 dk
-- THEN her `$.process.run` çağrısında `argv[0] === "git"` ve hiçbirinde `remote.origin.url` yok
+- THEN her `$.process.run` çağrısında `argv[0] === "git"` ve hiçbirinde `remote.origin.url` yok (K551: boolean olmayan
+  değerde motor modülü hiç yüklemez; test edilen değerler yok ve `false`)
 #### Scenario: tarihî PR'lar
 - WHEN 45 `accepted` kart sayısal `pr` taşıyor, açık durumlu kart yok
 - THEN `gh` çağrısı yok
@@ -417,3 +418,18 @@ kalıntıyı `activate` temizler. `history-1` değişmez (K524); göç yok.
   değilim": motorun dosya yazımının atomik olduğu ikilide doğrulanamadı, bunun yerine `history-1` okunamazsa yazılmaz;
   yayın yalnız `isDelix` iken (delix dışı klasörlerin yolu store'a girmez). Mevcut davranış farkı: `history-1`'in red
   durumunda yazılmaması T076'da `wait.ts:54-56,151-153`'e iki satırlık değişiklik.
+- K550 (lead, geri alınır, 2026-12-02): T075 kartı taban `713ee17`'de (T070 `3606f20`, T076 `33ca45f` birleşti),
+  dalga 42, Tier 3 🔐 frontend, 15 dosya, 21 yeni test; architect job B + C, çakışma yok. G onaysız: K493 gereği T073
+  beklenmez.
+- K551 (lead, ölçüm): motor `userConfig` değerini modül yüklenmeden denetler; `boolean` `githubChecks` için `"true"`,
+  `"false"`, `"0"`, `""`, `0`, `1` modülü yükletmez, `null`'ı `test()` reddeder. REQ-3 "varsayılan kapalı" senaryosu
+  yok ve `false` ile test edilir; kod `=== true` ile açar (kit 2.1.332).
+- K552 (lead, ölçüm): test kitinde fırlatan `process.run` kancası çağrıyı "no implementation" ile reddettirir (sınıf
+  `timeout`); `{ deny: 'spawn gh ENOENT' }` mesajı taşır (sınıf `enoent`). Gerçek motorun eksik `gh` mesajı sürüm
+  kartında doğrulanır.
+- K553 (lead, geri alınır): `Card.statePr`; `ci` atomu `CiRow { pr, at, checks | null }` (`ci-1`, §4'teki şekil `CI ?`'yi
+  ve sorulan PR'ı tutamaz); `cancel` kaldı, `skipping` toplam dışı; toast her pending → pending-değil geçişinde; K520
+  sınırı `age >= -60_000`; ilk tur 60 sn sonra; seçenek açıkken origin okuması delix olmayan depoda da yapılır.
+- K554 (lead, geri alınır): K520 kartta ve belgelerde yalnız kural ve testiyle geçer; ayrıntı birleşene dek depo dışı
+  lead notunda (K418).
+- K555 (kullanıcı, geri alınır, 2026-12-02): kapı 1 🔐 "Evet T075 🔐, I046 hariç"; I046'nın cümlesi sürüm kartına.
