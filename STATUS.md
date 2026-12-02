@@ -733,7 +733,7 @@ tarihten beri yalnız gelen yan oturum notlarını aktarıyor.
   #108 (`3606f20`) birleşti, dördü de `accepted`. T070'te birleşen head `dc3b25e`, qa ve security SHA'sıyla aynı (K297).
 - Uber'in agent skill makalesi bir yan oturumda delixcrew'a göre incelendi: 27 fikirden 11'i zaten var, 13'ü
   alınabilir, 3'ü uymuyor; öncelik 1 H1, H2, S1, S2. Rapor depoya girmedi (claude.ai'da özel sayfa).
-- Açık: I049 (`accept`) T070'i bekliyordu, artık sırada; eval paketi 0.2.0'dan beri koşmadı (raporun H1'i).
+- I049 bitti (T079, PR #113, `7b90f89`, §22). Açık: eval paketi 0.2.0'dan beri koşmadı (raporun H1'i).
 - Ders önerisi (kullanıcı onayı bekliyor): spec varsayımı delix kullanan bütün projelerde ölçülür; K353'ün "hepsinde
   `file` var" notu yalnız bu repoda ölçülmüştü.
 
@@ -965,7 +965,7 @@ spec'le uyuşuyor; sapmaların hepsi spec'e geri yazılmamış lead kararı ya d
   `tests/intake_tests.sh` geçti. K444 (lead, geri alınır): kart yok, iş lead adımı (`docs/delix/**`); `work` `spec F`.
 - I049 (`F.close.3`; `accept`, bakımcı onayı 2026-12-02, `basis: table`; iş T070'ten sonra): README, README.tr ve iki
   usage sayfası onay gereken hallerden `gate_open` öğesindeki kararı atlıyor (kod `scripts/intake.py:269` istiyor,
-  CHANGELOG yazıyor).
+  CHANGELOG yazıyor). Bitti 2026-12-02: T079, PR #113 (`7b90f89`), §22.
 - I050 (`T068.R1.1`; `needs-info`): hook kapılarının zaman testleri makinede birden çok tam koşu varken düşüyor.
 - `F.close.2` kapandı: DoD 4. satırı skill yoluyla denendi (16.5), öğe açılmadı.
 
@@ -1303,9 +1303,9 @@ böyle istedi; K43 kipi önerildi, seçilmedi).
 | 22.3 | T079 kartı: architect job B, taban `d2fd5b5`, 4 çapa (A1–A4, her biri kendi satırında); lead'in bağımsız uygulayıcısı kartı ayrıştırıp iki kez uyguladı: her Find kendi satırında bir kez, eski metin grep'i 0 ×4, yeni 1 ×4, `site_tests` 23 ✔, numstat `1 1` ×4, boşluk ve görünmez karakter yok, sha256 önekleri kartta. Kapı 1 (kart onayı) bakımcı, 2026-12-02 | ✔ 2026-12-02 |
 | 22.4 | Dispatch: dalga 46, dispatch dosyası (`e60dfb4`); uygulayıcı oturumu tek tıklık kart (lead başka oturumdan başlatıldı), bakımcı başlattı: `delix-t079-intake-gate-o` (kimlik `local_6b47e97f-9338-4fa8-98d3-12a001342879`, kendi worktree'si), T079 `in_progress` | ✔ 2026-12-02 |
 | 22.4b | Uygulayıcının PR'ı ve raporu: PR #113 (dal `claude/practical-lamarr-9c9d05`, `6a759fa`), DONE; dört dosya lead prototipiyle bayt bayt aynı (sha256 önekleri kartta), Stop kapısı iki komutta `[exit 0]`, CI `check` ve `test` geçti | ✔ 2026-12-02 |
-| 22.5 | İnceleme tur 1 (`6a759fa`): qa ACCEPT, security CLEAN, bulgu yok (iki not kartta, düzeltme yok); T079 `in_review`. Kapı 2: bakımcının merge'ü bekleniyor | ◐ |
+| 22.5 | İnceleme tur 1 (`6a759fa`): qa ACCEPT, security CLEAN, bulgu yok (iki not kartta, düzeltme yok); T079 `in_review`. Kapı 2: bakımcı birleştirdi, PR #113 `7b90f89` (2026-12-02T18:23:15Z); head `6a759fa` = qa tur 1 SHA'sı (K297), T079 `accepted` | ✔ 2026-12-02 |
 | 22.6 | I049 `work: T079` (dispatch kaydıyla); `intake.py check` exit 0 (Python 3.9.6 ve 3.13.13) | ✔ 2026-12-02 |
-| 22.7 | T079 birleşince I049 burada bitti olarak işaretlenir | ◻ |
+| 22.7 | I049 bitti: `work: T079`, T079 `accepted`; main `7b90f89`'da `tests/site_tests.sh` 23 ✔, `gate_open` dört dosyada birer kez; `intake.py check` exit 0 (Python 3.9.6 ve 3.13.13) | ✔ 2026-12-02 |
 
 **Kararlar (22):**
 - **K610** (lead, geri alınır) Numaralar: T079, dalga 46, K610–K619. Neden: T078 ve dalga 45 Spec H sürüm kartının;
@@ -1319,7 +1319,7 @@ böyle istedi; K43 kipi önerildi, seçilmedi).
 **Açık riskler (22):** [Düşük] Spec I'nın T089'u (dalga 51) aynı README ve site dosyalarına dokunur; T079 önce
 birleşir, T089'un çapaları sonra yenilenir (§21.6).
 
-Son güncelleme (22): 2026-12-02, main `473b08f` üstünde; taban `d2fd5b5`.
+Son güncelleme (22): 2026-12-02, main `7b90f89` üstünde (I049 kapandı); taban `d2fd5b5`. Kayıtlar: `e60dfb4`, `f020c3e`, `880c328` (T079 tur 1 STATE ve STATUS satırları, paylaşılan çalışma ağacından Spec I lead'inin commit'iyle), `86f92ff`. Uygulayıcı worktree'si ve oturumu duruyor (bakımcı onayıyla temizlenir).
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
