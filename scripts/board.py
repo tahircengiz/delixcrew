@@ -694,7 +694,21 @@ def git_sections(data):
     leads = data.get("leads") or []
     source = next((l["path"] for l in leads if l["source"]), data.get("project"))
     fetched = data.get("fetched_at")
-    out = ["", "## Leads",
+    lead = data.get("lead")  # Spec I REQ-7 (K578, K593, K599): rendered here; derive() does not change
+
+    def field(k):
+        return code(lead[k]) if isinstance(lead, dict) and isinstance(lead.get(k), str) else "?"
+
+    if isinstance(lead, dict):
+        head = [f"Lead: {field('title')} \u00b7 {field('session')} \u00b7 since {field('since')}  "]
+        who = "the registered lead is " + field("title")
+    else:
+        head = ["Lead: not registered  "]
+        who = "no lead is registered"
+    n = sum(1 for l in leads if not l["main"] and not l["stale"] and l["open"] > 0)
+    if n > 0:
+        head.append(f"\u26a0 {n} lead checkout(s) other than the main checkout carry open cards; {who}  ")
+    out = ["", "## Leads", *head,
            f"Card table and queue source: `{code(source)}` · remote data as of the last fetch: "
            f"{fetched if isinstance(fetched, str) else _utc(fetched)}", "",
            "| path | branch | spec | open | waiting | ready | STATE changed | stale |",
@@ -753,7 +767,7 @@ def collect(root):
     verifications = [v for v in (state.get("verifications") or []) if isinstance(v, dict)]
     g = derive(git_raw(root))  # Spec C; the source STATE is this root's (K256)
     if not cards:
-        return {"project": root, "spec": state.get("spec"), "size": state.get("size"),
+        return {"project": root, "spec": state.get("spec"), "size": state.get("size"), "lead": state.get("lead"),
                 "updated": state.get("updated"), "cards": [], "worktree_count": 0,
                 "verifications": verifications, **g}
 
@@ -821,7 +835,7 @@ def collect(root):
             "gates": gates, "file": c.get("file"),
         })
     rows.sort(key=lambda s: (s["wave"] if isinstance(s["wave"], int) else 99, s["id"]))
-    return {"project": root, "spec": state.get("spec"), "size": state.get("size"),
+    return {"project": root, "spec": state.get("spec"), "size": state.get("size"), "lead": state.get("lead"),
             "updated": state.get("updated"), "cards": rows, "worktree_count": len(wts),
             "verifications": verifications, **g}
 
