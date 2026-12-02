@@ -189,3 +189,9 @@ Do not write STATE.json. Read only this card and the dispatch prompt's private b
     deny before the scan (K542).
   - **R3.2 [security Low, fix]** Two missing test rows for cases the code already handles; added in fix round 3.
   - Four unmeasured notes stay with the residuals, privately.
+- Round 4 (`db22ad2a07f99c3b6c63ce803744b54b71af3046`, 2026-12-02): fix round 3 verified. The four files equal the
+  lead's prototype byte for byte (`b72f8c943ea361c3`, `5dd547fe12cfebcd`, `f801695ea4d3788b`, `e6bf44e9e88fcbdf`;
+  numstat 74 1, 2 1, 7 6, 195 0). Stop gate exit 0 (1849 ✔); CI `test` pass. qa ACCEPT, no finding. security
+  🔐 HUMAN_APPROVAL with one unmeasured Medium and two Low. The lead ran the Medium's repro on git 2.54: the hook
+  denies, so it is not a finding there. It stays with the residuals, with the two Lows and its note on older git,
+  privately (K418, K532). The round cap is reached; no fix round follows (K543).
