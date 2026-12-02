@@ -1093,7 +1093,7 @@ Advisory taslağı açtı (yayımlanmadı, CVE yok). `/delixcrew:start` ile ayr�
 | 20.1 | Yeniden üretim (main `270a2d8`) ve tasarım: bakımcı üç seçenekten önerileni, push öncesi taramayı seçti (K530) | ✔ 2026-12-01 |
 | 20.2 | T077 kartı ve özel brif. Lead prototipi: yeni test taban kodda 16 ✔ / 29 ✘, değişiklikle 45 ✔ / 0 ✘ (3.9.6, 3.13.13; gitleaks'siz 33 ✔ ve bir atlama satırı). Brifi ayrıştıran bağımsız uygulayıcı dört dosyayı prototiple bayt bayt aynı üretti. Architect tur 1: FIX (4 P1, 6 P2); tur 2: FIX (2 P1, 4 P2); tur 3: FIX (1 P1, 2 P2); tur 4: FIX (1 P2, karttaki dalga numarası); hepsi işlendi, kart kapı 1'e hazır. Tam takım: 23 dosya, kırmızı yok (3.9.6, 3.13). | ✔ 2026-12-01 |
 | 20.3 | Kapı 1: bakımcı kartı 🔐 onayladı ve öğeyi kabul etti ("Evet T077, accept I046"; öğe I047 oldu, K537); kartta Approved satırı, I047 `accept` (`basis: table`, `work: T077`). Kayıt PR'ı #105, main `67ae08b` üstüne yeniden kuruldu | ✔ 2026-12-01 |
-| 20.4 | Uygulayıcı oturumu, inceleme, kapı 2. Dispatch 2026-12-02: kullanıcı 🔐 kartı başlattı, oturum `delix-t077-bash-gate-pus`, dal `claude/festive-villani-0b2854`, main ucundan; istem genel kısım + özel brif, commit edilmez (K532, K538). PR #106 (`d762bdc`), DONE: dört sha256 ve numstat kartla aynı, Stop gate ve CI yeşil, lead koşusu push_scan 45 / push_gate 167 / push_line 58 ✔ (3.9.6, 3.13), gitleaks'siz 33 ✔, tam takım 23 dosya exit 0. Tur 1: qa ACCEPT, security 🔐 HUMAN_APPROVAL (beş unsure), Tier 3 `/security-review` iki Medium; lead ölçümüyle iki Medium düzeltmeye (R1.1, R1.2; K539), biri bilinen kalıntının yeni biçimi (R1.3, K418). Düzeltme turu 1 (`4dc2e51`): dört dosya lead prototipiyle bayt bayt aynı, Stop gate ve CI yeşil, push_scan 49 / push_gate 167 / push_line 58 ✔. Tur 2: qa ACCEPT, security 🔐 HUMAN_APPROVAL, iki yeni Medium; lead ikisini de ölçtü: R2.1 main'de de var, yaklaşım kullanıcı kararında; R2.2 R1.2 sınıfı, düzeltme turu 2'de (K540). Kullanıcı A'yı seçti (K541); lead prototipi: yeni test eski kodda 48 ✔ / 7 ✘, düzeltmeyle 55 ✔ (3.9.6, 3.13), gitleaks'siz 39 ✔, tam takım 23 dosya 1845 ✔; düzeltme turu 2 uygulayıcıya gönderildi. Düzeltme turu 2 (`a9797c3`): dört dosya prototiple bayt bayt aynı, Stop gate 1846 ✔, CI yeşil. Tur 3: qa ACCEPT, security 🔐 HUMAN_APPROVAL, bir Medium (R3.1, R2.1'in yeni biçimi, lead ölçtü) ve bir Low (iki eksik test satırı); düzeltme turu 3 (son tur, K542); lead prototipi: yeni test eski kodda 56 ✔ / 3 ✘, düzeltmeyle 59 ✔ (3.9.6, 3.13), gitleaks'siz 43 ✔, tam takım 23 dosya 1849 ✔; uygulayıcıya gönderildi. Düzeltme turu 3 (`db22ad2`): dört dosya prototiple bayt bayt aynı, CI yeşil. Stop gate 1849 ✔. Tur 4 (son): qa ACCEPT, security 🔐 HUMAN_APPROVAL (ölçülmemiş bir Medium, iki Low); lead Medium'un yeniden üretimini git 2.54'te koştu, hook reddediyor, bulgu değil; üçü de kalıntı listesinde, düzeltme turu yok (K543). Kart `in_review`, kapı 2 bakımcıda | ◐ |
+| 20.4 | Uygulayıcı oturumu, inceleme, kapı 2. Dispatch 2026-12-02: kullanıcı 🔐 kartı başlattı, oturum `delix-t077-bash-gate-pus`, dal `claude/festive-villani-0b2854`, main ucundan; istem genel kısım + özel brif, commit edilmez (K532, K538). PR #106 (`d762bdc`), DONE: dört sha256 ve numstat kartla aynı, Stop gate ve CI yeşil, lead koşusu push_scan 45 / push_gate 167 / push_line 58 ✔ (3.9.6, 3.13), gitleaks'siz 33 ✔, tam takım 23 dosya exit 0. Tur 1: qa ACCEPT, security 🔐 HUMAN_APPROVAL (beş unsure), Tier 3 `/security-review` iki Medium; lead ölçümüyle iki Medium düzeltmeye (R1.1, R1.2; K539), biri bilinen kalıntının yeni biçimi (R1.3, K418). Düzeltme turu 1 (`4dc2e51`): dört dosya lead prototipiyle bayt bayt aynı, Stop gate ve CI yeşil, push_scan 49 / push_gate 167 / push_line 58 ✔. Tur 2: qa ACCEPT, security 🔐 HUMAN_APPROVAL, iki yeni Medium; lead ikisini de ölçtü: R2.1 main'de de var, yaklaşım kullanıcı kararında; R2.2 R1.2 sınıfı, düzeltme turu 2'de (K540). Kullanıcı A'yı seçti (K541); lead prototipi: yeni test eski kodda 48 ✔ / 7 ✘, düzeltmeyle 55 ✔ (3.9.6, 3.13), gitleaks'siz 39 ✔, tam takım 23 dosya 1845 ✔; düzeltme turu 2 uygulayıcıya gönderildi. Düzeltme turu 2 (`a9797c3`): dört dosya prototiple bayt bayt aynı, Stop gate 1846 ✔, CI yeşil. Tur 3: qa ACCEPT, security 🔐 HUMAN_APPROVAL, bir Medium (R3.1, R2.1'in yeni biçimi, lead ölçtü) ve bir Low (iki eksik test satırı); düzeltme turu 3 (son tur, K542); lead prototipi: yeni test eski kodda 56 ✔ / 3 ✘, düzeltmeyle 59 ✔ (3.9.6, 3.13), gitleaks'siz 43 ✔, tam takım 23 dosya 1849 ✔; uygulayıcıya gönderildi. Düzeltme turu 3 (`db22ad2`): dört dosya prototiple bayt bayt aynı, CI yeşil. Stop gate 1849 ✔. Tur 4 (son): qa ACCEPT, security 🔐 HUMAN_APPROVAL (ölçülmemiş bir Medium, iki Low); lead Medium'un yeniden üretimini git 2.54'te koştu, hook reddediyor, bulgu değil; üçü de kalıntı listesinde, düzeltme turu yok (K543). Kapı 2: bakımcı ⚠️ güvenlik onayından sonra sohbette "Evet, birleştir" dedi; lead `gh pr merge 106 --squash --match-head-commit db22ad2…` ile birleştirdi, `09a29e0` (2026-12-02T10:43:13Z). Birleşen head qa tur 4 SHA'sı (K297), `accepted` (K544) | ✔ 2026-12-02 |
 | 20.5 | Belge ve sürüm kartı, advisory yayını (K534) | ◻ |
 
 **Kararlar (20, 2026-12-01):**
@@ -1141,24 +1141,24 @@ Advisory taslağı açtı (yayımlanmadı, CVE yok). `/delixcrew:start` ile ayr�
 - **K543** (lead, geri alınır) Tur 4 son incelemedir (max_review_rounds 3). security'nin ölçülmemiş Medium'u lead
   ölçümünde (git 2.54) tekrarlanmadı: hook reddediyor. Medium'un eski git notu ve iki Low, biçimleriyle depo dışı
   notta, bakımcının kalıntı listesine girer (K418, K532). Düzeltme turu yok; kart `in_review`, kapı 2.
-- Sıradaki K numarası K544 (K530–K543 bu işin; K544 sonrası main'de boş, 2026-12-02).
+- **K544** (kullanıcı, tek yön) Kapı 2: "Evet, birleştir" (2026-12-02, ⚠️ güvenlik onayı mesajından sonra). Lead
+  birleştirmeyi kullanıcının sohbetteki bu açık isteğiyle kendisi yaptı; `--match-head-commit` yalnız incelenen
+  head'i birleştirir. Güvenlik onay tablosuna satır eklendi.
+- Sıradaki K numarası K545 (K530–K544 bu işin; K545 sonrası main'de boş, 2026-12-02).
 
 **Açık riskler (20):**
-- [Orta] Düzeltme birleşip sürüm çıkana dek kurulumlar düzeltmesiz (0.8.0 dahil); advisory taslak.
-- [Düşük] PR açılınca kod ve test farkı herkese açık olur (K532).
-- [Düşük] Kartın kapatmadığı kalıntılar depo dışı notta; birleşmeden sonra bakımcı kararı (K418).
-- [Düşük] Lead kayıt commit'leri (düzeltme turu 2 ve 3 kayıtları) main'e push edilmedi ve main `4388c7a`'ya
-  ilerledi: rebase gerekir. Auto mode main'e push'u reddeder, push kullanıcıda; push öncesi origin/main ve öteki
-  lead'ler kontrol edilir.
+- [Orta] Düzeltme main'de (`09a29e0`), ama sürüm çıkana dek kurulumlar düzeltmesiz (0.8.0 dahil); advisory taslak.
+  Sürüm, belge ve advisory 20.5'te (K534).
+- [Düşük] Kod ve test farkı main'de herkese açık; sürüm çıkana dek açıklama penceresi açık (K532).
+- [Düşük] Kartın kapatmadığı kalıntılar depo dışı notta; bakımcı hangisinin Known limits cümlesi, hangisinin
+  `gate_open` intake öğesi olacağına karar verir (K418).
 
 Kayıtlar: kart `docs/delix/tasks/T077-hooks-push-secret-scan.md`, STATE `cards.T077` ve dalga 44, intake I047
 (`work: T077`). Özel brif ve notlar depo dışında.
 
-Son güncelleme (20): 2026-12-02, main `0b2b7e8` üstünde (origin/main `4388c7a`'ya ilerledi). 20.4 (dispatch,
-inceleme, kapı 2) bu bölüm ve özel brifle ayrı bir lead oturumunda sürer (dal `claude/agitated-antonelli-110f31`;
-oturum iki kez sıkıştırıldı). Devam eden lead için: tur 1–3 özel notları, düzeltme mesajları, yamalar ve ölçüm
-betikleri üst oturumun depo dışı not klasöründe; tur 4 bitti (K543); sıradaki iş kapı 2'de bakımcının
-birleştirme kararı, sonra STATE `merged` ve `accepted` (K297).
+Son güncelleme (20): 2026-12-02, main `09a29e0` üstünde. 20.4 bitti: T077 `accepted` (K544). Sıradaki iş 20.5
+(belge, sürüm ve advisory kartı, K534) ve kalıntı kararı, ayrı bir lead oturumunda. Tur 1–4 özel notları, düzeltme
+mesajları, yamalar ve ölçüm betikleri üst oturumun depo dışı not klasöründe.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
