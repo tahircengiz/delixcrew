@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/F-intake-decisions.md",
   "size": "M",
-  "updated": "2026-12-02T18:29:00Z",
+  "updated": "2026-12-02T19:04:36Z",
   "env_owner": null,
   "waves": [
     {
@@ -3055,8 +3055,8 @@
       "file": "docs/delix/tasks/T088-skills-lead-flow.md",
       "role": "docs",
       "tier": 2,
-      "status": "in_progress",
-      "pr": null,
+      "status": "in_review",
+      "pr": 115,
       "rounds": 0,
       "cost_usd": null,
       "spec": "docs/delix/specs/I-single-lead.md",
@@ -3070,6 +3070,22 @@
           "at": "2026-12-02T18:29:00Z",
           "branch": null,
           "session": "delix-t088-skill-akisi"
+        },
+        {
+          "role": "qa",
+          "by": "main",
+          "round": 1,
+          "sha": "8aff67cb4a34eb4a03d8e1301c1c1e84c84f0f06",
+          "verdict": "ACCEPT",
+          "at": "2026-12-02T18:58:47Z"
+        },
+        {
+          "role": "security",
+          "by": "main",
+          "round": 1,
+          "sha": "8aff67cb4a34eb4a03d8e1301c1c1e84c84f0f06",
+          "verdict": "CLEAN",
+          "at": "2026-12-02T19:01:35Z"
         }
       ],
       "merged": null,
@@ -3080,8 +3096,8 @@
       "file": "docs/delix/tasks/T089-lead-skill-docs.md",
       "role": "docs",
       "tier": 2,
-      "status": "in_progress",
-      "pr": null,
+      "status": "in_review",
+      "pr": 116,
       "rounds": 0,
       "cost_usd": null,
       "spec": "docs/delix/specs/I-single-lead.md",
@@ -3095,6 +3111,22 @@
           "at": "2026-12-02T18:29:00Z",
           "branch": null,
           "session": "delix-t089-lead-belge"
+        },
+        {
+          "role": "qa",
+          "by": "main",
+          "round": 1,
+          "sha": "6d556c58edcb85869461f4d2b848f2332a960c98",
+          "verdict": "ACCEPT",
+          "at": "2026-12-02T19:02:45Z"
+        },
+        {
+          "role": "security",
+          "by": "main",
+          "round": 1,
+          "sha": "6d556c58edcb85869461f4d2b848f2332a960c98",
+          "verdict": "CLEAN",
+          "at": "2026-12-02T19:04:26Z"
         }
       ],
       "merged": null,

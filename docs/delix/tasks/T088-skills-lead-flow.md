@@ -197,3 +197,9 @@ unpin it and archive it yourself." Never call `archive_session` with `self`: the
 As T085 (`docs/delix/tasks/T085-lead-script.md`), without the K592 line.
 
 ## Review findings (filled by the lead)
+- Round 1 (`8aff67cb4a34eb4a03d8e1301c1c1e84c84f0f06`, 2026-12-02): PR #115. Deterministic gates: Stop gate
+  `[exit 0]` (25 files, `claude plugin validate .`); the lead's run from the commit gives `lead_flow_tests`,
+  `ledger_tests` and `evidence_tests` `ALL PASSED` on 3.9.6 and 3.13; the diff is the 5 Files; no added line over
+  120 characters; CI `test` pass. qa ACCEPT (0 P0, 0 P1). security CLEAN with one Low (process integrity) that
+  follows Spec I REQ-5's wording; the lead read the text and agrees. Not fixed in this card (review section 3);
+  details in the lead's out-of-repo note for the maintainer (K418). The implementer raised the same point.

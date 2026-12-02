@@ -144,3 +144,8 @@ Reply in the user's language; keep status values and the script's lines as writt
 As T085 (`docs/delix/tasks/T085-lead-script.md`), without the K592 line.
 
 ## Review findings (filled by the lead)
+- Round 1 (`6d556c58edcb85869461f4d2b848f2332a960c98`, 2026-12-02): PR #116. Deterministic gates: Stop gate
+  `[exit 0]` (25 files, `claude plugin validate .`); the lead's run from the commit gives `lead_skill_tests` and
+  `site_tests` passing on 3.9.6 and 3.13; the diff is the 8 Files; CI `test` and `check` pass. qa ACCEPT (0 P0,
+  0 P1). security CLEAN, no finding; its notes (title quoting by the model, consent wording, raw title in
+  `show`) go to the maintainer with the gate 2 screen.
