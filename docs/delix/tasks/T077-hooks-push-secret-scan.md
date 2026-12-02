@@ -181,3 +181,11 @@ Do not write STATE.json. Read only this card and the dispatch prompt's private b
     denied before the scan, and the user pushes such a branch (K541). Fix round 2 closes R2.2 with it.
   - **R2.2 [security Medium, fix]** Same class as R1.2, measured at `4dc2e51`; fixed in fix round 2 (K540, K541).
   - Two unmeasured notes stay with the residuals, privately.
+- Round 3 (`a9797c30a40f99027514d66d12b4e7086a8e699f`, 2026-12-02): fix round 2 verified. The four files equal the
+  lead's prototype byte for byte (`1575c01888316407`, `5dd547fe12cfebcd`, `f801695ea4d3788b`, `49600a59411ef486`;
+  numstat 66 1, 2 1, 7 6, 184 0). Stop gate exit 0 (1846 ✔); CI `test` pass. qa ACCEPT, no finding. security
+  🔐 HUMAN_APPROVAL with one Medium and one Low; the lead measured the Medium. Text and measurements are private (K532).
+  - **R3.1 [security Medium, fix]** A further form of R2.1, measured at `a9797c3`. Fixed in fix round 3 by one more
+    deny before the scan (K542).
+  - **R3.2 [security Low, fix]** Two missing test rows for cases the code already handles; added in fix round 3.
+  - Four unmeasured notes stay with the residuals, privately.
