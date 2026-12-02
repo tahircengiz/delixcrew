@@ -68,7 +68,9 @@ role tag.
 - Fill `.delix/report.md` from `${CLAUDE_PLUGIN_ROOT}/templates/report.md` (≤ 1–2K tokens) and put the PR
   number in its `**PR:**` line. Do not write `STATE.json` or anything under `docs/delix/`: the lead records
   `in_review` and `pr` from your report.
-- Your last message: the report summary + the PR number. If a fix round arrives (a lead message or the card's
+- Your last message starts with the line `DELIX T<nnn> <STATUS> PR #<n>` (Spec I REQ-3): `<STATUS>` is the report's
+  status token (`DONE`, `DONE_WITH_CONCERNS`, `BLOCKED` or `NEEDS_CONTEXT`); without a PR it ends `PR none`. The
+  report summary follows. If a fix round arrives (a lead message or the card's
   "Review findings" section), fix only the findings with the same protocol; not every finding, the P0/P1s.
 
 Reply in the user's language; keep status values and report tokens as written.
