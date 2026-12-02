@@ -685,3 +685,7 @@ assumptions; every hook denial. Do not write `STATE.json`. Read only this card a
   from this card's own text, not from the implementer), two "unsure" notes on existing behaviour. The lead reproduced
   the Low in a scratch copy of the head. Details stay in the lead's out-of-repo note (K418) until the maintainer
   decides. P2: none.
+- Round 1 fix (maintainer's decision in chat, 2026-12-02): fix the Low in this card, documentation only: the store
+  sentence in `docs/spec/delix-board.md` §8 and the store paragraph of the plugin README now name what `runs-1:` and
+  `history-1` really hold, and that every session sweeps stale `runs-1:` keys. The exact text went to the
+  implementer session in the fix message; code and tests do not change.
