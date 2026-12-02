@@ -262,3 +262,14 @@ Yeni dosya yazılmaz. `$.store`'da yalnız `history-1` içine `stop-gate:<kart>`
 - K520 (kullanıcı, geri alınır, 2026-12-01): T074.R2'nin security Low bulgusu T075'te düzeltilir; ayrıntısı düzeltilene
   dek depo dışı lead notunda (K418). T075 kartının Files'ına `plugins/delix-board/hooks/gate.ts` ve
   `plugins/delix-board/tests/gate.test.ts` girer; kartı yazarken lead nottaki bulguyu ve önerilen testi architect'e verir.
+- K521 (ölçüm, M1, 2026-12-02): **go**. Aynı klasörde (ana checkout) aynı anda açık iki masaüstü oturumunda A'nın
+  `$.store.set`'i, yeniden başlatılmamış B'nin sonraki `get`'inde görünüyor. Yöntem §3b; `sleep` yerine
+  `claude plugin test plugins/delix-board` (≈5 sn), etiket `upgrade_restore_drill` (`install_trial` ilk denemede A'da
+  geçmiş kazandı). (0) B'de `false # upgrade_restore_drill`: Bekleme "Son koşular"da başarısız, yöntem geçerli.
+  (1) B'de 16 koşuluk döngü + `false` (57,4 sn): Bekleme "İlk koşu: beklenen süre yok", etiketin geçmişi yok.
+  (2) A (lead) tek geçen koşu (68 test) ile geçmiş yazdı; kontrol: A'nın başarısız 4 koşuluk döngüsünde A'nın
+  bandında çubuk. (3) B yeniden başlatılmadan aynı döngü (70,4 sn): 0:13'te B'nin bandında ve Bekleme'de dolu çubuk,
+  "beklenen süre aşıldı". B'nin her koşusu oturum kaydının zaman damgalarıyla doğrulandı (09:12:44, 09:19:10,
+  09:24:56 UTC). Kanıt: B'nin ekran görüntüsü, depo dışı lead notunda. Sınır: yalnız aynı klasördeki oturumlar
+  ölçüldü; kart worktree'sindeki bir oturumla paylaşım ölçülmedi. Sonuç (§3b): yeni spec revizyonu ve T076 (dalga 43);
+  K492 kapandı; `docs/spec/delix-board.md:82`'deki "oturumlar arası" iddiası aynı klasör için doğrulandı.
