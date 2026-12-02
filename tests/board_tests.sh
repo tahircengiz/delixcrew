@@ -544,4 +544,111 @@ assert diffs == sorted(os.path.join(R, n) for n in ["r"] + [n for n, v in want.i
 PYS
 chmod 700 "$R/execonly/.delix"; rm -rf "$R"
 
+# T086 B1) REQ-7: the registered lead opens "## Leads"; the fixture's lead-b and lead-c give the other-checkout warning
+python3 - "$S" "$J" <<'PYS' && ok "T086 B1: Lead line and the 2-checkout warning" || bad "T086 B1: Lead line, warning"
+import json, sys
+sys.path.insert(0, sys.argv[1])
+import board
+f = json.load(open(sys.argv[2], encoding="utf-8"))
+lead = {"session": "local_abc", "title": "delixcrew | Lead \u2022 I", "since": "2026-12-02T10:00:00Z"}
+md = board.git_sections(dict(board.derive(f["raw"]), project="/r", lead=lead))
+i = md.index("## Leads")
+assert md[i + 1] == "Lead: delixcrew / Lead \u2022 I \u00b7 local_abc \u00b7 since 2026-12-02T10:00:00Z  ", md[i + 1]
+want = ("\u26a0 2 lead checkout(s) other than the main checkout carry open cards; "
+        "the registered lead is delixcrew / Lead \u2022 I  ")
+assert md[i + 2] == want, md[i + 2]
+PYS
+
+# T086 B2) REQ-7: without a lead record the line after "## Leads" is "Lead: not registered"
+python3 - "$S" "$J" <<'PYS' && ok "T086 B2: no lead gives Lead: not registered" || bad "T086 B2: not registered"
+import json, sys
+sys.path.insert(0, sys.argv[1])
+import board
+f = json.load(open(sys.argv[2], encoding="utf-8"))
+md = board.git_sections(dict(board.derive(f["raw"]), project="/r"))
+assert md[md.index("## Leads") + 1] == "Lead: not registered  ", md
+PYS
+
+# T086 B3) K593: only a non-main, not stale lead row with open cards counts toward the warning
+python3 - "$S" <<'PYS' && ok "T086 B3: only non-main, not stale, open rows warn" || bad "T086 B3: warning count"
+import sys
+sys.path.insert(0, sys.argv[1])
+import board
+def row(path, main, stale, n):
+    return {"path": path, "branch": "b", "main": main, "source": main, "spec_title": "s", "open": n, "waiting": 0,
+            "ready": 0, "changed_at": None, "stale": stale}
+rows = [row("/r", True, False, 5), row("/r/a", False, True, 3), row("/r/b", False, False, 0)]
+lead = {"session": "s", "title": "t", "since": "x"}
+md = board.git_sections({"project": "/r", "leads": rows, "lead": lead})
+assert not [l for l in md if "lead checkout(s)" in l], md
+rows[2]["open"] = 1
+md = board.git_sections({"project": "/r", "leads": rows, "lead": lead})
+assert [l for l in md if "lead checkout(s)" in l] == [
+    "\u26a0 1 lead checkout(s) other than the main checkout carry open cards; the registered lead is t  "], md
+PYS
+
+# T086 B4) REQ-7 escaping: "|" and the line break go through cell(), the backtick through code()
+python3 - "$S" <<'PYS' && ok "T086 B4: title with |, line break, backtick escaped" || bad "T086 B4: title escaping"
+import sys
+sys.path.insert(0, sys.argv[1])
+import board
+md = board.git_sections({"project": "/r", "lead": {"title": "a|b\nc`d", "session": "s", "since": "x"}})
+assert md[md.index("## Leads") + 1] == "Lead: a/b cd \u00b7 s \u00b7 since x  ", md
+PYS
+
+# T086 B5) a malformed lead never raises: a non-dict is "not registered", a missing or non-str field is "?"
+python3 - "$S" <<'PYS' && ok "T086 B5: non-dict lead, missing or non-str fields" || bad "T086 B5: malformed lead"
+import sys
+sys.path.insert(0, sys.argv[1])
+import board
+def first(lead):
+    md = board.git_sections({"project": "/r", "lead": lead})
+    return md[md.index("## Leads") + 1]
+assert first("x") == "Lead: not registered  ", first("x")
+nt = {"session": "s", "since": "x"}
+assert first(nt) == "Lead: ? \u00b7 s \u00b7 since x  ", first(nt)
+odd = {"title": ["t"], "session": {"a": 1}, "since": 3}
+assert first(odd) == "Lead: ? \u00b7 ? \u00b7 since ?  ", first(odd)
+PYS
+
+# T086 B6) end to end: test 2's project (no lead) and a new project whose STATE carries a lead, with and without cards
+B="$(mktemp -d)"; B="$(cd "$B" && pwd -P)"
+git init -q -b main "$B" && mkdir -p "$B/docs/delix"
+printf '%s\n' '{"spec": "docs/delix/SPEC.md", "lead": {"session": "local_b6", "title": "delixcrew | Lead",' \
+  '"since": "2026-12-02T09:00:00Z"}, "cards": {}}' > "$B/docs/delix/STATE.json"
+gc -C "$B" add -A && gc -C "$B" commit -q -m init
+python3 - "$S" "$T" "$B" <<'PYS' && ok "T086 B6: Lead line on both collect() paths, --json" || bad "T086 B6"
+import json, os, subprocess, sys
+S, T, B = sys.argv[1:4]
+run = lambda *a: subprocess.run([sys.executable, os.path.join(S, "board.py"), "--project"] + list(a),
+                                stdout=subprocess.PIPE, universal_newlines=True, check=True).stdout
+assert "\nLead: not registered  \n" in run(T), run(T)
+line = "\nLead: delixcrew / Lead \u00b7 local_b6 \u00b7 since 2026-12-02T09:00:00Z  \n"
+assert line in run(B), run(B)
+lead = {"session": "local_b6", "title": "delixcrew | Lead", "since": "2026-12-02T09:00:00Z"}
+assert json.loads(run(B, "--json"))["lead"] == lead
+p = os.path.join(B, "docs", "delix", "STATE.json")
+with open(p) as fh:
+    d = json.load(fh)
+d["cards"] = {"T001": {"role": "backend", "tier": 1, "status": "open"}}
+with open(p, "w") as fh:
+    json.dump(d, fh)
+assert line in run(B) and json.loads(run(B, "--json"))["lead"] == lead, run(B)
+PYS
+rm -rf "$B"
+
+# T086 B7) K599: no registered lead and a non-main, not stale lead row with open cards
+python3 - "$S" <<'PYS' && ok "T086 B7: warning ends with no lead is registered" || bad "T086 B7: no lead"
+import sys
+sys.path.insert(0, sys.argv[1])
+import board
+rows = [{"path": "/r/x", "branch": "b", "main": False, "source": False, "spec_title": None, "open": 1, "waiting": 0,
+         "ready": 0, "changed_at": None, "stale": False}]
+md = board.git_sections({"project": "/r", "leads": rows})
+i = md.index("## Leads")
+want = ["Lead: not registered  ",
+        "\u26a0 1 lead checkout(s) other than the main checkout carry open cards; no lead is registered  "]
+assert md[i + 1:i + 3] == want, md
+PYS
+
 cd /; rm -rf "$T"; [ $FAIL -eq 0 ] && echo "ALL PASSED" || { echo "FAILED"; exit 1; }
