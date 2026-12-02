@@ -214,8 +214,11 @@ Sağda "Panoyu aç" düğmesi. `hasSurvey` iken çekilir. delix projesi değilse
   Ağ yok: `git fetch` ve `gh` yok; uzak bilgi son fetch anının hâlidir.
 - Okunan dosyalar proje içi; çıktı dosyası yolu yalnız Bash sonucundan gelir.
 - `$.store` (eklentinin kullanıcı yapılandırma dizinindeki 0600 JSON dosyası, K526) yalnız `history-1`'i ve delix
-  projesinde oturumun kendi `runs-1:<oturum kimliği>` anahtarını yazar (Spec H REQ-7); komut metni, çıktı ve dosya
-  yolu yazılmaz, öteki oturumların girdisi güvenilmez JSON olarak alan alan denetlenir.
+  projesinde oturumun kendi `runs-1:<oturum kimliği>` anahtarını yazar (Spec H REQ-7). `runs-1:` girdisi etiket,
+  sayı ve zamanların yanında projenin git common dir mutlak yolunu (`project`) ve kart kimliğini ya da klasör adını
+  (`where`) taşır; komut metni, çıktı ve başka dosya yolu taşımaz. `history-1` ise bir `extraPatterns` koşusunu
+  eşleşen komut metninin ilk 32 karakteriyle anahtarlar (önceki davranış, K524). Her oturum açılışta bir saatten
+  eski `runs-1:` girdilerini siler; öteki oturumların girdisi güvenilmez JSON olarak alan alan denetlenir.
 
 ## 9. Kabul ölçütleri
 

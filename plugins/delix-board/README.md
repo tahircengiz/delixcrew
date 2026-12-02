@@ -72,10 +72,12 @@ when a gate seen running ends. The line is informational: the Stop gate still de
 
 In a delix project the board also shares each session's running Bash runs with the project's other sessions (the
 main checkout and its worktrees) through its own store, a JSON file of the plugin under your Claude Code
-configuration directory (mode 0600). A session writes only its own key, `runs-1:<session id>`: per run the label,
-the start time, the pass and fail counts and the expected duration. A pattern of your own (`extraPatterns`) is
-written as `özel desen`; no command text, output or file path is written. The key is written when a run starts
-or ends and every 20 seconds while one goes on, and deleted when none runs or the session ends (`/clear` too).
+configuration directory (mode 0600). A session writes only its own key, `runs-1:<session id>`: the absolute path
+of the project's git directory, the card id or folder name, and per run the label, the start time, the pass and
+fail counts and the expected duration. A pattern of your own (`extraPatterns`) is written there as `özel desen`;
+no command text, output or other file path is written. The run history (`history-1`) keys such a run by the
+first 32 characters of the text it matched, as before. The key is written when a run starts or ends and every 20
+seconds while one goes on, and deleted when none runs or the session ends (`/clear` too).
 Another session's entry older than 60 seconds is not shown, and one older than an hour is deleted when a session
 starts. Bekleme lists these runs under Diğer oturumlar (other sessions). The band shows the newest one after a
 running local gate and before pending gates, only in a session that is not a card worktree's:
