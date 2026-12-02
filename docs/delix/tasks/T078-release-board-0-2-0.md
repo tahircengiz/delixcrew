@@ -234,4 +234,9 @@ Do not write `STATE.json`. Read only this card and spec §2, §6, §7 and §9 (K
    `claude plugin update delix-board@delixcrew`.
 
 ## Review findings (filled by the lead)
-- Round 1: …
+- Round 1 (2026-12-02, head `e3e618674f31299e476453ba2517d8218d4f4077`): deterministic gates green (Stop gate
+  `[exit 0]` x2, three times; CI `check` and `test` passed after the GitHub Actions outage; the lead's run from
+  `git archive e3e6186`: 102 pass 0 fail, both validates, site 23; the four files' sha256 equal the lead prototype).
+  qa ACCEPT (P0 0, P1 0, P2 0). security 🔐 HUMAN_APPROVAL (no finding; protected path only). Tier 3 `/security-review`:
+  no vulnerability. security's unsure note on the CHANGELOG store sentence: not a finding (K567). Real channel: K525
+  holds only in a desktop session the maintainer has opened (K568, intake at close).
