@@ -1,7 +1,7 @@
 {
   "spec": "docs/delix/specs/F-intake-decisions.md",
   "size": "M",
-  "updated": "2026-12-02T11:51:57Z",
+  "updated": "2026-12-02T11:53:24Z",
   "env_owner": null,
   "waves": [
     {
@@ -2555,7 +2555,7 @@
       "file": "docs/delix/tasks/T076-board-shared-runs.md",
       "role": "frontend",
       "tier": 2,
-      "status": "in_review",
+      "status": "accepted",
       "pr": 107,
       "rounds": 1,
       "cost_usd": null,
@@ -2603,7 +2603,12 @@
           "verdict": "CLEAN",
           "at": "2026-12-02T11:47:30Z"
         }
-      ]
+      ],
+      "merged": {
+        "sha": "33ca45f234e3cd246600ff702ad82b9c2905ee0e",
+        "head": "3c5c712313a4d318ef3559377cbe909ea7bc3623",
+        "at": "2026-12-02T11:53:02Z"
+      }
     },
     "T077": {
       "file": "docs/delix/tasks/T077-hooks-push-secret-scan.md",
