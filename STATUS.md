@@ -1264,7 +1264,7 @@ Ek istek (REQ-8): grill ya da architect sonrası eklenecek özellik ve güvenlik
 | 21.2 | Kapı 1: "Onayla" (2026-12-02). Architect job B: kartlar T085–T089, dalga 50 (T085 `lead.py`, T086 board Lead satırı, T087 onay paketi) ve dalga 51 (T088 skill akışı, T089 `/delixcrew:lead` + README + site); A1 eklendi (K599). Commit `155f394` push edildi: spec, 5 kart, T085–T087 dispatch dosyaları | ✔ 2026-12-02 |
 | 21.3 | Dalga 50 oturumları (Lead, `start_session`, kendi worktree'leri): T085 `delix-t085-lead-py`, T086 `delix-t086-board-lead`, T087 `delix-t087-onay-paketi`. Üçü de son satırı `DELIX T08x DONE PR #n` ile bildirdi (REQ-3 elle denendi): PR #114, #112, #111 | ✔ 2026-12-02 |
 | 21.4 | STATE kaydı: dalga 50–51, kartlar T085–T089 (T085–T087 `in_progress`, implementer kaydı ve `session_id`; `STATE.spec` F'de kalır, K514 emsali); board 5 kartı ve 3 worktree'yi gösteriyor | ✔ 2026-12-02 |
-| 21.5 | İnceleme ve kapı 2 (dalga 50); arşiv kapı 2'de elle (K570; araç T088 ile skill'e girer). Tur 1: Stop gate'ler `[exit 0]`; lead'in dal commit'inden koşusu üç kartta 3.9.6 ve 3.13'te ALL PASSED; qa ×3 ACCEPT, security ×3 CLEAN. T085 security'nin bir Low'u (girdi doğrulama) lead tarafından yeniden üretildi, bu kartta düzeltilmez, depo dışı notta bakımcıya (K418). CI GitHub Actions kesintisi yüzünden başlamadı; kapı 2 CI'ı bekliyor | ◐ |
+| 21.5 | İnceleme ve kapı 2 (dalga 50); arşiv kapı 2'de elle (K570; araç T088 ile skill'e girer). Tur 1: Stop gate'ler `[exit 0]`; lead'in dal commit'inden koşusu üç kartta 3.9.6 ve 3.13'te ALL PASSED; qa ×3 ACCEPT, security ×3 CLEAN. T085 security'nin bir Low'u (girdi doğrulama) lead tarafından yeniden üretildi, bu kartta düzeltilmez, depo dışı notta bakımcıya (K418). CI GitHub Actions kesintisi yüzünden geç başladı. T087: CI test ✔, kapı 2'de bakımcı `gh pr merge 111 --squash --match-head-commit d048479…` ile birleştirdi, `29e7ab4` (18:20:14Z); head qa tur 1 SHA'sı, `accepted`; Lead "delix | T087 onay paketi" oturumunu `archive_session` ile arşivledi (`archived_at` 18:20:50Z). M2 ölçümü: arşivden sonra yerel dal, uzak dal ve transcript duruyor; worktree dizini ve `git worktree` kaydı da duruyor (araç belgesindeki "worktree'yi temizler" bu oturumda gözlenmedi). T085 ve T086 CI bekliyor | ◐ |
 | 21.6 | Dalga 51 dispatch: T089 çapaları yenilenir (başka lead'in commit'lenmemiş T079 kartı README ve site'a dokunuyor) | ◻ |
 | 21.7 | Ölçümler M1–M3 ve close | ◻ |
 
@@ -1302,8 +1302,8 @@ böyle istedi; K43 kipi önerildi, seçilmedi).
 | 22.2 | İstek özeti bakımcıya sunuldu, onaylandı ("Onaylıyorum") | ✔ 2026-12-02 |
 | 22.3 | T079 kartı: architect job B, taban `d2fd5b5`, 4 çapa (A1–A4, her biri kendi satırında); lead'in bağımsız uygulayıcısı kartı ayrıştırıp iki kez uyguladı: her Find kendi satırında bir kez, eski metin grep'i 0 ×4, yeni 1 ×4, `site_tests` 23 ✔, numstat `1 1` ×4, boşluk ve görünmez karakter yok, sha256 önekleri kartta. Kapı 1 (kart onayı) bakımcı, 2026-12-02 | ✔ 2026-12-02 |
 | 22.4 | Dispatch: dalga 46, dispatch dosyası (`e60dfb4`); uygulayıcı oturumu tek tıklık kart (lead başka oturumdan başlatıldı), bakımcı başlattı: `delix-t079-intake-gate-o` (kimlik `local_6b47e97f-9338-4fa8-98d3-12a001342879`, kendi worktree'si), T079 `in_progress` | ✔ 2026-12-02 |
-| 22.4b | Uygulayıcının PR'ı ve raporu | ◐ |
-| 22.5 | İnceleme (qa + security) ve kapı 2 | ◻ |
+| 22.4b | Uygulayıcının PR'ı ve raporu: PR #113 (dal `claude/practical-lamarr-9c9d05`, `6a759fa`), DONE; dört dosya lead prototipiyle bayt bayt aynı (sha256 önekleri kartta), Stop kapısı iki komutta `[exit 0]`, CI `check` ve `test` geçti | ✔ 2026-12-02 |
+| 22.5 | İnceleme tur 1 (`6a759fa`): qa ACCEPT, security CLEAN, bulgu yok (iki not kartta, düzeltme yok); T079 `in_review`. Kapı 2: bakımcının merge'ü bekleniyor | ◐ |
 | 22.6 | I049 `work: T079` (dispatch kaydıyla); `intake.py check` exit 0 (Python 3.9.6 ve 3.13.13) | ✔ 2026-12-02 |
 | 22.7 | T079 birleşince I049 burada bitti olarak işaretlenir | ◻ |
 
