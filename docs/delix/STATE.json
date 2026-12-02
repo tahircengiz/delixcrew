@@ -2562,8 +2562,8 @@
       "file": "docs/delix/tasks/T075-board-ci-checks.md",
       "role": "frontend",
       "tier": 3,
-      "status": "in_progress",
-      "pr": null,
+      "status": "in_review",
+      "pr": 109,
       "rounds": 0,
       "cost_usd": null,
       "spec": "docs/delix/specs/H-board-ci-status.md",
@@ -2575,7 +2575,7 @@
           "sha": null,
           "verdict": null,
           "at": "2026-12-02T15:11:32Z",
-          "branch": null,
+          "branch": "claude/blissful-austin-87e7fb",
           "session": "delix-t075-ci-uygulama"
         }
       ]
