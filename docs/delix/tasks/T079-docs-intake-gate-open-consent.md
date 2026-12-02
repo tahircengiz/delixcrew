@@ -278,3 +278,14 @@ Replace:
 Do not write STATE.json. Read only this card.
 
 ## Review findings (filled by the lead)
+
+### Round 1 (head `6a759faa58b0df691f884ed468484e9c13589ab0`): qa ACCEPT, security CLEAN
+Deterministic gates: the four files at `6a759fa` (lead's `git archive`) are byte for byte the lead's prototype (same
+sha256 prefixes); the eight Find/Replace greps give `0` ×4 and `1` ×4; `tests/site_tests.sh` 23 `✔`, exit 0; numstat
+`1 1` ×4. CI `check` and `test` pass on `6a759fa`. The implementer's Stop gate record has `[exit 0]` for both
+commands (the 23 test files and `claude plugin validate .`).
+
+- No P0, P1 or P2; no security finding.
+- Notes, no fix (not findings): qa and security read `.delix/test-result.txt` while the Stop gate was still running
+  (0 bytes); the lead read it after the gate ended (both commands `[exit 0]`). Security's diff base was the card
+  commit `e60dfb4`, which only adds lead records on top of `d2fd5b5`; the four files are the same at both.
