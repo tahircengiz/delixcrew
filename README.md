@@ -74,6 +74,7 @@ claude plugin install delix-board@delixcrew
 | 6 | `/delixcrew:close` | STATUS/CHANGELOG, metrics (cost, rounds), drift check, approved memory writes, worktree cleanup. |
 | shortcut | `/delixcrew:verify <branch\|commit\|dir>` | **Only verifies** work done without a card (a single session or you) (K43): gitleaks, local tests, a remote **isolated** unit test (separate directory + separate image, never touches the live stack), `--full` on request; `qa` (+ `security`) in a **single pass**, no fix rounds → a `docs/delix/verifications/<date>-<name>.md` report (ACCEPT / FIX, 🔐) and `STATE.json.verifications`. For S/M + well-described + Tier ≤ 2 work, `/delixcrew:start` proposes this; the full flow is for Tier 3 / parallel cards / an unclear spec. |
 | any time | `/delixcrew:status` | Read-only board: wave · card · role · tier · status · rounds · PR · cost · last report · pending gate (🔐, merge) table in the chat; on request (`--write`) to `docs/delix/BOARD.md` (not committed). Below it: Leads, Agents, Waiting on you, Ready to merge and Git actions; Agents, Waiting on you and Ready to merge name who opened each card and its last review round; each push / merge / cleanup command in its own one-line `bash` block for Desktop's Run button. You run them; the status skill tells the lead never to run them, and no hook enforces that (see [Known limits](#known-limits)). |
+| lead | `/delixcrew:lead [takeover [--force]]` | In the Claude Desktop Code tab one lead session per project runs in the main checkout; `docs/delix/STATE.json` records it under `lead` (`scripts/lead.py`). `/delixcrew:dispatch`, `/delixcrew:review` and `/delixcrew:close` first check that they run in that session and stop otherwise; the first of them registers the session and pins it. Without an argument the command shows the registered lead; `takeover` makes this session the lead when no card is `in_progress`, `in_review` or `fixing`; `--force` only after you name the open cards in chat and say yes. Card sessions tell the lead when they finish; after your merge at gate 2 the lead archives the card's session and, if you approved the waves, opens the next card. The lead never archives itself: when the project is finished, unpin it and archive it yourself. |
 | issues | `/delixcrew:triage [#n]` | In the delixcrew repo: reads incoming issues cleaned, the read-only `architect` checks each one and proposes a decision; after your `<decision> #<n>` in chat it records it and shows the exact comment; you publish it from your own terminal. See [Triage](#triage). |
 | intake | `/delixcrew:intake [add\|decide\|list]` | Only where `docs/delix/intake.json` exists (set up only when you ask): follow-ups, review findings a card did not fix, close drift and, in the delixcrew repo, feedback drafts wait there as items with their evidence; a new event of the same problem is a new ref on its item. `decide` shows each pending item with the decision of the table in `scripts/intake.py`; an `accept`, a `wontfix`, a decision on a `gate_open` item (a delix write, push, publish or secret constraint is open on main) or a decision other than the table's is written only after your `<decision> I<nnn>` in chat, the lead writes that consent, and `intake.py check` fails when the decision, the table's result or the number of refs changes after it. `/delixcrew:start I<nnn>` takes only an accepted item with no work yet, shows it as `UNTRUSTED` and writes no file before your yes in chat. |
 
@@ -91,7 +92,8 @@ claude plugin install delix-board@delixcrew
 ## Files on the project side
 
 `docs/delix/delix.json` (test command, protected paths, test paths, max parallel, the `verify` remote isolated-run block),
-`docs/delix/SPEC.md`, `docs/delix/tasks/T<nnn>-<slug>.md`, `docs/delix/STATE.json` (cards with their `agents` ledger and `merged` record + `verifications` records),
+`docs/delix/SPEC.md`, `docs/delix/tasks/T<nnn>-<slug>.md`, `docs/delix/STATE.json` (cards with their `agents` ledger,
+`merged` record, `session_id` and `archived_at` + `verifications` records + the registered `lead`),
 `docs/delix/verifications/<date>-<name>.md|.patch` (`/delixcrew:verify` report and patch), `docs/delix/BOARD.md` (generated only
 on request, in `.gitignore`) and `docs/delix/intake.json` (the intake items with their refs, evidence, decision,
 basis, reason, consent and `work`, checked by `scripts/intake.py check`; only where you asked the lead to set it
@@ -406,6 +408,12 @@ the reviewer gates only when `agent_type` is `delixcrew:*`. Experimental Agent T
 the former watcher never started in the pilot and 3 diagnostic runs and was removed on 2026-11-01 (retro A9, K35).
 `/delixcrew:status` also works under `-p`. When `gitleaks` is installed, a secret scan runs before every commit; otherwise a
 note is appended to `.delix/warnings.log`.
+
+The single lead (`/delixcrew:lead`) is skill text and a script, not a hook (K571): a session that does not run the
+skills is not stopped, and the check runs only in Claude Desktop (Code tab). In a terminal (`claude -p`, `claude -w`)
+the flow is as before: the skills write `Lead check: skipped (terminal)`, and nothing is archived or pinned (K575).
+That a pinned session is kept out of the app's automatic archiving comes from the app's documentation and was not
+measured (K574).
 
 The write gate (`scripts/write_gate.py`) sees only the Write/Edit/MultiEdit/NotebookEdit tools; an implementer writing
 files through Bash (`echo >`, `sed -i`, `tee`) is outside this hook (`bash_gate.py` intercepts only redirects, `cp`,
