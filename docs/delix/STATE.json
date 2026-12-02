@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/F-intake-decisions.md",
   "size": "M",
-  "updated": "2026-12-02T18:27:30Z",
+  "updated": "2026-12-02T18:29:00Z",
   "env_owner": null,
   "waves": [
     {
@@ -3055,28 +3055,50 @@
       "file": "docs/delix/tasks/T088-skills-lead-flow.md",
       "role": "docs",
       "tier": 2,
-      "status": "open",
+      "status": "in_progress",
       "pr": null,
       "rounds": 0,
       "cost_usd": null,
       "spec": "docs/delix/specs/I-single-lead.md",
-      "agents": [],
+      "agents": [
+        {
+          "role": "implementer",
+          "by": "main",
+          "round": 0,
+          "sha": null,
+          "verdict": null,
+          "at": "2026-12-02T18:29:00Z",
+          "branch": null,
+          "session": "delix-t088-skill-akisi"
+        }
+      ],
       "merged": null,
-      "session_id": null,
+      "session_id": "local_489e5551-58ba-4150-92e4-ae1359f10352",
       "archived_at": null
     },
     "T089": {
       "file": "docs/delix/tasks/T089-lead-skill-docs.md",
       "role": "docs",
       "tier": 2,
-      "status": "open",
+      "status": "in_progress",
       "pr": null,
       "rounds": 0,
       "cost_usd": null,
       "spec": "docs/delix/specs/I-single-lead.md",
-      "agents": [],
+      "agents": [
+        {
+          "role": "implementer",
+          "by": "main",
+          "round": 0,
+          "sha": null,
+          "verdict": null,
+          "at": "2026-12-02T18:29:00Z",
+          "branch": null,
+          "session": "delix-t089-lead-belge"
+        }
+      ],
       "merged": null,
-      "session_id": null,
+      "session_id": "local_5e6552ce-126b-4c9b-bb66-0390f4071075",
       "archived_at": null
     }
   },
