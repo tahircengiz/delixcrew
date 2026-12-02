@@ -2562,11 +2562,23 @@
       "file": "docs/delix/tasks/T075-board-ci-checks.md",
       "role": "frontend",
       "tier": 3,
-      "status": "open",
+      "status": "in_progress",
       "pr": null,
       "rounds": 0,
       "cost_usd": null,
-      "spec": "docs/delix/specs/H-board-ci-status.md"
+      "spec": "docs/delix/specs/H-board-ci-status.md",
+      "agents": [
+        {
+          "role": "implementer",
+          "by": "main",
+          "round": 0,
+          "sha": null,
+          "verdict": null,
+          "at": "2026-12-02T15:11:32Z",
+          "branch": null,
+          "session": "delix-t075-ci-uygulama"
+        }
+      ]
     },
     "T076": {
       "file": "docs/delix/tasks/T076-board-shared-runs.md",
