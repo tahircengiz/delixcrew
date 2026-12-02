@@ -1350,6 +1350,56 @@ birleşir, T089'un çapaları sonra yenilenir (§21.6).
 
 Son güncelleme (22): 2026-12-02, main `7b90f89` üstünde (I049 kapandı); taban `d2fd5b5`. Kayıtlar: `e60dfb4`, `f020c3e`, `880c328` (T079 tur 1 STATE ve STATUS satırları, paylaşılan çalışma ağacından Spec I lead'inin commit'iyle), `86f92ff`. Uygulayıcı worktree'si ve oturumu duruyor (bakımcı onayıyla temizlenir).
 
+## 23. T090: CI toast'u ve board belgeleri, delix-board 0.2.1 (2026-12-02, intake I053, I055, I056; Spec H sonrası)
+
+Hedef: Spec H kapanışının bıraktığı üç `accept` maddesini tek karta çevirmek. I055: CI beklerken araya başarısız bir
+`gh` turu (`CI ?`) girince sonuç toast'u gelmiyor; kırmızı-yeşil testle düzeltilir. I053: masaüstünde açılmamış oturumda
+board başlamaz, koşu paylaşmaz; yalnız belge sınırı, kod yok. I056: pane spec ve README'nin çağrı sayısı, hook ve atom
+listeleri, kapı geçmişi kapsamı ve çubuk koşulu koda uyar. Lead oturumu `delix | Lead • board düzeltmeleri I053 I055
+I056` (kimlik `local_e8200622-9791-45ae-a44b-3fdc071bf37a`, `local_34180a9a-7d91-48b0-9861-d9d9ea958a1e`'nin yan
+oturumu), ana checkout. Size S · Tier 3 (sürüm artışı korumalı `plugins/*/.claude-plugin/**` yolunda) · tam akış (Tier 3
+olduğu için K43 kipi önerilmedi).
+
+| # | Adım | Durum |
+|---|---|---|
+| 23.1 | Ön kontrol: main = origin/main (`a3db42b`, sonra `fecb34c`); açık kartlar T088, T089 (Spec I, dalga 51); STATE `lead` Spec I oturumu (`local_1cfb9319-82be-440c-9ee2-28e480896d2e`); board dosyaları iki commit arasında aynı | ✔ 2026-12-02 |
+| 23.2 | `intake.py show` ×3 (`--require accepted`, exit 0); istek özeti, sürüm ve kart bakımcıya sunuldu | ✔ 2026-12-02 |
+| 23.3 | T090 kartı: architect job B + C, taban `a3db42b`; 9 dosya, 27 çapa (A1–A27); job C: T088, T089 ve T077 ile ortak dosya yok. Architect'in 3 komşu belge bulgusu karta katıldı (K633), 1 `add` bulgusu dışarıda (K635) | ✔ 2026-12-02 |
+| 23.4 | Lead prototipi: bağımsız uygulayıcı kartı `a3db42b`'nin karalama kopyasına uyguladı; her Find 1, yalnız A1 ile 102 geçti 1 kaldı (C25 toast `[]`), A4–A7 ve A8–A27 sonrası 108 geçti 0 kaldı; numstat ölçülüp karta yazıldı, uzun satır 3, sondaki boşluk 0, Cc/Cf 0; sha256 önekleri kartta | ✔ 2026-12-02 |
+| 23.5 | Kapı 1 (kart onayı ve 🔐): bakımcı "Evet, T090 🔐" (0.2.1 dahil); kartta `**🔐 Approved:** 2026-12-02 tahircengiz` | ✔ 2026-12-02 |
+| 23.6 | STATE: T090 `open`, dalga 52; I053, I055, I056 `work: T090`; `intake.py check` exit 0 (Python 3.9.6 ve 3.13.13); `tests/board_tests.sh` ALL PASSED | ✔ 2026-12-02 |
+| 23.7 | Dispatch: STATE'te kayıtlı Lead'den (Spec I) ya da devirden sonra; dosyalar T088/T089'dan ayrık, onlar sürerken de açılabilir | ◻ |
+| 23.8 | İnceleme (qa + security, Tier 3), kapı 2; birleşince `claude plugin marketplace update delixcrew` ve `claude plugin update delix-board@delixcrew` | ◻ |
+
+**Kararlar (23):**
+- **K630** (kullanıcı, geri alınır, 2026-12-02) delix-board `0.2.0` → `0.2.1`; kök `.claude-plugin/plugin.json` `0.8.0`
+  kalır, site ve `data-version` değişmez. Onay: "Evet, T090 🔐" (kapı 1 ve 🔐 aynı cevapta).
+- **K631** (lead, geri alınır) Düzeltme, belgeler ve sürüm ayrı sürüm kartı (T078 deseni) yerine tek Tier 3 kartta:
+  değişiklik küçük, düzeltme kullanıcıya ancak sürüm değişince ulaşır (`.claude-plugin/marketplace.json:6`).
+- **K632** (lead, kartla onaylandı) I055 tasarımı: saf `ciNext` (`ci.ts`), `CiRow`'a isteğe bağlı `last`; başarısız tur
+  `checks: null` bırakır (`CI ?` görünür) ama önceki cevabı `last`'ta tutar; `ciToast`, `ciDue` ve `ci-1` şekli
+  değişmez. Kural: saklanan şekle eklenen alan isteğe bağlıdır ve yokluğu eski anlamı korur; eski değeri geçersiz kılan
+  ya da farklı okutan değişiklik şekil anahtarını artırır (K513 deseni).
+- **K633** (lead, kartla onaylandı) Aynı yanlışı söyleyen üç komşu satır karta katıldı: README:119 headless cümlesi
+  (`/delix-board` her oturumda kaydedilir), spec §10:295 veri akışı başlangıcı (`session.attach`), `data.ts:173` yorumu
+  (4 + 3N; githubChecks ile 5 + 3N). `data.ts`'te yalnız yorum değişir.
+- **K634** (lead, kartla onaylandı) CHANGELOG maddesi intake numaralarını anar (I053, I055, I056).
+- **K635** (lead, geri alınır) Architect'in `add` bulgusu karta girmedi: başarısız turdan sonra PR 5 dakika sonra
+  yeniden sorulur (`ci.ts:70`, C5), toast o kadar gecikebilir. Davranış değişikliği bakımcının; önerim değiştirmemek
+  (README "any other one after 5 minutes" diyor).
+- **K636** (lead, geri alınır) Numaralar: T090, dalga 52, §23, K630–K639. K626–K629 Spec H kapanışına ayrılmıştı.
+- Sıradaki K numarası K637 (K630–K639 bu işin).
+
+**Açık riskler (23):**
+- [Orta] T090'ı bu oturum açamaz: STATE'te kayıtlı Lead Spec I oturumu ve T088 birleşince dispatch `lead.py check` ister
+  (çıkış 3); önlem: dispatch kayıtlı Lead'den ya da açık kart kalmayınca devirle.
+- [Düşük] I055'in toast'u gerçek kanalda görülmeyecek (başarısız `gh` turu elle üretilmez); kanıt C20–C25 testleri,
+  kapanışta "ölçülmedi" yazılır.
+- [Düşük] Üç kartın Stop kapısı aynı anda koşarsa hook zamanlama testleri dalgalanabilir (I050); kartın 5. adımı başka
+  kapı koşmazken.
+
+Son güncelleme (23): 2026-12-02, main `fecb34c` üstünde; taban `a3db42b`.
+
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
 - [Orta] Rol oturumları paralel çalışırken aynı dosyaya dokunma; görev bölme bunu bağımlılık olarak çözmeli.
