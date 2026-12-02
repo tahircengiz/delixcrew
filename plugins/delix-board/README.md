@@ -24,7 +24,8 @@ directory) and `STATE.json` has no uncommitted change,
 per look for N worktrees. `--no-lazy-fetch` keeps a partial clone from fetching a missing object for these reads; git
 older than 2.44 rejects it, so those calls fail, their fields show `?`, no card is ready to merge and those worktrees
 get no git action command.
-There is no `git fetch` and no `gh`, so remote data is as of the last fetch, whose time the header shows. A card is
+There is no `git fetch`, and no `gh` unless the `githubChecks` option is on (see GitHub CI below), so remote data is
+as of the last fetch, whose time the header shows. A card is
 ready to merge only when the STATE at `refs/remotes/origin/HEAD` shows the same card, PR and reviewed SHA; when
 `origin/HEAD` is missing no card is, and `git remote set-head origin -a` sets it.
 
@@ -51,7 +52,7 @@ Switch views with the tabs, the keys `1`–`4`, or the command:
 | Command | View | Shows |
 |---|---|---|
 | `/delix-board` or `/delix-board pano` | Pano (board) | card count, rounds, cost, a status bar, pending gates (Tier 3 approval, merge, escalation), the Spec C sections Leads (with the time each lead's STATE last changed), Ajanlar (agents: role, worktree, branch, upstream, where the changes land, uncommitted files; below it, a dimmed second line with who opened the card and its last review round), Seni bekliyor (waiting on you) and Merge'e hazır (ready to merge), both with who opened each card and its last review round, and Git işleri (git actions: each command as text; the pane never runs it), cards by wave, cards of the previous spec, verifications |
-| `/delix-board bekleme` | Bekleme (wait) | tracked long runs: elapsed time, suites and PASS/FAIL counts, the last output lines, the expected duration from earlier runs; Yerel kapılar (local gates): the Stop gate of each card worktree, informational; Diğer oturumlar (other sessions): the running Bash runs of the project's other sessions, informational |
+| `/delix-board bekleme` | Bekleme (wait) | tracked long runs: elapsed time, suites and PASS/FAIL counts, the last output lines, the expected duration from earlier runs; Yerel kapılar (local gates): the Stop gate of each card worktree, informational; Diğer oturumlar (other sessions): the running Bash runs of the project's other sessions, informational; GitHub CI: the checks of the open cards' pull requests when `githubChecks` is on, informational |
 | `/delix-board kart T010` | Kart (card) | one card: header, review verdicts, Files list, the worktree report and test result, review rounds with finding severities; Kayıt: the card's `agents` ledger (who opened it, every qa / security record) |
 | `/delix-board olcum` | Ölçüm (metrics) | cost, rounds, duration and gates per card as bars, with totals; unmeasured values are marked, never guessed |
 
@@ -69,6 +70,8 @@ The gate is running, passed, failed, stalled (unfinished and unchanged for longe
 `T074 · yerel kapı 3:12` from the start the session saw, else `T074 · yerel kapı sürüyor`, with a bar once the card
 has a passed gate whose start was seen. In a card worktree's own session the band shows only that card. A toast says
 when a gate seen running ends. The line is informational: the Stop gate still decides whether the card can close.
+An unfinished gate whose `test-result.txt` has a modification time more than 60 seconds in the future is shown as
+stalled, not running.
 
 In a delix project the board also shares each session's running Bash runs with the project's other sessions (the
 main checkout and its worktrees) through its own store, a JSON file of the plugin under your Claude Code
@@ -85,6 +88,26 @@ running local gate and before pending gates, only in a session that is not a car
 process running as you can write the store. Known limit: the expected durations (`history-1`) are one key shared
 by every session and project; when two sessions finish runs a few milliseconds apart, the last write wins and
 one label's estimate comes a run late. When the store cannot be read, no history is written.
+
+GitHub CI (the `githubChecks` option, off by default). The board reads the option once when a session starts; only
+`true` turns it on, and a change applies after you restart the session. Off, it runs no `gh` and does not read the
+repository id. On, each 20-second look makes a fifth repository call in the main checkout (5 + 3N),
+`git … config --no-includes --file <common dir>/config --get remote.origin.url`, and accepts only
+`https://github.com/<owner>/<name>`, `git@github.com:<owner>/<name>` and `ssh://git@github.com/<owner>/<name>`
+(a trailing `.git` dropped); any other remote gets no CI line. Every 60 seconds it asks about at most 10 pull
+requests, without a shell, from `/`, with a 10-second timeout and `GH_PROMPT_DISABLED=1`, `GH_NO_UPDATE_NOTIFIER=1`,
+`NO_COLOR=1` and `GH_DEBUG=0` added to the environment:
+`gh pr checks <n> -R github.com/<owner>/<name> --json name,bucket,workflow`. It uses your own `gh` login and reads
+no token. A pull request whose checks are still pending is asked again every round, any other one after 5 minutes.
+It covers the open cards (not archived, not merged) whose PR field is `#<n>`, `<n>` or this repository's pull
+request URL; a card worktree's session asks only about its own card, and there the PR may also come from
+`.delix/report.md`. The band shows a failed check before a running one, both after the other sessions' runs and
+before pending gates: `T075 · CI kaldı: test`, `T075 · CI 2/3 · 1 sürüyor`. Bekleme lists every result under
+GitHub CI (`T075 · CI geçti (3/3)`; `T075 · CI ?` when `gh` is missing, fails, times out or its output cannot be
+read). When a pull request's checks stop being pending, a toast says so once: `delix · T075 CI geçti (3/3)`.
+Check names are cut to 40 characters with control and format characters turned into spaces; the results stay in
+the session's memory and are written to no file, store or log (the debug log gets only `timeout`, `enoent`,
+`exit <k>` or `parse`). Both the CI line and the local gate line are informational: merge decisions stay on GitHub.
 
 ![Band above the prompt](assets/board-terminal-band.png)
 

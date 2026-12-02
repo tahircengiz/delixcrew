@@ -16,6 +16,12 @@
       "title": "Extra wait patterns",
       "description": "Comma-separated regular expressions; a Bash command matching one is tracked in the Wait view, beside the built-in run_all.sh, build.sh, release.sh, gh run watch and docker build.",
       "default": ""
+    },
+    "githubChecks": {
+      "type": "boolean",
+      "title": "GitHub CI checks",
+      "description": "Off by default. When on, the board runs the read-only gh pr checks, with your own gh login, for the pull requests of open cards on github.com and shows the result in the band and the Wait view; informational only. Read when a session starts: restart the session to apply.",
+      "default": false
     }
   }
 }

@@ -5,7 +5,8 @@
 import { atom, update } from 'claude-code'
 import type { EngineInterface, RenderElement } from 'claude-code'
 
-import type { Card, GateKind, GateTrack, Run, SharedEntry, Snapshot, View } from '../types'
+import type { Card, CiRow, CiSummary, GateKind, GateTrack, Run, SharedEntry, Snapshot, View } from '../types'
+import { ciKind, ciText, type CiKind } from './ci'
 import { ACCENT, BAD, GOOD, MERGE, MUTED, STATUS_COLORS, WARN, severityTone, statusColor, verdictTone, type IconName, type Kit } from './gfx'
 import { DEFAULT_PATTERNS, clock, cut, formatDuration, plain, trimSlashes, usd } from './parse'
 
@@ -52,6 +53,8 @@ type ShownGate = Exclude<GateKind, 'none'>
 /** Spec H: the words and colours of a local gate (D9). */
 const WORD: Record<ShownGate, string> = { running: 'sürüyor', passed: 'geçti', failed: 'kaldı', stalled: 'yarım kaldı', notRun: 'onaysız' }
 const TONE: Record<ShownGate, string> = { running: ACCENT, passed: GOOD, failed: BAD, stalled: WARN, notRun: WARN }
+/** Spec H REQ-3: a CI line's colour by its kind. */
+const CI_TONE: Record<CiKind, string> = { failed: BAD, running: ACCENT, passed: GOOD, unknown: WARN }
 
 /** A local gate's line: the card id and fixed words only, never text from the file; a running gate with a known start shows its clock. */
 export const gateText = (id: string, state: ShownGate, startedAt: number | null, now: number) =>
@@ -66,6 +69,7 @@ export type Ctx = {
   now: number
   gates: Record<string, GateTrack>
   others: SharedEntry[]
+  ci: Record<string, CiRow>
 }
 
 function header($: EngineInterface, { k, snap, view }: Ctx): RenderElement {
@@ -443,6 +447,33 @@ function otherRows(ctx: Ctx): RenderElement | null {
   )
 }
 
+/** Spec H REQ-3: the CI rows of this session's scope in card order (the `ci` atom holds only cards in scope). */
+function ciList(ctx: Ctx): { id: string; checks: CiSummary | null }[] {
+  const rows: { id: string; checks: CiSummary | null }[] = []
+  for (const c of ctx.snap?.isDelix ? ctx.snap.cards : []) {
+    const row = ctx.ci[c.id]
+    if (row) rows.push({ id: c.id, checks: row.checks })
+  }
+  return rows
+}
+
+/** Spec H REQ-3, REQ-4 Bekleme: each card's last CI result; informational, merge decisions stay on GitHub. */
+function ciRows(ctx: Ctx): RenderElement | null {
+  const { k } = ctx
+  const { Box, Text } = k
+  const rows = ciList(ctx)
+  if (rows.length === 0) return null
+  return (
+    <Box flexDirection="column">
+      {sectionHead(k, 'merge', MERGE, 'GitHub CI', rows.length)}
+      {rows.map(r => (
+        <Text color={CI_TONE[ciKind(r.checks)]}>{ciText(r.id, r.checks)}</Text>
+      ))}
+      <Text dimColor size="caption">Bilgi amaçlı; merge kararı GitHub'da.</Text>
+    </Box>
+  )
+}
+
 function bekleme(ctx: Ctx): RenderElement {
   const { k, runs } = ctx
   const { Box, Text } = k
@@ -463,6 +494,7 @@ function bekleme(ctx: Ctx): RenderElement {
       )}
       {gateRows(ctx)}
       {otherRows(ctx)}
+      {ciRows(ctx)}
       {done.length > 0 ? (
         <Box flexDirection="column">
           <Text weight="semibold">Son koşular</Text>
@@ -700,7 +732,7 @@ export function pane($: EngineInterface, ctx: Ctx): RenderElement {
   )
 }
 
-/** The band (REQ-5): the session's own running wait, else the first running local gate in scope (`selfCard`), else another session's newest run (only when `selfCard` is null, REQ-7), else the pending gates, else nothing (null). */
+/** The band (REQ-5): the session's own running wait, else the first running local gate in scope (`selfCard`), else another session's newest run (only when `selfCard` is null, REQ-7), else the first failed CI, else the first running CI (REQ-3; `+k` within a class), else the pending gates, else nothing (null). */
 export function band(ctx: Ctx, openPane: () => unknown): RenderElement | null {
   const { k, snap, runs, now } = ctx
   const { Box, Text, Button } = k
@@ -708,7 +740,10 @@ export function band(ctx: Ctx, openPane: () => unknown): RenderElement | null {
   const pending = snap?.isDelix ? snap.cards.filter(c => c.gates.length > 0) : []
   const gates = snap?.isDelix ? snap.cards.filter(c => c.gate?.state === 'running' && (snap.selfCard === null || c.id === snap.selfCard)) : []
   const others = snap?.isDelix && snap.selfCard === null ? ctx.others : []
-  if (!run && gates.length === 0 && others.length === 0 && pending.length === 0) return null
+  const ci = ciList(ctx)
+  const failedCi = ci.filter(r => ciKind(r.checks) === 'failed')
+  const runningCi = ci.filter(r => ciKind(r.checks) === 'running')
+  if (!run && gates.length === 0 && others.length === 0 && failedCi.length === 0 && runningCi.length === 0 && pending.length === 0) return null
   const open = <Button key="band-open" label="Pano" onPress={openPane} />
   if (run) {
     const elapsed = Math.max(now, run.startedAt) - run.startedAt
@@ -756,6 +791,18 @@ export function band(ctx: Ctx, openPane: () => unknown): RenderElement | null {
         <Text weight="semibold">{`${newest.where} · ${shared.label} ${clock(now - shared.startedAt)}`}</Text>
         {shared.expectedMs ? k.bar('band-other-bar', 12, Math.min(1, Math.max(0, now - shared.startedAt) / shared.expectedMs), ACCENT) : null}
         {rest > 0 ? <Text dimColor>{'+' + rest}</Text> : null}
+        {open}
+      </Box>
+    )
+  }
+  const shownCi = failedCi.length > 0 ? failedCi : runningCi
+  const firstCi = shownCi[0]
+  if (firstCi) {
+    return (
+      <Box flexDirection="row" gap={1} alignItems="center">
+        {failedCi.length > 0 ? k.icon('x', BAD) : k.icon('merge', MERGE)}
+        <Text weight="semibold">{ciText(firstCi.id, firstCi.checks)}</Text>
+        {shownCi.length > 1 ? <Text dimColor>{'+' + (shownCi.length - 1)}</Text> : null}
         {open}
       </Box>
     )

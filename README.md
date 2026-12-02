@@ -476,8 +476,9 @@ allowed `cat` heredoc can write what the Write tool denies: like any other Bash 
 object in a promisor (partial clone) repository can still be fetched from its remote while the hooks read the index
 (K225).
 
-`/delixcrew:status` and delix-board read only local files and local git: they run no `git fetch` and no `gh`, so
-remote branch data is as of your last fetch (the header shows its time). A card shows under Ready to merge only when
+`/delixcrew:status` and delix-board read only local files and local git: they run no `git fetch` and no `gh`
+(unless delix-board's `githubChecks` option is on; it is off by default), so remote branch data is as of your last
+fetch (the header shows its time). A card shows under Ready to merge only when
 the STATE that `refs/remotes/origin/HEAD` points at (the remote's default branch, where the lead pushes its records)
 holds the same card, PR and reviewed SHA; until then it waits as `review not on origin/<default>`. When `origin/HEAD`
 is missing, as in a repository set up with `git init` and `git remote add` instead of `git clone`, nothing shows as

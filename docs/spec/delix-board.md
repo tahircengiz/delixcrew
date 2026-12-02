@@ -98,7 +98,8 @@ komutları (`ssh build-host '… bash tests/run_all.sh'`, `scripts/build.sh`, `g
   (`delix · T074 yerel kapı geçti · 4 dk 10 sn`; kaldı ve yarım kaldı önde; başlangıç bilinmiyorsa süresiz).
   Başlangıcı bilinen geçti koşusu `stop-gate:<kart>` geçmişini yazar; sonraki koşunun band çubuğu ondan gelir. Kart
   worktree'sindeki oturumda band ve toast yalnız kendi kartını izler, pane hepsini gösterir (K495). Satır bilgi
-  amaçlıdır; kararı Stop kapısı verir (K490).
+  amaçlıdır; kararı Stop kapısı verir (K490). Bitmemiş kapının dosyası 60 sn'den fazla ileri tarihliyse (mtime)
+  kapı sürüyor sayılmaz, yarım kaldı görünür (K520).
 - **Öteki oturumlar (Spec H REQ-7, T076).** delix projesindeki her etkin oturum, süren Bash koşularını (alt
   ajanları değil) `$.store`'da kendi anahtarına yazar: `runs-1:<oturum kimliği>` =
   `{ v: 1, project, where, at, runs }`. `project` git common dir'idir (ana checkout ve worktree'lerinde aynı;
@@ -115,6 +116,26 @@ komutları (`ssh build-host '… bash tests/run_all.sh'`, `scripts/build.sh`, `g
   oturumları kod okumasıyla (K525, K526). Bilinen sınır (K524): `history-1` tüm oturumların ve projelerin
   ortak anahtarıdır; iki oturum birkaç ms arayla geçerse son yazan kazanır ve bir etiketin tahmini bir koşu
   gecikir. `history-1` okunamazsa yazılmaz (K529).
+- **GitHub CI (Spec H REQ-3, REQ-4, T075).** `userConfig.githubChecks` varsayılan kapalıdır; `register` onu bir kez
+  okur ve yalnız `true` (boolean) açar, değişiklik oturum yeniden başlayınca geçer (K508). Kapalıyken `gh` çalışmaz
+  ve depo kimliği okunmaz. Açıkken 20 sn'lik bakış ana checkout'ta beşinci depo çağrısını yapar (5 + 3N):
+  `config --no-includes --file <common_dir>/config --get remote.origin.url`; yalnız `https://github.com/<o>/<n>`,
+  `git@github.com:<o>/<n>` ve `ssh://git@github.com/<o>/<n>` kabul edilir, sondaki `.git` atılır, her parça
+  `^[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$` (K507); başka uzak depoda CI satırı yok. Kapsam (K503): arşivlenmemiş,
+  açık durumlu, merge edilmemiş kartlar; kart oturumunda yalnız kendi kartı. PR numarası `#n`, `n` ya da bu deponun
+  `https://github.com/<o>/<n>/pull/<n>` adresi (en çok 7 rakam); lead oturumunda yalnız STATE'ten, kart oturumunda
+  STATE boşsa `.delix/report.md`'nin `**PR:**` satırından. 60 sn'de bir tur, turda en çok 10 PR; sonucu `pending`
+  içeren PR her turda, öteki 5 dk sonra yeniden sorulur; tur bitmeden yenisi başlamaz (K504). İlk tur açılıştan
+  60 sn sonradır. Çağrı `/`'da, kabuksuz:
+  `gh pr checks <n> -R github.com/<o>/<n> --json name,bucket,workflow`, 10 sn zaman aşımı, ortama
+  `GH_PROMPT_DISABLED=1`, `GH_NO_UPDATE_NOTIFIER=1`, `NO_COLOR=1`, `GH_DEBUG=0` eklenir (K499); kullanıcının `gh`
+  oturumu kullanılır, mod token okumaz. Çıkış 0, 1 ve 8'de en çok 1 MiB stdout JSON olarak okunur: `pass`, `fail`,
+  `cancel` (kaldı sayılır) ve `pending` sayılır, `skipping` ve bilinmeyen kova atlanır. Başka çıkış, zaman aşımı,
+  `gh` yok ya da okunamayan çıktı `CI ?` yapar ve debug loga yalnız sınıf (`timeout`, `enoent`, `exit <k>`,
+  `parse`) yazılır. Kontrol adları `cut(ad, 40)` ile çizilir (REQ-4, K510); sonuç yalnız `ci` atomunda (`$.state`),
+  dosyaya, `$.store`'a, loga ve model bağlamına gitmez. Sonucu `pending` içerenden içermeyene geçen PR için tek
+  toast: `delix · T075 CI kaldı: test` ya da `delix · T075 CI geçti (3/3)`. Satır bilgi amaçlıdır; merge kararı
+  GitHub'da kalır.
 
 ## 6. Görünümler
 
@@ -152,6 +173,9 @@ Altında **Yerel kapılar** (Spec H): `.delix/card`'lı her worktree'nin kapıs�
 başlangıçtan beri geçen süre. Bilgi amaçlıdır.
 Altında **Diğer oturumlar** (Spec H REQ-7): aynı projedeki öteki oturumların süren Bash koşuları, `yer · etiket`,
 süre, beklenen süre varsa çubuk, sayım varsa GEÇTİ/KALDI; en yeni girdi önce. Bilgi amaçlıdır.
+Altında **GitHub CI** (Spec H REQ-3, yalnız `githubChecks` açıkken): kapsamdaki her kartın son CI sonucu, kart
+sırasıyla: `T075 · CI geçti (3/3)`, `T075 · CI 2/3 · 1 sürüyor`, `T075 · CI kaldı: test` ya da `T075 · CI ?`.
+Bilgi amaçlıdır; merge kararı GitHub'da.
 
 **(c) Kart ayrıntısı.** Başlık, üst bilgiler (rol, tier, wave, durum, PR, maliyet, onay), Files listesi (Create/Modify/
 Test etiketli), worktree ve rapor durumu + özeti, test sonucu (sayım + son satırlar), qa / security kararı (STATE'ten,
@@ -167,7 +191,9 @@ türetilir ve öyle etiketlenir: kart onayı 1 + Tier 3 ise 🔐 1 + merge 1. Al
 `T074 · yerel kapı sürüyor`), kartın son geçen koşusu varsa mini çubuk, birden çoksa `+k`; kart worktree'sindeki
 oturumda yalnız kendi kartı; (3) kart worktree'si olmayan oturumda aynı projedeki öteki oturumun süren koşusu
 `T076 · run_all.sh 0:42` (en yeni girdinin ilk koşusu; beklenen süre varsa mini çubuk, kalan koşu sayısı `+k`;
-Spec H REQ-7); (4) bekleyen kapı varsa "2 kapı bekliyor: T011 kilit · T012 merge"; (5) yoksa band boş (`next(e)`).
+Spec H REQ-7); (4) kalan CI `T075 · CI kaldı: test`; (5) süren CI `T075 · CI 2/3 · 1 sürüyor` (ikisi de yalnız
+`githubChecks` açıkken, aynı sınıfta birden çoksa `+k`, Spec H REQ-3, REQ-5); (6) bekleyen kapı varsa "2 kapı
+bekliyor: T011 kilit · T012 merge"; (7) yoksa band boş (`next(e)`).
 Sağda "Panoyu aç" düğmesi. `hasSurvey` iken çekilir. delix projesi değilse ve koşu yoksa hiç görünmez.
 
 **Komut:** `/delix-board [pano|bekleme|kart <Tnnn>|olcum]` paneli açar ve görünümü seçer.
@@ -211,7 +237,10 @@ Sağda "Panoyu aç" düğmesi. `hasSurvey` iken çekilir. delix projesi değilse
   hiçbir kart merge'e hazır olmaz ve o worktree'ler Git işleri komutu almaz (fail closed, K294).
   `refs/remotes/origin/HEAD` yoksa (`git init` + `remote add` ile kurulan depo) hiçbir kart merge'e hazır olmaz;
   `git remote set-head origin -a` onu kurar. `tool.call` hook'ları çağrıyı değiştirmez, reddetmez (gating hook yok).
-  Ağ yok: `git fetch` ve `gh` yok; uzak bilgi son fetch anının hâlidir.
+  `git fetch` yok. `githubChecks` açık değilse `gh` de yok ve board ağa çıkmaz. Açıkken iki istisna var: 20 sn'lik
+  bakışa ana checkout'ta beşinci depo çağrısı
+  `config --no-includes --file <common_dir>/config --get remote.origin.url` eklenir (5 + 3N) ve §5'teki salt-okur
+  `gh pr checks` koşar. Uzak dal bilgisi son fetch anının hâlidir.
 - Okunan dosyalar proje içi; çıktı dosyası yolu yalnız Bash sonucundan gelir.
 - `$.store` (eklentinin kullanıcı yapılandırma dizinindeki 0600 JSON dosyası, K526) yalnız `history-1`'i ve delix
   projesinde oturumun kendi `runs-1:<oturum kimliği>` anahtarını yazar (Spec H REQ-7). `runs-1:` girdisi etiket,
@@ -237,6 +266,7 @@ Sağda "Panoyu aç" düğmesi. `hasSurvey` iken çekilir. delix projesi değilse
 ```
 plugins/delix-board/
   .claude-plugin/plugin.json      name delix-board, version 0.1.7, types ./types/index.d.ts, userConfig.extraPatterns
+                                  ve userConfig.githubChecks (Spec H REQ-3)
   hooks/hooks.json                { "modules": ["./register.tsx"] }
   hooks/register.tsx              bağlama: session.start, command, timers, tool.call, session.append, ui.render
   hooks/parse.ts                  saf ayrıştırıcılar (I/O yok): state, kart md, report, test-result, metrics, run çıktısı
@@ -247,12 +277,15 @@ plugins/delix-board/
                                   yerel kapı durumu (Spec H)
   hooks/share.ts                  saf (I/O yok): öteki oturumlarla paylaşılan koşu girdisi, okuma ve temizlik
                                   kuralları (Spec H REQ-7)
+  hooks/ci.ts                     saf (I/O yok): GitHub CI'ın depo kimliği, PR numarası, gh argv'si, sonucu ve metni
+                                  (Spec H REQ-3, REQ-4)
   hooks/gfx.tsx                   palet, Icon, Bar, StackBar, Spark: Svg (masaüstü) / Raster + glif (terminal)
   types/index.d.ts                PluginState sözleşmesi: snapshot, runs, view, selected (Shaped)
   tests/fixtures.ts               STATE, kart, metrics, run_all çıktısı örnekleri (dize sabitleri)
   tests/*.test.tsx                kabul ölçütü 2
   tests/gate.test.ts              Spec H REQ-1, REQ-2, REQ-5 (yerel kapı)
   tests/share.test.ts             Spec H REQ-7, REQ-5 sınıf 3 (öteki oturumlar)
+  tests/ci.test.ts                Spec H REQ-3, REQ-4, REQ-5 sınıf 4–5 (GitHub CI)
   README.md                       kurulum, görünümler, ekran görüntüsü
 ```
 

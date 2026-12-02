@@ -479,8 +479,9 @@ kelimesi de içeren bir komuttaki push'u reddeder (T052; öteki komutu ayrı bir
 `.git`'ine ve worktree dışındaki bir hedefe ulaşabilir (T059, A13; bkz. yukarıdaki Bash yazma kuralı). 2.44'ten eski git
 ile promisor (kısmi klon) bir repoda eksik bir nesne, hook'lar index'i okurken uzak depodan yine çekilebilir (K225).
 
-`/delixcrew:status` ve delix-board yalnız yerel dosyaları ve yerel git'i okur: `git fetch` ve `gh` çalıştırmaz, bu
-yüzden uzak dal bilgisi son fetch anının hâlidir (başlık zamanını gösterir). Bir kart Ready to merge altında yalnız
+`/delixcrew:status` ve delix-board yalnız yerel dosyaları ve yerel git'i okur: `git fetch` ve `gh` çalıştırmaz
+(delix-board'un `githubChecks` seçeneği açık değilse; varsayılan kapalıdır), bu yüzden uzak dal bilgisi son fetch
+anının hâlidir (başlık zamanını gösterir). Bir kart Ready to merge altında yalnız
 `refs/remotes/origin/HEAD`'in gösterdiği STATE (uzak deponun varsayılan dalı; lead kayıtlarını oraya push eder) aynı
 kartı, PR'ı ve incelenen SHA'yı taşıyınca görünür; o zamana dek `review not on origin/<default>` notuyla bekler.
 `origin/HEAD` yoksa (`git clone` yerine `git init` ve `git remote add` ile kurulan depoda olduğu gibi) hiçbir kart
