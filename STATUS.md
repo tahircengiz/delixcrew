@@ -1200,6 +1200,17 @@ kartında. Kayıtlar main'de: `af3192d`, `346a3a9`, `2e0dd02`, `f3e2b21`, `4c7c1
 
 **Açık iş (19, kapanış 2026-12-02):** I053 (açılmamış masaüstü oturumunda board başlamıyor; belge sınırı), I055 (başarısız CI turundan sonra sonuç toast'u kaybolur), I056 (pane spec ve README koddan geride): üçü `accept`, `work` boş, board'a dokunan sonraki karta. I054 (`history-1` nesne değilse) `defer`. Temizlik bitti (bakımcı, 2026-12-02; K622, K625): T078 worktree'si, T074/T075/T078 yerel dalları, T074–T076 ve T078 uzak dalları silindi. Son güncelleme (19): 2026-12-02, Spec H kapandı (19.6 ✔, K620–K625).
 
+**Retro (19, 2026-12-02, üst lead; `/delixcrew:close` adım 6):**
+- İyi gitti: dört kart (T074, T075, T076, T078) en çok bir düzeltme turuyla kapandı; dispatch'ten önce lead
+  prototipi olan T075 ve T078 sıfır turda geçti (T078'in dört dosyası prototiple bayt bayt aynı). M1 ölçümü
+  paylaşımı kod yazılmadan kanıtladı (K521).
+- Pahalı: kapı dışı müdahale 57 (kart başına 14,25, hedef ≤ 5; `docs/delix/metrics.md`); ilk M1 denemesi geçersizdi
+  (K515 geri çekildi); 19.5 için iki lead aynı anda açıldı, biri depoya yazmadan durdu; ortak checkout'ta bir lead'in
+  STATUS commit'i ötekinin yarım §19 değişikliğini içine aldı (`d2fd5b5`).
+- Taşıyıcı olmayan parça: iç içe lead zinciri (üst lead, revizyon, T075 lead, sürüm lead, kapanış lead, board lead).
+  Çift lead bu zincirden çıktı; üst lead'in turlarının bir kısmı yalnız yan oturum notlarını aktarmaktı (sayılmadı).
+  Spec I (tek Lead oturumu) bunu hedefliyor.
+
 ## 20. F040 düzeltmesi: push öncesi gizli tarama (2026-12-01; intake I047, `gate_open`; Spec F dışı)
 
 Kaynak: yerel feedback taslağı F040 (K474). Ayrıntı, yeniden üretim, vaka tabloları ve kalıntılar depo dışı notlarda;
