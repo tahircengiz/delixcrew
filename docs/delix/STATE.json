@@ -1,7 +1,7 @@
 {
   "spec": "docs/delix/specs/F-intake-decisions.md",
   "size": "M",
-  "updated": "2026-12-02T17:38:43Z",
+  "updated": "2026-12-02T17:42:00Z",
   "env_owner": null,
   "waves": [
     {
@@ -289,6 +289,23 @@
         "T078"
       ],
       "note": "Spec H release (K493, K511, K555, K563, K564). T078 Tier 3 devops, size S (protected plugins/delix-board/.claude-plugin/plugin.json): delix-board 0.1.7 -> 0.2.0 and the pane spec's two version lines (T053 D7 pattern); three CHANGELOG items under ## Unreleased naming delix-board 0.2.0 (T074 #103, T076 #107, T075 #109), with K520 only as the rule (K554); doc alignment in the plugin README and docs/spec/delix-board.md: intake I046's sentence (a gate command with a line break gets no local gate line, gate.ts:44-45, K518), section 5's stored-path sentence aligned with section 8, and the project field's fallback to the session's checkout path (register.tsx:57). Root plugin.json stays 0.8.0, no site change (K564); Spec G, Spec I and section 20.5 items wait for the next release card (K563). Card by architect job B on d2fd5b5; job C: no open card shares a file. Lead prototype from the card alone: same bytes twice, 102 board tests, both validates, site, feedback and triage tests pass. Gate 1 approved 2026-12-02 (K565); I046 accepted with work T078 (K566). The lead runs the section 7 DoD real-channel checks while the session runs."
+    },
+    {
+      "wave": 50,
+      "cards": [
+        "T085",
+        "T086",
+        "T087"
+      ],
+      "note": "Spec I (single lead session, gate 1 2026-12-02, K570-K599). T085 Tier 2 backend: new scripts/lead.py (check, show, takeover; exits 0/2/3/4/5), tests/lead_tests.sh, three null fields in templates/STATE.json (REQ-1, REQ-2, REQ-6 data). T086 Tier 2 backend: Lead line and other-checkout warning at the top of the board's ## Leads (REQ-7, K593, K599). T087 Tier 2 docs: fix/add label of architect and security findings and the four-line approval package of /delixcrew:spec (REQ-8, K594-K597). Cards by architect job B on d2fd5b5; job C: no file shared inside the wave or with open cards. Numbers moved to T085-T089 and waves 50-51 after another lead's T078/T079 (K598). Sessions opened by the lead with start_session; session_id recorded (K590)."
+    },
+    {
+      "wave": 51,
+      "cards": [
+        "T088",
+        "T089"
+      ],
+      "note": "Spec I. T088 Tier 2 docs: lead check, notification, gate 2 archive and next-card flow in the dispatch, review, close and implement skills (REQ-1, REQ-3-REQ-6). T089 Tier 2 docs: /delixcrew:lead skill (takeover), README, README.tr and the four site pages. Dispatched after wave 50 merges; T089's anchors are refreshed first because another lead's uncommitted T079 card touches README and site."
     }
   ],
   "cards": {
@@ -2822,6 +2839,109 @@
           "session": "delix-t078-delix-board-0"
         }
       ]
+    },
+    "T085": {
+      "file": "docs/delix/tasks/T085-lead-script.md",
+      "role": "backend",
+      "tier": 2,
+      "status": "in_progress",
+      "pr": null,
+      "rounds": 0,
+      "cost_usd": null,
+      "spec": "docs/delix/specs/I-single-lead.md",
+      "agents": [
+        {
+          "role": "implementer",
+          "by": "main",
+          "round": 0,
+          "sha": null,
+          "verdict": null,
+          "at": "2026-12-02T17:42:00Z",
+          "branch": null,
+          "session": "delix-t085-lead-py"
+        }
+      ],
+      "merged": null,
+      "session_id": "local_7d6450fc-1715-4155-b118-0aeaa9d9b32b",
+      "archived_at": null
+    },
+    "T086": {
+      "file": "docs/delix/tasks/T086-board-lead-line.md",
+      "role": "backend",
+      "tier": 2,
+      "status": "in_progress",
+      "pr": null,
+      "rounds": 0,
+      "cost_usd": null,
+      "spec": "docs/delix/specs/I-single-lead.md",
+      "agents": [
+        {
+          "role": "implementer",
+          "by": "main",
+          "round": 0,
+          "sha": null,
+          "verdict": null,
+          "at": "2026-12-02T17:42:00Z",
+          "branch": null,
+          "session": "delix-t086-board-lead"
+        }
+      ],
+      "merged": null,
+      "session_id": "local_4f099bbf-a7e9-46b2-894a-dbc53ce54c50",
+      "archived_at": null
+    },
+    "T087": {
+      "file": "docs/delix/tasks/T087-approval-package.md",
+      "role": "docs",
+      "tier": 2,
+      "status": "in_progress",
+      "pr": null,
+      "rounds": 0,
+      "cost_usd": null,
+      "spec": "docs/delix/specs/I-single-lead.md",
+      "agents": [
+        {
+          "role": "implementer",
+          "by": "main",
+          "round": 0,
+          "sha": null,
+          "verdict": null,
+          "at": "2026-12-02T17:42:00Z",
+          "branch": null,
+          "session": "delix-t087-onay-paketi"
+        }
+      ],
+      "merged": null,
+      "session_id": "local_3ad80a72-c2df-4647-b6a5-dfb07e338f15",
+      "archived_at": null
+    },
+    "T088": {
+      "file": "docs/delix/tasks/T088-skills-lead-flow.md",
+      "role": "docs",
+      "tier": 2,
+      "status": "open",
+      "pr": null,
+      "rounds": 0,
+      "cost_usd": null,
+      "spec": "docs/delix/specs/I-single-lead.md",
+      "agents": [],
+      "merged": null,
+      "session_id": null,
+      "archived_at": null
+    },
+    "T089": {
+      "file": "docs/delix/tasks/T089-lead-skill-docs.md",
+      "role": "docs",
+      "tier": 2,
+      "status": "open",
+      "pr": null,
+      "rounds": 0,
+      "cost_usd": null,
+      "spec": "docs/delix/specs/I-single-lead.md",
+      "agents": [],
+      "merged": null,
+      "session_id": null,
+      "archived_at": null
     }
   },
   "status_values": [

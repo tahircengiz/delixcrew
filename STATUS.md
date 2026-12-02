@@ -1237,6 +1237,45 @@ Son güncelleme (20): 2026-12-02, main `09a29e0` üstünde. 20.4 bitti: T077 `ac
 (belge, sürüm ve advisory kartı, K534) ve kalıntı kararı, ayrı bir lead oturumunda. Tur 1–4 özel notları, düzeltme
 mesajları, yamalar ve ölçüm betikleri üst oturumun depo dışı not klasöründe.
 
+## 21. Spec I: tek Lead oturumu (2026-12-02, `docs/delix/specs/I-single-lead.md`)
+
+Hedef: projede tek kayıtlı Lead oturumu. Lead alt oturumları açar; alt oturum işi bitince Lead'e bildirir; Lead kapı
+2'de biten oturumu arşivler ve sıradaki kartı yeni oturumla açar; Lead oturumunu proje bitince kullanıcı elle arşivler.
+Ek istek (REQ-8): grill ya da architect sonrası eklenecek özellik ve güvenlik önlemleri kullanıcıya insan diliyle,
+örnekle anlatılıp onaylatılır; inceleme döngüsü sınırlı. Lead oturumu "delix | Lead • lead oturum yönetimi"
+(`local_1cfb9319…`), ana checkout. Size M · Tier 2.
+
+| # | Adım | Durum |
+|---|---|---|
+| 21.1 | Grill (K570–K575) ve spec rev 3; architect job A FIX (6 P1, 1 P2) işlendi; REQ-8 `add` paketi kullanıcıya sunuldu, "öneri" ile onaylandı (K586–K589, K596) | ✔ 2026-12-02 |
+| 21.2 | Kapı 1: "Onayla" (2026-12-02). Architect job B: kartlar T085–T089, dalga 50 (T085 `lead.py`, T086 board Lead satırı, T087 onay paketi) ve dalga 51 (T088 skill akışı, T089 `/delixcrew:lead` + README + site); A1 eklendi (K599). Commit `155f394` push edildi: spec, 5 kart, T085–T087 dispatch dosyaları | ✔ 2026-12-02 |
+| 21.3 | Dalga 50 oturumları açıldı (Lead, `start_session`, kendi worktree'leri): T085 `delix-t085-lead-py`, T086 `delix-t086-board-lead`, T087 `delix-t087-onay-paketi`; bildirim bekleniyor (REQ-3 son satırı) | ◐ |
+| 21.4 | STATE kaydı: dalga 50–51, kartlar T085–T089 (T085–T087 `in_progress`, implementer kaydı ve `session_id`; `STATE.spec` F'de kalır, K514 emsali); board 5 kartı ve 3 worktree'yi gösteriyor | ✔ 2026-12-02 |
+| 21.5 | İnceleme ve kapı 2 (dalga 50); arşiv kapı 2'de elle (K570; araç T088 ile skill'e girer) | ◻ |
+| 21.6 | Dalga 51 dispatch: T089 çapaları yenilenir (başka lead'in commit'lenmemiş T079 kartı README ve site'a dokunuyor) | ◻ |
+| 21.7 | Ölçümler M1–M3 ve close | ◻ |
+
+**Kararlar (21):** K570–K599, tam metin spec §9'da. Kullanıcı kararları: K570 arşiv onayı kapı 2'ye bağlı · K571
+tek Lead skill düzeyinde, hook yok · K572 dalga onayıyla Tier 1–2 kartları Lead açar, Tier 3 tek tıklık kart · K573
+Lead compaction'da aynı oturumda kalır · K574 Lead kendini sabitler · K575 yeni davranış yalnız masaüstünde ·
+K586–K589 ana checkout şartı, verify/start/spec istisnası, zorunlu devir `--force --confirm` · K596 döngü sınırı
+(bir otomatik inceleme + istenirse bir yeniden inceleme) · K599 kayıtlı Lead yokken uyarı eki. Lead kararları
+K576–K585, K590–K595, K597, K598 (numaralar T085–T089 ve dalga 50–51; ilk seçim başka lead'lerin T078/T079'uyla
+çakıştı). Sıradaki K numarası K600.
+
+**Açık riskler (21):**
+- [Orta] Aynı klasörde birden çok lead oturumu `STATE.json`'a aynı anda yazabilir (bu spec'in çözdüğü sorun); önlem:
+  yazmadan hemen önce fetch ve çalışma ağacı kontrolü, yalnız kendi dosyalarını adıyla commit.
+- [Orta] T089 ile başka lead'in T079 kartı README ve site dosyalarında çakışır; önlem: dalga 51 dispatch'inden önce
+  çapalar ve sha256 yenilenir.
+- [Düşük] M3 (sabitlenmiş oturumun otomatik arşivden muafiyeti) ölçülmedi; yalnız uygulama belgesine dayanıyor.
+
+Bekleyen ayrı iş: genel `~/.claude/CLAUDE.md`'deki "ilk compaction'da yeni oturum" kuralına Lead istisnası (K573),
+ayrı oturumda. Spec I birleşince eski lead oturumları kullanıcı tarafından arşivlenir (önerilen: T088 birleştikten
+sonra). Sürüm ve CHANGELOG bekleyen sürüm kartına.
+
+Son güncelleme (21): 2026-12-02, main `1617fc1` üstünde; taban `d2fd5b5`.
+
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
 - [Orta] Rol oturumları paralel çalışırken aynı dosyaya dokunma; görev bölme bunu bağımlılık olarak çözmeli.
