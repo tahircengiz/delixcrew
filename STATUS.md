@@ -1288,7 +1288,8 @@ böyle istedi; K43 kipi önerildi, seçilmedi).
 | 22.1 | T070'in birleşmesi beklendi (aynı README ve site satırları); T070 `accepted` (main `3606f20`) | ✔ 2026-12-02 |
 | 22.2 | İstek özeti bakımcıya sunuldu, onaylandı ("Onaylıyorum") | ✔ 2026-12-02 |
 | 22.3 | T079 kartı: architect job B, taban `d2fd5b5`, 4 çapa (A1–A4, her biri kendi satırında); lead'in bağımsız uygulayıcısı kartı ayrıştırıp iki kez uyguladı: her Find kendi satırında bir kez, eski metin grep'i 0 ×4, yeni 1 ×4, `site_tests` 23 ✔, numstat `1 1` ×4, boşluk ve görünmez karakter yok, sha256 önekleri kartta. Kapı 1 (kart onayı) bakımcı, 2026-12-02 | ✔ 2026-12-02 |
-| 22.4 | Dispatch: dalga 46, dispatch dosyası, uygulayıcı oturumu (tek tıklık kart; lead başka oturumdan başlatıldı) | ◐ |
+| 22.4 | Dispatch: dalga 46, dispatch dosyası (`e60dfb4`); uygulayıcı oturumu tek tıklık kart (lead başka oturumdan başlatıldı), bakımcı başlattı: `delix-t079-intake-gate-o` (kimlik `local_6b47e97f-9338-4fa8-98d3-12a001342879`, kendi worktree'si), T079 `in_progress` | ✔ 2026-12-02 |
+| 22.4b | Uygulayıcının PR'ı ve raporu | ◐ |
 | 22.5 | İnceleme (qa + security) ve kapı 2 | ◻ |
 | 22.6 | I049 `work: T079` (dispatch kaydıyla); `intake.py check` exit 0 (Python 3.9.6 ve 3.13.13) | ✔ 2026-12-02 |
 | 22.7 | T079 birleşince I049 burada bitti olarak işaretlenir | ◻ |
