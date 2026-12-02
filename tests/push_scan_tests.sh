@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # T077 (K530): in a card worktree bash_gate.py runs gitleaks over the commits a push sends (origin/<default_branch>
 # to HEAD, git's own diff: no external diff, no textconv, binary as text, no color, no replace refs, the medium
-# format with the default date, no signature) and denies the push when gitleaks finds a secret, fails or writes to stderr, when the base ref is missing, when a merge or root
+# format with the default date, no signature, a/ and b/ as path prefixes, no submodule diff) and denies the push when gitleaks finds a secret, fails or writes to stderr, when the base ref is missing, when a merge or root
 # commit is in the range or when the git dir holds a grafts file; git commit no longer shares a line with a push. A stub gitleaks checks the hook's side everywhere (CI has no gitleaks);
 # section 3 runs the real gitleaks when it is on PATH. Words and the fake token are assembled at run time. The file
 # stays ASCII (check marks: octal escapes).
@@ -44,7 +44,7 @@ PD="delixcrew: an implementer session ${P}es only its own card branch ($G $P [-u
 BD="delixcrew: the secret scan before a $P reads the ${C}s from refs/remotes/origin/main to HEAD; that ref is missing, so run $G fetch origin, then $P again"
 MD="delixcrew: the ${C}s this $P sends hold a merge $C or a root $C, whose own changes the secret scan does not read; rebase onto origin/main, then $P again"
 GD="delixcrew: the $G dir holds an info/grafts file, which changes the history the secret scan before a $P reads; remove it, then $P again"
-LO="--no-color --no-ext-diff --no-textconv --text --no-show-signature --format=medium --date=default"
+LO="--no-color --no-ext-diff --no-textconv --text --no-show-signature --format=medium --date=default --src-prefix=a/ --dst-prefix=b/ --submodule=short"
 FD="delixcrew: gitleaks found a secret in the ${C}s this $P sends; $P blocked. To see where: gitleaks $G -v --redact --log-opts '$LO "
 F0="delixcrew: gitleaks failed (code 0); $P blocked. Output: ERR x"
 F1="delixcrew: gitleaks failed (code 1); $P blocked."
@@ -142,6 +142,20 @@ if [ -n "$RL" ]; then
   $G -C "$R11" config log.date "format:%Y%ndiff --$G a/y b/y%nnew file mode 100644%n--- /dev/null%n+++ b/y%n@@ -0,0 +1,3 @@"
   sec "$R11" f.txt
   deny  "3l a patch header in the date" "$R11" "$PH"                                     "$RP" "$FD"
+  R12="$T/r12"; mk "$R12"; $G -C "$R12" config diff.srcPrefix /; $G -C "$R12" config diff.dstPrefix /
+  mkdir -p "$R12/dev"; sec "$R12" dev/null
+  deny  "3m path prefixes, a dev/null path" "$R12" "$PH"                                 "$RP" "$FD"
+  R13="$T/r13"; mk "$R13"; $G -C "$R13" config diff.srcPrefix /dev/; $G -C "$R13" config diff.dstPrefix /dev/
+  sec "$R13" null
+  deny  "3n path prefixes, a null file" "$R13" "$PH"                                     "$RP" "$FD"
+  R14="$T/r14"; mk "$R14"; SM="$T/sm"; $G init -q "$SM"; echo s > "$SM/s.txt"; $GC -C "$SM" add s.txt
+  $GC -C "$SM" $C -q -m s; $GC -c protocol.file.allow=always -C "$R14" submodule -q add "$SM" sub
+  $GC -C "$R14" $C -q -m sub; $G -C "$R14" update-ref refs/remotes/origin/main HEAD
+  echo t >> "$R14/sub/s.txt"; $GC -C "$R14/sub" $C -q -am t; $GC -C "$R14" add sub; $GC -C "$R14" $C -q -m bump
+  printf '#!/bin/sh\n: > "%s"\n' "$T/ran" > "$T/x.sh"; chmod +x "$T/x.sh"
+  $G -C "$R14" config diff.submodule diff; $G -C "$R14/sub" config diff.external "$T/x.sh"
+  allow "3o a submodule diff"          "$R14" "$PH"                                         "$RP"
+  check "3p ... runs no program of the submodule" '[ ! -e "$T/ran" ]'
 else
   echo "- 3 real gitleaks: skipped, not on PATH"
 fi

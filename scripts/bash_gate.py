@@ -831,7 +831,8 @@ if pushed and committed:  # K530: the scan below reads the commits that exist wh
 # K530: the scan before a commit sees the index when the hook runs, but a commit can stage what it records (git add
 # in the same call, -a, a pathspec, a script). A push sends commits however they were made, so before a push gitleaks
 # reads the patch of each commit from origin/<default_branch> to HEAD (no external diff, no textconv, binary as
-# text, no color, no replace refs, the medium format with the default date, no signature); an empty range has
+# text, no color, no replace refs, the medium format with the default date, no signature, a/ and b/ as path
+# prefixes, no submodule diff); an empty range has
 # nothing to scan. A missing base, a grafts file, a merge or root commit in the range (its own changes have no
 # patch), an exit other than 0 or 2, or a line on gitleaks' stderr denies: gitleaks exits 0 when its git log fails.
 gl = shutil.which("gitleaks") if pushed else None
@@ -852,7 +853,8 @@ if gl:
     if revs.stdout.strip():
         env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "GITLEAKS_"))}  # K212; gitleaks' config
         env.update(GIT_NO_LAZY_FETCH="1", GIT_NO_REPLACE_OBJECTS="1")
-        opts = "--no-color --no-ext-diff --no-textconv --text --no-show-signature --format=medium --date=default " + rng
+        opts = ("--no-color --no-ext-diff --no-textconv --text --no-show-signature --format=medium --date=default "
+                "--src-prefix=a/ --dst-prefix=b/ --submodule=short " + rng)
         try:
             r = subprocess.run([gl, "git", "--no-banner", "--no-color", "--redact", "--exit-code", "2", "--log-level",
                                 "warn", "--log-opts", opts, cwd],
