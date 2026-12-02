@@ -72,11 +72,13 @@ has a passed gate whose start was seen. In a card worktree's own session the ban
 when a gate seen running ends. The line is informational: the Stop gate still decides whether the card can close.
 An unfinished gate whose `test-result.txt` has a modification time more than 60 seconds in the future is shown as
 stalled, not running.
+A worktree whose gate command (`test_command` or an `extra_checks` entry) holds a line break gets no local gate line.
 
 In a delix project the board also shares each session's running Bash runs with the project's other sessions (the
 main checkout and its worktrees) through its own store, a JSON file of the plugin under your Claude Code
 configuration directory (mode 0600). A session writes only its own key, `runs-1:<session id>`: the absolute path
-of the project's git directory, the card id or folder name, and per run the label, the start time, the pass and
+of the project's git directory (or, when `git rev-parse --git-common-dir` gives nothing, of the session's own
+checkout), the card id or folder name, and per run the label, the start time, the pass and
 fail counts and the expected duration. A pattern of your own (`extraPatterns`) is written there as `özel desen`;
 no command text, output or other file path is written. The run history (`history-1`) keys such a run by the
 first 32 characters of the text it matched, as before. The key is written when a run starts or ends and every 20

@@ -1,6 +1,6 @@
 # delix-board — tech spec ve mimari
 
-Tarih: 2026-11-02 · Durum: **onaylandı** (2026-11-02, "Onayla, kodla") · Sürüm: delix-board 0.1.7 (ilk onay 0.1.1;
+Tarih: 2026-11-02 · Durum: **onaylandı** (2026-11-02, "Onayla, kodla") · Sürüm: delix-board 0.2.0 (ilk onay 0.1.1;
 kök plugin sürümünü bu belge değiştirmez)
 
 ## 1. Amaç
@@ -99,13 +99,15 @@ komutları (`ssh build-host '… bash tests/run_all.sh'`, `scripts/build.sh`, `g
   Başlangıcı bilinen geçti koşusu `stop-gate:<kart>` geçmişini yazar; sonraki koşunun band çubuğu ondan gelir. Kart
   worktree'sindeki oturumda band ve toast yalnız kendi kartını izler, pane hepsini gösterir (K495). Satır bilgi
   amaçlıdır; kararı Stop kapısı verir (K490). Bitmemiş kapının dosyası 60 sn'den fazla ileri tarihliyse (mtime)
-  kapı sürüyor sayılmaz, yarım kaldı görünür (K520).
+  kapı sürüyor sayılmaz, yarım kaldı görünür (K520). Kapı komutlarından biri (`test_command` ya da bir `extra_checks`
+  girdisi) satır sonu içeriyorsa o worktree'nin yerel kapı satırı yoktur (K518).
 - **Öteki oturumlar (Spec H REQ-7, T076).** delix projesindeki her etkin oturum, süren Bash koşularını (alt
   ajanları değil) `$.store`'da kendi anahtarına yazar: `runs-1:<oturum kimliği>` =
   `{ v: 1, project, where, at, runs }`. `project` git common dir'idir (ana checkout ve worktree'lerinde aynı;
-  yeni git çağrısı yok, K528), `where` oturumun kartı, yoksa klasör adı; `runs` en çok 5 koşu, her biri yalnız
+  yeni git çağrısı yok, K528), `git rev-parse --git-common-dir` bir şey vermezse oturumun kendi checkout'unun
+  mutlak yolu; `where` oturumun kartı, yoksa klasör adı; `runs` en çok 5 koşu, her biri yalnız
   etiket, başlangıç, GEÇTİ ve KALDI sayısı ve beklenen süre. Etiket yerleşik desen adı ya da `özel desen`'dir,
-  çünkü `extraPatterns` etiketi komut metninin kendisidir; komut metni, çıktı ve dosya yolu yazılmaz. Anahtar
+  çünkü `extraPatterns` etiketi komut metninin kendisidir; komut metni, çıktı ve başka dosya yolu yazılmaz. Anahtar
   koşu başlarken ve biterken, koşu sürdükçe 20 sn'de bir yazılır; süren koşu kalmayınca ve oturum bitince
   (`/clear` dahil) silinir. Okuyan oturum her tazelemede `runs-1:` önekli son 20 anahtarı okur; aynı projenin
   60 sn'den taze, başka oturuma ait girdisini alan alan denetler (yeni nesne, izinli etiket, sonlu sayılar;
@@ -244,7 +246,8 @@ Sağda "Panoyu aç" düğmesi. `hasSurvey` iken çekilir. delix projesi değilse
 - Okunan dosyalar proje içi; çıktı dosyası yolu yalnız Bash sonucundan gelir.
 - `$.store` (eklentinin kullanıcı yapılandırma dizinindeki 0600 JSON dosyası, K526) yalnız `history-1`'i ve delix
   projesinde oturumun kendi `runs-1:<oturum kimliği>` anahtarını yazar (Spec H REQ-7). `runs-1:` girdisi etiket,
-  sayı ve zamanların yanında projenin git common dir mutlak yolunu (`project`) ve kart kimliğini ya da klasör adını
+  sayı ve zamanların yanında projenin git common dir mutlak yolunu (`project`; o yoksa oturumun checkout'unun
+  mutlak yolunu) ve kart kimliğini ya da klasör adını
   (`where`) taşır; komut metni, çıktı ve başka dosya yolu taşımaz. `history-1` ise bir `extraPatterns` koşusunu
   eşleşen komut metninin ilk 32 karakteriyle anahtarlar (önceki davranış, K524). Her oturum açılışta bir saatten
   eski `runs-1:` girdilerini siler; öteki oturumların girdisi güvenilmez JSON olarak alan alan denetlenir.
@@ -265,7 +268,7 @@ Sağda "Panoyu aç" düğmesi. `hasSurvey` iken çekilir. delix projesi değilse
 
 ```
 plugins/delix-board/
-  .claude-plugin/plugin.json      name delix-board, version 0.1.7, types ./types/index.d.ts, userConfig.extraPatterns
+  .claude-plugin/plugin.json      name delix-board, version 0.2.0, types ./types/index.d.ts, userConfig.extraPatterns
                                   ve userConfig.githubChecks (Spec H REQ-3)
   hooks/hooks.json                { "modules": ["./register.tsx"] }
   hooks/register.tsx              bağlama: session.start, command, timers, tool.call, session.append, ui.render

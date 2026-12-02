@@ -11,6 +11,35 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
   gets `file` and that before the first session the lead checks origin/HEAD with `default_branch` from the main
   checkout's `docs/delix/delix.json`, never from a card worktree's copy; the READMEs also say what to do when that
   file has no `default_branch`. The usage page's Troubleshooting has an item for an implementer blocked by that deny.
+- **delix-board 0.2.0 shows each card worktree's local Stop gate** (K490, K495, K505, K506, K518; #103): the board
+  reads the delixcrew Stop gate's `.delix/test-result.txt` and the command list in the worktree's
+  `docs/delix/delix.json`, and runs nothing. Bekleme lists each gate under Yerel kapılar (local gates) as running,
+  passed, failed, stalled or not run (its commands are not approved). The band shows a running gate after the
+  session's own run and before pending gates, as `T074 · yerel kapı 3:12`, and in a card worktree's own session
+  only that card; a toast says when a gate seen running ends. A gate result dated more than 60 seconds in the
+  future is not a running gate (K520; #109). A worktree whose gate command holds a line break gets no local gate
+  line. The line is informational: the Stop gate still decides whether the card can close.
+- **delix-board 0.2.0 shows the running Bash runs of the project's other sessions** (K521–K526, K529; #107): in a
+  delix project each session writes its running Bash runs, not subagents, to one key of the plugin's store (a JSON
+  file under your Claude Code configuration directory, mode 0600), `runs-1:<session id>`: the absolute path of the
+  project's git directory (or, when git gives none, of the session's checkout), the card id or folder name, and
+  per run the label, the start time, the pass and fail counts and the expected duration. A pattern of your own is
+  written as `özel desen`; no command text, output or other file path is written. The project's other sessions
+  (the main checkout and its worktrees) list these runs in Bekleme under Diğer oturumlar, and the band of a session
+  that is not a card worktree's shows the newest after a running local gate, as `T076 · run_all.sh 0:42`. An entry
+  older than 60 seconds is not shown, another session's run brings no toast and no history, and the line is
+  informational. When the store cannot be read, no run history is written.
+- **delix-board 0.2.0 can show GitHub CI for the open cards' pull requests** (🔐 K498, K503, K507, K508; #109): the
+  new `githubChecks` option is off by default and read once when a session starts; only `true` turns it on, and a
+  change applies after a restart. Off, the board runs no `gh` and does not read the repository id. On, it reads
+  `remote.origin.url` from the shared git config file without includes and accepts only a github.com remote.
+  Every 60 seconds it runs the read-only `gh pr checks <n> -R github.com/<owner>/<name> --json name,bucket,workflow`
+  without a shell, from `/`, for at most 10 pull requests of open cards, with your own `gh` login, and reads no token.
+  The band shows a failed check before a running one (`T075 · CI kaldı: test`, `T075 · CI 2/3 · 1 sürüyor`), Bekleme
+  lists every result under GitHub CI, and a toast says once when a pull request's checks stop being pending. Check
+  names are cut to 40 characters with control and format characters turned into spaces; the results are written
+  to no file, store or log. README, README.tr and both usage pages say that delix-board runs `gh` only with the
+  option on. The line is informational: merge decisions stay on GitHub.
 
 ## 0.8.0 — 2026-11-24
 
