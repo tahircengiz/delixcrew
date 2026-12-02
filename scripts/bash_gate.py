@@ -155,6 +155,18 @@ DEEP_DENY = ("delixcrew: the command nests quotes or substitutions deeper than t
 LINE_DENY = ("delixcrew: in an implementer session a push shares its line only with git add, commit, status, diff, "
              "log, show and gh pr create, pipes only into tail or head and redirects only to /dev/null; run every "
              "other command in a separate call")
+COMMIT_DENY = ("delixcrew: in an implementer session git commit runs in a call of its own, before the push; the "
+               "secret scan before a push reads the commits that exist when the hook runs")
+BASE_DENY = ("delixcrew: the secret scan before a push reads the commits from refs/remotes/origin/{0} to HEAD; that "
+             "ref is missing, so run git fetch origin, then push again")
+MERGES_DENY = ("delixcrew: the commits this push sends hold a merge commit or a root commit, whose own changes the "
+               "secret scan does not read; rebase onto origin/{0}, then push again")
+SUBMODULE_DENY = ("delixcrew: the commits this push sends add, change or remove a submodule, whose own commits the "
+                  "secret scan does not read; the user pushes this branch from their own terminal")
+GRAFTS_DENY = ("delixcrew: the git dir holds an info/grafts file, which changes the history the secret scan before a "
+               "push reads; remove it, then push again")
+REPLACE_DENY = ("delixcrew: the repository holds a replace ref, which changes the history the push reads; remove it "
+                "with git replace -d, then push again")
 GIT_ARG_OPTS = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env", "--attr-source",
                 "--shallow-file"}  # R-P2: take the next token
 GIT_FLAG_OPTS = {"-v", "--version", "-h", "--help", "-p", "--paginate", "-P", "--no-pager", "--no-replace-objects",
@@ -745,7 +757,7 @@ def simple_line(s):
 
 segs = words(cmd, True)
 moved = any(t.casefold() in ("cd", "pushd", "popd") for toks in segs for t in toks)
-pushed = other = False  # R-P3b
+pushed = other = committed = False  # R-P3b
 for toks in segs:
     n = len(toks)
     i = 0
@@ -801,6 +813,7 @@ for toks in segs:
             break
         if gopt or sub not in PUSH_PEERS:
             other = True
+        committed = committed or sub == "commit"
         alias_check(sub)
         autocorrect_check(sub)
         if sub == "config":
@@ -816,6 +829,66 @@ if pushed and other:  # R-P3b: another git command on the line may move HEAD or 
     deny(PUSH_DENY)
 if pushed and not simple_line(cmd):  # R-L1 (K331): another command or a redirection may move HEAD or the git dir
     deny(LINE_DENY)
+if pushed and committed:  # K530: the scan below reads the commits that exist when the hook runs
+    deny(COMMIT_DENY)
+
+# K530: the scan before a commit sees the index when the hook runs, but a commit can stage what it records (git add
+# in the same call, -a, a pathspec, a script). A push sends commits however they were made, so before a push gitleaks
+# reads the patch of each commit from origin/<default_branch> to HEAD (no external diff, no textconv, binary as
+# text, no color, no replace refs, the medium format with the default date, no signature, a/ and b/ as path
+# prefixes, no submodule diff); an empty range has
+# nothing to scan. A missing base, a grafts file, a replace ref (the push reads history through it), a merge or root
+# commit in the range (its own changes have no patch), a submodule change in the range (the submodule's commits are
+# not in the patch), an exit other than 0 or 2, or a line on gitleaks' stderr denies: gitleaks exits 0 when its git
+# log fails.
+gl = shutil.which("gitleaks") if pushed else None
+if gl:
+    db = cfg.get("default_branch") or "main"
+    base = git_text("rev-parse", "--verify", "--quiet", "refs/remotes/origin/" + db + "^{commit}")
+    if base is None or base.returncode != 0:
+        deny(BASE_DENY.format(db))
+    rng = base.stdout.strip() + "..HEAD"
+    gp = git_text("rev-parse", "--git-path", "info/grafts")
+    if gp is None or gp.returncode != 0 or os.path.lexists(os.path.join(cwd, gp.stdout.strip())):
+        deny(GRAFTS_DENY)
+    rr = git_text("for-each-ref", "--count=1", "--format=%(refname)", "refs/replace/")  # any replace ref
+    if rr is None or rr.returncode != 0:
+        deny("delixcrew: git for-each-ref failed; push blocked")
+    if rr.stdout.strip():
+        deny(REPLACE_DENY)
+    revs = git_text("--no-replace-objects", "rev-list", "--parents", rng)  # a line per commit: it, then its parents
+    if revs is None or revs.returncode != 0:
+        deny("delixcrew: git rev-list failed; push blocked")
+    if any(len(x.split()) != 2 for x in revs.stdout.splitlines()):
+        deny(MERGES_DENY.format(db))
+    raw = git_text("--no-replace-objects", "log", "--no-show-signature", "--format=", "--raw", "--no-abbrev",
+                   "--no-renames", "--ignore-submodules=none", rng)  # a line per path: ":<mode> <mode> ..."
+    if raw is None or raw.returncode != 0:
+        deny("delixcrew: git log failed; push blocked")
+    if any("160000" in x[1:].split()[:2] for x in raw.stdout.splitlines() if x.startswith(":")):  # a gitlink
+        deny(SUBMODULE_DENY)
+    if revs.stdout.strip():
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "GITLEAKS_"))}  # K212; gitleaks' config
+        env.update(GIT_NO_LAZY_FETCH="1", GIT_NO_REPLACE_OBJECTS="1")
+        opts = ("--no-color --no-ext-diff --no-textconv --text --no-show-signature --format=medium --date=default "
+                "--src-prefix=a/ --dst-prefix=b/ --submodule=short " + rng)
+        try:
+            r = subprocess.run([gl, "git", "--no-banner", "--no-color", "--redact", "--exit-code", "2", "--log-level",
+                                "warn", "--log-opts", opts, cwd],
+                               cwd=cwd, capture_output=True, text=True, errors="replace", timeout=40, env=env)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            deny(f"delixcrew: gitleaks failed ({type(e).__name__}); push blocked")
+        if r.returncode == 2:
+            summary = r.stderr.strip().splitlines()[-8:]
+            deny("delixcrew: gitleaks found a secret in the commits this push sends; push blocked. To see where: "
+                 f"gitleaks git -v --redact --log-opts '{opts}'\n" + "\n".join(summary))
+        if r.returncode != 0 or r.stderr.strip():
+            deny(f"delixcrew: gitleaks failed (code {r.returncode}); push blocked. Output: {r.stderr.strip()[:300]}")
+elif pushed:
+    warn = os.path.join(cwd, ".delix", "warnings.log")
+    os.makedirs(os.path.dirname(warn), exist_ok=True)
+    with open(warn, "a", encoding="utf-8") as f:
+        f.write("gitleaks missing: push passed without secret scan\n")
 
 if re.search(r"\bgit\s+commit\b", cmd):
     gl = shutil.which("gitleaks")

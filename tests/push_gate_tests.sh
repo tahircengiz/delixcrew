@@ -24,6 +24,7 @@ mkdir -p "$SH"; RG="$(command -v "$G")"
 printf '#!/bin/sh\nfor a in "$@"; do [ "$a" = "$FA" ] && exit 128; done\nexec "$RG" "$@"\n' > "$SH/$G"; chmod +x "$SH/$G"
 PUSH_DENY="delixcrew: an implementer session pushes only its own card branch ($G $P [-u] origin <branch>); the default branch and every other $P run from the user's own terminal"
 MERGE_DENY="delixcrew: gate 2 ($M) is the user's; an implementer session does not run gh pr $M"
+COMMIT_DENY="delixcrew: in an implementer session $G commit runs in a call of its own, before the $P; the secret scan before a $P reads the commits that exist when the hook runs"
 js(){ python3 -c 'import json,sys; print(json.dumps({"tool_name":"Bash","cwd":sys.argv[1],"tool_input":{"command":sys.argv[2]}}))' "$1" "$2"; }
 run(){ js "$1" "$2" | FA="${FA:-}" RG="$RG" PATH="${XP:-}$PATH" python3 "$S/bash_gate.py"; }
 allow(){ out=$(run "$2" "$3"); rc=$?; if [ $rc -eq 0 ] && ! echo "$out" | grep -q '"permissionDecision": "deny"'; then echo "✔ $1"; else echo "✘ $1 (expected allow): $out"; FAIL=1; fi; }
@@ -40,7 +41,7 @@ allow "config --get"                        "$W" "$G config --get remote.origin.
 allow "HEAD"                                "$W" "$G $P origin HEAD"
 allow "-u --force-with-lease HEAD"          "$W" "$G $P -u --force-with-lease origin HEAD"
 allow "redirect to /dev/null"               "$W" "$G $P origin claude/t1 > /dev/null"
-allow "after add && commit"                 "$W" "$G add a.py && $G commit -m 'T041: x' && $G $P -u origin HEAD"
+deny  "after add && commit"                 "$W" "$G add a.py && $G commit -m 'T041: x' && $G $P -u origin HEAD" "$COMMIT_DENY"
 allow "config --list, config get"           "$W" "$G config --list; $G config get remote.origin.url"
 allow "-c of another key"                   "$W" "$G -c core.pager=cat log -1"
 allow "gh pr view"                          "$W" "gh pr view 7"

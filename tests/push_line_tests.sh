@@ -22,10 +22,11 @@ mk "$W" claude/t1 card; mk "$L" claude/t1
 $G -C "$W" remote add origin "$W.git"; $G -C "$W" update-ref refs/remotes/origin/main HEAD
 $G -C "$W" symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
 LINE_DENY="delixcrew: in an implementer session a $P shares its line only with $G add, commit, status, diff, log, show and gh pr create, pipes only into tail or head and redirects only to /dev/null; run every other command in a separate call"
+COMMIT_DENY="delixcrew: in an implementer session $G commit runs in a call of its own, before the $P; the secret scan before a $P reads the commits that exist when the hook runs"
 js(){ python3 -c 'import json,sys; print(json.dumps({"tool_name":"Bash","cwd":sys.argv[1],"tool_input":{"command":sys.argv[2]}}))' "$1" "$2"; }
 run(){ js "$1" "$2" | python3 "$S/bash_gate.py"; }
 allow(){ out=$(run "$2" "$3"); rc=$?; if [ $rc -eq 0 ] && ! echo "$out" | grep -q '"permissionDecision": "deny"'; then echo "$OK $1"; else echo "$NO $1 (expected allow): $out"; FAIL=1; fi; }
-deny(){ out=$(run "$2" "$3"); if echo "$out" | grep -q '"permissionDecision": "deny"' && echo "$out" | grep -qF "$LINE_DENY"; then echo "$OK $1"; else echo "$NO $1 (expected deny: $LINE_DENY): $out"; FAIL=1; fi; }
+deny(){ out=$(run "$2" "$3"); if echo "$out" | grep -q '"permissionDecision": "deny"' && echo "$out" | grep -qF "${4:-$LINE_DENY}"; then echo "$OK $1"; else echo "$NO $1 (expected deny: ${4:-$LINE_DENY}): $out"; FAIL=1; fi; }
 
 # Allow: git peers and the push, quoted messages, the listed redirections, other lines with no push
 allow "push alone"                          "$W" "$G $P origin HEAD"
@@ -34,10 +35,10 @@ allow "> /dev/null"                         "$W" "$G $P origin HEAD > /dev/null"
 allow "2>/dev/null"                         "$W" "$G $P origin HEAD 2>/dev/null"
 allow "1> /dev/null"                        "$W" "$G $P origin HEAD 1> /dev/null"
 allow "&> /dev/null"                        "$W" "$G $P origin HEAD &> /dev/null"
-allow "add, commit '...', push"             "$W" "$G add a.py b.py && $G commit -m 'T052: x (K331); y | z \$HOME' && $G $P -u origin HEAD"
-allow "commit \"...\" ; push"               "$W" "$G commit -m \"T052: fix, see K331\" ; $G $P origin HEAD"
+deny  "add, commit '...', push"             "$W" "$G add a.py b.py && $G commit -m 'T052: x (K331); y | z \$HOME' && $G $P -u origin HEAD" "$COMMIT_DENY"
+deny  "commit \"...\" ; push"               "$W" "$G commit -m \"T052: fix, see K331\" ; $G $P origin HEAD" "$COMMIT_DENY"
 allow "newlines"                            "$W" "$G status${NL}$G $P origin HEAD${NL}$G log -1 --oneline"
-allow "message over two lines"              "$W" "$G commit -m 'a${NL}${NL}b' && $G $P origin HEAD"
+deny  "message over two lines"              "$W" "$G commit -m 'a${NL}${NL}b' && $G $P origin HEAD" "$COMMIT_DENY"
 allow "|| status"                           "$W" "$G $P origin HEAD || $G status"
 allow "then gh pr create"                   "$W" "$G $P -u origin HEAD && gh pr create --title 'T052: x' --body-file b.md"
 allow "pipe into tail"                      "$W" "$G $P origin HEAD 2>&1 | tail -3"
@@ -46,8 +47,8 @@ allow "group of peers"                      "$W" "{ $G add a.py; $G status; } &&
 allow "log --oneline, then push"            "$W" "$G log --oneline -3 && $G $P origin HEAD"
 allow "pipe from a peer"                    "$W" "$G status | tail -1; $G $P origin HEAD"
 allow "gh pr create into tail"              "$W" "$G $P -u origin HEAD 2>&1 | tail -2 && gh pr create --title x --body-file b.md 2>&1 | tail -2"
-allow "commit from a quoted heredoc"        "$W" "$G commit -q -F - <<'E'${NL}T052: x \$(id) \`id\`${NL}${NL}body; | & > f${NL}E${NL}$G $P -u origin HEAD"
-allow "two quoted heredocs, push between"   "$W" "$G commit -F - <<\"A\" && $G $P origin HEAD && $G log -1 <<'B'${NL}a${NL}A${NL}b${NL}B"
+deny  "commit from a quoted heredoc"        "$W" "$G commit -q -F - <<'E'${NL}T052: x \$(id) \`id\`${NL}${NL}body; | & > f${NL}E${NL}$G $P -u origin HEAD" "$COMMIT_DENY"
+deny  "two quoted heredocs, push between"   "$W" "$G commit -F - <<\"A\" && $G $P origin HEAD && $G log -1 <<'B'${NL}a${NL}A${NL}b${NL}B" "$COMMIT_DENY"
 allow "no card: any line"                   "$L" "bash x.sh && $G $P origin HEAD:main"
 allow "no push: other commands"             "$W" "bash tests/x.sh && echo ok > out.txt"
 
