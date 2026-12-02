@@ -68,7 +68,7 @@ claude plugin install delix-board@delixcrew
 |---|---|---|
 | 1 | `/delixcrew:start <istek>` | Bağlam okunur; **size** (S/M/L: süreç ağırlığı) ve **tier** (1/2/3: kapılar) önerilir; `docs/delix/` kurulur. S ise tek kart. |
 | 2 | `/delixcrew:spec` | Grill (tek soru, önerili) → `docs/delix/SPEC.md` (SHALL + WHEN/THEN); `architect` (+ Tier 3'te `security`) inceler; L'de EGM. Yalnız UI işinde bir design system adımı: spec `DESIGN.md`'ye (ya da repodaki token dosyasına) bağlanır, ikisi de yoksa `DESIGN.md` üretilir. **Kapı 1.** |
-| 3 | `/delixcrew:dispatch` | `architect` kartları ve wave planını yazar; çakışma kontrolü; dispatch prompt'ları; uygulayıcı oturumları (en çok 3 paralel). Her repoda bir kez, ilk oturumdan önce, Stop gate komutlarını ana checkout'ta kendi terminalinizden onaylarsınız: `python3 <plugin dir>/scripts/trust.py allow`, sonra `TRUST <hash>` yazarak (bkz. [Bu plugin makinende ne yapar](#bu-plugin-makinende-ne-yapar)). |
+| 3 | `/delixcrew:dispatch` | `architect` kartları ve wave planını yazar; çakışma kontrolü; dispatch prompt'ları; uygulayıcı oturumları (en çok 3 paralel). Her repoda bir kez, ilk oturumdan önce, Stop gate komutlarını ana checkout'ta kendi terminalinizden onaylarsınız: `python3 <plugin dir>/scripts/trust.py allow`, sonra `TRUST <hash>` yazarak (bkz. [Bu plugin makinende ne yapar](#bu-plugin-makinende-ne-yapar)). `STATE.json`'daki her kart kaydı `file` alır: uygulayıcının `.delix/card`'a yazdığı kart yolunun aynısı; hook'lar bir kartı yalnız bununla bitmiş sayar. İlk oturumdan önce ekip lideri `git symbolic-ref --short refs/remotes/origin/HEAD` komutunun `origin/<default_branch>` yazdığını denetler; `default_branch`'i ana checkout'taki `docs/delix/delix.json`'dan okur, kart dalının değiştirebileceği kart worktree'si kopyasından asla. Yazmıyorsa durur ve ana checkout'ta çalıştırmanız için size `git remote set-head origin <default_branch>` komutunu verir. O dosyada `default_branch` yoksa (şablon `"main"` yazar) onu remote'unuzun varsayılan dalıyla ekleyin, sonra dosyayı ilk oturumdan önce commit edip push edin: denetim ona dayanır, o olmadan da yazma hook'u başka yeri gösteren bir origin/HEAD için `Cause:` cümlesi eklemez. |
 | 4 | `/delixcrew:implement <kart>` | Uygulayıcı oturumda: test-first, yalnız kartın dosyaları, PR, `.delix/report.md`. |
 | 5 | `/delixcrew:review <kart>` | Deterministik kapılar → `qa` (+ `security`) sıfır bağlamla → ≤ 3 düzeltme turu → **Kapı 2 (merge, insan).** Merge'den sonra lead bunu kaydeder: kart `accepted` olur; merge edilen uç inceleyicilerin gördüğü commit değilse `escalated` (K297). |
 | 6 | `/delixcrew:close` | STATUS/CHANGELOG, ölçüm (maliyet, tur), drift kontrolü, onaylı bellek yazımı, worktree temizliği. |
@@ -177,7 +177,17 @@ bölümünde. Güvenlik bildirimi: [SECURITY.md](SECURITY.md).
   listelediği bir arşiv STATE'i kartı (aynı kimlik, aynı `file`) `accepted` ya da bir `merged` kaydıyla taşıyorsa
   kart bitmiştir; o zaman üç hook etkin olmaz ve stderr'e bir satır yazar (T056). Her okuma hatası onları etkin
   bırakır. Kart bitmemişken yazma hook'u `.delix/card`'ı değiştiren bir Write'ı ve ona dokunan başka her aracı
-  reddeder. `python3` yoksa iki `PreToolUse` hook'u da engeller (bkz. [Gereksinimler](#gereksinimler)).
+  reddeder. Kart aslında bitmiş ama ekip lideri tarafındaki bir eksik bunu gizliyorsa ret mesajına tek bir `Cause:`
+  cümlesi eklenir (T069; en çok bir tane, önce H1). H1: origin/HEAD'deki STATE'te kartın kaydı (arşiv kaydı değil)
+  `accepted` durumundadır ya da bir `merged` kaydı taşır, ama `file` alanı yoktur ya da metin değildir:
+  `Cause: the record of T<nnn> in the STATE on origin/HEAD is finished but has no file field; the lead sets file to the card path in .delix/card and pushes.`
+  H2: kart `origin/<branch>` üzerindeki STATE'te bitmiştir (`<branch>`, worktree'deki `delix.json`'daki
+  `default_branch` değeri), ama `refs/remotes/origin/HEAD` ona sembolik ref değildir:
+  `Cause: the card is finished in the STATE on origin/<branch>, the default_branch in the worktree delix.json, but refs/remotes/origin/HEAD does not point at it; the lead runs the origin/HEAD check of /delixcrew:dispatch step 4 with default_branch from the main checkout.`
+  Bu denetim `default_branch`'i ana checkout'taki `docs/delix/delix.json`'dan okur (bkz. [Akış](#akış)). Cümle
+  dalı adlandırır ama komut vermez: kart dalı kendi `delix.json`'unu değiştirebilir. H2 için `default_branch` düz
+  bir dal adı olmalıdır. İki neden de yoksa cümle eklenmez; neyin bitmiş sayılacağı değişmez. `python3` yoksa
+  iki `PreToolUse` hook'u da engeller (bkz. [Gereksinimler](#gereksinimler)).
 
 **Yazdığı dosyalar**
 - Projenizde: `docs/delix/` (spec, kartlar, `cost_usd` alanlarıyla `STATE.json`, doğrulama raporları); ekip lideri

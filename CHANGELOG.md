@@ -2,6 +2,16 @@
 
 Earlier versions: git history and the [v0.2.0 release](https://github.com/tahircengiz/delixcrew/releases/tag/v0.2.0).
 
+## Unreleased
+
+- **README, README.tr and the site explain the finished-marker deny and the dispatch check** (K458, K459): the hook
+  section of both READMEs quotes the two `Cause:` sentences that the write gate adds when a finished card's
+  `.delix/card` blocks the next card, and says what each means, what the lead does and that no sentence follows when
+  neither applies. The `/delixcrew:dispatch` Flow row and the usage page's dispatch step say that every card record
+  gets `file` and that before the first session the lead checks origin/HEAD with `default_branch` from the main
+  checkout's `docs/delix/delix.json`, never from a card worktree's copy; the READMEs also say what to do when that
+  file has no `default_branch`. The usage page's Troubleshooting has an item for an implementer blocked by that deny.
+
 ## 0.8.0 — 2026-11-24
 
 - **The intake record and its read-only checker** (K402, K414–K417, K420, K421, K425–K427, K433; #95):
