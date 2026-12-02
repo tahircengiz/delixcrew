@@ -1113,6 +1113,46 @@
         "at": "2026-12-02T17:12:37Z"
       },
       "work": "T075"
+    },
+    {
+      "id": "I053",
+      "title": "On the desktop app the board stays off in a session nobody opened: it shares no runs and draws no gate or CI line",
+      "refs": [
+        "K568"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": true,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@fe4639b",
+        "covered_by": null
+      },
+      "decision": null,
+      "basis": null,
+      "reason": null,
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I054",
+      "title": "When the stored run history is not an object, the board writes no history and skips the share cleanup at run end",
+      "refs": [
+        "T076.R1.3"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@bd8a796",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "Reproduced with a hand-written history value (a string or a number): no history is written and the shared run entry goes only at the next refresh; toasts still show. Only a process of the same user can write that value. Deferred until a card changes how the board reads history.",
+      "consent": null,
+      "work": null
     }
   ]
 }

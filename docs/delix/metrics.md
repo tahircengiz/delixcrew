@@ -447,3 +447,64 @@ maintainer `accept`). Both times the maintainer chose more work than the table; 
 maintainer refused. The thresholds stay as they are (K411).
 
 **No single-session baseline** exists for this feature.
+
+## Spec H: local gate, other sessions' runs and GitHub CI in delix-board (closed 2026-12-02; SPEC `docs/delix/specs/H-board-ci-status.md` rev 4, cards T074–T076, T078)
+
+Sources: `STATE.json`, `gh pr view`, and `message.usage` summed once per assistant message (deduplicated by message id,
+then `uuid`), subagents from each session's `subagents/` folder. The lead ran in five sessions, each counted whole: the
+first lead (request 2026-12-01T18:15Z: grill, spec rev 1–3, T074, both M1 runs, T075 dispatch and merge), the rev 4
+lead (grill, spec rev 4, T076, the T075 card lead's start), the T075 card lead (card, 🔐, review), the release lead
+(T078, the real-channel checks) and a second release lead that two proposal cards started for the same work and the
+maintainer stopped after 6 minutes. The three M1 helper sessions are counted apart. This close session is not in the
+lead totals.
+
+Session cost in USD: not measured.
+
+| card | tier | PR | fix rounds | dispatch → PR open | PR open → merge | implementer session span | implementer tokens (out / cache read / cache write) | note |
+|---|---|---|---|---|---|---|---|---|
+| T074 local gate line (`gate.ts`) | 2 | #103 | 1 | 36 min | 38 min | 70 min | 96K / 16.9M / 261K | round 1 closed a quadratic header search the lead measured from a security note (K518); the P2 became intake I046 |
+| T076 other sessions' runs (`share.ts`) | 2 | #107 | 1 | 19 min | 48 min | 60 min | 94K / 24.5M / 292K | security Low (a store sentence from the card text, wider than the code), fixed doc-only from the lead's prototype |
+| T075 GitHub CI line (`ci.ts`) | 3 | #109 | 0 | 24 min | 26 min | 31 min | 75K / 21.0M / 261K | 🔐; 13 of 14 files byte for byte the lead's prototype (the 14th followed a stale prefix in the card, lead error) |
+| T078 release delix-board 0.2.0 | 3 | #110 | 0 | 10 min | 32 min | 40 min | 23K / 5.5M / 122K | 🔐; four files byte for byte the lead's prototype; merged before the desktop CI line was seen (K569) |
+
+From the request to the last merge: 24.1 h (2026-12-01T18:15Z to 2026-12-02T18:20Z, a night included). The spans
+include the Stop gate's test runs.
+
+Implementers, 4 sessions: output 288K, cache read 67.9M, cache write 937K. M1 helpers, 3 sessions: output 3K, cache
+read 1.4M, cache write 296K.
+
+Lead sessions, 5: output 937K, cache read 233.2M, cache write 3.83M; subagents (25: architect 6, qa 6, security 8,
+general-purpose 4, claude-code-guide 1): output 910K, cache read 48.4M, cache write 3.69M. The first lead, the rev 4 lead
+and the T075 card lead were each compacted twice, the release lead once.
+
+**Gates and interventions** (counted from the five lead transcripts, the three M1 helpers and the four implementers; the
+implementers got no user message besides their dispatch):
+- `AskUserQuestion` calls: 25 (grill 8; gate 1 ×2; 🔐 ×2; M1 observations 9; scope and order 4).
+- Gates, 8 in all:
+  - spec approvals (gate 1): rev 2, rev 4;
+  - 🔐 card approvals: T075, T078;
+  - 4 merges (#103, #107, #109, #110), each run by the user with `--match-head-commit`; the #109 and #110 merges were
+    also the 🔐 gate 2 answers.
+- Interventions outside gates, 55 in all (13.75 per card; target ≤ 5, not met):
+  - the request and the option choice: 2;
+  - grill answers: 8 (rev 1: 4, rev 4: 4);
+  - scope, order and fix decisions (K511 CHANGELOG, "T075'e kat", the T076 fix round, wait for #108 twice, K563): 6;
+  - intake decisions ("accept I052"; I046 in the T078 🔐 answer): 2;
+  - M1, both runs (2 starts, 9 answers, a typed observation, a command in the helper, a helper question, an archive): 15;
+  - real-channel steps of the release card ("Açtım", "Görünüyor"): 2;
+  - session starts: 5 proposal cards clicked (T074 and T078 implementers, rev 4 lead, release lead, this close) and 5
+    typed ("Evet, başlat", "T075 uygulayıcı oturumunu başlat", "T076 oturumunu aç", "T075'i yeni oturumda aç",
+    "Başlattım"): 10;
+  - the duplicate release lead (its card clicked, its question answered, "Öteki lead sürdürsün"): 3;
+  - flow nudges ("kontrol", "T076 bitince incelemeyi başlat", "Kapanış oturumu sürsün"): 3;
+  - archive and cleanup requests: 4.
+  Without M1 and the real-channel steps (measurements the spec asked for): 38, 9.5 per card, still above the target.
+- Not counted: the #107 merge command run twice more after it had merged, two cleanup commands (T076 worktree and
+  branch) and the two post-merge plugin update commands; context summaries, task notifications and side-session notices
+  (system messages).
+
+**Decision table vs maintainer (K411).** Five intake items came from Spec H: I051 and I054 `defer` by the table; I052
+`accept`, as the table said; I046 `accept` by the maintainer where the table said `needs-info`; I053 waits for the
+maintainer (table `accept`).
+
+**No single-session baseline** exists for this feature.
