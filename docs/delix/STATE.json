@@ -3144,7 +3144,7 @@
       "file": "docs/delix/tasks/T090-board-ci-toast-docs.md",
       "role": "backend",
       "tier": 3,
-      "status": "in_review",
+      "status": "accepted",
       "pr": 117,
       "rounds": 0,
       "cost_usd": null,
@@ -3177,9 +3177,13 @@
           "at": "2026-12-02T19:39:25Z"
         }
       ],
-      "merged": null,
+      "merged": {
+        "sha": "fa8d4125224798e36fe18c2cccdc46994a34ecdb",
+        "head": "3dc1c437ca663e4e017e2adcce3f39cb4a4a8604",
+        "at": "2026-12-03T07:51:38Z"
+      },
       "session_id": "local_94f2323f-30f8-478f-a14a-7e4abfb30b94",
-      "archived_at": null
+      "archived_at": "2026-12-03T07:52:00Z"
     }
   },
   "status_values": [

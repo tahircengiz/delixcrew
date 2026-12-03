@@ -1380,7 +1380,7 @@ olduğu için K43 kipi önerilmedi).
 | 23.5 | Kapı 1 (kart onayı ve 🔐): bakımcı "Evet, T090 🔐" (0.2.1 dahil); kartta `**🔐 Approved:** 2026-12-02 tahircengiz` | ✔ 2026-12-02 |
 | 23.6 | STATE: T090 `open`, dalga 52; I053, I055, I056 `work: T090`; `intake.py check` exit 0 (Python 3.9.6 ve 3.13.13); `tests/board_tests.sh` ALL PASSED | ✔ 2026-12-02 |
 | 23.7 | Dispatch kayıtlı Lead'den (Spec I oturumu, §21): `T090.dispatch.md` (`7326235`), tek tıklık kart; bakımcı başlattı: `delix | T090 board CI toast ve 0.2.1` (`local_94f2323f-30f8-478f-a14a-7e4abfb30b94`, dal `claude/focused-zhukovsky-59cc47`). PR #117, DONE_WITH_CONCERNS: A2'nin ilk satırı `ciKind,` tabanda iki kez geçiyor (import ve C4 başlığı), Find'ın tamamı bir kez; kart yazım kusuru, lead çözdü | ✔ 2026-12-02 |
-| 23.8 | İnceleme tur 1 (`3dc1c43`, Spec I Lead'i): Stop gate iki komutta `[exit 0]`, CI check ve test ✔; lead'in commit'ten koşusu `claude plugin test plugins/delix-board` 108 geçti 0 kaldı, sürüm `0.2.1`, numstat kartla aynı; qa ACCEPT, security 🔐 HUMAN_APPROVAL bulgu yok (korumalı yolda yalnız sürüm satırı), `/security-review` yalıtılmış worktree'de bulgu yok (K558); üç not kartta (K607); T090 `in_review`. Kapı 2 bakımcıda; birleşince `claude plugin marketplace update delixcrew` ve `claude plugin update delix-board@delixcrew` | ◐ |
+| 23.8 | İnceleme tur 1 (`3dc1c43`, Spec I Lead'i): Stop gate iki komutta `[exit 0]`, CI check ve test ✔; lead'in commit'ten koşusu `claude plugin test plugins/delix-board` 108 geçti 0 kaldı, sürüm `0.2.1`, numstat kartla aynı; qa ACCEPT, security 🔐 HUMAN_APPROVAL bulgu yok (korumalı yolda yalnız sürüm satırı), `/security-review` yalıtılmış worktree'de bulgu yok (K558); üç not kartta (K607); T090 `in_review`. Kapı 2: bakımcı birleştirdi, PR #117 `fa8d412` (2026-12-03T07:51:38Z); head `3dc1c43` = qa tur 1 SHA'sı (K297), T090 `accepted`, oturumu arşivlendi. `intake.py check` exit 0. Kurulu delix-board ana checkout'tan okunuyor ve `claude plugin list` 0.2.1 gösteriyor; `plugin update` gerekmedi, açık oturumlar yeniden başlayınca alır | ✔ 2026-12-03 |
 
 **Kararlar (23):**
 - **K630** (kullanıcı, geri alınır, 2026-12-02) delix-board `0.2.0` → `0.2.1`; kök `.claude-plugin/plugin.json` `0.8.0`
@@ -1408,7 +1408,7 @@ olduğu için K43 kipi önerilmedi).
 - [Düşük] Üç kartın Stop kapısı aynı anda koşarsa hook zamanlama testleri dalgalanabilir (I050); kartın 5. adımı başka
   kapı koşmazken.
 
-Son güncelleme (23): 2026-12-02, main `75ea349` üstünde (23.7 ve 23.8 Spec I Lead'inden); taban `a3db42b`.
+Son güncelleme (23): 2026-12-03, main `fa8d412` üstünde (T090 kapandı; 23.7 ve 23.8 Spec I Lead'inden); taban `a3db42b`.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
