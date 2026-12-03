@@ -3062,7 +3062,7 @@
       "file": "docs/delix/tasks/T088-skills-lead-flow.md",
       "role": "docs",
       "tier": 2,
-      "status": "in_review",
+      "status": "accepted",
       "pr": 115,
       "rounds": 0,
       "cost_usd": null,
@@ -3095,15 +3095,19 @@
           "at": "2026-12-02T19:01:35Z"
         }
       ],
-      "merged": null,
+      "merged": {
+        "sha": "22445370aea00d5c0d4016561b4f9cdbb2325d57",
+        "head": "8aff67cb4a34eb4a03d8e1301c1c1e84c84f0f06",
+        "at": "2026-12-03T08:02:28Z"
+      },
       "session_id": "local_489e5551-58ba-4150-92e4-ae1359f10352",
-      "archived_at": null
+      "archived_at": "2026-12-03T08:03:10Z"
     },
     "T089": {
       "file": "docs/delix/tasks/T089-lead-skill-docs.md",
       "role": "docs",
       "tier": 2,
-      "status": "in_review",
+      "status": "accepted",
       "pr": 116,
       "rounds": 0,
       "cost_usd": null,
@@ -3136,9 +3140,13 @@
           "at": "2026-12-02T19:04:26Z"
         }
       ],
-      "merged": null,
+      "merged": {
+        "sha": "72ab3e768f245e34074f4c3b6c91adfa4f499884",
+        "head": "6d556c58edcb85869461f4d2b848f2332a960c98",
+        "at": "2026-12-03T08:02:35Z"
+      },
       "session_id": "local_5e6552ce-126b-4c9b-bb66-0390f4071075",
-      "archived_at": null
+      "archived_at": "2026-12-03T08:03:10Z"
     },
     "T090": {
       "file": "docs/delix/tasks/T090-board-ci-toast-docs.md",
