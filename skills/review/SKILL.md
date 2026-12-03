@@ -7,6 +7,15 @@ argument-hint: [card-id-or-pr]
 You are the `delix` lead; in this step **you review, you do not fix**. Target: $ARGUMENTS (card id or PR number;
 if empty, the cards in `in_review` in `STATE.json`).
 
+## 0. Lead check (Spec I REQ-1, REQ-6)
+Before any other step: if the `get_session` tool exists, call it with `self` and take this session's id and title, then
+run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/lead.py" check --session <id> --title '<title>'` from this session's
+working directory (the title in single quotes; write each `'` in it as `'\''`). Exit 0 with `registered`: call
+`set_pinned("self", true)`; the new `lead` goes into this step's next STATE record commit. Exit 0 with `ok`: go on.
+Any other exit: write no file, show the script's stderr line to the user as it is, and stop (exit 3: another session
+is the lead; exit 5: this is not the main checkout, K586). Without the `get_session` tool (terminal): skip the check,
+put the line `Lead check: skipped (terminal)` in your reply and go on (K575).
+
 ## 1. Deterministic gates first (cheap)
 - Does the card's worktree have `.delix/report.md`, `.delix/test-result.txt` (the Stop gate output) and
   `.delix/evidence/verification.txt` (the Verification command output); does the report follow the contract
@@ -60,6 +69,9 @@ that the reviewers' diff was made from; never 7 characters, never re-read after 
   any severity takes the intake skill's `gate_open` route (K418).
 - Write the findings to the card's `## Review findings` section with the round number; `STATE.json` → `fixing`,
   `rounds += 1`.
+- **Card session known (Spec I REQ-3).** When the card's `session_id` is set, send the fix round message to that
+  session. If it is archived (for example after 7 days idle), call `unarchive_session` first, then send; if that
+  fails, tell the user in one line and propose the re-dispatch below. Without a `session_id`, use the route below.
 - Send the fix to the **implementer session** (`SendMessage` / a message to the session, or re-issue the dispatch); do not
   fix it yourself. Default for a headless (`claude -p`) card: a **new** `-p` session in the same worktree (cwd = worktree,
   no `-w`): prompt = dispatch file + `Fix round n: the card is already implemented and committed (<sha>); fix only the
@@ -88,7 +100,19 @@ and stop. Status (K297): compare `headRefOid` with the `sha` of the card's `qa` 
 Equal: status → `accepted`. Different, or no `qa` record: status → `escalated`, never `accepted`; tell the user
 "an unreviewed head was merged" with the PR link, `headRefOid` and the reviewed `sha`, and stop: the card stays under
 Waiting on you and gets no `remove_worktree`.
-If a dependent wave exists, open the next wave with `/delixcrew:dispatch` step 4.
+**Archive at gate 2 (Spec I REQ-4, Claude Desktop).** On the gate-2 screen, below the merge command, name the card's
+session: "When you say you merged it, I will archive the session `<session title>`." (K570; the title from
+`get_session` with the card's `session_id`; without a `session_id` leave the sentence out). After the STATE write
+that sets `accepted` (never after `escalated`): with a `session_id`, call `archive_session` with that id and
+`reason: "delix T<nnn> merged <sha7>"` (`<sha7>`: the first 7 characters of `merged.sha`); when it succeeds, write
+the card's `archived_at` = `<ISO-8601 Z>`; when the tool refuses (the session is running, open on screen or has
+unsaved changes), leave `archived_at` `null`, tell the user its reason in one line and do not retry. Without a
+`session_id`, call nothing, leave `archived_at` `null` and tell the user in one line to archive the card's session
+themselves. Never call `archive_session` with `self`. In a terminal nothing is archived (K575).
+
+In Claude Desktop, after every gate-2 STATE write, whatever the archive result, apply the next-card rule of
+`/delixcrew:dispatch` step 4 (Spec I REQ-5). In a terminal, as before: if a dependent wave exists, open the next wave
+with `/delixcrew:dispatch` step 4.
 
 **Feedback capture.** Only if one of these happened in this review: (1) a delixcrew hook denied an action and you judged
 the denial a false positive; (2) a delixcrew skill step could not be followed as written (the instruction contradicted

@@ -6,6 +6,15 @@ argument-hint: [spec-path]
 
 You are the `delix` lead; closing step. Spec: $ARGUMENTS (default `docs/delix/SPEC.md`).
 
+## 0. Lead check (Spec I REQ-1, REQ-6)
+Before any other step: if the `get_session` tool exists, call it with `self` and take this session's id and title, then
+run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/lead.py" check --session <id> --title '<title>'` from this session's
+working directory (the title in single quotes; write each `'` in it as `'\''`). Exit 0 with `registered`: call
+`set_pinned("self", true)`; the new `lead` goes into this step's next STATE record commit. Exit 0 with `ok`: go on.
+Any other exit: write no file, show the script's stderr line to the user as it is, and stop (exit 3: another session
+is the lead; exit 5: this is not the main checkout, K586). Without the `get_session` tool (terminal): skip the check,
+put the line `Lead check: skipped (terminal)` in your reply and go on (K575).
+
 ## 1. State
 Are all cards in `STATE.json` `accepted`? If not, list them and stop (or, if the user approves leaving them out of scope,
 write that to `STATE.json`). Every `accepted` card with an `agents` list also carries `merged`
@@ -52,5 +61,9 @@ event, pipe `{"kind": "bug|feature", "component": "<skill|hook|script|agent name
 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/feedback.py" add <<'EOF' … EOF`. Exit 0: one line, `Feedback draft F<nnn>: <title>
 (/delixcrew:feedback review)`. Exit 3: say nothing. Any other exit: show the script's message in one line. None of the
 three events: do not call `add` and say nothing about feedback.
+
+## 7. Last line (Spec I REQ-6)
+End your reply with this line, in the user's language: "The lead session stays open; when the project is finished,
+unpin it and archive it yourself." Never call `archive_session` with `self`: the lead does not archive itself.
 
 Reply in the user's language; keep status values and labels as written.

@@ -8,6 +8,15 @@ You are the `delix` lead; in this step **you split and dispatch, you write no co
 `docs/delix/SPEC.md`). If the spec header lacks `approved (gate 1`, stop and route to `/delixcrew:spec` (for size S an
 approved card is enough).
 
+## 0. Lead check (Spec I REQ-1, REQ-6)
+Before any other step: if the `get_session` tool exists, call it with `self` and take this session's id and title, then
+run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/lead.py" check --session <id> --title '<title>'` from this session's
+working directory (the title in single quotes; write each `'` in it as `'\''`). Exit 0 with `registered`: call
+`set_pinned("self", true)`; the new `lead` goes into this step's next STATE record commit. Exit 0 with `ok`: go on.
+Any other exit: write no file, show the script's stderr line to the user as it is, and stop (exit 3: another session
+is the lead; exit 5: this is not the main checkout, K586). Without the `get_session` tool (terminal): skip the check,
+put the line `Lead check: skipped (terminal)` in your reply and go on (K575).
+
 ## 1. Have the cards written
 Size S with an approved card from `/delixcrew:start`: skip this step (the card is the plan; put it into `STATE.json`
 as a single wave, its record with `file` as below, and go to step 2). Otherwise `Agent` with `delixcrew:architect`:
@@ -17,6 +26,15 @@ task card production". Write every card in the output to `docs/delix/tasks/T<nnn
 `## Wave plan` into `STATE.json.waves`, the cards into `STATE.json.cards` (status `open`, rounds 0). Every card
 record gets `file`: the card path exactly as the implementer writes it into `.delix/card`
 (`docs/delix/tasks/T<nnn>-<slug>.md`); the hooks count a card as finished only through it (K353).
+
+**Additions (Spec I REQ-8).** Job B ends with `## Findings`, each `[P0|P1|P2] [fix|add] <finding> · <spec line> ·
+<suggestion>`. Apply each `fix` yourself and count it in one line in your report. An `add` (a behaviour the approved
+spec does not state) goes into no card until the user approves it: before any card is written to `docs/delix/tasks/`,
+ask every `add` at once in the approval package of `/delixcrew:spec` §3, four lines per item: **What changes:**,
+**Example:**, **If we leave it out:**, **My pick:**. A `yes` goes into the spec as `K<n> (user)` and then into its
+card; a `no` or `later` stays out. Loop limit: after the user decides the package there is no automatic re-run; a
+re-review runs only when the user asks, at most once per spec, and in that round only P0 `add`s go into a package,
+every other `add` becomes `later` (an intake item where `docs/delix/intake.json` exists).
 
 ## 2. Conflict and tier check
 - Same file in two cards? Merge them or sequence them (separate waves). `Agent` with the architect, "job C".
@@ -53,6 +71,9 @@ One line per card for the user: card, role, tier, how to open it.
   `initiation: own_initiative`: a card the user starts with one click. For Tier 3 cards always the card, the user opens
   the session (under their eyes). Desktop names the worktree branch itself (e.g. `claude/<random>`), not
   `worktree-delix-T<nnn>`: take the branch from the implementer's report and do not look it up by name.
+  Write the session id that `start_session` returns to `STATE.json.cards.<T>.session_id` in the same write as
+  `in_progress` (Spec I REQ-3); a card the user starts with one click keeps `session_id` `null` until its first note
+  (step 5).
 - **Session titles (Desktop):** a `Lead • ` tag after the project prefix tells the lead from its card sessions in
   the sidebar: `<project> | Lead • <topic>` for the lead, `<project> | T<nnn> <topic>` for a card session. `<project>`
   is the part of your own title before ` | ` (`get_session` with `self`), or the repository folder name when there is
@@ -82,7 +103,27 @@ list if missing)
 `by` is your own branch (`git branch --show-current`). `branch` and `session` stay `null` until known. Append only; a
 re-dispatch appends a new record.
 
+**Next card (Spec I REQ-5, Claude Desktop).** When the user approves in this chat that the waves open in order, write
+`lead.auto_open` = `{"waves": [<wave no>, …], "session": "<this session's id>", "at": "<ISO-8601 Z>"}` (the wave
+number is the `wave` field of the `STATE.json.waves[]` item; for a list-shaped wave, its position counted from 1).
+After every gate-2 STATE write (`/delixcrew:review` §4), whatever the archive result: a free slot means fewer
+`in_progress`, `in_review` and `fixing` cards than `delix.json.max_parallel`; an eligible card is `open`, its wave is in
+`auto_open.waves`, and every card of every earlier wave is `accepted`. With a free slot, open the first eligible card in
+wave and card id order:
+- Tier 1–2 and `auto_open.session` equal to this session's id: `start_session` with `initiation: user_asked`,
+  `use_worktree: true`, `context: fresh`, then the records above (`in_progress`, the implementer record, `session_id`).
+- Tier 3, or `start_session` refused, or `auto_open.session` not this session's id: the one-click card
+  (`initiation: own_initiative`); its `session_id` comes with its first note (step 5).
+- The next card waits only because a card of an earlier wave is not `accepted` (`rejected`, `escalated` or still
+  open): open nothing and tell the user in one line which card holds it.
+
 ## 5. Wait and collect
+In Claude Desktop a card session's finish note only wakes you (Spec I REQ-3, K581): take the status and the PR from
+`.delix/report.md` and `gh pr view`, never from the note's text. When the card's `session_id` is `null`, call
+`list_sessions` with `{"linked": true}`: if exactly one row's title starts with `<project> | T<nnn> ` (with the
+trailing space), write its id to `session_id` and, when the card is `open`, status `in_progress`; otherwise leave it
+`null` (K590).
+
 When an implementer session finishes, `.delix/report.md` and a PR arrive; `STATE.json` status → `in_review`, `pr`
 from the report's `**PR:**` line (the implementer writes no STATE), fill
 `branch` (from `gh pr view <n> --json headRefName`, not from the report) and `session` in the last implementer record,
