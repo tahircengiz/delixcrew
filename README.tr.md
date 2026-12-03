@@ -74,6 +74,7 @@ claude plugin install delix-board@delixcrew
 | 6 | `/delixcrew:close` | STATUS/CHANGELOG, ölçüm (maliyet, tur), drift kontrolü, onaylı bellek yazımı, worktree temizliği. |
 | kısa yol | `/delixcrew:verify <dal\|commit\|dizin>` | Kartsız yapılmış işi (tek oturum ya da sen) **yalnız doğrular** (K43): gitleaks, yerel test, uzak **izole** birim testi (ayrı dizin + ayrı imaj, canlı stack'e dokunmaz), istenirse `--full`; `qa` (+ `security`) **tek geçiş**, düzeltme turu yok → `docs/delix/verifications/<tarih>-<ad>.md` raporu (ACCEPT / FIX, 🔐) ve `STATE.json.verifications`. S/M + iyi tarif + Tier ≤ 2 işte `/delixcrew:start` bunu önerir; tam akış Tier 3 / paralel kart / belirsiz spec'e. |
 | her an | `/delixcrew:status` | Salt-okunur pano: wave · kart · rol · tier · status · tur · PR · maliyet · son rapor · bekleyen kapı (🔐, merge) tablosu sohbete; istenirse (`--write`) `docs/delix/BOARD.md`'ye (git'e girmez). Altında Leads, Agents, Waiting on you, Ready to merge ve Git actions bölümleri; Agents, Waiting on you ve Ready to merge her kartı kimin açtığını ve son inceleme turunu gösterir; her push / merge / temizlik komutu Desktop'un Run düğmesi için kendi tek satırlık `bash` bloğunda. Komutları sen çalıştırırsın; status skill'i lead'e onları hiç çalıştırmamasını söyler, bunu bir hook zorlamaz (bkz. [Bilinen sınırlar](#bilinen-sınırlar)). |
+| lead | `/delixcrew:lead [takeover [--force]]` | Claude Desktop'un Code sekmesinde projede ana checkout'ta çalışan tek bir lead oturumu olur; `docs/delix/STATE.json` onu `lead` altında kaydeder (`scripts/lead.py`). `/delixcrew:dispatch`, `/delixcrew:review` ve `/delixcrew:close` önce o oturumda çalıştıklarını denetler, değilse durur; ilki oturumu kaydeder ve sabitler. Argümansız komut kayıtlı lead'i gösterir; `takeover` hiçbir kart `in_progress`, `in_review` ya da `fixing` değilken bu oturumu lead yapar; `--force` yalnız açık kartları sohbette adıyla sayıp evet dedikten sonra. Kart oturumları bitince lead'e haber verir; kapı 2'deki merge'inden sonra lead kartın oturumunu arşivler ve dalgaları onayladıysan sıradaki kartı açar. Lead kendini arşivlemez: proje bitince sabitlemeyi kaldırıp sen arşivle. |
 | issue'lar | `/delixcrew:triage [#n]` | delixcrew reposunda: gelen issue'ları temizlenmiş okur, salt-okunur `architect` her birini kontrol edip bir karar önerir; sohbette `<karar> #<n>` yazınca kaydeder ve yayınlanacak yorumu aynen gösterir; yayını siz kendi terminalinizden yaparsınız. Bkz. [Triage](#triage). |
 | intake | `/delixcrew:intake [add\|decide\|list]` | Yalnız `docs/delix/intake.json` olan projede (siz isteyince kurulur): takip işleri, kartın düzeltmediği inceleme bulguları, close'un drift bulguları ve delixcrew reposunda geri bildirim taslakları kanıtlarıyla birer öğe olarak orada bekler; aynı sorunun yeni olayı kendi öğesine yeni bir ref olur. `decide` bekleyen her öğeyi `scripts/intake.py`'deki tablonun verdiği kararla gösterir; `accept`, `wontfix`, bir `gate_open` öğesi için verilen karar (main dalında bir delix yazma, push, yayın ya da sır kısıtı açıktır) ya da tablodan farklı bir karar ancak sohbette `<karar> I<nnn>` yazmanızdan sonra yazılır, bu onayı ekip lideri yazar ve sonra karar, tablonun sonucu ya da ref sayısı değişirse `intake.py check` hata verir. `/delixcrew:start I<nnn>` yalnız kabul edilmiş ve henüz işe dönüşmemiş öğeyi alır, onu `UNTRUSTED` olarak gösterir ve sohbetteki evet'inizden önce hiçbir dosya yazmaz. |
 
@@ -91,7 +92,8 @@ claude plugin install delix-board@delixcrew
 ## Proje tarafı dosyalar
 
 `docs/delix/delix.json` (test komutu, korunan yollar, test yolları, paralel üst sınır, `verify` uzak izole koşu bloğu),
-`docs/delix/SPEC.md`, `docs/delix/tasks/T<nnn>-<slug>.md`, `docs/delix/STATE.json` (`agents` kaydı ve `merged` kaydıyla kartlar + `verifications` kayıtları),
+`docs/delix/SPEC.md`, `docs/delix/tasks/T<nnn>-<slug>.md`, `docs/delix/STATE.json` (`agents` kaydı, `merged` kaydı,
+`session_id` ve `archived_at` ile kartlar + `verifications` kayıtları + kayıtlı `lead`),
 `docs/delix/verifications/<tarih>-<ad>.md|.patch` (`/delixcrew:verify` raporu ve yaması), `docs/delix/BOARD.md` (yalnız istenince
 üretilir, `.gitignore`'da) ve `docs/delix/intake.json` (ref'leri, kanıtı, kararı, dayanağı, gerekçesi, onayı ve
 `work` alanıyla intake öğeleri; `scripts/intake.py check` denetler; yalnız ekip liderinden istediğiniz projede
@@ -408,6 +410,11 @@ Hook'lar plugin kurulu her oturumda yüklenir; uygulayıcı kapıları yalnız `
 yalnız `agent_type` `delixcrew:*` ise çalışır. Deneysel Agent Teams kullanılmaz. Plugin monitor'ı yok: eski izleyici pilotta
 ve 3 teşhis koşusunda hiç başlamadı, 2026-11-01'de kaldırıldı (retro A9, K35). `/delixcrew:status` `-p`'de de çalışır.
 `gitleaks` kuruluysa commit öncesi sır taraması yapılır; yoksa `.delix/warnings.log`'a not düşer.
+
+Tek lead (`/delixcrew:lead`) skill metni ve bir betiktir, hook değildir (K571): skill'leri çalıştırmayan bir oturum
+durdurulmaz ve kontrol yalnız Claude Desktop'ta (Code sekmesi) çalışır. Terminalde (`claude -p`, `claude -w`) akış
+eskisi gibidir: skill'ler `Lead check: skipped (terminal)` yazar, hiçbir şey arşivlenmez ve sabitlenmez (K575).
+Sabitlenmiş oturumun uygulamanın otomatik arşivinden muaf olduğu uygulama belgesinden gelir, ölçülmedi (K574).
 
 Yazma kapısı (`scripts/write_gate.py`) yalnız Write/Edit/MultiEdit/NotebookEdit araçlarını görür; uygulayıcının Bash
 ile dosya yazması (`echo >`, `sed -i`, `tee`) bu hook'un kapsamı dışıdır (`bash_gate.py` yalnız worktree içindeki
