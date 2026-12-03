@@ -120,6 +120,16 @@ export function ciToast(id: string, before: CiSummary | null | undefined, after:
   return after.fail > 0 ? `delix · ${id} CI kaldı: ${after.failed[0] ?? '?'}` : `delix · ${id} CI geçti (${after.pass}/${after.pass})`
 }
 
+/**
+ * I055 (REQ-4): the row a round's answer leaves, and its toast. A failed round (null) still shows `CI ?` but keeps the
+ * newest answer read before it in `last`, so pending, failed rounds, then a result give the one toast; a new PR starts empty.
+ */
+export function ciNext(t: CiTarget, row: CiRow | undefined, checks: CiSummary | null, now: number): { row: CiRow; toast: string | null } {
+  const before = row !== undefined && row.pr === t.pr ? (row.checks ?? row.last ?? null) : null
+  const next: CiRow = checks === null && before !== null ? { pr: t.pr, at: now, checks, last: before } : { pr: t.pr, at: now, checks }
+  return { row: next, toast: ciToast(t.id, before, checks) }
+}
+
 /** The class of a rejected gh call: `enoent` when gh is not found, else `timeout`; never throws. */
 export function rejectClass(error: unknown): 'enoent' | 'timeout' {
   try {

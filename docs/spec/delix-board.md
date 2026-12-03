@@ -1,6 +1,6 @@
 # delix-board — tech spec ve mimari
 
-Tarih: 2026-11-02 · Durum: **onaylandı** (2026-11-02, "Onayla, kodla") · Sürüm: delix-board 0.2.0 (ilk onay 0.1.1;
+Tarih: 2026-11-02 · Durum: **onaylandı** (2026-11-02, "Onayla, kodla") · Sürüm: delix-board 0.2.1 (ilk onay 0.1.1;
 kök plugin sürümünü bu belge değiştirmez)
 
 ## 1. Amaç
@@ -43,6 +43,8 @@ Hepsi `$.fs` ve `$.process.run` ile; Node/DOM yok.
 | `git --no-lazy-fetch --no-replace-objects cat-file blob refs/remotes/origin/HEAD:docs/delix/STATE.json` | güvenilir STATE: merge'e hazır, merge komutu ve `merged`'e dayanan temizlik yalnız bu kopya aynı kartı, PR'ı ve SHA'yı gösterince | Bakış başına bir kez, oturumun checkout'unda; hata = hiçbir kart hazır değil (K262, K276, K277) |
 | `<common-dir>/FETCH_HEAD` ve `<common-dir>/worktrees/*/FETCH_HEAD` mtime | son fetch: başlıkta `son fetch: <zaman>`, hiçbiri yoksa `fetch yok` | `<common-dir>` = `git rev-parse --git-common-dir` |
 | STATE `cards.<T>.agents` / `merged` | kim açtı, kim inceledi (rol, tur, SHA, verdict, `by`), merge kaydı | Spec C REQ-2; yalnız lead yazar |
+| `git config --no-includes --file <common-dir>/config --get remote.origin.url` (yalnız `githubChecks` açıkken) | origin'in github.com depo kimliği (`<o>/<n>`) | Bakış başına bir kez, ana checkout'ta: 5 + 3N'deki beşinci depo çağrısı; üç github.com biçimi dışında CI satırı yok (Spec H REQ-3, K507; §5) |
+| `gh pr checks <n> -R github.com/<o>/<n> --json name,bucket,workflow` (yalnız `githubChecks` açıkken) | kapsamdaki kartların PR'larında `pass`, `fail` (`cancel` dahil) ve `pending` sayısı, ilk 5 kalan kontrolün adı | 60 sn'de bir tur, turda en çok 10 PR, `/`'da kabuksuz, 10 sn zaman aşımı; sonuç yalnız `ci` atomunda (Spec H REQ-3, REQ-4, K504; §5) |
 
 **Proje kökü (0.1.4):** oturumun checkout'u `cwd`'den `git rev-parse --show-toplevel`. Okunan STATE ise
 `git worktree list`'teki worktree'lerin `docs/delix/STATE.json` taşıyanları arasından seçilir: `.delix/card` taşıyan
@@ -59,7 +61,7 @@ proje adı ana checkout'un adıdır. Hiçbirinde STATE yoksa oturumun checkout'u
 klasör bir delix projesi değil" ve `/delixcrew:start` ipucu.
 
 **Tazeleme:** `$.clock.every(4000)` ile yalnız `stat` (mtime) okunur; değişen dosya yeniden parse edilir. Worktree
-listesi ve onunla okunan STATE'in seçimi 20 sn'de bir; sonradan açılan orkestratör worktree'si en geç 20 sn'de görünür. Bu bakış N worktree için en çok 4 + 3N git çağrısı yapar (K257, K262); çağrılar §8'de. Ayrıştırılmış görüntü (`Snapshot`) `$.state`'e yazılır; render yalnız onu okur.
+listesi ve onunla okunan STATE'in seçimi 20 sn'de bir; sonradan açılan orkestratör worktree'si en geç 20 sn'de görünür. Bu bakış N worktree için en çok 4 + 3N git çağrısı yapar, `githubChecks` açıkken 5 + 3N (K257, K262, K507); çağrılar §8'de. Ayrıştırılmış görüntü (`Snapshot`) `$.state`'e yazılır; render yalnız onu okur.
 Bütçe: bir tik ≤ ~15 `stat`; LLMPortal'da 22 kart dosyası mtime değişmedikçe tekrar okunmaz.
 
 ## 5. Bekleme görünümü: uzun koşu nasıl yakalanır (karar)
@@ -97,11 +99,13 @@ komutları (`ssh build-host '… bash tests/run_all.sh'`, `scripts/build.sh`, `g
   oturumda başlangıç bilinmez, süre uydurulmaz. Sürüyor görülen kapı bitince oturum başına tek toast
   (`delix · T074 yerel kapı geçti · 4 dk 10 sn`; kaldı ve yarım kaldı önde; başlangıç bilinmiyorsa süresiz).
   Başlangıcı bilinen geçti koşusu `stop-gate:<kart>` geçmişini yazar; sonraki koşunun band çubuğu ondan gelir. Kart
-  worktree'sindeki oturumda band ve toast yalnız kendi kartını izler, pane hepsini gösterir (K495). Satır bilgi
+  worktree'sindeki oturumda band, toast ve `stop-gate:` geçmişi yalnız kendi kartını izler, pane
+  hepsini gösterir (K495). Satır bilgi
   amaçlıdır; kararı Stop kapısı verir (K490). Bitmemiş kapının dosyası 60 sn'den fazla ileri tarihliyse (mtime)
   kapı sürüyor sayılmaz, yarım kaldı görünür (K520). Kapı komutlarından biri (`test_command` ya da bir `extra_checks`
   girdisi) satır sonu içeriyorsa o worktree'nin yerel kapı satırı yoktur (K518).
-- **Öteki oturumlar (Spec H REQ-7, T076).** delix projesindeki her etkin oturum, süren Bash koşularını (alt
+- **Öteki oturumlar (Spec H REQ-7, T076).** delix projesinde modu başlamış her oturum (§8; masaüstünde açılmamış
+  oturum değil), süren Bash koşularını (alt
   ajanları değil) `$.store`'da kendi anahtarına yazar: `runs-1:<oturum kimliği>` =
   `{ v: 1, project, where, at, runs }`. `project` git common dir'idir (ana checkout ve worktree'lerinde aynı;
   yeni git çağrısı yok, K528), `git rev-parse --git-common-dir` bir şey vermezse oturumun kendi checkout'unun
@@ -135,7 +139,8 @@ komutları (`ssh build-host '… bash tests/run_all.sh'`, `scripts/build.sh`, `g
   `cancel` (kaldı sayılır) ve `pending` sayılır, `skipping` ve bilinmeyen kova atlanır. Başka çıkış, zaman aşımı,
   `gh` yok ya da okunamayan çıktı `CI ?` yapar ve debug loga yalnız sınıf (`timeout`, `enoent`, `exit <k>`,
   `parse`) yazılır. Kontrol adları `cut(ad, 40)` ile çizilir (REQ-4, K510); sonuç yalnız `ci` atomunda (`$.state`),
-  dosyaya, `$.store`'a, loga ve model bağlamına gitmez. Sonucu `pending` içerenden içermeyene geçen PR için tek
+  dosyaya, `$.store`'a, loga ve model bağlamına gitmez. Sonucu `pending` içerenden içermeyene geçen PR için,
+  arada `CI ?` veren başarısız turlar olsa da, tek
   toast: `delix · T075 CI kaldı: test` ya da `delix · T075 CI geçti (3/3)`. Satır bilgi amaçlıdır; merge kararı
   GitHub'da kalır.
 
@@ -190,7 +195,8 @@ türetilir ve öyle etiketlenir: kart onayı 1 + Tier 3 ise 🔐 1 + merge 1. Al
 
 **Band (AbovePrompt).** Tek satır, öncelik sırasıyla (Spec H REQ-5): (1) koşu sürüyorsa etiket, süre, mini
 çubuk, sayaç; (2) sürüyor durumunda yerel kapı varsa `T074 · yerel kapı 3:12` (başlangıç bilinmiyorsa
-`T074 · yerel kapı sürüyor`), kartın son geçen koşusu varsa mini çubuk, birden çoksa `+k`; kart worktree'sindeki
+`T074 · yerel kapı sürüyor`), bu koşunun başlangıcı biliniyor ve kartın başlangıcı görülmüş
+son geçen koşusu varsa mini çubuk, birden çoksa `+k`; kart worktree'sindeki
 oturumda yalnız kendi kartı; (3) kart worktree'si olmayan oturumda aynı projedeki öteki oturumun süren koşusu
 `T076 · run_all.sh 0:42` (en yeni girdinin ilk koşusu; beklenen süre varsa mini çubuk, kalan koşu sayısı `+k`;
 Spec H REQ-7); (4) kalan CI `T075 · CI kaldı: test`; (5) süren CI `T075 · CI 2/3 · 1 sürüyor` (ikisi de yalnız
@@ -199,7 +205,7 @@ bekliyor: T011 kilit · T012 merge"; (7) yoksa band boş (`next(e)`).
 Sağda "Panoyu aç" düğmesi. `hasSurvey` iken çekilir. delix projesi değilse ve koşu yoksa hiç görünmez.
 
 **Komut:** `/delix-board [pano|bekleme|kart <Tnnn>|olcum]` paneli açar ve görünümü seçer.
-**Açılış:** etkileşimli oturumda delix projesi bulunursa pane `session.start`'ta bir kez açılır.
+**Açılış:** mod başlayınca (§8) delix projesi bulunursa pane bir kez açılır.
 
 ## 7. Yüzeyler ve görsel dil
 
@@ -222,7 +228,9 @@ Sağda "Panoyu aç" düğmesi. `hasSurvey` iken çekilir. delix projesi değilse
   ile çalıştırır; orada `isInteractive` false gelir, masaüstü yüzeyi sonradan bağlanır (0.1.1 düzeltmesi). Yüzeysiz
   `claude -p` hiçbir şey başlatmaz: zamanlayıcı yok, pane yok, `tool.call` hook'ları doğrudan `next(e)`. Böylece
   kullanıcı kapsamında kurulu olsa bile headless uygulayıcılara yük bindirmez (K3). `/delix-board` komutu her oturumda
-  kaydedilir; UI çizmez.
+  kaydedilir; UI çizmez. Masaüstünde kimsenin açmadığı oturumda (ör. lead'in başlattığı, kimsenin açmadığı kart
+  oturumu) mod `session.attach`'e, yani oturum açılana dek başlamaz: koşu izlemez ve paylaşmaz, yerel kapı ve CI
+  satırı çizmez, toast vermez; açılmadan önce başlayan koşu sonra da izlenmez (K568).
 - Salt okunur: `$.fs.write` yok; `$.process.run` yalnız salt-okur yerel git (Spec C, K257, K262, K263, K275, K277,
   K284, K293, K294). Her çağrı `git --no-optional-locks -c core.fsmonitor=false` ile başlar ve 5 sn zaman aşımlıdır;
   depo çağrıları oturumun checkout'unda, worktree çağrıları o worktree'de (`cwd`) koşar. Açılışta bir kez
@@ -268,10 +276,11 @@ Sağda "Panoyu aç" düğmesi. `hasSurvey` iken çekilir. delix projesi değilse
 
 ```
 plugins/delix-board/
-  .claude-plugin/plugin.json      name delix-board, version 0.2.0, types ./types/index.d.ts, userConfig.extraPatterns
+  .claude-plugin/plugin.json      name delix-board, version 0.2.1, types ./types/index.d.ts, userConfig.extraPatterns
                                   ve userConfig.githubChecks (Spec H REQ-3)
   hooks/hooks.json                { "modules": ["./register.tsx"] }
-  hooks/register.tsx              bağlama: session.start, command, timers, tool.call, session.append, ui.render
+  hooks/register.tsx              bağlama: session.start, session.attach, command, timers, tool.call,
+                                  session.append, session.end, ui.render
   hooks/parse.ts                  saf ayrıştırıcılar (I/O yok): state, kart md, report, test-result, metrics, run çıktısı
   hooks/data.ts                   kök bulma, mtime önbelleği, $.fs/$.process okuma → Snapshot
   hooks/wait.ts                   desenler, koşu modeli, arka plan tail, bitiş, geçmiş
@@ -283,7 +292,8 @@ plugins/delix-board/
   hooks/ci.ts                     saf (I/O yok): GitHub CI'ın depo kimliği, PR numarası, gh argv'si, sonucu ve metni
                                   (Spec H REQ-3, REQ-4)
   hooks/gfx.tsx                   palet, Icon, Bar, StackBar, Spark: Svg (masaüstü) / Raster + glif (terminal)
-  types/index.d.ts                PluginState sözleşmesi: snapshot, runs, view, selected (Shaped)
+  types/index.d.ts                PluginState sözleşmesi: snapshot, runs, view, selected, now, gates, share,
+                                  others, ci (snapshot, runs, gates, share, others ve ci Shaped)
   tests/fixtures.ts               STATE, kart, metrics, run_all çıktısı örnekleri (dize sabitleri)
   tests/*.test.tsx                kabul ölçütü 2
   tests/gate.test.ts              Spec H REQ-1, REQ-2, REQ-5 (yerel kapı)
@@ -292,7 +302,8 @@ plugins/delix-board/
   README.md                       kurulum, görünümler, ekran görüntüsü
 ```
 
-Veri akışı: `session.start` → kök bulunur → `every(4s)` `data.refresh` → `update(snapshot)` → okuyan render'lar
+Veri akışı: mod başlar (`session.start` ya da `session.attach`, §8) → kök bulunur → `every(4s)` `data.refresh` →
+`update(snapshot)` → okuyan render'lar
 yeniden çizilir. `tool.call(Bash|Agent)` → `wait.start/finish` → `update(runs)` + toast/status. Render hook'ları
 yazmaz; yalnız `read`. Saf `parse.ts` ayrıca birim test edilir.
 

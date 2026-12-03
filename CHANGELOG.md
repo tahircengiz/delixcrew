@@ -40,6 +40,14 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
   names are cut to 40 characters with control and format characters turned into spaces; the results are written
   to no file, store or log. README, README.tr and both usage pages say that delix-board runs `gh` only with the
   option on. The line is informational: merge decisions stay on GitHub.
+- **delix-board 0.2.1 keeps the CI result toast after a failed check round** (I053, I055, I056): when a pull
+  request's checks were pending and a later `gh` round failed (`CI ?`), the next result that is not pending now
+  gives the one toast; before, it gave none. A result read again after a failed round, with no pending between,
+  still gives no toast, and `CI ?` still shows after a failed round. The plugin README and the pane spec now say
+  that a desktop session nobody has opened yet has not started the board, so it shares no runs and shows no local
+  gate or CI line until it is opened. They also give the git calls with `githubChecks` on (at most 5 + 3N a look),
+  the full hook and atom lists, that a card worktree's session writes only its own card's gate duration, and that
+  the gate bar also needs the current run's start.
 
 ## 0.8.0 — 2026-11-24
 

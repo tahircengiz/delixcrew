@@ -187,8 +187,8 @@ export type Slug = { owner: string; name: string }
 /** Spec H REQ-3: one PR's checks: counts by bucket (cancel counts as failed) and the first 5 failed names through `cut`. */
 export type CiSummary = { pass: number; fail: number; pending: number; failed: string[] }
 
-/** One card's last CI answer in this session: the PR asked, when, and its checks; null checks show `CI ?`. */
-export type CiRow = { pr: string; at: number; checks: CiSummary | null }
+/** One card's last CI answer in this session: the PR asked, when, and its checks; null checks show `CI ?`. After a failed round, `last` keeps the newest answer read before it (I055). */
+export type CiRow = { pr: string; at: number; checks: CiSummary | null; last?: CiSummary }
 
 declare module 'claude-code' {
   interface PluginState {
