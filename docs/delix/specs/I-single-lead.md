@@ -312,3 +312,10 @@ eski kayıtlar dokunulmadan kalır; `templates/STATE.json` üç alanı `null` il
   `STATE.json`'dan aldığı için görmemişti. T080–T084 ve dalga 47–49 o işlere boşluk; REQ-1'in çözdüğü sorunun canlı örneği.
 - **K599** (`add`, kullanıcı, 2026-12-02 "öneri", geri alınır; architect job B A1) Kayıtlı Lead yokken REQ-7 uyarısı
   `no lead is registered` ile biter; yoksa var olmayan bir başlığı anardı.
+
+## 10. Kapanış notu (drift kontrolü, 2026-12-03, main `07985f4`)
+§1–§9 kapı 1'de onaylandığı gibi kalır. REQ-1, REQ-4, REQ-6 ve REQ-7 uygulandı; REQ-2, REQ-3, REQ-5 ve REQ-8'in kalan
+boşlukları intake'te: `I.close.1`–`I.close.7` (I058–I064).
+- §6 "worktree'yi temizler": ölçüm M2 tersini gösterdi. Arşivden sonra worktree dizini kalır ve uygulama onu yeni bir
+  oturuma verebilir; yerel dal, uzak dal ve transkript de kalır.
+- §7 M1 ölçüldü (kabul edildi), M3 ölçülmedi.

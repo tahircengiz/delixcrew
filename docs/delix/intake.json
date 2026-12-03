@@ -1240,6 +1240,146 @@
         "at": "2026-12-02T18:35:37Z"
       },
       "work": "spec H"
+    },
+    {
+      "id": "I058",
+      "title": "A card started from a one-click proposal stays open in the record until its finish note, so takeover misses it",
+      "refs": [
+        "I.close.1"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@07985f4",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "One event. The takeover check passes while such a card's session works; seen once in practice.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I059",
+      "title": "The gate 2 steps write the accepted record but do not push it before the next card opens",
+      "refs": [
+        "I.close.2"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "not-tried",
+        "covered_by": null
+      },
+      "decision": "needs-info",
+      "basis": "table",
+      "reason": "Read in the skill text; the deny in a reused worktree folder was not produced.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I060",
+      "title": "When a card ends blocked in a reused worktree, the lead is told to read the old card's report",
+      "refs": [
+        "I.close.3"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": true,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@07985f4",
+        "covered_by": null
+      },
+      "decision": null,
+      "basis": null,
+      "reason": null,
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I061",
+      "title": "In the desktop app no next wave opens after gate 2, because no step asks for the approval that it needs",
+      "refs": [
+        "I.close.4"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": true,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@07985f4",
+        "covered_by": null
+      },
+      "decision": null,
+      "basis": null,
+      "reason": null,
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I062",
+      "title": "Sending a fix round to an archived card session was never measured, and its worktree may belong to another card",
+      "refs": [
+        "I.close.5"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "not-tried",
+        "covered_by": null
+      },
+      "decision": "needs-info",
+      "basis": "table",
+      "reason": "No recorded run; needs one measurement on a card that gets a fix round after its archive.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I063",
+      "title": "The dispatch template leaves out the finish line that the implement step asks for",
+      "refs": [
+        "I.close.6"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@07985f4",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "One event. The implement skill still asks for the line; the lead adds it by hand to each prompt.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I064",
+      "title": "Size S cards skip the approval package for added behaviour",
+      "refs": [
+        "I.close.7"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@07985f4",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "One event. The size S route never mentions added behaviour; no card has lost an addition so far.",
+      "consent": null,
+      "work": null
     }
   ]
 }

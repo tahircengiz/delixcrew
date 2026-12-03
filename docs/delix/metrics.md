@@ -510,3 +510,51 @@ I053, I055, I056 and I057 `accept`, as the table said; I046 `accept` by the main
 `needs-info`. The maintainer again chose more work than the table once and never less.
 
 **No single-session baseline** exists for this feature.
+
+## Spec I: single lead session (closed 2026-12-03; SPEC `docs/delix/specs/I-single-lead.md` rev 3, cards T085–T089)
+
+Sources: `STATE.json`, `gh pr view`, and `message.usage` summed once per assistant message (deduplicated by message id,
+then `uuid`), subagents from the session's `subagents/` folder. One lead session ran everything (request
+2026-12-02T16:43Z: grill, spec, cards, dispatch, reviews, gate 2, this close). It also dispatched and reviewed T090 (not
+a Spec I card), which is in the lead totals.
+
+Session cost in USD: not measured.
+
+| card | tier | PR | fix rounds | dispatch → PR open | PR open → merge | implementer session span | implementer tokens (out / cache read / cache write) | note |
+|---|---|---|---|---|---|---|---|---|
+| T085 `scripts/lead.py` | 2 | #114 | 0 | 26 min | 23 min | 35 min | 70K / 11.6M / 175K | one security Low, not fixed in the card (K418) |
+| T086 board Lead line | 2 | #112 | 0 | 21 min | 23 min | 31 min | 29K / 6.9M / 129K | |
+| T087 `fix`/`add` label and approval package | 2 | #111 | 0 | 17 min | 23 min | 26 min | 26K / 5.5M / 125K | |
+| T088 skill texts: the single-lead flow | 2 | #115 | 0 | 20 min | 13.2 h (night) | 28 min | 48K / 9.8M / 153K | one security Low, not fixed in the card (K418) |
+| T089 `/delixcrew:lead`, README, site | 2 | #116 | 0 | 25 min | 13.1 h (night) | 33 min | 38K / 10.4M / 145K | |
+
+From the request to the last merge: 15.3 h (2026-12-02T16:43Z to 2026-12-03T08:02Z, a night included).
+
+Implementers, 5 sessions: output 211K, cache read 44.2M, cache write 727K. T090's implementer, apart: output 40K, cache
+read 8.7M, cache write 144K, session span 20 min.
+
+Lead session, to this write: output 348K, cache read 66.8M, cache write 985K, compacted twice; subagents (17: qa 6,
+security 6, architect 3, general-purpose 2): output 257K, cache read 12.8M, cache write 1.49M (the drift check of
+this close included).
+
+**Gates and interventions** (counted from the lead transcript; the implementers got no user message besides their
+dispatch):
+- `AskUserQuestion` calls: 1 (gate 1).
+- Gates, 7: the spec (gate 1), the cards with the push and the first three sessions (one answer), 5 merges (#111, #112,
+  #114, #115, #116), each run by the user with `--match-head-commit`.
+- Interventions outside gates, 12 in all (2.4 per card; target ≤ 5, met):
+  - the request and the added REQ-8: 2;
+  - the understanding check and six grill answers: 7;
+  - the REQ-8 approval package, used on its own spec: 1;
+  - "Burada devam" after a compaction, and "kontrol" during the GitHub Actions outage: 2.
+- Not counted: T090's session start and its merge; context summaries, task notifications and side-session notices.
+
+**Compared with Spec H:** 2.4 interventions per card against 14.25, and one lead session against five. Spec H also had two
+measurement runs the spec asked for, so the difference is not only the single lead. No fix round in five cards.
+
+**Measurements of the spec:** M1 measured (accepted twice in the turn after a gate 2 answer); M2 measured (after the
+archive the local branch, the remote branch, the transcript and the worktree directory stay; the app gives archived
+worktree directories to new sessions); M3 (a pinned lead is kept out of automatic archiving) not measured: only the
+app's own tool text says so.
+
+**No single-session baseline** exists for this feature.
