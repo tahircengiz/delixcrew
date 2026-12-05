@@ -4,6 +4,15 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
 
 ## Unreleased
 
+- **Gate 2 merge and the board's Git actions run after a question** (K640, K641): at gate 2 (`/delixcrew:review`,
+  and `/delixcrew:verify` with `ACCEPT`) the lead asks one `AskUserQuestion` question and runs
+  `gh pr merge <n> --squash --match-head-commit <sha>` only when you pick it. `/delixcrew:status`, and the cleanup step
+  of `/delixcrew:close`, ask which Git actions to run and run only the picked ones; a Tier 3 card's merge still goes
+  through gate 2. `/delixcrew:dispatch` asks before it sets origin/HEAD. You can now approve these from a phone, where
+  you cannot run a command; a headless (`-p`) run still prints the commands. Three steps stay in your own terminal,
+  and the skills say why: sending feedback and applying a triage decision (they publish text that starts from issue
+  text or the conversation) and the Stop gate approval (it lets the Stop gate run the repository's commands). A push
+  the lead runs from a Git actions pick gets no pre-push secret scan (Known limits).
 - **README, README.tr and the site explain the finished-marker deny and the dispatch check** (K458, K459): the hook
   section of both READMEs quotes the two `Cause:` sentences that the write gate adds when a finished card's
   `.delix/card` blocks the next card, and says what each means, what the lead does and that no sentence follows when

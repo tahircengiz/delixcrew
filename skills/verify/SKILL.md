@@ -116,7 +116,10 @@ and merged, or dropped, add `"resolution": "merged <sha>"` / `"abandoned: <why>"
 afterwards; interactively `/cost`. If not measured, `not measured` stays; never estimate.
 
 One screen for the user: verdict line, gate table, P0/P1 and security Medium+ findings, gates not run, report path. With
-🔐, the security approval message. Merge and fixes are the user's; you do not run `gh pr merge`.
+🔐, the security approval message. Fixes are the user's. The merge decision is the user's too (K640): you run
+`gh pr merge` only with `ACCEPT`, when an open PR's head is `$sha`, and only after the user picks it in one
+`AskUserQuestion` question built as in `/delixcrew:review` gate 2 (command `gh pr merge <n> --squash
+--match-head-commit $sha`; with 🔐, after the security "yes"). With `FIX`, or without that tool, you do not run it.
 
 ## Rules
 - Every verification is from `$sha`; produce no evidence from the working directory or worktree content (except the

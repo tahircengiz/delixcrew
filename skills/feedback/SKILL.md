@@ -13,6 +13,8 @@ queue (`DELIXCREW_FEEDBACK_DIR`, default `~/.claude/delixcrew/feedback`); touch 
 **You never send.** You do not run `feedback.py send`, `gh issue create` or anything else that publishes a draft, not
 even when the user asks you to; sending is the user's, from their own terminal. If asked, say so in one line; the hook
 denies it anyway (`delixcrew: feedback is sent only by the user from their own terminal`).
+Never offer it in a question either (K641): the draft goes to a public repository and starts from this conversation,
+so only a `SEND <HASH>` the user types in their own terminal sends it.
 
 ## note
 1. Take one finding from this conversation about delixcrew itself (a skill, hook, script or agent of the plugin; not a

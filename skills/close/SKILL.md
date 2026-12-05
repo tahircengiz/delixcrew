@@ -46,8 +46,8 @@ spec. Size L with EGM: `egm-drift-report`. Findings go to STATUS "Open work". Wh
   if the user says "yes" (an agent never writes its own output into shared memory automatically).
 
 ## 5. Cleanup
-Run `/delixcrew:status` and show its Git actions (`remove_worktree`, `delete_branch`); the user runs each block with
-Desktop's Run button, and you never run them yourself. `.delix/` files go with the worktree.
+Run `/delixcrew:status` and show its Git actions (`remove_worktree`, `delete_branch`); its step 3 asks the user which
+to run, and you run only the picked ones (K640). `.delix/` files go with the worktree.
 
 ## 6. Retro (3 lines)
 What went well · what was expensive (rounds, tokens) · which harness part was unnecessary ("remove one component, is it

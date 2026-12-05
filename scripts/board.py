@@ -734,7 +734,8 @@ def git_sections(data):
     out += ["", "## Ready to merge"]
     out += [f"- {item(x['card'])} · PR #{item(x['pr'])} · reviewed {item(str(x['sha'])[:7])}" + ledger(x)
             for x in queue.get("ready") or []] or ["none"]
-    out += ["", "## Git actions", "You run these with Desktop's Run button; the lead never runs them."]
+    out += ["", "## Git actions", "The lead runs one only after you pick it in its question; you can also run a "
+            "block with Desktop's Run button."]
     actions = data.get("actions") or []
     for a in actions:
         head = f"**{a['kind']}** `{code(a['target'])}`"

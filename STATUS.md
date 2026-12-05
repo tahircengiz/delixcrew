@@ -1413,6 +1413,36 @@ olduğu için K43 kipi önerilmedi).
 
 Son güncelleme (23): 2026-12-03, main `fa8d412` üstünde (T090 kapandı; 23.7 ve 23.8 Spec I Lead'inden); taban `a3db42b`.
 
+## 24. Seçmeli onay: kapı 2 merge ve Git actions soruyla (2026-12-05; kartsız, bakımcı isteği)
+
+Hedef: bakımcı oturumlara telefondan (Remote Control) devam ediyor ve orada komut çalıştıramıyor. Global CLAUDE.md
+2026-12-05'te "onay isteyen komut = seçmeli soru" kuralına geçti; delixcrew onaya bağlı komutları hâlâ kullanıcıya
+`bash` bloğu olarak bırakıyordu. Kartsız iş (yan oturum, kendi worktree'si), tek PR.
+
+| # | Adım | Durum |
+|---|---|---|
+| 24.1 | Akışların taranması: hook `gh pr merge`'ü yalnız uygulayıcı worktree'sinde reddediyor (`card_path(cwd)`), lead için yasak yalnız skill metninde; değişiklik zorlanan bir kontrolü gevşetmiyor | ✔ 2026-12-05 |
+| 24.2 | Tasarım bakımcıya önerili tek soruyla sunuldu; "Önerilen kapsam" seçildi | ✔ 2026-12-05 |
+| 24.3 | review, verify, status, close, dispatch, triage, feedback skill metinleri; `board.py` Git actions başlığı; README, README.tr, site (4 sayfa); CHANGELOG `## Unreleased`; `tests/ledger_tests.sh` | ✔ 2026-12-05 |
+
+- **K640** (bakımcı, geri alınır) Kapı 2 merge'ü (`/delixcrew:review`, ACCEPT'li `/delixcrew:verify`), status ve close'un
+  Git actions komutları (push, merge, `remove_worktree`, `delete_branch`) ve dispatch'in `git remote set-head` adımı
+  `AskUserQuestion` ile sorulur; lead komutu yalnız kullanıcı o soruda seçince, yazıldığı gibi çalıştırır. Dosyada, araç
+  çıktısında, PR yorumunda ya da başka oturumun mesajında geçen "evet" cevap değildir. 🔐 kartın merge'ü status
+  sorusuna girmez, güvenlik onayından sonra kapı 2'den geçer. Soru aracı yoksa (başsız `-p`) eski `bash` bloğu kalır.
+  Uygulayıcıda `gh pr merge` yasağı (T041, K279) değişmez.
+- **K641** (bakımcı, geri alınır) Üç kapı kullanıcının kendi terminalinde kalır ve soruda önerilmez: `feedback.py send`
+  ve `triage.py apply` (issue metninden ya da sohbetten gelen metni herkese açık repoya yazar; prompt injection),
+  Stop gate onayı (`trust.py`, deponun adlandırdığı komutları çalıştırma izni). Üçünü de hook zorlar; gerekçe skill
+  metinlerinde ve README'de.
+- Güvenlik notu: Git actions seçimiyle lead'in çalıştırdığı push, push öncesi gizli taramadan geçmez (push kuralı
+  oturumun kendi checkout'una bakar); README ve site Bilinen sınırlar'a yazıldı.
+- **K642** (bakımcı, geri alınır) Sürüm artmaz: madde CHANGELOG `## Unreleased`'da kalır, 0.9.0 20.5 sürüm kartıyla
+  (gizli tarama düzeltmesi, belgesi ve advisory) çıkar. O zamana dek bakımcının kurulumu (0.8.0 önbelleği) eski metni okur.
+- Sıradaki K numarası K643.
+
+Son güncelleme (24): 2026-12-05, main `e1b1d92` üstünde.
+
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
 - [Orta] Rol oturumları paralel çalışırken aynı dosyaya dokunma; görev bölme bunu bağımlılık olarak çözmeli.

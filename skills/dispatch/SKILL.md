@@ -57,13 +57,18 @@ full plan is passed.**
 ## 4. Open the sessions (in wave order)
 One line per card for the user: card, role, tier, how to open it.
 - **origin/HEAD:** before the first session, check that `git symbolic-ref --short refs/remotes/origin/HEAD` prints
-  `origin/<default_branch>`. Otherwise stop and give the user the one-line command to run in the main checkout,
-  `git remote set-head origin <default_branch>`: you push your records to `<default_branch>` and the hooks read
-  them from origin/HEAD, so a finished card's `.delix/card` would keep blocking the next card in its worktree.
+  `origin/<default_branch>`. Otherwise ask one `AskUserQuestion` question, "Set origin/HEAD to <default_branch>?":
+  first "Set it", whose description is the command `git -C <main checkout> remote set-head origin <default_branch>`,
+  then "Not now". Only when the user picks "Set it", run that command and check again (K640); with "Not now", or
+  without that tool, stop and give the command as a one-line `bash` block. You push your records to
+  `<default_branch>` and the hooks read them from origin/HEAD, so a finished card's `.delix/card` would keep blocking
+  the next card in its worktree.
 - **Stop gate approval (once per repository):** before the first session, the user runs
   `python3 <plugin root>/scripts/trust.py allow` in the main checkout, in their own terminal, and types `TRUST <hash>`.
   Give the command with the plugin root written out (`${CLAUDE_PLUGIN_ROOT}`); never run it yourself, because the Bash
-  hook denies it. Worktrees inherit the approval. A card whose branch changes `test_command` or `extra_checks` needs a
+  hook denies it, and never offer it in a question (K641): the approval lets the Stop gate run the commands the
+  repository names, so it stays a hash the user types in their own terminal, where no text you read can reach it.
+  Worktrees inherit the approval. A card whose branch changes `test_command` or `extra_checks` needs a
   new approval from its worktree.
 - **Claude Desktop (Code tab):** if the `start_session` tool exists, `use_worktree: true`, `context: fresh`, prompt =
   the dispatch file content; `initiation: user_asked` only when the user asked in this chat to open the sessions,
