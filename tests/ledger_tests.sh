@@ -13,7 +13,11 @@ grep -qF "$MERGED" "$ROOT/skills/close/SKILL.md" && ok "close: merged record" ||
 grep -qF 'gh pr view <n> --json state,mergeCommit,headRefOid`; only when `state` is `MERGED`' "$ROOT/skills/review/SKILL.md" && ok "review: merged only when MERGED" || bad "review: MERGED check line missing"
 ! grep -qF -- '--json mergeCommit,headRefOid' "$ROOT/skills/review/SKILL.md" && ok "review: no unguarded merged read" || bad "review: unguarded gh pr view still present"
 grep -qF 'otherwise leave the card `in_review`' "$ROOT/skills/review/SKILL.md" && ok "review: not merged, stop" || bad "review: not-merged branch missing"
-grep -qF 'You never run the Git actions commands yourself' "$ROOT/skills/status/SKILL.md" && ok "status: never runs Git actions" || bad "status: never-run line missing"
+grep -qF 'You run a Git actions command only when the user picks it (K640)' "$ROOT/skills/status/SKILL.md" && ok "status: runs only picked Git actions" || bad "status: pick line missing"
+# K640: merge and Git actions run only after the user's pick in an AskUserQuestion question; K641: three gates stay in the user's terminal
+grep -qF 'Leave out the `merge`' "$ROOT/skills/status/SKILL.md" && ok "status: no 🔐 merge in the question" || bad "status: 🔐 merge exclusion missing"
+grep -qF 'whose description is the exact command `gh pr merge <n> --squash --match-head-commit <sha40>`' "$ROOT/skills/review/SKILL.md" && ok "review: gate 2 merge question" || bad "review: gate 2 question missing"
+for s in dispatch triage feedback; do grep -qF 'offer it in a question' "$ROOT/skills/$s/SKILL.md" && ok "$s: gate stays in the user's terminal (K641)" || bad "$s: K641 line missing"; done
 # T036 (K262): reviewed SHA from step 1, push STATE before gate 2, merged only when MERGED, branch from gh
 grep -qF 'the full step-1 SHA (`git rev-parse <branch>`, taken before the diff)' "$ROOT/skills/review/SKILL.md" && ok "review: sha is the step-1 SHA" || bad "review: step-1 SHA line missing"
 grep -qF 'rebase on `origin/<default_branch>` and push it there' "$ROOT/skills/review/SKILL.md" && ok "review: STATE pushed before gate 2" || bad "review: push-before-gate-2 line missing"
