@@ -1495,6 +1495,33 @@ gerçek oturumda gözlenmedi. [Orta] Paralel lead'ler STATE ve STATUS'u birlikte
 
 Sıradaki K numarası K647. Son güncelleme (26): 2026-12-12, main `9a8952a` üstünde.
 
+## 27. T093: uygulayıcı hook düzeltmesi 🔐 (2026-12-12, spec yok)
+
+Hedef: 26.5'teki açığı (sınıfı "process integrity") tek Tier 3 🔐 kartla kapatmak (bakımcının sohbetteki isteği,
+2026-12-12). Ayrıntı düzeltme birleşene dek yalnız depo dışı lead notunda (K418, K532); kart, commit ve PR yalnız
+dosyaları ve değişikliğin türünü söyler. Size S · Tier 3 🔐 · dalga 55.
+
+Önceki işler: T091 ✔ (PR #120, `0640cde`), T092 ✔ (PR #121, `393e646`; eval 3/3, oturum arşivlendi, §26).
+
+| # | Adım | Durum |
+|---|---|---|
+| 27.1 | Açığın sınırı, lead prototipi, yeni test dosyası, tasarım incelemesi, kart taslağı | ◐ |
+| 27.2 | Güvenlik onayı ve kapı 1 (bakımcı); onaydan önce dispatch yok | ◻ |
+| 27.3 | Dispatch, uygulama, inceleme, kapı 2 | ◻ |
+| 27.4 | Sonra: 25.4 ölçümü ve 0.9.0 sürüm kartı | ◻ |
+
+- **K647** (bakımcı, geri alınır) 26.5 için tek bir Tier 3 kart hazırlanır; kart birleşene dek başka uygulayıcı oturum
+  açılmaz.
+
+Açık riskler: [Orta] 26.5 açık; o zamana dek uygulayıcı oturumun dokunduğu yollar incelemede elle de karşılaştırılır.
+[Düşük] T085, T088 ve T092'den kalan üç security Low. [Orta] I061: sıradaki dalga kendiliğinden açılmıyor. [Düşük]
+`Mode: direct` ve istek özeti gerçek oturumda gözlenmedi. [Orta] Paralel lead'ler STATE ve STATUS'u birlikte yazabilir.
+
+Kayıtlar: `docs/delix/STATE.json`, `docs/delix/intake.json` (I065–I069), `docs/delix/tasks/T092-start-direct-followup.md`;
+depo dışı notlar `~/Backups/delixcrew-lead-notes/`.
+
+Sıradaki K numarası K648. Son güncelleme (27): 2026-12-12, main `626c253` üstünde.
+
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
 - [Orta] Rol oturumları paralel çalışırken aynı dosyaya dokunma; görev bölme bunu bağımlılık olarak çözmeli.
