@@ -368,3 +368,11 @@ six runs (0.67 USD in K39, 0.83 USD in K40), without any verify run. The lead as
   - R1.qa.2 [P2] `:55-56`: for an intake item neither `Mode: direct` nor the single session says what goes into `work`,
     which takes only a card or a spec, so the item stays pending.
   - security: 5 Low, all in the text this PR adds, none open on main; details outside the repository (K418).
+  - The lead's own full suite on `9139173` in a clean clone: 28 files, exit 0.
+- **Round 1 fix (K643, the maintainer's choice in chat, 2026-12-12):** close R1.qa.1 and the five Lows before the merge.
+  Seven of the 10 Files change (`skills/start/SKILL.md`, `README.md`, `README.tr.md`, `site/usage.html`,
+  `site/tr/usage.html`, `CHANGELOG.md`, `tests/start_mode_tests.sh`); the exact text is in the lead's message to the card
+  session. It replaces the paragraph of A4, the template sentence of A5, the item of G and the start ceiling of H (1,460
+  words, now 1,430). Lead prototype on `9139173`: 10 `FAIL` before the text edits, 68 `ok` and 0 `FAIL` after;
+  `site_tests.sh` exit 0. R1.qa.2 is closed for `Mode: direct` only; the single-session half is older than this card
+  (K43) and goes to intake when the card closes.

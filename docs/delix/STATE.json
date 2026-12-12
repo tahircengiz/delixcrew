@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/F-intake-decisions.md",
   "size": "M",
-  "updated": "2026-12-12T17:24:10Z",
+  "updated": "2026-12-12T17:27:07Z",
   "env_owner": null,
   "waves": [
     {
@@ -3204,9 +3204,9 @@
       "file": "docs/delix/tasks/T091-start-modes-brief.md",
       "role": "docs",
       "tier": 2,
-      "status": "in_review",
+      "status": "fixing",
       "pr": 120,
-      "rounds": 0,
+      "rounds": 1,
       "cost_usd": null,
       "spec": null,
       "agents": [
