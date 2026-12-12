@@ -8,7 +8,7 @@ import shutil
 import subprocess
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import CONFIG_DENY, REVIEWERS, card_path, deny, gate_config, git, matches, read_input  # noqa: E402
+from common import CONFIG_DENY, REVIEWERS, deny, find_card, gate_config, git, matches, read_input  # noqa: E402
 
 g = read_input()
 cmd = ((g.get("tool_input") or {}).get("command") or "").strip()
@@ -107,8 +107,25 @@ if agent in REVIEWERS:
         sys.exit(0)
     deny(f"delixcrew: role '{agent}' is read-only; it cannot run Bash.")
 
-if not card_path(cwd):
+shell = cwd  # the shell's directory; from here on cwd is the card worktree's root (T093)
+cwd, card = find_card(shell)
+if not card:
     sys.exit(0)
+
+
+def git_place(d):
+    """T093: [git dir, work tree root] of directory d as git names them, or [] when it cannot."""
+    r = git(d, "rev-parse", "--absolute-git-dir", "--show-toplevel")
+    return r.stdout.splitlines() if r is not None and r.returncode == 0 else []
+
+
+# T093: the work tree a git command of the shell acts on: cwd, or below it a submodule, a repository or a worktree made
+# inside; "" when git cannot name it or another repository names cwd as its work tree (a push and a commit then deny)
+tree = cwd
+if shell != cwd:
+    here, root = git_place(shell), git_place(cwd)
+    if len(here) != 2 or here[:1] != root[:1]:
+        tree = here[1] if len(here) == 2 and here[1:] != root[1:] else ""
 
 cfg = gate_config(cwd)
 if cfg is None:  # Spec D REQ-2 (K346): missing, broken, not an object, or a path list that is not a list of str
@@ -134,6 +151,9 @@ for m in _WORDS.finditer(cmd):
 for t in dict.fromkeys(targets):
     target = t.strip("'\"")
     d = matches(target, protected, cwd)
+    # T093: below the root from both directories (the command may start with cd ..); not a descriptor or an option
+    if not d and shell != cwd and not target.isdigit() and not target.startswith("-"):
+        d = matches(os.path.join(shell, target), protected, cwd)
     if d:
         deny(f"delixcrew: the command writes to a protected path ('{target}' ~ {d}). Tier 3 path; human approval required.")
 
@@ -544,9 +564,9 @@ def git_split(v):
 
 
 def git_text(*args):
-    """R-U5: git(cwd, *args); a byte that is not UTF-8 in its output denies with a message, it does not raise."""
+    """R-U5: git(tree, *args); a byte that is not UTF-8 in its output denies with a message, it does not raise."""
     try:
-        return git(cwd, *args)
+        return git(tree or shell, *args)
     except UnicodeDecodeError:
         deny(ENC_DENY)
 
@@ -825,6 +845,8 @@ for toks in segs:
                 deny(PUSH_DENY)  # R-C1: a read counts only at git config's action position, from each view
         i = j + 1
 
+if pushed and tree != cwd:  # T093: a push from another work tree below the root does not send the card's branch
+    deny(PUSH_DENY)
 if pushed and other:  # R-P3b: another git command on the line may move HEAD or the upstream before the push runs
     deny(PUSH_DENY)
 if pushed and not simple_line(cmd):  # R-L1 (K331): another command or a redirection may move HEAD or the git dir
@@ -892,14 +914,19 @@ elif pushed:
 
 if re.search(r"\bgit\s+commit\b", cmd):
     gl = shutil.which("gitleaks")
+    if gl and not tree:
+        deny("delixcrew: git rev-parse failed; commit blocked")
     if gl:
-        r = subprocess.run([gl, "protect", "--staged", "--no-banner", "--redact", "--exit-code", "2"],
-                           cwd=cwd, capture_output=True, text=True, timeout=50)
-        if r.returncode == 2:
-            summary = (r.stdout or r.stderr).strip().splitlines()[-8:]
-            deny("delixcrew: gitleaks found a secret in the staged changes; commit blocked.\n" + "\n".join(summary))
-        if r.returncode not in (0, 2):
-            deny(f"delixcrew: gitleaks failed (code {r.returncode}); commit blocked. Output: {(r.stderr or '')[:300]}")
+        trees = dict.fromkeys((cwd, tree))  # T093: both below the root, the command may start with cd ..
+        for d in trees:
+            r = subprocess.run([gl, "protect", "--staged", "--no-banner", "--redact", "--exit-code", "2"],
+                               cwd=d, capture_output=True, text=True, timeout=50 // len(trees))
+            if r.returncode == 2:
+                summary = (r.stdout or r.stderr).strip().splitlines()[-8:]
+                deny("delixcrew: gitleaks found a secret in the staged changes; commit blocked.\n" + "\n".join(summary))
+            if r.returncode not in (0, 2):
+                deny(f"delixcrew: gitleaks failed (code {r.returncode}); commit blocked. "
+                     f"Output: {(r.stderr or '')[:300]}")
     else:
         warn = os.path.join(cwd, ".delix", "warnings.log")
         os.makedirs(os.path.dirname(warn), exist_ok=True)
