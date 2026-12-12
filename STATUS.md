@@ -1512,7 +1512,7 @@ Hedef: 26.5'teki açığı (sınıfı "process integrity") tek Tier 3 🔐 kartl
 
 - **K647** (bakımcı, geri alınır) 26.5 için tek bir Tier 3 kart hazırlanır; kart birleşene dek başka uygulayıcı oturum
   açılmaz.
-- **K648** (lead, geri alınır; kapı 1'de bakımcıya gösterildi) T093 gizli brief'siz, açık karttır; README, site ve
+- **K648** (lead, geri alınır; kapı 1 sorusunda anılmadı, dağıtım raporunda bildirildi) T093 gizli brief'siz, açık karttır; README, site ve
   CHANGELOG aynı kartta değişir, çünkü boşluk oralarda zaten yazılı. T092'den kalan security Low bu karta girmez.
 - **K649** (bakımcı, geri alınır) Karttaki 6 davranış onaylandı. Öne çıkanlar: kart worktree'sinin içindeki submodule,
   repo ve worktree de kapıların altında; oralardan push hep reddedilir; kökün altında shell yazımı iki klasöre göre
