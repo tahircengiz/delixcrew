@@ -193,3 +193,8 @@ the dispatch prompt.
     numstat line above for this file. The other ten files do not change.
   - Lead prototype: 82 `✔` with `main` and with `master`, on Python 3.9.6 and 3.13.13; 79 `✔` and one skip line without
     gitleaks; on the old hooks still 33 `✔` and 49 `✘`.
+- Round 2 (acd6427, PR #122): deterministic gates green. CI `test` and `check` pass; the 11 files equal the lead's
+  prototype of the fix; the lead's own run of the full suite on the head gives exit 0 (29 files).
+  - qa: ACCEPT (0 P0, 0 P1).
+  - security: 🔐 HUMAN_APPROVAL, nothing above Low and nothing that blocks the merge. Two Low points, both measured by the
+    lead on the head and on the base; the detail is in the out-of-repo lead note (K418). No fix in this card.

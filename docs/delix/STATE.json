@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/F-intake-decisions.md",
   "size": "M",
-  "updated": "2026-12-12T20:40:20Z",
+  "updated": "2026-12-12T20:59:18Z",
   "env_owner": null,
   "waves": [
     {
@@ -3340,7 +3340,7 @@
       "file": "docs/delix/tasks/T093-hooks-below-root.md",
       "role": "backend",
       "tier": 3,
-      "status": "fixing",
+      "status": "in_review",
       "pr": 122,
       "rounds": 1,
       "cost_usd": null,
@@ -3355,6 +3355,22 @@
           "at": "2026-12-12T20:14:29Z",
           "branch": "claude/elastic-bun-f18d32",
           "session": "delix-t093-hook-lar-alt"
+        },
+        {
+          "role": "qa",
+          "by": "main",
+          "round": 2,
+          "sha": "acd64276269fc1dfd81289e0f195537910fa54e0",
+          "verdict": "ACCEPT",
+          "at": "2026-12-12T20:59:18Z"
+        },
+        {
+          "role": "security",
+          "by": "main",
+          "round": 2,
+          "sha": "acd64276269fc1dfd81289e0f195537910fa54e0",
+          "verdict": "\ud83d\udd10 HUMAN_APPROVAL",
+          "at": "2026-12-12T20:59:18Z"
         }
       ],
       "session_id": "local_d3340b31-11d1-46b9-90fc-f982a4915e1d"

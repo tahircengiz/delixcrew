@@ -1507,7 +1507,7 @@ Hedef: 26.5'teki açığı (sınıfı "process integrity") tek Tier 3 🔐 kartl
 |---|---|---|
 | 27.1 | Kart (`docs/delix/tasks/T093-hooks-below-root.md`, kesin metinler `T093.edits.md`), lead prototipi: yeni test eski kodda 49 ✘, düzeltmeyle 82 ✔, 16 geri alma denemesinin hepsi kırmızı, tam takım 29 dosya yeşil; architect ve security tasarımı, architect kartı inceledi, bulgular işlendi | ✔ 2026-12-12 |
 | 27.2 | Güvenlik onayı (4 korumalı dosya) ve kapı 1: bakımcının sohbetteki açık evet'i | ✔ 2026-12-12 |
-| 27.3 | Dispatch (tek tıklık kart, Tier 3), uygulama, inceleme, kapı 2 | ◐ |
+| 27.3 | Dispatch (tek tıklık kart, Tier 3), uygulama, inceleme, kapı 2. PR #122: tur 1 CI'da kırmızı (kartın test metni dal adını makineden alıyordu), tur 2 `acd6427` CI yeşil, qa ACCEPT, security 🔐 HUMAN_APPROVAL (iki Low, depo dışı notta); merge onayı bakımcıda | ◐ |
 | 27.4 | Sonra: 25.4 ölçümü ve 0.9.0 sürüm kartı | ◻ |
 
 - **K647** (bakımcı, geri alınır) 26.5 için tek bir Tier 3 kart hazırlanır; kart birleşene dek başka uygulayıcı oturum
