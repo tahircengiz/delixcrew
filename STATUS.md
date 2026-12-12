@@ -1464,6 +1464,31 @@ Size S · Tier 2 · dalga 53.
 
 Sıradaki K numarası K644. Son güncelleme (25): 2026-12-12, main `5701422` üstünde.
 
+## 26. T092: T091 sonrası küçük düzeltme kartı (2026-12-12, spec yok)
+
+Hedef: T091'in ikinci inceleme turundan kalan 4 security Low'u tek, küçük bir kartla kapatmak (bakımcının sohbetteki
+isteği, 2026-12-12). Bulguların ayrıntısı düzeltme birleşene dek yalnız depo dışı lead notunda (K418, K532); kart, commit
+ve PR yalnız dosyaları ve değişikliğin türünü söyler. Size S · Tier 2 · dalga 54.
+
+| # | Adım | Durum |
+|---|---|---|
+| 26.1 | Kart taslağı (`docs/delix/tasks/T092-start-direct-followup.md`), architect incelemesi (4 P1 ve 3 P2, hepsi metne işlendi), lead prototipi: brief taze klonda birebir, 14 FAIL'den 77 ok'a, tam takım 28 dosya yeşil | ✔ 2026-12-12 |
+| 26.2 | Kapı 1: kartı bakımcı onayladı ve dağıtılmasını istedi (sohbet, seçmeli soru) | ✔ 2026-12-12 |
+| 26.3 | Dispatch, inceleme, eval `size-tier-classification` (ücretli, bakımcıya sorulur), kapı 2 | ◐ |
+| 26.4 | Sonra: 25.4 ölçümü ve 0.9.0 sürüm kartı | ◻ |
+
+- **K644** (bakımcı, geri alınır) Kalan dört not için tek düzeltme kartı açılır; T091'in metnine dokunan başka iş bu
+  karttan sonra gelir.
+
+Açık riskler: [Düşük] 4 security Low düzeltme birleşene dek açık. [Düşük] T085 ve T088'den kalan iki security Low
+bakımcının isteğini bekliyor. [Orta] I061: sıradaki dalga kendiliğinden açılmıyor. [Düşük] `Mode: direct` ve istek özeti
+gerçek oturumda gözlenmedi. [Orta] Paralel lead'ler STATE ve STATUS'u birlikte yazabilir; yazmadan önce `git fetch`.
+
+- **K645** (bakımcı, geri alınır) `Mode: direct`'te gösterilen düzenlemelere verilen evet, aynı mesajda adı yazılan dala
+  yerel commit'i de kapsar; lead sonra başladığı dala döner. Push ve merge ayrı sorulur.
+
+Sıradaki K numarası K646. Son güncelleme (26): 2026-12-12, main `4204cd8` üstünde.
+
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
 - [Orta] Rol oturumları paralel çalışırken aynı dosyaya dokunma; görev bölme bunu bağımlılık olarak çözmeli.
