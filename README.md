@@ -66,13 +66,13 @@ claude plugin install delix-board@delixcrew
 
 | Step | Command | What happens |
 |---|---|---|
-| 1 | `/delixcrew:start <request>` | Context is read; **size** (S/M/L: process weight) and **tier** (1/2/3: gates) are proposed; `docs/delix/` is set up. For S, a single card. |
+| 1 | `/delixcrew:start <request>` | Context is read; your request is restated with 1–3 checkable criteria, and **size** (S/M/L: process weight) and **tier** (1/2/3: gates) are proposed; once you accept, `docs/delix/` is set up. For S, a single card. A Tier 1 change of size S whose exact lines fit in one message needs none (`Mode: direct`): the lead shows the edits and makes them only after your yes. |
 | 2 | `/delixcrew:spec` | Grill (one question at a time, with a pick) → `docs/delix/SPEC.md` (SHALL + WHEN/THEN); `architect` (+ `security` at Tier 3) reviews; EGM at size L. For UI work only, a design-system step: the spec links `DESIGN.md` (or the repo's token file), and produces `DESIGN.md` when neither exists. **Gate 1.** |
 | 3 | `/delixcrew:dispatch` | `architect` writes the cards and the wave plan; conflict check; dispatch prompts; implementer sessions (at most 3 in parallel). Once per repository, before the first session, you approve the Stop gate commands in the main checkout from your own terminal: `python3 <plugin dir>/scripts/trust.py allow`, typing `TRUST <hash>` (see [What this plugin does on your machine](#what-this-plugin-does-on-your-machine)). Every card record in `STATE.json` gets `file`, the card path exactly as the implementer writes it into `.delix/card`; the hooks count a card as finished only through it. Before the first session the lead checks that `git symbolic-ref --short refs/remotes/origin/HEAD` prints `origin/<default_branch>`, reading `default_branch` from the main checkout's `docs/delix/delix.json`, never from a card worktree's copy, which a card branch can change. Otherwise it asks whether to run `git remote set-head origin <default_branch>` in the main checkout and runs it only when you pick that. If that file has no `default_branch` (the template sets `"main"`), add it with your remote's default branch, then commit and push the file before the first session: the check needs it, and without it the write hook gives no `Cause:` sentence for an origin/HEAD that points elsewhere. |
 | 4 | `/delixcrew:implement <card>` | In the implementer session: test-first, only the card's files, a PR, `.delix/report.md`. |
 | 5 | `/delixcrew:review <card>` | Deterministic gates → `qa` (+ `security`) with zero context → ≤ 3 fix rounds → **Gate 2 (merge, human).** After your merge the lead records it: the card becomes `accepted`, or `escalated` when the merged head is not the commit the reviewers saw (K297). |
 | 6 | `/delixcrew:close` | STATUS/CHANGELOG, metrics (cost, rounds), drift check, approved memory writes, worktree cleanup. |
-| shortcut | `/delixcrew:verify <branch\|commit\|dir>` | **Only verifies** work done without a card (a single session or you) (K43): gitleaks, local tests, a remote **isolated** unit test (separate directory + separate image, never touches the live stack), `--full` on request; `qa` (+ `security`) in a **single pass**, no fix rounds → a `docs/delix/verifications/<date>-<name>.md` report (ACCEPT / FIX, 🔐) and `STATE.json.verifications`. For S/M + well-described + Tier ≤ 2 work, `/delixcrew:start` proposes this; the full flow is for Tier 3 / parallel cards / an unclear spec. |
+| shortcut | `/delixcrew:verify <branch\|commit\|dir>` | **Only verifies** work done without a card (a single session or you) (K43): gitleaks, local tests, a remote **isolated** unit test (separate directory + separate image, never touches the live stack), `--full` on request; `qa` (+ `security`) in a **single pass**, no fix rounds → a `docs/delix/verifications/<date>-<name>.md` report (ACCEPT / FIX, 🔐) and `STATE.json.verifications`. For S/M + well-described + Tier ≤ 2 work, `/delixcrew:start` proposes this and, once you accept, writes the brief (criteria, test-first rules) that you paste into a new session and later pass with `--request`; the full flow is for Tier 3 / parallel cards / an unclear spec. |
 | any time | `/delixcrew:status` | Read-only board: wave · card · role · tier · status · rounds · PR · cost · last report · pending gate (🔐, merge) table in the chat; on request (`--write`) to `docs/delix/BOARD.md` (not committed). Below it: Leads, Agents, Waiting on you, Ready to merge and Git actions; Agents, Waiting on you and Ready to merge name who opened each card and its last review round; each push / merge / cleanup command in its own one-line `bash` block for Desktop's Run button. The lead then asks which to run and runs only the ones you pick; a Tier 3 card's merge waits for gate 2. No hook enforces the question (see [Known limits](#known-limits)). |
 | lead | `/delixcrew:lead [takeover [--force]]` | In the Claude Desktop Code tab one lead session per project runs in the main checkout; `docs/delix/STATE.json` records it under `lead` (`scripts/lead.py`). `/delixcrew:dispatch`, `/delixcrew:review` and `/delixcrew:close` first check that they run in that session and stop otherwise; the first of them registers the session and pins it. Without an argument the command shows the registered lead; `takeover` makes this session the lead when no card is `in_progress`, `in_review` or `fixing`; `--force` only after you name the open cards in chat and say yes. Card sessions tell the lead when they finish; after your merge at gate 2 the lead archives the card's session and, if you approved the waves, opens the next card. The lead never archives itself: when the project is finished, unpin it and archive it yourself. |
 | issues | `/delixcrew:triage [#n]` | In the delixcrew repo: reads incoming issues cleaned, the read-only `architect` checks each one and proposes a decision; after your `<decision> #<n>` in chat it records it and shows the exact comment; you publish it from your own terminal. See [Triage](#triage). |
@@ -82,7 +82,7 @@ claude plugin install delix-board@delixcrew
 
 | Role | Unit | Permissions | Model |
 |---|---|---|---|
-| lead | main session | writes no code | top |
+| lead | main session | writes no code, except the edits you approve in `Mode: direct` | top |
 | `delixcrew:architect` | subagent | Read, Grep, Glob | opus |
 | implementer (backend / frontend / ui-ux / devops / docs role note) | separate session, worktree | everything; a protected path or an existing test file only when listed in the card's Files (a protected path additionally needs a 🔐 Approved line); the card and `docs/delix/**` blocked by hook | sonnet |
 | `delixcrew:qa` | subagent | Read, Grep, Glob | sonnet |
@@ -94,7 +94,9 @@ claude plugin install delix-board@delixcrew
 `docs/delix/delix.json` (test command, protected paths, test paths, max parallel, the `verify` remote isolated-run block),
 `docs/delix/SPEC.md`, `docs/delix/tasks/T<nnn>-<slug>.md`, `docs/delix/STATE.json` (cards with their `agents` ledger,
 `merged` record, `session_id` and `archived_at` + `verifications` records + the registered `lead`),
-`docs/delix/verifications/<date>-<name>.md|.patch` (`/delixcrew:verify` report and patch), `docs/delix/BOARD.md` (generated only
+`docs/delix/verifications/<date>-<name>.md|.patch` (`/delixcrew:verify` report and patch),
+`docs/delix/verifications/<date>-<name>.request.md` (the single-session brief from `/delixcrew:start`),
+`docs/delix/BOARD.md` (generated only
 on request, in `.gitignore`) and `docs/delix/intake.json` (the intake items with their refs, evidence, decision,
 basis, reason, consent and `work`, checked by `scripts/intake.py check`; only where you asked the lead to set it
 up from `templates/intake.json`, not by default). In the implementer worktree: `.delix/card`
@@ -417,6 +419,10 @@ skills is not stopped, and the check runs only in Claude Desktop (Code tab). In 
 the flow is as before: the skills write `Lead check: skipped (terminal)`, and nothing is archived or pinned (K575).
 That a pinned session is kept out of the app's automatic archiving comes from the app's documentation and was not
 measured (K574).
+
+`Mode: direct` (`/delixcrew:start`) is skill text too: no hook checks your yes, the Tier 1 limit, a protected path or a
+changed test there, and no hook scans its commit for secrets, because the implementer gates run only where
+`.delix/card` exists. The skill tells the lead to run `gitleaks protect --staged` before a commit you asked for.
 
 The write gate (`scripts/write_gate.py`) sees only the Write/Edit/MultiEdit/NotebookEdit tools; an implementer writing
 files through Bash (`echo >`, `sed -i`, `tee`) is outside this hook (`bash_gate.py` intercepts only redirects, `cp`,

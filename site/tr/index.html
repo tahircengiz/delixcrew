@@ -70,7 +70,7 @@
   <div class="sec-head">
     <div class="eyebrow"><svg class="ico"><use href="../assets/icons.svg#i-topo"/></svg>Topology</div>
     <h2>Kim nerede çalışır, neyi okur, neye yazar</h2>
-    <p>Ekip lideri ana checkout'ta durur ve kod yazmaz. Uygulayıcılar ayrı oturumlarda çalışır. Reviewer'lar ise ekip liderinin çağırdığı alt ajanlardır. Ajanların ortak hafızasını sohbet değil, <code>docs/delix/</code> altındaki dosyalar oluşturur. Claude Desktop'ta <code>docs/delix/STATE.json</code> projede tek bir lead oturumu kaydeder; <code>/delixcrew:lead takeover</code> onu başka oturuma taşır.</p>
+    <p>Ekip lideri ana checkout'ta durur ve kod yazmaz; tek istisna, çok küçük bir değişiklikte onayladığın düzenlemelerdir (<code>Mode: direct</code>). Uygulayıcılar ayrı oturumlarda çalışır. Reviewer'lar ise ekip liderinin çağırdığı alt ajanlardır. Ajanların ortak hafızasını sohbet değil, <code>docs/delix/</code> altındaki dosyalar oluşturur. Claude Desktop'ta <code>docs/delix/STATE.json</code> projede tek bir lead oturumu kaydeder; <code>/delixcrew:lead takeover</code> onu başka oturuma taşır.</p>
   </div>
   <figure class="dgm">
     <div class="scroll">
@@ -182,7 +182,7 @@
     <table class="mx">
       <thead><tr><th>Bileşen</th><th>Okur</th><th>Yazar</th><th>Sınırı koyan</th></tr></thead>
       <tbody>
-        <tr><th>Ekip lideri</th><td><code>CLAUDE.md</code>, <code>STATUS.md</code>, <code>docs/delix/*</code>, rapor, diff, <code>gh pr checks</code></td><td><code>SPEC.md</code>, kartlar, <code>*.dispatch.md</code>, <code>STATE.json</code>, verifications, metrics, feedback taslağı, intake kaydı (<code>docs/delix/intake.json</code> olan projede)</td><td>Skill metni: kod yazmaz, kartı kendisi yapmaz, merge etmez</td></tr>
+        <tr><th>Ekip lideri</th><td><code>CLAUDE.md</code>, <code>STATUS.md</code>, <code>docs/delix/*</code>, rapor, diff, <code>gh pr checks</code></td><td><code>SPEC.md</code>, kartlar, <code>*.dispatch.md</code>, <code>STATE.json</code>, verifications, metrics, feedback taslağı, intake kaydı (<code>docs/delix/intake.json</code> olan projede)</td><td>Skill metni: kod yazmaz (<code>Mode: direct</code> dışında), kartı kendisi yapmaz, merge etmez</td></tr>
         <tr><th>Uygulayıcı</th><td>Kart, SPEC'te kartın REQ bölümü, <code>delix.json</code>, rol notu</td><td>Files listesindeki kod, yeni testler, <code>.delix/*</code>, commit, PR</td><td>write_gate, bash_gate, Stop gate (yalnız yerel <code>.delix/card</code> varsa)</td></tr>
         <tr><th>architect</th><td>SPEC, repo, kartlar</td><td>Hiçbir dosya; kartları ve wave planını metin olarak döndürür</td><td><code>tools: Read, Grep, Glob</code> + hook</td></tr>
         <tr><th>qa</th><td>Diff, kart, SPEC, test çıktısı</td><td>Hiçbir dosya; <code>ACCEPT</code> · <code>ACCEPT_WITH_NOTES</code> · <code>REJECT</code> · <code>ESCALATE</code></td><td><code>tools: Read, Grep, Glob</code> + hook</td></tr>
@@ -198,7 +198,7 @@
   <div class="sec-head">
     <div class="eyebrow"><svg class="ico"><use href="../assets/icons.svg#i-flow"/></svg>Ana akış</div>
     <h2>İstekten kapanışa: altı komut, iki kapı</h2>
-    <p><code>/delixcrew:start</code> iki şey önerir. <strong>Boy</strong>, işin ne kadar süreç gerektirdiğini gösterir: S, M ya da L. <strong>Kademe</strong> (tier) riski gösterir: 1, 2 ya da 3. Kademe yükseldikçe daha çok inceleme ve onay gerekir. İyi tarif edilmiş küçük bir iş için tam akış yerine tek oturum ve <code>/delixcrew:verify</code> önerilir.</p>
+    <p><code>/delixcrew:start</code> iki şey önerir. <strong>Boy</strong>, işin ne kadar süreç gerektirdiğini gösterir: S, M ya da L. <strong>Kademe</strong> (tier) riski gösterir: 1, 2 ya da 3. Kademe yükseldikçe daha çok inceleme ve onay gerekir. İyi tarif edilmiş küçük bir iş için tam akış yerine tek oturum ve <code>/delixcrew:verify</code> önerilir. Kesin satırları tek mesaja sığacak kadar küçük bir değişikliği (boy S, Tier 1) ekip lideri kendisi yapar; önce düzenlemeleri gösterir ve senin evet'ini bekler (<code>Mode: direct</code>).</p>
   </div>
   <div class="split">
     <figure class="dgm">

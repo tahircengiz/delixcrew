@@ -70,7 +70,7 @@
   <div class="sec-head">
     <div class="eyebrow"><svg class="ico"><use href="assets/icons.svg#i-topo"/></svg>Topology</div>
     <h2>Who runs where, what it reads, what it writes</h2>
-    <p>The lead stays in the main checkout and writes no code. Implementers run in separate sessions. Reviewers are subagents the lead calls. The agents' shared memory is not the chat but the files under <code>docs/delix/</code>. In Claude Desktop, <code>docs/delix/STATE.json</code> records one lead session per project; <code>/delixcrew:lead takeover</code> moves it.</p>
+    <p>The lead stays in the main checkout and writes no code, except the exact edits you approve for a very small change (<code>Mode: direct</code>). Implementers run in separate sessions. Reviewers are subagents the lead calls. The agents' shared memory is not the chat but the files under <code>docs/delix/</code>. In Claude Desktop, <code>docs/delix/STATE.json</code> records one lead session per project; <code>/delixcrew:lead takeover</code> moves it.</p>
   </div>
   <figure class="dgm">
     <div class="scroll">
@@ -182,7 +182,7 @@
     <table class="mx">
       <thead><tr><th>Component</th><th>Reads</th><th>Writes</th><th>Limited by</th></tr></thead>
       <tbody>
-        <tr><th>Lead</th><td><code>CLAUDE.md</code>, <code>STATUS.md</code>, <code>docs/delix/*</code>, report, diff, <code>gh pr checks</code></td><td><code>SPEC.md</code>, cards, <code>*.dispatch.md</code>, <code>STATE.json</code>, verifications, metrics, feedback draft, the intake record (where <code>docs/delix/intake.json</code> exists)</td><td>Skill text: writes no code, does no card itself, does not merge</td></tr>
+        <tr><th>Lead</th><td><code>CLAUDE.md</code>, <code>STATUS.md</code>, <code>docs/delix/*</code>, report, diff, <code>gh pr checks</code></td><td><code>SPEC.md</code>, cards, <code>*.dispatch.md</code>, <code>STATE.json</code>, verifications, metrics, feedback draft, the intake record (where <code>docs/delix/intake.json</code> exists)</td><td>Skill text: writes no code (except in <code>Mode: direct</code>), does no card itself, does not merge</td></tr>
         <tr><th>Implementer</th><td>The card, its REQ section in SPEC, <code>delix.json</code>, role note</td><td>Code in the Files list, new tests, <code>.delix/*</code>, commit, PR</td><td>write_gate, bash_gate, Stop gate (only when a local <code>.delix/card</code> exists)</td></tr>
         <tr><th>architect</th><td>SPEC, repo, cards</td><td>No files; returns the cards and the wave plan as text</td><td><code>tools: Read, Grep, Glob</code> + hook</td></tr>
         <tr><th>qa</th><td>Diff, card, SPEC, test output</td><td>No files; <code>ACCEPT</code> · <code>ACCEPT_WITH_NOTES</code> · <code>REJECT</code> · <code>ESCALATE</code></td><td><code>tools: Read, Grep, Glob</code> + hook</td></tr>
@@ -198,7 +198,7 @@
   <div class="sec-head">
     <div class="eyebrow"><svg class="ico"><use href="assets/icons.svg#i-flow"/></svg>Main flow</div>
     <h2>From request to close: six commands, two gates</h2>
-    <p><code>/delixcrew:start</code> proposes two things. <strong>Size</strong> shows how much process the work needs: S, M or L. <strong>Tier</strong> shows the risk: 1, 2 or 3. The higher the tier, the more review and approval it takes. For a small, well-described job, a single session plus <code>/delixcrew:verify</code> is proposed instead of the full flow.</p>
+    <p><code>/delixcrew:start</code> proposes two things. <strong>Size</strong> shows how much process the work needs: S, M or L. <strong>Tier</strong> shows the risk: 1, 2 or 3. The higher the tier, the more review and approval it takes. For a small, well-described job, a single session plus <code>/delixcrew:verify</code> is proposed instead of the full flow. A change so small that its exact lines fit in one message (size S, Tier 1) is made by the lead itself, after it shows you the edits and you say yes (<code>Mode: direct</code>).</p>
   </div>
   <div class="split">
     <figure class="dgm">
