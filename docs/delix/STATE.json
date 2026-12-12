@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/F-intake-decisions.md",
   "size": "M",
-  "updated": "2026-12-12T18:57:17Z",
+  "updated": "2026-12-12T19:14:03Z",
   "env_owner": null,
   "waves": [
     {
@@ -3272,7 +3272,7 @@
       "file": "docs/delix/tasks/T092-start-direct-followup.md",
       "role": "docs",
       "tier": 2,
-      "status": "fixing",
+      "status": "in_review",
       "pr": 121,
       "rounds": 1,
       "cost_usd": null,
@@ -3303,6 +3303,22 @@
           "sha": "7c0547132a75d64790f1f3a354c25636a8f7a39a",
           "verdict": "CLEAN",
           "at": "2026-12-12T18:57:17Z"
+        },
+        {
+          "role": "qa",
+          "by": "main",
+          "round": 2,
+          "sha": "fee1248f36e53663b31646a0740f79a0687fc617",
+          "verdict": "ACCEPT_WITH_NOTES",
+          "at": "2026-12-12T19:14:03Z"
+        },
+        {
+          "role": "security",
+          "by": "main",
+          "round": 2,
+          "sha": "fee1248f36e53663b31646a0740f79a0687fc617",
+          "verdict": "CLEAN",
+          "at": "2026-12-12T19:14:03Z"
         }
       ],
       "session_id": "local_ae380cdb-d085-48c6-b50d-ae3ec90920f0"

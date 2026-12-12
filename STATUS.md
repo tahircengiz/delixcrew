@@ -1475,8 +1475,8 @@ ve PR yalnız dosyaları ve değişikliğin türünü söyler. Size S · Tier 2 
 | 26.1 | Kart taslağı (`docs/delix/tasks/T092-start-direct-followup.md`), architect incelemesi (4 P1 ve 3 P2, hepsi metne işlendi), lead prototipi: brief taze klonda birebir, 14 FAIL'den 77 ok'a, tam takım 28 dosya yeşil | ✔ 2026-12-12 |
 | 26.2 | Kapı 1: kartı bakımcı onayladı ve dağıtılmasını istedi (sohbet, seçmeli soru) | ✔ 2026-12-12 |
 | 26.3 | Dispatch: kart ve kayıtlar `ab2785c`; oturum `local_ae380cdb-d085-48c6-b50d-ae3ec90920f0` kendi worktree'sinde, bakımcının tıklamasıyla başladı (lead'in turu bir ajan raporuyla açıldığı için uygulama doğrudan başlatmayı reddetti), T092 `in_progress` | ✔ 2026-12-12 |
-| 26.3b | İnceleme tur 1 (PR #121, `7c05471`): kapılar yeşil, qa `ACCEPT_WITH_NOTES` (2 P2), security `CLEAN` (4 Low, ayrıntı depo dışı notta). Düzeltme turu 1 aynı oturumda (K646) | ◐ |
-| 26.3c | Tur 2, eval `size-tier-classification` (bakımcı onayladı), kapı 2 | ◻ |
+| 26.3b | İnceleme tur 1 (PR #121, `7c05471`): kapılar yeşil, qa `ACCEPT_WITH_NOTES` (2 P2), security `CLEAN` (4 Low, ayrıntı depo dışı notta). Düzeltme turu 1 aynı oturumda (K646). Tur 2 (`fee1248`, değişikliğin tamamı): kapılar yeşil, qa `ACCEPT_WITH_NOTES` (2 P2), security `CLEAN` (1 Low); yeni tur yok | ✔ 2026-12-12 |
+| 26.3c | Eval `size-tier-classification` 3/3 (0,41 USD, bakımcı onayıyla); kapı 2 bakımcıda | ◐ |
 | 26.4 | Sonra: 25.4 ölçümü ve 0.9.0 sürüm kartı | ◻ |
 
 - **K644** (bakımcı, geri alınır) Kalan dört not için tek düzeltme kartı açılır; T091'in metnine dokunan başka iş bu

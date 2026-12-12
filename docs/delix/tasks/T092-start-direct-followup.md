@@ -164,3 +164,11 @@ this card and the private brief in the prompt.
   Nothing blocks the merge; the maintainer chose one fix round first (K646). It changes `skills/start/SKILL.md`,
   `CHANGELOG.md` and `tests/start_mode_tests.sh` again, so their three hashes in the table above no longer hold. After it
   only Critical, High or Medium findings, P0 or P1 open another round.
+- Round 2 (`fee1248`, the whole change): the 9 files equal the lead's prototype byte for byte; CI `test` and `check` pass,
+  Stop gate two `[exit 0]`, gitleaks on both commits clean. qa `ACCEPT_WITH_NOTES` (2 P2), security `CLEAN` (1 Low, text
+  private, K418). Eval `size-tier-classification` on `fee1248`: 3 of 3, score 1.00, 0.41 USD. No further round (K646).
+  - P2: the READMEs and the usage pages say that the lead runs the tests and commits, without "when they pass"; the
+    CHANGELOG and the skill state the condition. Goes to intake after the merge.
+  - P2: for a start on a non-default branch qa reads "switch back to the branch you started on" and "be on the default
+    branch before any later record" as a contradiction. The lead disagrees: the second applies only when a later record
+    is written.
