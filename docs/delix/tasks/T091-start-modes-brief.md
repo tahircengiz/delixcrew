@@ -376,3 +376,12 @@ six runs (0.67 USD in K39, 0.83 USD in K40), without any verify run. The lead as
   words, now 1,430). Lead prototype on `9139173`: 10 `FAIL` before the text edits, 68 `ok` and 0 `FAIL` after;
   `site_tests.sh` exit 0. R1.qa.2 is closed for `Mode: direct` only; the single-session half is older than this card
   (K43) and goes to intake when the card closes.
+- **Round 2** (`9ea08b9`, 2026-12-12, full review of the whole change): qa `ACCEPT_WITH_NOTES`, security `CLEAN`.
+  Deterministic gates green: the Stop gate (`[exit 0]` ×2), CI `test`, gitleaks (no leaks), the 10 Files only; the 7
+  files of the fix equal the lead prototype. Both reviewers found all six points of the round 1 fix in the text. No
+  further round: no P0/P1 and nothing above Low.
+  - R2.qa.1 [P2] `skills/start/SKILL.md:78`: `gitleaks protect` is no longer in gitleaks' help. It works: 8.30.1 exits 1 on
+    a staged fake key, and `scripts/bash_gate.py:896` uses the same command. Change both together, later.
+  - R2.qa.2 [P2] `:72-80`: `Mode: direct` does not forbid changing an existing test. The user sees every edit first.
+  - security: 4 Low; details outside the repository (K418).
+  - The qa P2s and the security Lows go to intake when the card closes.

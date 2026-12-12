@@ -1454,14 +1454,14 @@ Size S · Tier 2 · dalga 53.
 |---|---|---|
 | 25.1 | Kart ve lead prototipi (GTR9), kapı 1 bakımcı, 2026-12-12 | ✔ 2026-12-12 |
 | 25.2 | Dispatch: `/delixcrew:dispatch T091`; lead denetimi: 8 dosya `dbc4090`'dan beri aynı, C–F'nin her Find'ı bir kez, main CI yeşil, açık kart yok, korumalı yol yok; dispatch dosyası `2a8b6f9`. Oturum `delix-t091-start-brief` (`local_3f1d3d4f-f079-4a3a-8f61-6dadee8a8e68`), kendi worktree'si, T091 `in_progress` | ✔ 2026-12-12 |
-| 25.3 | İnceleme tur 1 (PR #120, `9139173`): kapılar yeşil, qa `ACCEPT_WITH_NOTES` (2 P2), security `CLEAN` (5 Low, yalnız PR'ın yeni metninde; ayrıntı depo dışı notta). Düzeltme turu 1 aynı oturumda (K643), sonra tam yeniden inceleme | ◐ |
-| 25.3b | Kapı 2; önce eval `evals/size-tier-classification` (tahmin 0,30 USD, bakımcıya sorulur) | ◻ |
+| 25.3 | İnceleme tur 1 (PR #120, `9139173`): kapılar yeşil, qa `ACCEPT_WITH_NOTES` (2 P2), security `CLEAN` (5 Low, yalnız PR'ın yeni metninde; ayrıntı depo dışı notta). Düzeltme turu 1 aynı oturumda (K643). Tur 2 (`9ea08b9`, değişikliğin tamamı): kapılar yeşil, qa `ACCEPT_WITH_NOTES` (2 P2), security `CLEAN` (4 Low); yeni tur yok | ✔ 2026-12-12 |
+| 25.3b | Kapı 2; önce eval `evals/size-tier-classification` (tahmin 0,30 USD, bakımcıya sorulur) | ◐ |
 | 25.4 | Ölçüm: aynı küçük iş 6 kez, brief'li ve brief'siz (tahmin 4–5 USD, bakımcıya sorulur) | ◻ |
 
 - **K643** (bakımcı, geri alınır) T091'in inceleme notları birleşmeden önce kapatılır. Gerekçe: hepsi bu PR'ın getirdiği
   metinde; birleştirip sonra düzeltmek her biri için ayrı intake kaydı ve ayrı kart isterdi.
 
-Sıradaki K numarası K644. Son güncelleme (25): 2026-12-12, main `984ec8c` üstünde.
+Sıradaki K numarası K644. Son güncelleme (25): 2026-12-12, main `7d3eab2` üstünde.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
