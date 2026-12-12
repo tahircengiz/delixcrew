@@ -159,4 +159,8 @@ Name edits by their id (A1, T3), not by what they close. The last message starts
 this card and the private brief in the prompt.
 
 ## Review findings (filled by the lead)
-- Round 1: … (the text of a security finding stays out of this card until the merge, K418)
+- Round 1 (PR 121, `7c05471`): the 9 files equal the lead's prototype byte for byte; CI `test` and `check` pass, Stop gate
+  two `[exit 0]`, gitleaks on the commit clean. qa `ACCEPT_WITH_NOTES` (2 P2), security `CLEAN` (4 Low, text private, K418).
+  Nothing blocks the merge; the maintainer chose one fix round first (K646). It changes `skills/start/SKILL.md`,
+  `CHANGELOG.md` and `tests/start_mode_tests.sh` again, so their three hashes in the table above no longer hold. After it
+  only Critical, High or Medium findings, P0 or P1 open another round.

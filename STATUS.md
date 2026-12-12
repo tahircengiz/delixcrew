@@ -1475,7 +1475,8 @@ ve PR yalnız dosyaları ve değişikliğin türünü söyler. Size S · Tier 2 
 | 26.1 | Kart taslağı (`docs/delix/tasks/T092-start-direct-followup.md`), architect incelemesi (4 P1 ve 3 P2, hepsi metne işlendi), lead prototipi: brief taze klonda birebir, 14 FAIL'den 77 ok'a, tam takım 28 dosya yeşil | ✔ 2026-12-12 |
 | 26.2 | Kapı 1: kartı bakımcı onayladı ve dağıtılmasını istedi (sohbet, seçmeli soru) | ✔ 2026-12-12 |
 | 26.3 | Dispatch: kart ve kayıtlar `ab2785c`; oturum `local_ae380cdb-d085-48c6-b50d-ae3ec90920f0` kendi worktree'sinde, bakımcının tıklamasıyla başladı (lead'in turu bir ajan raporuyla açıldığı için uygulama doğrudan başlatmayı reddetti), T092 `in_progress` | ✔ 2026-12-12 |
-| 26.3b | İnceleme, eval `size-tier-classification` (ücretli, bakımcıya sorulur), kapı 2 | ◻ |
+| 26.3b | İnceleme tur 1 (PR #121, `7c05471`): kapılar yeşil, qa `ACCEPT_WITH_NOTES` (2 P2), security `CLEAN` (4 Low, ayrıntı depo dışı notta). Düzeltme turu 1 aynı oturumda (K646) | ◐ |
+| 26.3c | Tur 2, eval `size-tier-classification` (bakımcı onayladı), kapı 2 | ◻ |
 | 26.4 | Sonra: 25.4 ölçümü ve 0.9.0 sürüm kartı | ◻ |
 
 - **K644** (bakımcı, geri alınır) Kalan dört not için tek düzeltme kartı açılır; T091'in metnine dokunan başka iş bu
@@ -1488,7 +1489,10 @@ gerçek oturumda gözlenmedi. [Orta] Paralel lead'ler STATE ve STATUS'u birlikte
 - **K645** (bakımcı, geri alınır) `Mode: direct`'te gösterilen düzenlemelere verilen evet, aynı mesajda adı yazılan dala
   yerel commit'i de kapsar; lead sonra başladığı dala döner. Push ve merge ayrı sorulur.
 
-Sıradaki K numarası K646. Son güncelleme (26): 2026-12-12, main `ab2785c` üstünde.
+- **K646** (bakımcı, geri alınır) T092'nin tur 1 notları birleşmeden önce tek turda kapatılır (kural değişikliği birleşince
+  yazılır, K418). Bu turdan sonra yalnız düşük önemli not kalırsa yeni tur açılmaz.
+
+Sıradaki K numarası K647. Son güncelleme (26): 2026-12-12, main `ab2785c` üstünde.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
