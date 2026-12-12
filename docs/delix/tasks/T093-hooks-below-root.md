@@ -182,3 +182,14 @@ assumptions, and every hook denial of your own commands. Do not write STATE.json
 the dispatch prompt.
 
 ## Review findings (filled by the lead)
+- Round 1 (deterministic gate; 85a8ad1, PR #122): CI `test` is red, no review was opened. The 11 files equal the lead
+  prototype byte for byte, so the defect is in the card's own test text, not in the hooks.
+- **[P1, fix] `tests/subdir_gate_tests.sh:35`.** The bare repository `o.git` takes its HEAD from the machine's
+  `init.defaultBranch`. On the CI runner that is `master`, so the clone `P` has no files and five checks fail (D7 web, D7
+  sm, N12 for the three gates). Reproduced on macOS with a `GIT_CONFIG_GLOBAL` that sets `init.defaultBranch = master`:
+  the same five.
+  - Fix: point that HEAD at `refs/heads/main` right after the `init` (one line split into two, +1 line).
+  - After the fix: sha256 prefix of the test `310fc8c047d52016`, numstat `182 0`; this replaces the table and the
+    numstat line above for this file. The other ten files do not change.
+  - Lead prototype: 82 `✔` with `main` and with `master`, on Python 3.9.6 and 3.13.13; 79 `✔` and one skip line without
+    gitleaks; on the old hooks still 33 `✔` and 49 `✘`.
