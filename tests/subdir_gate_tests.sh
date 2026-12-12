@@ -32,7 +32,8 @@ mark(){ mkdir -p "$1/.delix"; echo "${2:-$CARD}" > "$1/.delix/card"; }
 # plain repository (repo), a bare one (bare) and a worktree (wt) inside; Y a worktree without a card; P a main checkout
 # that is itself the card worktree, with the submodule and a worktree (wt) inside
 mkrepo "$T/lib"; mkrepo "$M"; $GC -C "$M" submodule --quiet add "$T/lib" sm >/dev/null 2>&1; $GC -C "$M" "$CO" -q -m sm
-$G init -q --bare "$T/o.${G}"; $G -C "$M" "$R" add origin "$T/o.${G}"; $GC -C "$M" "$PU" -q origin main 2>/dev/null; $G -C "$M" "$R" set-head origin main >/dev/null
+$G init -q --bare "$T/o.${G}"; $G -C "$T/o.${G}" symbolic-ref HEAD refs/heads/main  # not the machine's init.defaultBranch
+$G -C "$M" "$R" add origin "$T/o.${G}"; $GC -C "$M" "$PU" -q origin main 2>/dev/null; $G -C "$M" "$R" set-head origin main >/dev/null
 $GC clone -q "$T/o.${G}" "$P" 2>/dev/null; $GC -C "$P" submodule --quiet update --init >/dev/null 2>&1; $GC -C "$P" worktree add -q -b claude/p "$P/wt" 2>/dev/null
 for d in "$M" "$P"; do echo ".delix/" >> "$d/.$G/info/exclude"; done
 $GC -C "$M" worktree add -q -b claude/t1 "$W" 2>/dev/null; $GC -C "$M" worktree add -q -b claude/y "$Y" 2>/dev/null
