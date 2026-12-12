@@ -1443,6 +1443,22 @@ Hedef: bakımcı oturumlara telefondan (Remote Control) devam ediyor ve orada ko
 
 Son güncelleme (24): 2026-12-05, main `e1b1d92` üstünde.
 
+## 25. T091: start'ta istek özeti, `Mode: direct` ve tek oturum brief'i (2026-12-12, spec yok)
+
+Hedef: `/delixcrew:start` düz isteği 1–3 kontrol edilebilir ölçütle yeniden yazsın, çok küçük değişiklikte kartsız
+`Mode: direct` önersin, tek oturum kipinde brief (`templates/single-session.md`) yazsın. Kartı GTR9'daki bir oturum
+yazdı ve bakımcı orada onayladı (`fc264e3`); dispatch, inceleme ve kapı 2 kayıtlı Lead'de (Mac, `local_1cfb9319…`).
+Size S · Tier 2 · dalga 53.
+
+| # | Adım | Durum |
+|---|---|---|
+| 25.1 | Kart ve lead prototipi (GTR9), kapı 1 bakımcı, 2026-12-12 | ✔ 2026-12-12 |
+| 25.2 | Dispatch: `/delixcrew:dispatch T091`; lead denetimi: 8 dosya `dbc4090`'dan beri aynı, C–F'nin her Find'ı bir kez, main CI yeşil, açık kart yok, korumalı yol yok; dispatch dosyası `2a8b6f9`. Oturum `delix-t091-start-brief` (`local_3f1d3d4f-f079-4a3a-8f61-6dadee8a8e68`), kendi worktree'si, T091 `in_progress` | ✔ 2026-12-12 |
+| 25.3 | İnceleme (qa + security) ve kapı 2; önce eval `evals/size-tier-classification` (para harcar, bakımcıya sorulur) | ◻ |
+| 25.4 | Ölçüm: aynı küçük iş 6 kez, brief'li ve brief'siz (tahmin 4–5 USD, bakımcıya sorulur) | ◻ |
+
+Sıradaki K numarası K643. Son güncelleme (25): 2026-12-12, main `2a8b6f9` üstünde.
+
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
 - [Orta] Rol oturumları paralel çalışırken aynı dosyaya dokunma; görev bölme bunu bağımlılık olarak çözmeli.
