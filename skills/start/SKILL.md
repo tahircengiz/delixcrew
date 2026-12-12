@@ -59,8 +59,10 @@ into the command. A follow-up you found yourself is not a request: record it wit
 **Size** is process weight: **S** = one card, no new behaviour or a single place; **M** = new screen/endpoint, 2–5 cards;
 **L** = ≥ 2 disciplines, data model/auth/architecture changes, 5+ cards.
 **Tier** sets the gates and looks at file path + action + external content: **3** = `delix.json.protected_paths` (auth,
-secrets, CI, lockfile, deploy, prod data) or publishing to the outside; **2** = new behaviour, many files, new dependency,
-template/route; **1** = everything else. A 3-line Keycloak change is size S / Tier 3. Line count is not a criterion.
+secrets, CI, lockfile, deploy, prod data; in a project without `delix.json`, also match the paths against the list in
+`${CLAUDE_PLUGIN_ROOT}/templates/delix.json`) or publishing to the outside; **2** = new behaviour, many files, new
+dependency, template/route; **1** = everything else. A 3-line Keycloak change is size S / Tier 3. Line count is not a
+criterion.
 
 **Restate the request** (§1a and §1b already do) in your own words, in the same message as the proposal, with 1–3
 checkable `Done when` criteria; for a bug, the symptom and how to reproduce it. No extra approval round: the user
@@ -70,14 +72,22 @@ Write your proposal on one line with its reason, keeping the labels exactly: `Si
 ask one question (the most critical ambiguity, 2–3 options, `My pick: … because …`).
 
 **Very small change:** size **S**, tier **1**, not an intake item (§1b: its `work` needs a card or a spec), the whole
-change (the exact lines) fits in one message, and no card is `in_progress`, `in_review` or `fixing` (the lead commits
-its records from this checkout): say `Mode: direct · because …` and show the exact edits, test included, and the
-command you will run: `test_command`, or the repo's own tests without `delix.json`. Only after the user's yes in chat:
-if the checkout is on the default branch, switch to a new one; if behaviour changes, write a failing test first; make
-the shown edits; run the shown command; report the branch, the command and its result. No card or STATE record; verify,
-commit and push only when asked, and run `gitleaks protect --staged` before a commit (if it is missing, say so). The
-checkout stays on that branch: before any later card, spec or STATE record, ask the user what to do with the edits and
-switch back to the default branch. Anything beyond the shown edits goes back to the size and tier proposal.
+change (the exact lines) fits in one message, its files have no uncommitted change, nothing is staged, and no card is
+`in_progress`, `in_review` or `fixing` (the lead commits its records from this checkout): say
+`Mode: direct · because …` and show the exact edits, test included, the command you will run (`test_command`, or the
+repo's own tests without `delix.json`) and the branch you will commit to. Only after the user's yes in chat:
+1. If the checkout is on the default branch, switch to a new one. If behaviour changes, write a failing test first.
+   Make the shown edits and run the shown command.
+2. Green: from the repository root, stage the shown files by name, run `gitleaks protect --staged --redact -v`, commit
+   what is staged (no `-a`, no path) and switch back to the branch you started on.
+3. If the command, gitleaks or the commit is missing or fails, stop there: no commit, unstage the shown files. Say which
+   one it was (for a gitleaks finding the file and the rule, never the value) and that the edits are still uncommitted
+   on that branch.
+
+Before any later card, spec or STATE record, be on the default branch; if edits are still uncommitted, first ask the
+user what to do with them. Report the branch, the commit, the command and its result. No card or STATE record; verify
+and push only when asked.
+Anything beyond the shown edits goes back to the size and tier proposal.
 
 **Mode proposal (K43):** otherwise, when size is **S or M**, tier **≤ 2** and the work is **well described** (symptom,
 wanted behaviour and acceptance criterion/test can be written in the user's words; no open branch needing a grill

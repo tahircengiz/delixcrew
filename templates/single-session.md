@@ -18,5 +18,6 @@
   time. After 3 failed fix attempts stop and report what you tried.
 - Before you say done, run the full `<test_command>` fresh. Report per criterion the command and its result, the red
   and green lines included, then your assumptions and what you left out.
+- Do not change this request or its file: the review takes its criteria from the file.
 - Do not merge and start no reviewer of your own. The review is
   `/delixcrew:verify <name> --request docs/delix/verifications/<date>-<name>.request.md`; the user runs it.

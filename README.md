@@ -66,7 +66,7 @@ claude plugin install delix-board@delixcrew
 
 | Step | Command | What happens |
 |---|---|---|
-| 1 | `/delixcrew:start <request>` | Context is read; your request is restated with 1–3 checkable criteria, and **size** (S/M/L: process weight) and **tier** (1/2/3: gates) are proposed; once you accept, `docs/delix/` is set up. For S, a single card. A Tier 1 change of size S whose exact lines fit in one message needs none (`Mode: direct`): the lead shows the edits and makes them only after your yes. |
+| 1 | `/delixcrew:start <request>` | Context is read; your request is restated with 1–3 checkable criteria, and **size** (S/M/L: process weight) and **tier** (1/2/3: gates) are proposed; once you accept, `docs/delix/` is set up. For S, a single card. A Tier 1 change of size S whose exact lines fit in one message needs none (`Mode: direct`): the lead shows the edits and the branch and, only after your yes, makes them, runs the tests and commits them there. |
 | 2 | `/delixcrew:spec` | Grill (one question at a time, with a pick) → `docs/delix/SPEC.md` (SHALL + WHEN/THEN); `architect` (+ `security` at Tier 3) reviews; EGM at size L. For UI work only, a design-system step: the spec links `DESIGN.md` (or the repo's token file), and produces `DESIGN.md` when neither exists. **Gate 1.** |
 | 3 | `/delixcrew:dispatch` | `architect` writes the cards and the wave plan; conflict check; dispatch prompts; implementer sessions (at most 3 in parallel). Once per repository, before the first session, you approve the Stop gate commands in the main checkout from your own terminal: `python3 <plugin dir>/scripts/trust.py allow`, typing `TRUST <hash>` (see [What this plugin does on your machine](#what-this-plugin-does-on-your-machine)). Every card record in `STATE.json` gets `file`, the card path exactly as the implementer writes it into `.delix/card`; the hooks count a card as finished only through it. Before the first session the lead checks that `git symbolic-ref --short refs/remotes/origin/HEAD` prints `origin/<default_branch>`, reading `default_branch` from the main checkout's `docs/delix/delix.json`, never from a card worktree's copy, which a card branch can change. Otherwise it asks whether to run `git remote set-head origin <default_branch>` in the main checkout and runs it only when you pick that. If that file has no `default_branch` (the template sets `"main"`), add it with your remote's default branch, then commit and push the file before the first session: the check needs it, and without it the write hook gives no `Cause:` sentence for an origin/HEAD that points elsewhere. |
 | 4 | `/delixcrew:implement <card>` | In the implementer session: test-first, only the card's files, a PR, `.delix/report.md`. |
@@ -422,7 +422,7 @@ measured (K574).
 
 `Mode: direct` (`/delixcrew:start`) is skill text too: no hook checks your yes, the Tier 1 limit, a protected path or a
 changed test there, and no hook scans its commit for secrets, because the implementer gates run only where
-`.delix/card` exists. The skill tells the lead to run `gitleaks protect --staged` before a commit you asked for.
+`.delix/card` exists. The skill tells the lead to run `gitleaks protect --staged` on the staged files before its commit.
 
 The write gate (`scripts/write_gate.py`) sees only the Write/Edit/MultiEdit/NotebookEdit tools; an implementer writing
 files through Bash (`echo >`, `sed -i`, `tee`) is outside this hook (`bash_gate.py` intercepts only redirects, `cp`,

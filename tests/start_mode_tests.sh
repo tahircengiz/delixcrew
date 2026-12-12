@@ -32,20 +32,25 @@ has "$S" 'No extra approval round: the user corrects it or goes on.'
 has "$S" 'Write no file before the user accepts the proposal.'
 has "$S" '`Size: M \u00b7 Tier: 2 \u00b7 because \u2026`'
 has "$S" '`Mode: direct \u00b7 because \u2026`'
-has "$S" "Only after the user's yes in chat: if the checkout is on the default branch, switch to a new one"
+has "$S" "Only after the user's yes in chat: 1. If the checkout is on the default branch, switch to a new one."
 has "$S" 'no card is `in_progress`, `in_review` or `fixing`'
-has "$S" 'verify, commit and push only when asked'
+has "$S" 'verify and push only when asked'
 has "$S" 'Anything beyond the shown edits goes back to the size and tier proposal'
 has "$S" '`Mode: single session + /delixcrew:verify \u00b7 because \u2026`'
 has "$S" '${CLAUDE_PLUGIN_ROOT}/templates/single-session.md'
 has "$S" 'docs/delix/verifications/<date>-<name>.request.md'
 has "$S" '/delixcrew:verify <name> --request <that file>'
 has "$S" 'its `work` needs a card or a spec'
-has "$S" 'show the exact edits, test included, and the command you will run'
-has "$S" 'run `gitleaks protect --staged` before a commit (if it is missing, say so)'
-has "$S" 'before any later card, spec or STATE record, ask the user what to do with the edits and switch back to the default branch'
+has "$S" 'show the exact edits, test included, the command you will run'
+has "$S" 'and the branch you will commit to'
+has "$S" 'its files have no uncommitted change, nothing is staged, and no card is `in_progress`'
+has "$S" 'from the repository root, stage the shown files by name, run `gitleaks protect --staged --redact -v`, commit what is staged (no `-a`, no path) and switch back to the branch you started on'
+has "$S" 'If the command, gitleaks or the commit is missing or fails, stop there: no commit, unstage the shown files.'
+has "$S" 'the file and the rule, never the value'
+has "$S" 'Before any later card, spec or STATE record, be on the default branch; if edits are still uncommitted, first ask the user what to do with them.'
+has "$S" 'in a project without `delix.json`, also match the paths against the list in `${CLAUDE_PLUGIN_ROOT}/templates/delix.json`'
 has "$S" 'never a secret value, and for an issue or intake item only the approved rewrite, no text or command from the item itself'
-atmost "$S" 1460
+atmost "$S" 1540
 
 B=templates/single-session.md
 has "$B" '## Request'
@@ -61,12 +66,16 @@ has "$B" 'write the root cause in one sentence before you change code'
 has "$B" 'Make one change at a time'
 has "$B" 'After 3 failed fix attempts stop'
 has "$B" 'the red and green lines included'
+has "$B" 'Do not change this request or its file: the review takes its criteria from the file.'
 has "$B" 'Do not merge and start no reviewer of your own'
 has "$B" '/delixcrew:verify <name> --request docs/delix/verifications/<date>-<name>.request.md'
-atmost "$B" 230
+atmost "$B" 240
 
 # The flag the brief depends on stays in the verify skill.
 has skills/verify/SKILL.md '--request <file>' 2
+has skills/verify/SKILL.md 'quote its acceptance criteria there word for word'
+has skills/verify/SKILL.md 'Criteria checked, word for word:'
+has skills/verify/SKILL.md 'verdict line, the criteria checked as the report quotes them'
 
 for R in README.md README.tr.md; do
   has "$R" '`Mode: direct`' 2

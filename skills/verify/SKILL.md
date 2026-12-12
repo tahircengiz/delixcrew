@@ -27,7 +27,8 @@ decision. PRs with a card go to `/delixcrew:review` (with fix rounds); here it i
   `--tier` if given, else **2**. Tier 1 only if the user explicitly says `--tier 1` (`security` skipped).
 - **Request text** (the source of the acceptance criteria): `--request <file>`; else what the user gave in chat; else the
   relevant REQ in `docs/delix/SPEC.md`; else the commit messages (`git log $base..$sha --format=%B`). Write which one was
-  used in the report; the reviewers take the acceptance criteria only from there, not from your interpretation.
+  used in the report and quote its acceptance criteria there word for word, because the session that did the work can
+  have changed the file; the reviewers take the criteria only from there, not from your interpretation.
 
 ## 1. Deterministic gates (cheap to expensive; each goes into the report with command + exit code + last lines)
 1. **gitleaks:** `gitleaks git --log-opts="$base..$sha" --no-banner` (+ `-c` if the project has `.gitleaks.toml`) and
@@ -86,6 +87,7 @@ Report `docs/delix/verifications/<date>-<name>.md`:
 | <branch/commit/dir> | <sha7> | <base7> | <1/2/3> 🔐? | ACCEPT / FIX | not measured |
 
 Request / acceptance criteria source: `<path>` · Patch: `docs/delix/verifications/<date>-<name>.patch` · Files touched: N (🔐: …)
+Criteria checked, word for word: <the list from the source; never a secret value>
 
 ## Deterministic gates
 | gate | command | result | evidence (last lines) |
@@ -115,8 +117,9 @@ and merged, or dropped, add `"resolution": "merged <sha>"` / `"abandoned: <why>"
 **Cost:** in a headless run, `total_cost_usd` from the result JSON (subagents included) is written to the report and STATE
 afterwards; interactively `/cost`. If not measured, `not measured` stays; never estimate.
 
-One screen for the user: verdict line, gate table, P0/P1 and security Medium+ findings, gates not run, report path. With
-🔐, the security approval message. Fixes are the user's. The merge decision is the user's too (K640): you run
+One screen for the user: verdict line, the criteria checked as the report quotes them, gate table, P0/P1 and security
+Medium+ findings, gates not run, report path. With 🔐, the security approval message. Fixes are the user's. The merge
+decision is the user's too (K640): you run
 `gh pr merge` only with `ACCEPT`, when an open PR's head is `$sha`, and only after the user picks it in one
 `AskUserQuestion` question built as in `/delixcrew:review` gate 2 (command `gh pr merge <n> --squash
 --match-head-commit $sha`; with 🔐, after the security "yes"). With `FIX`, or without that tool, you do not run it.
