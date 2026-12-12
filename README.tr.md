@@ -66,7 +66,7 @@ claude plugin install delix-board@delixcrew
 
 | Adım | Komut | Ne olur |
 |---|---|---|
-| 1 | `/delixcrew:start <istek>` | Bağlam okunur; isteğin 1–3 kontrol edilebilir ölçütle yeniden yazılır, **size** (S/M/L: süreç ağırlığı) ve **tier** (1/2/3: kapılar) önerilir; kabul edince `docs/delix/` kurulur. S ise tek kart. Kesin satırları tek mesaja sığan S boyunda, Tier 1 bir değişiklikte kart da gerekmez (`Mode: direct`): lead düzenlemeleri gösterir ve yalnız evet'inden sonra yapar. |
+| 1 | `/delixcrew:start <istek>` | Bağlam okunur; isteğin 1–3 kontrol edilebilir ölçütle yeniden yazılır, **size** (S/M/L: süreç ağırlığı) ve **tier** (1/2/3: kapılar) önerilir; kabul edince `docs/delix/` kurulur. S ise tek kart. Kesin satırları tek mesaja sığan S boyunda, Tier 1 bir değişiklikte kart da gerekmez (`Mode: direct`): lead düzenlemeleri ve dalı gösterir; yalnız evet'inden sonra yapar, testleri koşar ve o dala commit'ler. |
 | 2 | `/delixcrew:spec` | Grill (tek soru, önerili) → `docs/delix/SPEC.md` (SHALL + WHEN/THEN); `architect` (+ Tier 3'te `security`) inceler; L'de EGM. Yalnız UI işinde bir design system adımı: spec `DESIGN.md`'ye (ya da repodaki token dosyasına) bağlanır, ikisi de yoksa `DESIGN.md` üretilir. **Kapı 1.** |
 | 3 | `/delixcrew:dispatch` | `architect` kartları ve wave planını yazar; çakışma kontrolü; dispatch prompt'ları; uygulayıcı oturumları (en çok 3 paralel). Her repoda bir kez, ilk oturumdan önce, Stop gate komutlarını ana checkout'ta kendi terminalinizden onaylarsınız: `python3 <plugin dir>/scripts/trust.py allow`, sonra `TRUST <hash>` yazarak (bkz. [Bu plugin makinende ne yapar](#bu-plugin-makinende-ne-yapar)). `STATE.json`'daki her kart kaydı `file` alır: uygulayıcının `.delix/card`'a yazdığı kart yolunun aynısı; hook'lar bir kartı yalnız bununla bitmiş sayar. İlk oturumdan önce ekip lideri `git symbolic-ref --short refs/remotes/origin/HEAD` komutunun `origin/<default_branch>` yazdığını denetler; `default_branch`'i ana checkout'taki `docs/delix/delix.json`'dan okur, kart dalının değiştirebileceği kart worktree'si kopyasından asla. Yazmıyorsa `git remote set-head origin <default_branch>` komutunu ana checkout'ta çalıştırıp çalıştırmayacağını sorar ve yalnız siz seçince çalıştırır. O dosyada `default_branch` yoksa (şablon `"main"` yazar) onu remote'unuzun varsayılan dalıyla ekleyin, sonra dosyayı ilk oturumdan önce commit edip push edin: denetim ona dayanır, o olmadan da yazma hook'u başka yeri gösteren bir origin/HEAD için `Cause:` cümlesi eklemez. |
 | 4 | `/delixcrew:implement <kart>` | Uygulayıcı oturumda: test-first, yalnız kartın dosyaları, PR, `.delix/report.md`. |
@@ -422,7 +422,8 @@ Sabitlenmiş oturumun uygulamanın otomatik arşivinden muaf olduğu uygulama be
 
 `Mode: direct` da (`/delixcrew:start`) skill metnidir: evet'ini, Tier 1 sınırını, korumalı bir yolu ya da değişen bir
 testi orada hiçbir hook denetlemez, commit'ini de gizli bilgi için taramaz; çünkü uygulayıcı kapıları yalnız
-`.delix/card` varken çalışır. Skill, istediğin commit'ten önce lead'e `gitleaks protect --staged` çalıştırmasını söyler.
+`.delix/card` varken çalışır. Skill, lead'e commit'inden önce stage edilen dosyalarda `gitleaks protect --staged`
+çalıştırmasını söyler.
 
 Yazma kapısı (`scripts/write_gate.py`) yalnız Write/Edit/MultiEdit/NotebookEdit araçlarını görür; uygulayıcının Bash
 ile dosya yazması (`echo >`, `sed -i`, `tee`) bu hook'un kapsamı dışıdır (`bash_gate.py` yalnız worktree içindeki
