@@ -210,6 +210,32 @@ def card_path(cwd):
     return text
 
 
+def _linked_worktree(root):
+    """T093: True when <root>/.git is the gitfile of a linked worktree (its git dir holds a commondir file). False for a
+    directory, a submodule's gitfile, no .git or a gitfile that cannot be read."""
+    text = _read_small(os.path.join(root, ".git"))
+    return (text is not None and text.startswith("gitdir: ")
+            and os.path.isfile(os.path.join(root, text[len("gitdir: "):].strip(), "commondir")))
+
+
+def find_card(cwd):
+    """T093: (root, card) of the nearest directory, cwd itself or one above it, whose card_path gives a card; else
+    (cwd, None). The shell of an implementer session may stand below the card worktree's root: in a subdirectory, a
+    submodule, or a repository or worktree made inside it. A linked worktree does not take the card of a main checkout
+    above it (.claude/worktrees/<name> lies inside the main checkout). root is in cwd's own spelling where it can be."""
+    given, real, linked = cwd, os.path.realpath(cwd), False
+    while True:
+        worktree = _linked_worktree(real)
+        if worktree or not linked or not os.path.lexists(os.path.join(real, ".git")):
+            card = card_path(real)
+            if card:
+                return (given if os.path.realpath(given) == real else real), card
+        linked = linked or worktree
+        if os.path.dirname(real) == real:
+            return cwd, None
+        given, real = os.path.dirname(os.path.abspath(given)), os.path.dirname(real)
+
+
 def delix_json(cwd):
     """Spec D REQ-2 (K346): the docs/delix/delix.json object; None when it is missing, not a regular file, unreadable,
     not JSON or not an object."""
