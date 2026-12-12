@@ -359,4 +359,12 @@ evidence per criterion (yes/no), a full test run before "done" (yes/no), and `to
 six runs (0.67 USD in K39, 0.83 USD in K40), without any verify run. The lead asks the user before starting it.
 
 ## Review findings (filled by the lead)
-- Round 1: …
+- **Round 1** (PR #120, `9139173`, 2026-12-12): qa `ACCEPT_WITH_NOTES`, security `CLEAN`. Deterministic gates green: the
+  Stop gate (`[exit 0]` ×2), CI `test`, gitleaks (no leaks), the 10 Files only; the lead applied the card's edits A–H by
+  its own script and all 10 files are identical.
+  - R1.qa.1 [P2] `skills/start/SKILL.md:74-75`: `Mode: direct` moves the checkout to a new branch and never says to go
+    back; a card dispatched later in the same session would commit the lead's records to that branch. Confirmed:
+    `scripts/lead.py` does not check the branch.
+  - R1.qa.2 [P2] `:55-56`: for an intake item neither `Mode: direct` nor the single session says what goes into `work`,
+    which takes only a card or a spec, so the item stays pending.
+  - security: 5 Low, all in the text this PR adds, none open on main; details outside the repository (K418).
