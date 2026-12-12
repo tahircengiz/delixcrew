@@ -1476,23 +1476,24 @@ ve PR yalnız dosyaları ve değişikliğin türünü söyler. Size S · Tier 2 
 | 26.2 | Kapı 1: kartı bakımcı onayladı ve dağıtılmasını istedi (sohbet, seçmeli soru) | ✔ 2026-12-12 |
 | 26.3 | Dispatch: kart ve kayıtlar `ab2785c`; oturum `local_ae380cdb-d085-48c6-b50d-ae3ec90920f0` kendi worktree'sinde, bakımcının tıklamasıyla başladı (lead'in turu bir ajan raporuyla açıldığı için uygulama doğrudan başlatmayı reddetti), T092 `in_progress` | ✔ 2026-12-12 |
 | 26.3b | İnceleme tur 1 (PR #121, `7c05471`): kapılar yeşil, qa `ACCEPT_WITH_NOTES` (2 P2), security `CLEAN` (4 Low, ayrıntı depo dışı notta). Düzeltme turu 1 aynı oturumda (K646). Tur 2 (`fee1248`, değişikliğin tamamı): kapılar yeşil, qa `ACCEPT_WITH_NOTES` (2 P2), security `CLEAN` (1 Low); yeni tur yok | ✔ 2026-12-12 |
-| 26.3c | Eval `size-tier-classification` 3/3 (0,41 USD, bakımcı onayıyla); kapı 2 bakımcıda | ◐ |
-| 26.4 | Sonra: 25.4 ölçümü ve 0.9.0 sürüm kartı | ◻ |
+| 26.3c | Kapı 2: eval `size-tier-classification` 3/3 (0,41 USD, bakımcı onayıyla), PR #121 bakımcının seçimiyle birleşti (`393e646`, head `fee1248` = qa tur 2); T092 `accepted`, oturum arşivlendi; canlı site yeni metni gösteriyor. Uygulayıcı: 33K output, 5,5M cache read, 153K cache write | ✔ 2026-12-12 |
+| 26.4 | Kalan: I069 `defer` (qa P2, belge). 1 security Low depo dışı notta (K418) | ◻ |
+| 26.5 | Uygulayıcı hook'larında T092'den eski bir güvenlik açığı ölçüldü; sınıfı "process integrity", ayrıntı depo dışı notta. Düzeltme korumalı dosyada (Tier 3 🔐), bakımcının isteğiyle açılır (K418) | ◻ |
+| 26.6 | Sonra: 25.4 ölçümü ve 0.9.0 sürüm kartı | ◻ |
 
 - **K644** (bakımcı, geri alınır) Kalan dört not için tek düzeltme kartı açılır; T091'in metnine dokunan başka iş bu
   karttan sonra gelir.
 
-Açık riskler: [Düşük] 4 security Low düzeltme birleşene dek açık. [Düşük] T085 ve T088'den kalan iki security Low
-bakımcının isteğini bekliyor. [Orta] I061: sıradaki dalga kendiliğinden açılmıyor. [Düşük] `Mode: direct` ve istek özeti
+Açık riskler: [Orta] 26.5 açık. [Düşük] T085, T088 ve T092'den kalan üç security Low bakımcının isteğini bekliyor. [Orta] I061: sıradaki dalga kendiliğinden açılmıyor. [Düşük] `Mode: direct` ve istek özeti
 gerçek oturumda gözlenmedi. [Orta] Paralel lead'ler STATE ve STATUS'u birlikte yazabilir; yazmadan önce `git fetch`.
 
 - **K645** (bakımcı, geri alınır) `Mode: direct`'te gösterilen düzenlemelere verilen evet, aynı mesajda adı yazılan dala
   yerel commit'i de kapsar; lead sonra başladığı dala döner. Push ve merge ayrı sorulur.
 
-- **K646** (bakımcı, geri alınır) T092'nin tur 1 notları birleşmeden önce tek turda kapatılır (kural değişikliği birleşince
-  yazılır, K418). Bu turdan sonra yalnız düşük önemli not kalırsa yeni tur açılmaz.
+- **K646** (bakımcı, geri alınır) T092'nin tur 1 notları birleşmeden önce tek turda kapatılır (kural: `Mode: direct`'te
+  komut, gitleaks ya da commit eksikse veya hata verirse lead durur, commit yapmaz). Bu turdan sonra yalnız düşük önemli not kalırsa yeni tur açılmaz.
 
-Sıradaki K numarası K647. Son güncelleme (26): 2026-12-12, main `ab2785c` üstünde.
+Sıradaki K numarası K647. Son güncelleme (26): 2026-12-12, main `9a8952a` üstünde.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.

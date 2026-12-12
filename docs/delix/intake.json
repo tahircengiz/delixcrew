@@ -1460,6 +1460,26 @@
       "reason": null,
       "consent": null,
       "work": null
+    },
+    {
+      "id": "I069",
+      "title": "READMEs and usage pages say Mode: direct runs the tests and commits, without saying only when they pass",
+      "refs": [
+        "T092.R2.2"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@393e646",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "One event. The texts describe the normal path; the CHANGELOG and the skill state the condition.",
+      "consent": null,
+      "work": null
     }
   ]
 }

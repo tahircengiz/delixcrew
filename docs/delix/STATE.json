@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/F-intake-decisions.md",
   "size": "M",
-  "updated": "2026-12-12T19:14:42Z",
+  "updated": "2026-12-12T19:16:03Z",
   "env_owner": null,
   "waves": [
     {
@@ -3326,7 +3326,8 @@
         "sha": "393e64695ef21b5a35eceb7d754f3fa2a93f00a0",
         "head": "fee1248f36e53663b31646a0740f79a0687fc617",
         "at": "2026-12-12T19:14:42Z"
-      }
+      },
+      "archived_at": "2026-12-12T19:16:03Z"
     }
   },
   "status_values": [
