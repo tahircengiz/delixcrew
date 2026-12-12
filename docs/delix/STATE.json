@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/F-intake-decisions.md",
   "size": "M",
-  "updated": "2026-12-12T19:16:03Z",
+  "updated": "2026-12-12T20:12:14Z",
   "env_owner": null,
   "waves": [
     {
@@ -339,6 +339,13 @@
         "T092"
       ],
       "note": "No spec, size S. T092 Tier 2 docs: text follow-up to the T091 security review in two skills, the single-session brief, READMEs, usage pages, CHANGELOG and the T091 test; the exact edits are in a private brief until the merge (K532). Card by architect job B on 4204cd8; lead prototype in the card. Gate 1: card approved by the maintainer in chat, 2026-12-12."
+    },
+    {
+      "wave": 55,
+      "cards": [
+        "T093"
+      ],
+      "note": "No spec, size S. T093 \ud83d\udd10 Tier 3 backend: the three implementer hooks find the card from any directory below the card worktree's root (README Known limits, K361); exact edits in docs/delix/tasks/T093.edits.md. Design reviewed by architect and security, card by architect; lead prototype in the card. Security approval and gate 1 by the maintainer in chat, 2026-12-12."
     }
   ],
   "cards": {
@@ -3328,6 +3335,18 @@
         "at": "2026-12-12T19:14:42Z"
       },
       "archived_at": "2026-12-12T19:16:03Z"
+    },
+    "T093": {
+      "file": "docs/delix/tasks/T093-hooks-below-root.md",
+      "role": "backend",
+      "tier": 3,
+      "status": "open",
+      "pr": null,
+      "rounds": 0,
+      "cost_usd": null,
+      "spec": null,
+      "agents": [],
+      "session_id": null
     }
   },
   "status_values": [

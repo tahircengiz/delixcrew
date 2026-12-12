@@ -1498,20 +1498,25 @@ Sıradaki K numarası K647. Son güncelleme (26): 2026-12-12, main `9a8952a` üs
 ## 27. T093: uygulayıcı hook düzeltmesi 🔐 (2026-12-12, spec yok)
 
 Hedef: 26.5'teki açığı (sınıfı "process integrity") tek Tier 3 🔐 kartla kapatmak (bakımcının sohbetteki isteği,
-2026-12-12). Ayrıntı düzeltme birleşene dek yalnız depo dışı lead notunda (K418, K532); kart, commit ve PR yalnız
-dosyaları ve değişikliğin türünü söyler. Size S · Tier 3 🔐 · dalga 55.
+2026-12-12). Hazırlıkta görüldü: bu boşluk README ve sitede bilinen sınır olarak zaten yazılı (worktree kökünün altına
+`cd`; T046, K361), yani gizli değil; kart tam metinle herkese açık (K648). Size S · Tier 3 🔐 · dalga 55.
 
 Önceki işler: T091 ✔ (PR #120, `0640cde`), T092 ✔ (PR #121, `393e646`; eval 3/3, oturum arşivlendi, §26).
 
 | # | Adım | Durum |
 |---|---|---|
-| 27.1 | Açığın sınırı, lead prototipi, yeni test dosyası, tasarım incelemesi, kart taslağı | ◐ |
-| 27.2 | Güvenlik onayı ve kapı 1 (bakımcı); onaydan önce dispatch yok | ◻ |
-| 27.3 | Dispatch, uygulama, inceleme, kapı 2 | ◻ |
+| 27.1 | Kart (`docs/delix/tasks/T093-hooks-below-root.md`, kesin metinler `T093.edits.md`), lead prototipi: yeni test eski kodda 49 ✘, düzeltmeyle 82 ✔, 16 geri alma denemesinin hepsi kırmızı, tam takım 29 dosya yeşil; architect ve security tasarımı, architect kartı inceledi, bulgular işlendi | ✔ 2026-12-12 |
+| 27.2 | Güvenlik onayı (4 korumalı dosya) ve kapı 1: bakımcının sohbetteki açık evet'i | ✔ 2026-12-12 |
+| 27.3 | Dispatch (tek tıklık kart, Tier 3), uygulama, inceleme, kapı 2 | ◐ |
 | 27.4 | Sonra: 25.4 ölçümü ve 0.9.0 sürüm kartı | ◻ |
 
 - **K647** (bakımcı, geri alınır) 26.5 için tek bir Tier 3 kart hazırlanır; kart birleşene dek başka uygulayıcı oturum
   açılmaz.
+- **K648** (lead, geri alınır; kapı 1'de bakımcıya gösterildi) T093 gizli brief'siz, açık karttır; README, site ve
+  CHANGELOG aynı kartta değişir, çünkü boşluk oralarda zaten yazılı. T092'den kalan security Low bu karta girmez.
+- **K649** (bakımcı, geri alınır) Karttaki 6 davranış onaylandı. Öne çıkanlar: kart worktree'sinin içindeki submodule,
+  repo ve worktree de kapıların altında; oralardan push hep reddedilir; kökün altında shell yazımı iki klasöre göre
+  eşlenir, yanlış ret kabul edilir.
 
 Açık riskler: [Orta] 26.5 açık; o zamana dek uygulayıcı oturumun dokunduğu yollar incelemede elle de karşılaştırılır.
 [Düşük] T085, T088 ve T092'den kalan üç security Low. [Orta] I061: sıradaki dalga kendiliğinden açılmıyor. [Düşük]
@@ -1520,7 +1525,7 @@ Açık riskler: [Orta] 26.5 açık; o zamana dek uygulayıcı oturumun dokunduğ
 Kayıtlar: `docs/delix/STATE.json`, `docs/delix/intake.json` (I065–I069), `docs/delix/tasks/T092-start-direct-followup.md`;
 depo dışı notlar `~/Backups/delixcrew-lead-notes/`.
 
-Sıradaki K numarası K648. Son güncelleme (27): 2026-12-12, main `626c253` üstünde.
+Sıradaki K numarası K650. Son güncelleme (27): 2026-12-12, main `efd9e4d` üstünde.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
