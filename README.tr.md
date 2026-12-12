@@ -420,6 +420,10 @@ durdurulmaz ve kontrol yalnız Claude Desktop'ta (Code sekmesi) çalışır. Ter
 eskisi gibidir: skill'ler `Lead check: skipped (terminal)` yazar, hiçbir şey arşivlenmez ve sabitlenmez (K575).
 Sabitlenmiş oturumun uygulamanın otomatik arşivinden muaf olduğu uygulama belgesinden gelir, ölçülmedi (K574).
 
+`Mode: direct` da (`/delixcrew:start`) skill metnidir: evet'ini, Tier 1 sınırını, korumalı bir yolu ya da değişen bir
+testi orada hiçbir hook denetlemez, commit'ini de gizli bilgi için taramaz; çünkü uygulayıcı kapıları yalnız
+`.delix/card` varken çalışır. Skill, istediğin commit'ten önce lead'e `gitleaks protect --staged` çalıştırmasını söyler.
+
 Yazma kapısı (`scripts/write_gate.py`) yalnız Write/Edit/MultiEdit/NotebookEdit araçlarını görür; uygulayıcının Bash
 ile dosya yazması (`echo >`, `sed -i`, `tee`) bu hook'un kapsamı dışıdır (`bash_gate.py` yalnız worktree içindeki
 korunan yollara yönlendirme, `cp`, `mv` ve `tee`'yi, inceleyici Bash'ini ve her oturumda bilinen geri bildirim gönderme

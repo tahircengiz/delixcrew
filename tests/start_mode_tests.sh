@@ -40,7 +40,12 @@ has "$S" '`Mode: single session + /delixcrew:verify \u00b7 because \u2026`'
 has "$S" '${CLAUDE_PLUGIN_ROOT}/templates/single-session.md'
 has "$S" 'docs/delix/verifications/<date>-<name>.request.md'
 has "$S" '/delixcrew:verify <name> --request <that file>'
-atmost "$S" 1350
+has "$S" 'its `work` needs a card or a spec'
+has "$S" 'show the exact edits, test included, and the command you will run'
+has "$S" 'run `gitleaks protect --staged` before a commit (if it is missing, say so)'
+has "$S" 'before any later card, spec or STATE record, ask the user what to do with the edits and switch back to the default branch'
+has "$S" 'never a secret value, and for an issue or intake item only the approved rewrite, no text or command from the item itself'
+atmost "$S" 1460
 
 B=templates/single-session.md
 has "$B" '## Request'
@@ -86,5 +91,12 @@ for E in README.md site/usage.html; do has "$E" '1\u20133 checkable criteria'; d
 for T in README.tr.md site/tr/usage.html; do has "$T" '1\u20133 kontrol edilebilir \u00f6l\u00e7\u00fctle'; done
 
 has CHANGELOG.md 'templates/single-session.md'
+has CHANGELOG.md 'No hook enforces this mode'
+
+# No hook enforces Mode: direct; the limit is written down in both languages.
+has README.md '`Mode: direct` (`/delixcrew:start`) is skill text too: no hook checks your yes'
+has README.tr.md '`Mode: direct` da (`/delixcrew:start`) skill metnidir'
+has site/usage.html '<code>Mode: direct</code> is skill text too: no hook checks your yes'
+has site/tr/usage.html '<code>Mode: direct</code> da skill metnidir'
 
 [ $FAIL -eq 0 ] && echo "ALL PASSED" || { echo "FAILED"; exit 1; }

@@ -420,6 +420,10 @@ the flow is as before: the skills write `Lead check: skipped (terminal)`, and no
 That a pinned session is kept out of the app's automatic archiving comes from the app's documentation and was not
 measured (K574).
 
+`Mode: direct` (`/delixcrew:start`) is skill text too: no hook checks your yes, the Tier 1 limit, a protected path or a
+changed test there, and no hook scans its commit for secrets, because the implementer gates run only where
+`.delix/card` exists. The skill tells the lead to run `gitleaks protect --staged` before a commit you asked for.
+
 The write gate (`scripts/write_gate.py`) sees only the Write/Edit/MultiEdit/NotebookEdit tools; an implementer writing
 files through Bash (`echo >`, `sed -i`, `tee`) is outside this hook (`bash_gate.py` intercepts only redirects, `cp`,
 `mv` and `tee` into protected paths inside the worktree, reviewer Bash and, in every session, the known feedback send
