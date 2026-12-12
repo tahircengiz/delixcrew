@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/F-intake-decisions.md",
   "size": "M",
-  "updated": "2026-12-12T16:56:01Z",
+  "updated": "2026-12-12T17:17:15Z",
   "env_owner": null,
   "waves": [
     {
@@ -3204,8 +3204,8 @@
       "file": "docs/delix/tasks/T091-start-modes-brief.md",
       "role": "docs",
       "tier": 2,
-      "status": "in_progress",
-      "pr": null,
+      "status": "in_review",
+      "pr": 120,
       "rounds": 0,
       "cost_usd": null,
       "spec": null,
@@ -3217,7 +3217,7 @@
           "sha": null,
           "verdict": null,
           "at": "2026-12-12T16:56:01Z",
-          "branch": null,
+          "branch": "claude/gifted-thompson-9e82a2",
           "session": "delix-t091-start-brief"
         }
       ],
