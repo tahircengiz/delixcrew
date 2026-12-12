@@ -1380,6 +1380,86 @@
       "reason": "One event. The size S route never mentions added behaviour; no card has lost an addition so far.",
       "consent": null,
       "work": null
+    },
+    {
+      "id": "I065",
+      "title": "The commit scan and the start skill call a gitleaks subcommand that its help no longer lists; it still works",
+      "refs": [
+        "T091.R2.1"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@0640cde",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "One event. The command still finds a staged fake key on gitleaks 8.30.1; change the hook and the skill together when it is removed.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I066",
+      "title": "Mode: direct in the start skill does not rule out changing an existing test; the user sees the edit first",
+      "refs": [
+        "T091.R2.2"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@0640cde",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "One event. The user approves the exact edits, tests included, before anything is written.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I067",
+      "title": "An accepted intake item done in the single-session mode has no value for its work field and stays pending",
+      "refs": [
+        "T091.R1.2"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@0640cde",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "One event. The single-session route is older than the intake record; no item has been done that way yet.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I068",
+      "title": "The site overview says the lead writes no code and does not merge, without the two cases the user approves",
+      "refs": [
+        "lead.2026-12-12"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": true,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@0640cde",
+        "covered_by": null
+      },
+      "decision": null,
+      "basis": null,
+      "reason": null,
+      "consent": null,
+      "work": null
     }
   ]
 }

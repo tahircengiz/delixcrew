@@ -384,4 +384,8 @@ six runs (0.67 USD in K39, 0.83 USD in K40), without any verify run. The lead as
     a staged fake key, and `scripts/bash_gate.py:896` uses the same command. Change both together, later.
   - R2.qa.2 [P2] `:72-80`: `Mode: direct` does not forbid changing an existing test. The user sees every edit first.
   - security: 4 Low; details outside the repository (K418).
-  - The qa P2s and the security Lows go to intake when the card closes.
+  - Intake: R2.qa.1 is I065, R2.qa.2 is I066, R1.qa.2 is I067 (all `defer`). The security Lows stay out of the record until
+    the maintainer asks for the fix (K418).
+- **Before gate 2 (2026-12-12):** the lead's own full suite on `9ea08b9`: 28 files, exit 0. Eval
+  `size-tier-classification` with the maintainer's yes: 3 of 3 runs at 1.00, 0.36 USD. **Gate 2:** merged by the
+  maintainer's choice, `0640cde`, head `9ea08b9` = the qa head of round 2.
