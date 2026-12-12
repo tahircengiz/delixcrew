@@ -78,13 +78,15 @@ change (the exact lines) fits in one message, its files have no uncommitted chan
 repo's own tests without `delix.json`) and the branch you will commit to. Only after the user's yes in chat:
 1. If the checkout is on the default branch, switch to a new one. If behaviour changes, write a failing test first.
    Make the shown edits and run the shown command.
-2. Green: stage the shown files by name, run `gitleaks protect --staged --redact -v` (if it is missing, say so),
-   commit what is staged (no `-a`, no path) and switch back to the branch you started on.
-3. Red, or gitleaks exits non-zero: no commit; unstage the shown files. Say so (for a finding the file and the rule,
-   never the value) and that the edits are still uncommitted on that branch; before any later card, spec or STATE
-   record, ask the user what to do with them and switch back.
+2. Green: from the repository root, stage the shown files by name, run `gitleaks protect --staged --redact -v`, commit
+   what is staged (no `-a`, no path) and switch back to the branch you started on.
+3. If the command, gitleaks or the commit is missing or fails, stop there: no commit, unstage the shown files. Say which
+   one it was (for a gitleaks finding the file and the rule, never the value) and that the edits are still uncommitted
+   on that branch.
 
-Report the branch, the commit, the command and its result. No card or STATE record; verify and push only when asked.
+Before any later card, spec or STATE record, be on the default branch; if edits are still uncommitted, first ask the
+user what to do with them. Report the branch, the commit, the command and its result. No card or STATE record; verify
+and push only when asked.
 Anything beyond the shown edits goes back to the size and tier proposal.
 
 **Mode proposal (K43):** otherwise, when size is **S or M**, tier **≤ 2** and the work is **well described** (symptom,
