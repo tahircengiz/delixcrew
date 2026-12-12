@@ -4,6 +4,14 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
 
 ## Unreleased
 
+- **`/delixcrew:start` restates the request and gains a direct mode and a single-session brief** (T091): start restates
+  a plain request with 1–3 checkable criteria in the message that proposes size and tier, and writes no file
+  (`docs/delix/` included) before you accept. `Mode: direct` (size S, Tier 1, the exact lines fit in one message,
+  no card in work): the lead shows the edits and makes them after your yes, with no card or STATE record; it commits
+  and pushes only when asked. For `Mode: single session + /delixcrew:verify` it writes a brief from the new
+  `templates/single-session.md` to `docs/delix/verifications/<date>-<name>.request.md`: the first message of the new
+  session, and the `--request` of the verify run. The brief asks for a new branch, a test run before the first edit, a
+  red test per criterion, the root cause before a bug fix, and a fresh full run with the red and green lines.
 - **Gate 2 merge and the board's Git actions run after a question** (K640, K641): at gate 2 (`/delixcrew:review`,
   and `/delixcrew:verify` with `ACCEPT`) the lead asks one `AskUserQuestion` question and runs
   `gh pr merge <n> --squash --match-head-commit <sha>` only when you pick it. `/delixcrew:status`, and the cleanup step
