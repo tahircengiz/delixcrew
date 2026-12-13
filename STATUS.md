@@ -1540,9 +1540,9 @@ bakımcının. Size S · Tier 3 🔐 · dalga 56 · kart T094.
 | # | Adım | Durum |
 |---|---|---|
 | 28.1 | Devir ve karar paketi (K650, K651) | ✔ 2026-12-13 |
-| 28.2 | Sürüm kartı T094: taslak, lead prototipi, architect incelemesi; kart main'e kapı 1'den sonra girer (K653) | ◐ |
-| 28.3 | Güvenlik onayı (`.claude-plugin/plugin.json`) ve kapı 1, ayrı ayrı | ◻ |
-| 28.4 | Dispatch (tek tıklık kart), inceleme, kapı 2 | ◻ |
+| 28.2 | Sürüm kartı T094: taslak, lead prototipi (10 dosya, 47 edit; tam takım 29 dosya, 2087 ✔, Python 3.9 ve 3.13), architect incelemesi (FIX: 3 P1, 4 P2, hepsi işlendi); kart main'e kapı 1'den sonra girer (K653) | ✔ 2026-12-13 |
+| 28.3 | Güvenlik onayı (`.claude-plugin/plugin.json`) ve kapı 1, ayrı ayrı: bakımcının sohbetteki açık evet'leri (K654) | ✔ 2026-12-13 |
+| 28.4 | I068'in bakımcı kararı, kart ve kayıtlar main'e, dispatch (tek tıklık kart), inceleme, kapı 2 | ◐ |
 | 28.5 | `v0.9.0` etiketi ve sürüm sonrası bakımcı adımları (ayrıntı depo dışı notta) | ◻ |
 | 28.6 | Tek Tier 3 kod kartı: bekleyen beş security Low ve Stop gate gözlemi (K650), K536'nın mesaj metni (K652); 0.9.1 | ◻ |
 | 28.7 | Brief ölçümü (25.4), K651 | ◻ |
@@ -1555,8 +1555,23 @@ bakımcının. Size S · Tier 3 🔐 · dalga 56 · kart T094.
   durur, 28.6'nın kod kartıyla değişir. Sürüm kartı yalnız belge ve sürüm taşır.
 - **K653** (lead, geri alınır) T094'ün kartı ve metin dosyası kapı 1'e dek depo dışında durur; metin ancak bakımcının
   onayıyla herkese açılır.
+- **K654** (bakımcı, geri alınır) T094 kapı 1'den geçti ve `.claude-plugin/plugin.json` sürüm satırı için güvenlik
+  onayı verildi. Onay push taramasının sınırlarının README'lerde ve sitede yazılmasını kapsar. `SECURITY.md`'de
+  desteklenen sürümün yalnız 0.9.x olması lead kararıdır (kart, D2).
+- **K655** (lead, geri alınır) Kart, I068 için bakımcının `accept I068` mesajından sonra main'e girer: kart bu maddeyi
+  taşıyor ve intake onayı yalnız id'li sohbet mesajıyla verilir (K401, K405). Kabul edilmezse F1–F4 ve G1–G4 karttan
+  çıkar, sha256 ve numstat yeniden ölçülür.
 
-Sıradaki K numarası K654. Son güncelleme (28): 2026-12-13, main `b9f0ff7` üstünde.
+Açık riskler: [Orta] T077 ve T093 düzeltmeleri sürüm çıkana dek öteki kurulumlara ulaşmaz. [Orta] I061: sıradaki dalga
+kendiliğinden açılmıyor. [Orta] Paralel lead'ler STATE ve STATUS'u birlikte yazabilir; yazmadan önce `git fetch`.
+[Düşük] Beş security Low ve Stop gate gözlemi depo dışı notta (28.6).
+
+Kayıtlar: açık kart ve açık kart PR'ı yok (PR #119 dependabot, bekliyor). Kart taslağı, kesin metinler ve dispatch
+istemi paylaşılan oturum notlarında; özel notlar `~/Backups/delixcrew-lead-notes/`. İzlenmeyen
+`docs/delix/specs/G-claude-security.md` başka bir oturumun, dokunulmaz. Lead bu oturumda bir kez sıkıştırıldı; devir
+gerekirse T094 `open` yazılmadan önce ya da kart kapandıktan sonra yapılır.
+
+Sıradaki K numarası K656. Son güncelleme (28): 2026-12-13, main `1518ac5` üstünde.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
