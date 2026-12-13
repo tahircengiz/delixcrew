@@ -1530,6 +1530,34 @@ depo dışı notlar `~/Backups/delixcrew-lead-notes/`.
 
 Sıradaki K numarası K650. Son güncelleme (27): 2026-12-13, main `64c7871` üstünde.
 
+## 28. 0.9.0 sürümü 🔐 (2026-12-13, spec yok)
+
+Hedef: `## Unreleased` altındaki her şeyi 0.9.0 olarak yayımlamak ve T077'nin henüz belgelenmeyen davranışını (K534)
+belgelere almak. Lead bu işte değişti: yeni Lead "delix | Lead • 0.9.0 sürümü" (`local_2fb6cd24…`), devir
+2026-12-13T10:33:00Z (`lead.py takeover`, açık kart yoktu); eski Lead oturumunun sabitini kaldırmak ve onu arşivlemek
+bakımcının. Size S · Tier 3 🔐 · dalga 56 · kart T094.
+
+| # | Adım | Durum |
+|---|---|---|
+| 28.1 | Devir ve karar paketi (K650, K651) | ✔ 2026-12-13 |
+| 28.2 | Sürüm kartı T094: taslak, lead prototipi, architect incelemesi; kart main'e kapı 1'den sonra girer (K653) | ◐ |
+| 28.3 | Güvenlik onayı (`.claude-plugin/plugin.json`) ve kapı 1, ayrı ayrı | ◻ |
+| 28.4 | Dispatch (tek tıklık kart), inceleme, kapı 2 | ◻ |
+| 28.5 | `v0.9.0` etiketi ve sürüm sonrası bakımcı adımları (ayrıntı depo dışı notta) | ◻ |
+| 28.6 | Tek Tier 3 kod kartı: bekleyen beş security Low ve Stop gate gözlemi (K650), K536'nın mesaj metni (K652); 0.9.1 | ◻ |
+| 28.7 | Brief ölçümü (25.4), K651 | ◻ |
+
+- **K650** (bakımcı, geri alınır) Önce 0.9.0. Depo dışı notta bekleyen beş security Low'u (T085, T088, T092 birer, T093
+  iki) ve Stop gate gözlemi sürümden hemen sonra tek bir Tier 3 kartta düzeltilir, 0.9.1 ile çıkar. Gerekçe: main'deki
+  iki hazır düzeltme (T077, T093) öteki kurulumlara yalnız sürümle ulaşır.
+- **K651** (bakımcı, geri alınır) 25.4 brief ölçümü 0.9.0'dan sonra yapılır.
+- **K652** (lead, geri alınır) K536'nın ret mesajı metni sürüm kartına girmez: korumalı betikte ve dört test dosyasında
+  durur, 28.6'nın kod kartıyla değişir. Sürüm kartı yalnız belge ve sürüm taşır.
+- **K653** (lead, geri alınır) T094'ün kartı ve metin dosyası kapı 1'e dek depo dışında durur; metin ancak bakımcının
+  onayıyla herkese açılır.
+
+Sıradaki K numarası K654. Son güncelleme (28): 2026-12-13, main `b9f0ff7` üstünde.
+
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
 - [Orta] Rol oturumları paralel çalışırken aynı dosyaya dokunma; görev bölme bunu bağımlılık olarak çözmeli.
