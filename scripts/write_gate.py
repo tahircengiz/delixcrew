@@ -2,13 +2,14 @@
 """PreToolUse (Write|Edit|MultiEdit|NotebookEdit): reviewer roles cannot write; the implementer cannot write the card
 file, docs/delix/** or .git; a protected path is writable only if it is in the card's Files list and the card carries a
 🔐 Approved line; an existing test file is writable only if it is in the Files list (new test files are free); nothing
-outside cwd (the worktree) is writable (A13). The implementer gate is active only when cwd/.delix/card exists."""
+outside the card worktree is writable (A13). The implementer gate is active only when the shell's directory or one above
+it is the root of a card worktree (common.find_card)."""
 import os
 import re
 import sys
 import unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (CONFIG_DENY, REVIEWERS, card_id, card_path, deny, gate_config, marker_cause,  # noqa: E402
+from common import (CONFIG_DENY, REVIEWERS, card_id, deny, find_card, gate_config, marker_cause,  # noqa: E402
                     matches, matches_both, read_input, trust_file)
 
 
@@ -48,8 +49,8 @@ agent = (g.get("agent_type") or "").strip()
 if agent in REVIEWERS:
     deny(f"delixcrew: role '{agent}' is read-only; it cannot write files. Put the finding in your report, the lead applies it.")
 
-cwd = g.get("cwd") or os.getcwd()
-card = card_path(cwd)  # REQ-1: called once; None for no card, a non-local card or a finished card
+shell = g.get("cwd") or os.getcwd()  # the shell's directory; from here on cwd is the card worktree's root (T093)
+cwd, card = find_card(shell)  # REQ-1: called once; None for no card, a non-local card or a finished card
 if not card:
     sys.exit(0)  # not an implementer session, inactive
 APPROVED = re.compile(r"^\*\*🔐 Approved:\*\* \d{4}-\d{2}-\d{2} \S+", re.M)
@@ -83,6 +84,8 @@ def outside_cwd(path):
 
 ti = g.get("tool_input") or {}
 path = ti.get("file_path") or ti.get("notebook_path") or ""
+if path and shell != cwd:
+    path = os.path.join(shell, path)  # T093: a relative path counts from the shell's directory
 
 if path and outside_cwd(path):
     deny(f"delixcrew: '{path}' is outside the worktree ({cwd}); the implementer writes only inside its own worktree (A13). "

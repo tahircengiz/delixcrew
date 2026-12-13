@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stop: in an implementer worktree (cwd/.delix/card exists) the turn cannot end until the test command passes.
+"""Stop: in an implementer worktree (common.find_card) the turn cannot end until the test command passes at its root.
 The commands run only when the user approved this repo + command list (trust.py allow, REQ-1); otherwise nothing runs,
 the gate exits 2 once and says why. Exits 0 when stop_hook_active. Output goes to .delix/test-result.txt (never through a symlink)."""
 import json
@@ -8,7 +8,7 @@ import shlex
 import subprocess
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import card_path, commands_hash, is_trusted, read_input, stop_commands  # noqa: E402
+from common import commands_hash, find_card, is_trusted, read_input, stop_commands  # noqa: E402
 
 
 def open_result(path):
@@ -31,8 +31,8 @@ def open_result(path):
 
 
 g = read_input()
-cwd = g.get("cwd") or os.getcwd()
-if not card_path(cwd):
+cwd, card = find_card(g.get("cwd") or os.getcwd())  # cwd is the card worktree's root (T093)
+if not card:
     sys.exit(0)
 if g.get("stop_hook_active"):
     sys.exit(0)

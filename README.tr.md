@@ -180,7 +180,10 @@ bölümünde. Güvenlik bildirimi: [SECURITY.md](SECURITY.md).
   (`--no-lazy-fetch --no-replace-objects` ile en çok 1 MiB okunur, worktree'deki kopya hiç okunmaz) ya da onun
   listelediği bir arşiv STATE'i kartı (aynı kimlik, aynı `file`) `accepted` ya da bir `merged` kaydıyla taşıyorsa
   kart bitmiştir; o zaman üç hook etkin olmaz ve stderr'e bir satır yazar (T056). Her okuma hatası onları etkin
-  bırakır. Kart bitmemişken yazma hook'u `.delix/card`'ı değiştiren bir Write'ı ve ona dokunan başka her aracı
+  bırakır. Hook'lar kartı shell'in bulunduğu klasörden yukarı doğru arar; worktree içindeki bir alt klasöre, submodule'e
+  ya da repoya `cd` yapmak onları kapatmaz (T093). Yollar worktree'nin köküne göre değerlendirilir, Stop gate orada
+  çalışır; içerideki bir submodule'den, repodan ya da worktree'den push reddedilir, orada yapılan commit iki index'te
+  de taranır. Kart bitmemişken yazma hook'u `.delix/card`'ı değiştiren bir Write'ı ve ona dokunan başka her aracı
   reddeder. Kart aslında bitmiş ama ekip lideri tarafındaki bir eksik bunu gizliyorsa ret mesajına tek bir `Cause:`
   cümlesi eklenir (T069; en çok bir tane, önce H1). H1: origin/HEAD'deki STATE'te kartın kaydı (arşiv kaydı değil)
   `accepted` durumundadır ya da bir `merged` kaydı taşır, ama `file` alanı yoktur ya da metin değildir:
@@ -410,8 +413,9 @@ altındaki `permissions.deny` kuralı burada da `gh api`'yi kapsar.
 ## Bilinen sınırlar
 
 Plugin agent'ları `permissionMode`, `hooks`, `mcpServers` alanlarını yok sayar (kısıt `tools` + `hooks/hooks.json`).
-Hook'lar plugin kurulu her oturumda yüklenir; uygulayıcı kapıları yalnız `cwd/.delix/card` varsa, inceleyici kapıları
-yalnız `agent_type` `delixcrew:*` ise çalışır. Deneysel Agent Teams kullanılmaz. Plugin monitor'ı yok: eski izleyici pilotta
+Hook'lar plugin kurulu her oturumda yüklenir; uygulayıcı kapıları yalnız shell'in klasörü ya da
+üstündeki bir klasör bir kart worktree'sinin köküyse (yerel bir `.delix/card`), inceleyici kapıları yalnız `agent_type`
+`delixcrew:*` ise çalışır. Deneysel Agent Teams kullanılmaz. Plugin monitor'ı yok: eski izleyici pilotta
 ve 3 teşhis koşusunda hiç başlamadı, 2026-11-01'de kaldırıldı (retro A9, K35). `/delixcrew:status` `-p`'de de çalışır.
 `gitleaks` kuruluysa commit öncesi sır taraması yapılır; yoksa `.delix/warnings.log`'a not düşer.
 
@@ -429,14 +433,17 @@ Yazma kapısı (`scripts/write_gate.py`) yalnız Write/Edit/MultiEdit/NotebookEd
 ile dosya yazması (`echo >`, `sed -i`, `tee`) bu hook'un kapsamı dışıdır (`bash_gate.py` yalnız worktree içindeki
 korunan yollara yönlendirme, `cp`, `mv` ve `tee`'yi, inceleyici Bash'ini ve her oturumda bilinen geri bildirim gönderme
 yollarını ve triage yazma yollarını keser; bkz. [Geri bildirim](#geri-bildirim) ve [Triage](#triage)). Yazma kapısı
-worktree (cwd) dışına çıkan yolu her zaman reddeder (A13, K42); yol eşleşmeleri cwd'ye göredir. Bu yüzden kart dosyası,
+worktree dışına çıkan yolu her zaman reddeder (A13, K42); göreli yol shell'in klasöründen okunur ve worktree'nin köküne
+göre eşlenir. Bu yüzden kart dosyası,
 `docs/delix/**` ya da kartta onaysız korunan yol değişikliği `delixcrew:qa` incelemesinde diff'ten bulgu sayılır.
 Worktree dışına, örneğin ana checkout'a Bash ile yapılan bir yazım o diff'te görünmez (bkz. sonraki paragraf). Tier 3
 izni kartın başlık tablosundan sonraki `**🔐 Approved:** <YYYY-MM-DD> <kim>` satırıyla
 açılır; bu satırı yalnız ekip lideri, kullanıcının sohbetteki açık "evet"inden sonra yazar ve main'e commit eder.
 
-Bash yazma kuralı (yönlendirme, `cp`, `mv` ve `tee`) hedefi de cwd'ye göre eşler; bu yüzden `scripts/**` gibi
-klasörlü bir desen worktree dışındaki bir hedefi eşlemez: başka bir checkout, kart worktree'sini
+Bash yazma kuralı (yönlendirme, `cp`, `mv` ve `tee`) hedefi de worktree'nin köküne göre eşler. Shell kökün
+altındaysa hedefi iki klasöre göre de eşler, çünkü komut `cd ..` ile başlayabilir: `scripts/**` korunuyorsa `web/`
+içinde `scripts/x.py`'ye yönlendirme, `web/scripts/x.py` kastedilse de reddedilir (T093). `scripts/**` gibi klasörlü
+bir desen worktree dışındaki bir hedefi eşlemez: başka bir checkout, kart worktree'sini
 `.claude/worktrees/<x>` altında tutan ana checkout ve onun `docs/delix/`'i (`../../../scripts/x.py` gibi göreli
 ya da mutlak bir yolla). `.env*` gibi klasörsüz bir desen dosya adına bakar ve yine eşler. Böyle bir yazım plugin'in
 kendi dosyalarına da ulaşır. Hook'lar betiklerini her çağrıda plugin'in kökünden çalıştırır; bu yüzden yüklü kopyaya
@@ -446,8 +453,8 @@ olur. Plugin bir checkout'tan çalışıyorsa (`--plugin-dir` ya da `directory` 
 K371) hook koduna yapılan değişiklik hemen geçerli olur; böyle bir oturumdan önce o checkout'ta `git status` çalıştır.
 Buradaki sınır Claude Code'un Bash izin istemidir (K77); dispatch'in açtığı `--permission-mode auto` oturumunda istem
 yoktur, bu yazımı yalnız auto mode sınıflandırıcısı görür (K358). Worktree'nin `.git`'ini değiştiren bir Bash komutu
-(`printf … > .git` ya da `git add -f .delix/card`) üç hook'u kapatır; bu, `.delix/card`'ı silmekle ve worktree kökünün
-altına `cd` ile aynı sınıftır (bkz. aşağıdaki push kuralı; K361). Yazma kapısı aynı değişikliği Write ve Edit ile
+(`printf … > .git` ya da `git add -f .delix/card`) üç hook'u kapatır; bu, `.delix/card`'ı silmekle aynı
+sınıftır (bkz. aşağıdaki push kuralı; K361). Yazma kapısı aynı değişikliği Write ve Edit ile
 reddeder (T059).
 
 Stop gate onayının (`trust.py allow`) sınırları şunlardır. Onay dosyaları değil komut metnini kapsar: onaylı bir
@@ -478,7 +485,9 @@ kendi git çağrıları
 (reponun, global ya da include edilen) yazılan bir `origin` URL'si (`url`, `pushurl`, `url.*.insteadOf` ya da
 `url.*.pushInsteadOf`; kendi dalının push'u o adrese
 gider), delixcrew'un kendi reposu dışındaki her repoda `gh api` ile ref ya da merge yazmak, `.delix/card`'ı silmek,
-worktree kökünün altındaki bir cwd ve `main-review` ruleset'indeki repo sahibi bypass'ı onun erişimi dışındadır; yanlış
+kart worktree'sinin dışındaki bir shell, onun içinde kendi izlenmeyen `.delix/card`'ı olan bir repo, kendisi kart
+worktree'si olan bir ana checkout'un içinde açılan bağlı bir worktree (T093) ve `main-review` ruleset'indeki repo sahibi
+bypass'ı onun erişimi dışındadır; yanlış
 pozitif olarak bir heredoc gövdesinin, bir `echo`'nun ya da commit mesajının tek satırındaki `git` ve `push`
 kelimelerini, aynı satırda `git` ve `update-ref` kelimelerini, okuma biçimleri dışındaki bir `git remote` biçimini
 (ref'leri tazelemek için `git fetch` çalıştır), `alias.`, `remote.`, `push.`, `url.`, `include` ya da `help.` anahtarını

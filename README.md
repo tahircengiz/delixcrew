@@ -180,7 +180,11 @@ What runs locally, what it writes and when it uses the network. What a feedback 
   `refs/remotes/origin/HEAD` (read with `--no-lazy-fetch --no-replace-objects`, at most 1 MiB, never the
   worktree's copy), or an archive STATE it lists, holds the card (same id, same `file`) as `accepted` or with a
   `merged` record; then the three hooks stay inactive and print one line on stderr (T056). Any read error
-  keeps them active. While the card is not finished, the write hook denies a Write that changes `.delix/card`
+  keeps them active. The hooks look for the card from the shell's directory upward, so a `cd` into a subdirectory, a
+  submodule or a repository inside the worktree keeps them on (T093). Paths are judged from the worktree's root and the
+  Stop gate runs there; a push from a submodule, a repository or a worktree inside is denied, and a commit there is
+  scanned in both indexes.
+  While the card is not finished, the write hook denies a Write that changes `.delix/card`
   and any other tool on it. When that card is in fact finished but a gap on the lead's side hides it, the deny
   adds one `Cause:` sentence (T069; at most one, H1 first). H1: the card's record in the STATE on origin/HEAD, not an
   archive one, is `accepted` or has a `merged` record but no string `file`:
@@ -408,8 +412,9 @@ rule under [Feedback](#feedback) covers `gh api` here too.
 ## Known limits
 
 Plugin agents ignore the `permissionMode`, `hooks` and `mcpServers` fields (the constraint is `tools` + `hooks/hooks.json`).
-Hooks load in every session where the plugin is installed; the implementer gates run only when `cwd/.delix/card` exists,
-the reviewer gates only when `agent_type` is `delixcrew:*`. Experimental Agent Teams are not used. There is no plugin monitor:
+Hooks load in every session where the plugin is installed; the implementer gates run only when the shell's directory, or
+one above it, is the root of a card worktree (a local `.delix/card`), the reviewer gates only when `agent_type` is
+`delixcrew:*`. Experimental Agent Teams are not used. There is no plugin monitor:
 the former watcher never started in the pilot and 3 diagnostic runs and was removed on 2026-11-01 (retro A9, K35).
 `/delixcrew:status` also works under `-p`. When `gitleaks` is installed, a secret scan runs before every commit; otherwise a
 note is appended to `.delix/warnings.log`.
@@ -428,14 +433,18 @@ The write gate (`scripts/write_gate.py`) sees only the Write/Edit/MultiEdit/Note
 files through Bash (`echo >`, `sed -i`, `tee`) is outside this hook (`bash_gate.py` intercepts only redirects, `cp`,
 `mv` and `tee` into protected paths inside the worktree, reviewer Bash and, in every session, the known feedback send
 paths and triage write paths; see [Feedback](#feedback) and [Triage](#triage)). The write gate always rejects a path
-that escapes the worktree (cwd; A13, K42); path matching is relative to cwd. For that reason a change to the card file,
+that escapes the worktree (A13, K42); a relative path counts from the shell's directory and is matched from the
+worktree's root. For that reason a change to the card file,
 `docs/delix/**` or an unapproved protected path in the card counts as a finding in the `delixcrew:qa` review of the
 diff. A Bash write outside the worktree, such as into the main checkout, is not in that diff (see the next paragraph).
 Tier 3 permission is opened by the `**🔐 Approved:** <YYYY-MM-DD> <who>` line after
 the card's header table; only the lead writes it, after the user's explicit "yes" in chat, and commits it to main.
 
-The Bash write rule (redirects, `cp`, `mv` and `tee`) matches its target relative to cwd as well, so a pattern with a
-folder, such as `scripts/**`, does not match a target outside the worktree: another checkout, the main checkout that
+The Bash write rule (redirects, `cp`, `mv` and `tee`) matches its target from the worktree's root as well. With the
+shell below the root it matches the target from both directories, because the command may start with `cd ..`: in `web/`
+a redirect into `scripts/x.py` is denied when `scripts/**` is protected, also where it means `web/scripts/x.py`
+(T093). A pattern with a folder, such as `scripts/**`, does not match a target outside the worktree: another checkout,
+the main checkout that
 holds the card worktree under `.claude/worktrees/<x>` and its `docs/delix/`, by a relative path such as
 `../../../scripts/x.py` or an absolute one. A pattern without a folder, such as `.env*`, looks at the file name and
 still matches. Such a write also reaches the plugin's own files. The hooks run their scripts from the plugin's root on
@@ -446,8 +455,8 @@ measured with Claude Code 2.1.328, K371), a change to its hook code takes effect
 checkout before such a session. The boundary here is Claude Code's Bash permission
 prompt (K77); the `--permission-mode auto` session that dispatch opens has no prompt, so only the auto mode
 classifier sees this write (K358). A Bash command that changes the worktree's `.git` (`printf … > .git` or
-`git add -f .delix/card`) switches the three hooks off; that is the same class as deleting `.delix/card` and a
-`cd` below the worktree root (see the push rule below; K361). The write gate denies that change through Write and
+`git add -f .delix/card`) switches the three hooks off; that is the same class as deleting `.delix/card`
+(see the push rule below; K361). The write gate denies that change through Write and
 Edit (T059).
 
 The Stop gate approval (`trust.py allow`) has these limits. It covers the command text, not the files it runs: on an
@@ -476,7 +485,9 @@ for `pr merge`,
 a URL for `origin` (`url`, `pushurl`, `url.*.insteadOf` or `url.*.pushInsteadOf`) written into a git config file (the
 repository's, the global one or an included one) in the same or an earlier call (the own-branch push then
 goes to that URL), `gh api` ref or merge writes in any repository other than delixcrew's own, deleting `.delix/card`, a
-cwd below the worktree root and the repository owner's bypass on the `main-review` ruleset are out of its reach; as a
+shell outside the card worktree, a repository inside it with its own untracked `.delix/card`, a linked worktree made
+inside a main checkout that is itself the card worktree (T093) and the repository owner's bypass on the `main-review`
+ruleset are out of its reach; as a
 false positive it denies the words `git` and `push` on one line of a heredoc body, an `echo` or a commit message, the
 words `git` and `update-ref` on one line there, a `git remote` form outside its read forms (run `git fetch`
 to refresh refs), a `git config` read of an `alias.`, `remote.`, `push.`, `url.`, `include` or `help.` key with another

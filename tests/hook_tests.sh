@@ -116,7 +116,7 @@ while IFS= read -r cmd; do
   else echo "✘ no python3 (${cmd##*/}): rc=$rc, stderr: $err"; exit 1; fi
 done || FAIL=1
 # REQ-7: known feedback send paths and queue-dir writes are denied in every session (no card, any agent_type)
-N="$T/nocard"; mkdir -p "$N/repo" "$T/home" "$T/q"
+N="$(mktemp -d)"; mkdir -p "$N/repo" "$T/home" "$T/q"
 FBMSG="delixcrew: feedback is sent only by the user from their own terminal"
 fbdeny(){ # name, script, json[, env…] → deny with the exact feedback message
   out=$(echo "$3" | env ${4:+"$4"} python3 "$S/$2"); if echo "$out" | grep -q '"permissionDecision": "deny"' && echo "$out" | grep -qF "$FBMSG"; then echo "✔ $1"; else echo "✘ $1 (expected feedback deny): $out"; FAIL=1; fi; }

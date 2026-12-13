@@ -4,6 +4,13 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
 
 ## Unreleased
 
+- **The implementer hooks stay on below the worktree's root** (T093): the write, Bash and Stop gates looked for
+  `.delix/card` only in the shell's directory, so a `cd` into a subdirectory switched them off (until now a known
+  limit). They now look from that directory upward and work on the card worktree's root: a relative path counts from the
+  shell's directory, the secret scan before a commit reads the whole index, and the Stop gate runs the commands at the
+  root. A submodule, a repository or a worktree inside the card worktree is under the same gates, and a push from there
+  is denied. Below the root a shell write is matched from both directories: in `web/` a redirect into `scripts/x.py` is
+  denied when `scripts/**` is protected. At the root, and outside a card worktree, nothing changes.
 - **`/delixcrew:start` restates the request and gains a direct mode and a single-session brief** (T091, T092): start
   restates a plain request with 1–3 checkable criteria in the message that proposes size and tier, and writes no file
   (`docs/delix/` included) before you accept. `Mode: direct` (size S, Tier 1, not an intake item, the exact lines fit
