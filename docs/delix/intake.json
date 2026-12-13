@@ -1455,11 +1455,16 @@
         "reproduced": "main@0640cde",
         "covered_by": null
       },
-      "decision": null,
-      "basis": null,
-      "reason": null,
-      "consent": null,
-      "work": null
+      "decision": "accept",
+      "basis": "table",
+      "reason": "The overview says without exception that the lead writes no code and does not merge; the release card names the two cases the user approves.",
+      "consent": {
+        "decision": "accept",
+        "table": "accept",
+        "events": 1,
+        "at": "2026-12-13T11:20:30Z"
+      },
+      "work": "T094"
     },
     {
       "id": "I069",

@@ -1542,7 +1542,7 @@ bakımcının. Size S · Tier 3 🔐 · dalga 56 · kart T094.
 | 28.1 | Devir ve karar paketi (K650, K651) | ✔ 2026-12-13 |
 | 28.2 | Sürüm kartı T094: taslak, lead prototipi (10 dosya, 47 edit; tam takım 29 dosya, 2087 ✔, Python 3.9 ve 3.13), architect incelemesi (FIX: 3 P1, 4 P2, hepsi işlendi); kart main'e kapı 1'den sonra girer (K653) | ✔ 2026-12-13 |
 | 28.3 | Güvenlik onayı (`.claude-plugin/plugin.json`) ve kapı 1, ayrı ayrı: bakımcının sohbetteki açık evet'leri (K654) | ✔ 2026-12-13 |
-| 28.4 | I068'in bakımcı kararı, kart ve kayıtlar main'e, dispatch (tek tıklık kart), inceleme, kapı 2 | ◐ |
+| 28.4 | I068 kabul edildi (bakımcının sohbetteki `accept I068` mesajı, `work: T094`); kart `docs/delix/tasks/T094-release-0-9-0.md`, kesin metinler `T094.edits.md`; dispatch (tek tıklık kart), inceleme, kapı 2 | ◐ |
 | 28.5 | `v0.9.0` etiketi ve sürüm sonrası bakımcı adımları (ayrıntı depo dışı notta) | ◻ |
 | 28.6 | Tek Tier 3 kod kartı: bekleyen beş security Low ve Stop gate gözlemi (K650), K536'nın mesaj metni (K652); 0.9.1 | ◻ |
 | 28.7 | Brief ölçümü (25.4), K651 | ◻ |
@@ -1566,12 +1566,12 @@ Açık riskler: [Orta] T077 ve T093 düzeltmeleri sürüm çıkana dek öteki ku
 kendiliğinden açılmıyor. [Orta] Paralel lead'ler STATE ve STATUS'u birlikte yazabilir; yazmadan önce `git fetch`.
 [Düşük] Beş security Low ve Stop gate gözlemi depo dışı notta (28.6).
 
-Kayıtlar: açık kart ve açık kart PR'ı yok (PR #119 dependabot, bekliyor). Kart taslağı, kesin metinler ve dispatch
-istemi paylaşılan oturum notlarında; özel notlar `~/Backups/delixcrew-lead-notes/`. İzlenmeyen
+Kayıtlar: tek açık kart T094, PR'ı henüz yok (PR #119 dependabot, bekliyor); `docs/delix/STATE.json`,
+`docs/delix/intake.json`. Özel notlar `~/Backups/delixcrew-lead-notes/`. İzlenmeyen
 `docs/delix/specs/G-claude-security.md` başka bir oturumun, dokunulmaz. Lead bu oturumda bir kez sıkıştırıldı; devir
-gerekirse T094 `open` yazılmadan önce ya da kart kapandıktan sonra yapılır.
+gerekirse T094 kapandıktan sonra yapılır.
 
-Sıradaki K numarası K656. Son güncelleme (28): 2026-12-13, main `1518ac5` üstünde.
+Sıradaki K numarası K656. Son güncelleme (28): 2026-12-13, main `2881844` üstünde.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
