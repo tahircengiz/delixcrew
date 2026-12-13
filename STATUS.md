@@ -1478,7 +1478,7 @@ ve PR yalnız dosyaları ve değişikliğin türünü söyler. Size S · Tier 2 
 | 26.3b | İnceleme tur 1 (PR #121, `7c05471`): kapılar yeşil, qa `ACCEPT_WITH_NOTES` (2 P2), security `CLEAN` (4 Low, ayrıntı depo dışı notta). Düzeltme turu 1 aynı oturumda (K646). Tur 2 (`fee1248`, değişikliğin tamamı): kapılar yeşil, qa `ACCEPT_WITH_NOTES` (2 P2), security `CLEAN` (1 Low); yeni tur yok | ✔ 2026-12-12 |
 | 26.3c | Kapı 2: eval `size-tier-classification` 3/3 (0,41 USD, bakımcı onayıyla), PR #121 bakımcının seçimiyle birleşti (`393e646`, head `fee1248` = qa tur 2); T092 `accepted`, oturum arşivlendi; canlı site yeni metni gösteriyor. Uygulayıcı: 33K output, 5,5M cache read, 153K cache write | ✔ 2026-12-12 |
 | 26.4 | Kalan: I069 `defer` (qa P2, belge). 1 security Low depo dışı notta (K418) | ◻ |
-| 26.5 | Uygulayıcı hook'larında T092'den eski bir güvenlik açığı ölçüldü; sınıfı "process integrity", ayrıntı depo dışı notta. Düzeltme korumalı dosyada (Tier 3 🔐), bakımcının isteğiyle açılır (K418) | ◻ |
+| 26.5 | Uygulayıcı hook'larında T092'den eski bir güvenlik açığı ölçüldü; sınıfı "process integrity", ayrıntı depo dışı notta. Düzeltme korumalı dosyada (Tier 3 🔐), bakımcının isteğiyle açılır (K418) → T093 ile kapandı (§27) | ✔ 2026-12-13 |
 | 26.6 | Sonra: 25.4 ölçümü ve 0.9.0 sürüm kartı | ◻ |
 
 - **K644** (bakımcı, geri alınır) Kalan dört not için tek düzeltme kartı açılır; T091'in metnine dokunan başka iş bu
@@ -1507,25 +1507,28 @@ Hedef: 26.5'teki açığı (sınıfı "process integrity") tek Tier 3 🔐 kartl
 |---|---|---|
 | 27.1 | Kart (`docs/delix/tasks/T093-hooks-below-root.md`, kesin metinler `T093.edits.md`), lead prototipi: yeni test eski kodda 49 ✘, düzeltmeyle 82 ✔, 16 geri alma denemesinin hepsi kırmızı, tam takım 29 dosya yeşil; architect ve security tasarımı, architect kartı inceledi, bulgular işlendi | ✔ 2026-12-12 |
 | 27.2 | Güvenlik onayı (4 korumalı dosya) ve kapı 1: bakımcının sohbetteki açık evet'i | ✔ 2026-12-12 |
-| 27.3 | Dispatch (tek tıklık kart, Tier 3), uygulama, inceleme, kapı 2. PR #122: tur 1 CI'da kırmızı (kartın test metni dal adını makineden alıyordu), tur 2 `acd6427` CI yeşil, qa ACCEPT, security 🔐 HUMAN_APPROVAL (iki Low, depo dışı notta); merge onayı bakımcıda | ◐ |
+| 27.3 | Dispatch (tek tıklık kart, Tier 3), uygulama, inceleme, kapı 2. PR #122: tur 1 CI'da kırmızı (kartın test metni dal adını makineden alıyordu), tur 2 `acd6427` CI yeşil, qa ACCEPT, security 🔐 HUMAN_APPROVAL (iki Low, depo dışı notta). Bakımcının güvenlik onayıyla birleşti (`64c7871`, head `acd6427` = qa tur 2); main CI yeşil, canlı site yeni metni gösteriyor. Uygulayıcı: 38 mesaj, 47.149 çıktı tokenı, 7,83M cache okuma | ✔ 2026-12-13 |
+| 27.3a | Canlı deneme: lead'in shell'i kart worktree'sinin `site/` klasöründeyken deneme push'u ve `docs/delix` altına yazma reddedildi, okuma komutu geçti, Stop gate takımı kökte koştu (`exit 0`) | ✔ 2026-12-13 |
 | 27.4 | Sonra: 25.4 ölçümü ve 0.9.0 sürüm kartı | ◻ |
 
 - **K647** (bakımcı, geri alınır) 26.5 için tek bir Tier 3 kart hazırlanır; kart birleşene dek başka uygulayıcı oturum
   açılmaz.
-- **K648** (lead, geri alınır; kapı 1 sorusunda anılmadı, dağıtım raporunda bildirildi) T093 gizli brief'siz, açık karttır; README, site ve
-  CHANGELOG aynı kartta değişir, çünkü boşluk oralarda zaten yazılı. T092'den kalan security Low bu karta girmez.
+- **K648** (lead, geri alınır; kapı 1 sorusunda anılmadı, dağıtım raporunda bildirildi) T093 gizli brief'siz, açık
+  karttır; README, site ve CHANGELOG aynı kartta değişir, çünkü boşluk oralarda zaten yazılı. T092'den kalan security
+  Low bu karta girmez.
 - **K649** (bakımcı, geri alınır) Karttaki 6 davranış onaylandı. Öne çıkanlar: kart worktree'sinin içindeki submodule,
   repo ve worktree de kapıların altında; oralardan push hep reddedilir; kökün altında shell yazımı iki klasöre göre
   eşlenir, yanlış ret kabul edilir.
 
-Açık riskler: [Orta] 26.5 açık; o zamana dek uygulayıcı oturumun dokunduğu yollar incelemede elle de karşılaştırılır.
-[Düşük] T085, T088 ve T092'den kalan üç security Low. [Orta] I061: sıradaki dalga kendiliğinden açılmıyor. [Düşük]
+Açık riskler: 26.5 kapandı (T093). [Orta] T093 sürüm çıkana dek yalnız main'de ve bu Mac'te; başka kurulumlar eski
+hook'larla çalışır. [Düşük] T085, T088, T092 (birer) ve T093 (iki) security Low'ları ile Stop gate için bir lead gözlemi
+depo dışı notta, bakımcının isteğini bekliyor (K418). [Orta] I061: sıradaki dalga kendiliğinden açılmıyor. [Düşük]
 `Mode: direct` ve istek özeti gerçek oturumda gözlenmedi. [Orta] Paralel lead'ler STATE ve STATUS'u birlikte yazabilir.
 
-Kayıtlar: `docs/delix/STATE.json`, `docs/delix/intake.json` (I065–I069), `docs/delix/tasks/T092-start-direct-followup.md`;
+Kayıtlar: `docs/delix/STATE.json`, `docs/delix/intake.json` (I065–I069), `docs/delix/tasks/T093-hooks-below-root.md`;
 depo dışı notlar `~/Backups/delixcrew-lead-notes/`.
 
-Sıradaki K numarası K650. Son güncelleme (27): 2026-12-12, main `efd9e4d` üstünde.
+Sıradaki K numarası K650. Son güncelleme (27): 2026-12-13, main `64c7871` üstünde.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
