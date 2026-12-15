@@ -511,13 +511,16 @@ object in a promisor (partial clone) repository can still be fetched from its re
 
 The secret scan before a push (T077) is defence in depth too, not a boundary. It reads patches: a secret in a commit
 message gets past it, and with Git LFS it sees only the pointer files. It honours what gitleaks honours: an inline
-`gitleaks:allow` comment, a `.gitleaksignore` file and the project's `.gitleaks.toml`. It runs before the command and
-starts at the local `refs/remotes/origin/<default_branch>`, so a session that moves that ref, or a program that moves
-the branch after the scan, sends commits the scan did not read; that is the same class as deleting `.delix/card`.
-gitleaks older than 8.19 has no `git` command, so every push that sends a commit is denied there. Without gitleaks the
-push runs unscanned, and none of the checks on merges, submodules, grafts or replace refs runs either. The scan before
-a commit is an early warning: it reads the index before the command runs, so it misses what the same call stages; the
-scan before the push reads that commit.
+`gitleaks:allow` comment, a `.gitleaksignore` file and the project's `.gitleaks.toml`. gitleaks' built-in configuration
+also skips files by path, such as `.svg`, `.png` and `.pdf` files, `package-lock.json` and `node_modules/`: a secret
+there is not found, and nothing reports the skip. The scan runs before the command and starts at the local
+`refs/remotes/origin/<default_branch>`, so a session that moves that ref, or a program that moves the branch after the
+scan, sends commits the scan did not read; that is the same class as deleting `.delix/card`. gitleaks older than 8.19
+has no `git` command, so every push that sends a commit is denied there. Without gitleaks the push runs unscanned, and
+none of the checks on merges, submodules, grafts or replace refs runs either. A push that the push rule above does not
+recognise, such as one in a script file, is not scanned either and leaves no note. The scan before a commit is an early
+warning: it reads the index before the command runs, so it misses what the same call stages, and a global option before
+the subcommand (`git -C <dir> commit`) skips it; the scan before the push reads those commits.
 
 `/delixcrew:status` and delix-board read only local files and local git: they run no `git fetch` and no `gh`
 (unless delix-board's `githubChecks` option is on; it is off by default), so remote branch data is as of your last

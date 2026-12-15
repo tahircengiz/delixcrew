@@ -512,12 +512,16 @@ ile promisor (kısmi klon) bir repoda eksik bir nesne, hook'lar index'i okurken 
 
 Push öncesi sır taraması da (T077) derinlemesine savunmadır, sınır değildir. Yamaları okur: commit mesajındaki bir sır
 ondan geçer, Git LFS'te yalnız işaretçi dosyalarını görür. gitleaks'in uyduğuna uyar: satır içi bir `gitleaks:allow`
-yorumu, bir `.gitleaksignore` dosyası ve projenin `.gitleaks.toml`'u. Komuttan önce çalışır ve yereldeki
+yorumu, bir `.gitleaksignore` dosyası ve projenin `.gitleaks.toml`'u. gitleaks'in yerleşik yapılandırması bazı dosyaları
+yoluna göre atlar, örneğin `.svg`, `.png` ve `.pdf` dosyalarını, `package-lock.json`'ı ve `node_modules/`'ı: oradaki bir
+sır bulunmaz ve atlandığını hiçbir şey bildirmez. Tarama komuttan önce çalışır ve yereldeki
 `refs/remotes/origin/<default_branch>`'ten başlar; bu yüzden o ref'i taşıyan bir oturum ya da taramadan sonra dalı
-taşıyan bir program, taramanın okumadığı commit'leri gönderir; bu, `.delix/card`'ı silmekle aynı sınıftır. 8.19'dan
-eski gitleaks'te `git` komutu yoktur, orada commit gönderen her push reddedilir. gitleaks yoksa push taranmadan
-çalışır; merge, submodule, grafts ve replace ref denetimleri de çalışmaz. Commit öncesi tarama erken uyarıdır: index'i
-komuttan önce okur, aynı çağrının stage ettiğini kaçırır; o commit'i push öncesi tarama okur.
+taşıyan bir program, taramanın okumadığı commit'leri gönderir; bu, `.delix/card`'ı silmekle aynı sınıftır. 8.19'dan eski
+gitleaks'te `git` komutu yoktur, orada commit gönderen her push reddedilir. gitleaks yoksa push taranmadan çalışır;
+merge, submodule, grafts ve replace ref denetimleri de çalışmaz. Yukarıdaki push kuralının tanımadığı bir push da,
+örneğin bir betik dosyasındaki, taranmaz ve not bırakmaz. Commit öncesi tarama erken uyarıdır: index'i komuttan önce
+okur, aynı çağrının stage ettiğini kaçırır; alt komuttan önceki bir genel seçenek (`git -C <dir> commit`) de onu
+atlatır. O commit'leri push öncesi tarama okur.
 
 `/delixcrew:status` ve delix-board yalnız yerel dosyaları ve yerel git'i okur: `git fetch` ve `gh` çalıştırmaz
 (delix-board'un `githubChecks` seçeneği açık değilse; varsayılan kapalıdır), bu yüzden uzak dal bilgisi son fetch
