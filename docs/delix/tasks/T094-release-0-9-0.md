@@ -158,3 +158,11 @@ prompt.
   table above: `README.md` 551 lines `8a034f94a14aac6d`, `README.tr.md` 554 lines `828c25ee1e50ef66`, `site/usage.html`
   `f1018a7534e19724`, `site/tr/usage.html` `9e29bf4bb0801476`. `git diff --numstat origin/main...HEAD` then gives
   `25 7 README.md` and `25 6 README.tr.md`; the other eight lines stay.
+- Round 2 (`03d576e`, PR #123): the deterministic gates are green (CI `test` and `check` pass, the Stop gate gives
+  `[exit 0]` twice, the ten files equal the lead's prototype of the fix). No fix round; merge is the maintainer's decision.
+  - qa: ACCEPT_WITH_NOTES (0 P0, 0 P1, 2 P2). P2: the PR body keeps round 0's run time and numstat line. P2: the tools
+    lines give gitleaks 8.19 as the floor for both scans, only the scan before a push needs it (intake after the merge).
+    The lead checked qa's two open points: `docs/delix/delix.json` is unchanged since `v0.8.0`, and every PR that the
+    CHANGELOG items name is merged.
+  - security: 🔐 HUMAN_APPROVAL for the protected path, nothing above Low. Two Low points, both on the wording of the
+    documents; the detail is in the out-of-repo lead note (K418).

@@ -1542,7 +1542,7 @@ bakımcının. Size S · Tier 3 🔐 · dalga 56 · kart T094.
 | 28.1 | Devir ve karar paketi (K650, K651) | ✔ 2026-12-13 |
 | 28.2 | Sürüm kartı T094: taslak, lead prototipi (10 dosya, 47 edit; tam takım 29 dosya, 2087 ✔, Python 3.9 ve 3.13), architect incelemesi (FIX: 3 P1, 4 P2, hepsi işlendi); kart main'e kapı 1'den sonra girer (K653) | ✔ 2026-12-13 |
 | 28.3 | Güvenlik onayı (`.claude-plugin/plugin.json`) ve kapı 1, ayrı ayrı: bakımcının sohbetteki açık evet'leri (K654) | ✔ 2026-12-13 |
-| 28.4 | I068 kabul edildi (bakımcının sohbetteki `accept I068` mesajı, `work: T094`); kart `docs/delix/tasks/T094-release-0-9-0.md`, kesin metinler `T094.edits.md`; dispatch ✔ 2026-12-15 (bakımcı başlattı), PR #123 @ `8c5ceee`, CI ve Stop gate yeşil; tur 1: qa ACCEPT, security 🔐 HUMAN_APPROVAL (en yüksek Low); düzeltme turu 1 (K656); kapı 2 | ◐ |
+| 28.4 | I068 kabul edildi (bakımcının sohbetteki `accept I068` mesajı, `work: T094`); kart `docs/delix/tasks/T094-release-0-9-0.md`, kesin metinler `T094.edits.md`; dispatch ✔ 2026-12-15 (bakımcı başlattı), PR #123 @ `8c5ceee`, CI ve Stop gate yeşil; tur 1: qa ACCEPT, security 🔐 HUMAN_APPROVAL (en yüksek Low); düzeltme turu 1 (K656, `03d576e`); tur 2: CI ve Stop gate yeşil, qa ACCEPT_WITH_NOTES (2 P2), security 🔐 HUMAN_APPROVAL (2 Low, belge ifadesi); kapı 2 bekliyor | ◐ |
 | 28.5 | `v0.9.0` etiketi ve sürüm sonrası bakımcı adımları (ayrıntı depo dışı notta) | ◻ |
 | 28.6 | Tek Tier 3 kod kartı: bekleyen beş security Low ve Stop gate gözlemi (K650), K536'nın mesaj metni (K652); 0.9.1 | ◻ |
 | 28.7 | Brief ölçümü (25.4), K651 | ◻ |
@@ -1576,7 +1576,7 @@ Kayıtlar: tek açık kart T094, PR #123 (PR #119 dependabot, bekliyor); `docs/d
 `docs/delix/specs/G-claude-security.md` başka bir oturumun, dokunulmaz. Lead bu oturumda bir kez sıkıştırıldı; devir
 gerekirse T094 kapandıktan sonra yapılır.
 
-Sıradaki K numarası K658. Son güncelleme (28): 2026-12-15, main `441937b` üstünde.
+Sıradaki K numarası K658. Son güncelleme (28): 2026-12-15, main `4e8f6b8` üstünde.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
