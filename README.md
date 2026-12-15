@@ -21,8 +21,8 @@ The skills reply in the user's language; labels, status values and verdict token
   Write, Edit and Bash call is blocked, in every session, with the line `delixcrew: python3 not found on PATH …`.
 - **`git`**: implementer sessions work in worktrees on card branches.
 - Optional: **`gh`** (GitHub CLI, signed in) to open and read PRs; without a remote the commits stay on the card branch
-  and the report says `**PR:** none`. **`gitleaks`**: a secret scan before every implementer commit; without it a note
-  goes to `.delix/warnings.log`.
+  and the report says `**PR:** none`. **`gitleaks`** (8.19 or newer): a secret scan before every implementer commit
+  and push; without it a note goes to `.delix/warnings.log`.
 
 No GitHub SSH key is needed: `marketplace add` tries SSH and falls back to HTTPS.
 
@@ -132,11 +132,16 @@ What runs locally, what it writes and when it uses the network. What a feedback 
   other reviewers get no Bash. In an implementer worktree it denies shell writes into a protected path inside the
   worktree and runs `gitleaks protect --staged` before every `git commit`. There a push runs only as
   `git push [-u|--set-upstream] [--force-with-lease] origin <HEAD|branch>` from the card's own branch, which is not the
-  default branch, with no `remote.origin.push`, and with no `cd` and no git command other than `add`, `commit`,
+  default branch, with no `remote.origin.push`, and with no `cd` and no git command other than `add`,
   `status`, `diff`, `log` or `show` in the same command; that command holds nothing else but `gh pr create`, a pipe
   into `tail` or `head`, a redirection to `/dev/null` by `>`, `1>`, `2>` or `&>` (with one space or none), the
   descriptor copies `2>&1`, `1>&2` and `>&2`, and a heredoc with a quoted delimiter, with no word a shell expands
-  (T052, T054). The branch name form also needs the branch's upstream unset
+  (T052, T054). Before such a push runs, `gitleaks git` reads the patch of every commit from
+  `origin/<default_branch>` to HEAD, however the commit was made. A finding denies the push, and so do a scan that
+  fails, a missing `refs/remotes/origin/<default_branch>`, a merge or root commit or a submodule change among those
+  commits, an `info/grafts` file and a replace ref. A `git commit` in the same command is denied as well, because the
+  scan reads the commits that exist when the hook runs (T077).
+  The branch name form also needs the branch's upstream unset
   or the branch itself. A git global option outside git's own list is denied there, and so is a command name git
   does not list while `help.autocorrect` is on. A `git config` call that names an `alias.`, `remote.`, `push.`, `url.`,
   `include` or `help.` key is denied there unless git reads it as a read: `get` or `list` as its first argument, or a
@@ -416,8 +421,8 @@ Hooks load in every session where the plugin is installed; the implementer gates
 one above it, is the root of a card worktree (a local `.delix/card`), the reviewer gates only when `agent_type` is
 `delixcrew:*`. Experimental Agent Teams are not used. There is no plugin monitor:
 the former watcher never started in the pilot and 3 diagnostic runs and was removed on 2026-11-01 (retro A9, K35).
-`/delixcrew:status` also works under `-p`. When `gitleaks` is installed, a secret scan runs before every commit; otherwise a
-note is appended to `.delix/warnings.log`.
+`/delixcrew:status` also works under `-p`. When `gitleaks` is installed, a secret scan runs before every
+implementer commit and push; otherwise a note is appended to `.delix/warnings.log`.
 
 The single lead (`/delixcrew:lead`) is skill text and a script, not a hook (K571): a session that does not run the
 skills is not stopped, and the check runs only in Claude Desktop (Code tab). In a terminal (`claude -p`, `claude -w`)
@@ -494,7 +499,7 @@ to refresh refs), a `git config` read of an `alias.`, `remote.`, `push.`, `url.`
 option before the read option (use `--file=<file>` or `git remote get-url origin`), a quote that is never closed in
 front of a `git` word, also in a heredoc body (close the quote or put
 the text in a file), a command nested too deep for the hook to read, a push in a command that also has `cd` or a git
-command other than `add`, `commit`, `status`, `diff`, `log` or `show`, and a push in a command that also has any other
+command other than `add`, `status`, `diff`, `log` or `show`, and a push in a command that also has any other
 command except `gh pr create` and a pipe into `tail` or `head`, a `--output` option, a redirection other than `>`,
 `1>`, `2>` or `&>` to `/dev/null` (with one space or none), `2>&1`, `1>&2` or `>&2`, a heredoc with an unquoted
 delimiter, `<<-` or `<<<`, a `$`, backtick or backslash outside single quotes, a glob, `~`, `!`, a lone `&` or `(`
@@ -503,6 +508,16 @@ allowed `cat` heredoc can write what the Write tool denies: like any other Bash 
 `.git` and a target outside the worktree (T059, A13; see the Bash write rule above). With git older than 2.44, a missing
 object in a promisor (partial clone) repository can still be fetched from its remote while the hooks read the index
 (K225).
+
+The secret scan before a push (T077) is defence in depth too, not a boundary. It reads patches: a secret in a commit
+message gets past it, and with Git LFS it sees only the pointer files. It honours what gitleaks honours: an inline
+`gitleaks:allow` comment, a `.gitleaksignore` file and the project's `.gitleaks.toml`. It runs before the command and
+starts at the local `refs/remotes/origin/<default_branch>`, so a session that moves that ref, or a program that moves
+the branch after the scan, sends commits the scan did not read; that is the same class as deleting `.delix/card`.
+gitleaks older than 8.19 has no `git` command, so every push that sends a commit is denied there. Without gitleaks the
+push runs unscanned, and none of the checks on merges, submodules, grafts or replace refs runs either. The scan before
+a commit is an early warning: it reads the index before the command runs, so it misses what the same call stages; the
+scan before the push reads that commit.
 
 `/delixcrew:status` and delix-board read only local files and local git: they run no `git fetch` and no `gh`
 (unless delix-board's `githubChecks` option is on; it is off by default), so remote branch data is as of your last

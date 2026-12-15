@@ -13,8 +13,8 @@ time.
 
 | Version | Supported |
 |---|---|
-| 0.6.x | yes |
-| < 0.6 | no |
+| 0.9.x | yes |
+| < 0.9 | no |
 
 ## How fixes ship
 

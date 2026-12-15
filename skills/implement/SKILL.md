@@ -11,7 +11,8 @@ role tag.
 ## 0. Preparation
 1. Read the card; in `docs/delix/SPEC.md` read only the REQ section the card points to; read `docs/delix/delix.json`.
 2. Write the card path into `.delix/card` in the worktree root (the hooks activate on this file: write gate, Stop test
-   gate, pre-commit secret scan). Write gate: an existing test file is appended to only if it is in the card's Files
+   gate, secret scan before a commit and a push).
+   Write gate: an existing test file is appended to only if it is in the card's Files
    list; a protected path is written only if it is in Files **and** the card carries a `🔐 Approved` line; the card file
    and `docs/delix/**` are never changed (not via Bash either; the review counts it as a finding). The worktree's own
    `.git` is never written with Write or Edit (the hooks find the card through it; T059). If you get a rejection, do not
@@ -60,7 +61,8 @@ role tag.
   under Concerns instead.
 
 ## 4. Deliver
-- Commit message: `T<nnn>: <what>`; add only the files you touched, by name.
+- Commit message: `T<nnn>: <what>`; add only the files you touched, by name. Commit
+  and push in separate Bash calls: the hook denies a command that does both (T077).
 - Open a PR (`gh pr create`): title `T<nnn> <short>`; body with the card link, `## How I tested` (command + output),
   assumptions, reason for any new dependency. **You do not merge and do not request review**; gate 2 is human.
   Project without PRs (no git remote, or the card / dispatch says "no PR"): do not push; leave the commits on the card

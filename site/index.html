@@ -26,7 +26,7 @@
 </header>
 <main id="main" class="wrap">
 <header class="hero">
-  <div class="kicker"><span class="ver" data-version="0.8.0">delixcrew 0.8.0</span><span>Claude Code plugin · MIT</span></div>
+  <div class="kicker"><span class="ver" data-version="0.9.0">delixcrew 0.9.0</span><span>Claude Code plugin · MIT</span></div>
   <h1>delix<span>Crew</span></h1>
   <p class="thesis">Spec first. Agents write the code. <em>A human makes the final call.</em></p>
   <p class="lede">The main session that runs the work is the <strong>lead</strong>. The lead asks you one question at a time (this interview is called the grill) and writes a tech spec from your answers. It then splits the work into <strong>cards</strong>: small, independent units of work. Each card goes to a separate implementer session working in its own worktree. Review agents that cannot change files check the result.</p>
@@ -102,7 +102,7 @@
         <!-- Lead -->
         <rect class="ag" x="240" y="150" width="320" height="118" rx="10"/>
         <text class="t" x="400" y="176" text-anchor="middle">Lead session</text>
-        <text class="k" x="400" y="196" text-anchor="middle">main checkout · writes no code · top model</text>
+        <text class="k" x="400" y="196" text-anchor="middle">main checkout · writes no card code · top model</text>
         <text class="m" x="400" y="222" text-anchor="middle">start · spec · dispatch · review · triage</text>
         <text class="m" x="400" y="242" text-anchor="middle">verify · close · status · feedback</text>
         <line class="ln h" x1="410" y1="80" x2="410" y2="147" marker-end="url(#tp-h)"/>
@@ -182,7 +182,7 @@
     <table class="mx">
       <thead><tr><th>Component</th><th>Reads</th><th>Writes</th><th>Limited by</th></tr></thead>
       <tbody>
-        <tr><th>Lead</th><td><code>CLAUDE.md</code>, <code>STATUS.md</code>, <code>docs/delix/*</code>, report, diff, <code>gh pr checks</code></td><td><code>SPEC.md</code>, cards, <code>*.dispatch.md</code>, <code>STATE.json</code>, verifications, metrics, feedback draft, the intake record (where <code>docs/delix/intake.json</code> exists)</td><td>Skill text: writes no code (except in <code>Mode: direct</code>), does no card itself, does not merge</td></tr>
+        <tr><th>Lead</th><td><code>CLAUDE.md</code>, <code>STATUS.md</code>, <code>docs/delix/*</code>, report, diff, <code>gh pr checks</code></td><td><code>SPEC.md</code>, cards, <code>*.dispatch.md</code>, <code>STATE.json</code>, verifications, metrics, feedback draft, the intake record (where <code>docs/delix/intake.json</code> exists)</td><td>Skill text: writes no code (except in <code>Mode: direct</code>), does no card itself, merges a PR only when you pick it</td></tr>
         <tr><th>Implementer</th><td>The card, its REQ section in SPEC, <code>delix.json</code>, role note</td><td>Code in the Files list, new tests, <code>.delix/*</code>, commit, PR</td><td>write_gate, bash_gate, Stop gate (only when a local <code>.delix/card</code> exists)</td></tr>
         <tr><th>architect</th><td>SPEC, repo, cards</td><td>No files; returns the cards and the wave plan as text</td><td><code>tools: Read, Grep, Glob</code> + hook</td></tr>
         <tr><th>qa</th><td>Diff, card, SPEC, test output</td><td>No files; <code>ACCEPT</code> · <code>ACCEPT_WITH_NOTES</code> · <code>REJECT</code> · <code>ESCALATE</code></td><td><code>tools: Read, Grep, Glob</code> + hook</td></tr>
@@ -191,7 +191,7 @@
       </tbody>
     </table>
   </div>
-  <p class="src"><b>Source:</b> README.md (Roles, Files on the project side) · agents/*.md · skills/implement/SKILL.md §0 · scripts/write_gate.py · scripts/bash_gate.py · skills/intake/SKILL.md · skills/lead/SKILL.md</p>
+  <p class="src"><b>Source:</b> README.md (Roles, Files on the project side) · agents/*.md · skills/implement/SKILL.md §0 · scripts/write_gate.py · scripts/bash_gate.py · skills/intake/SKILL.md · skills/lead/SKILL.md · skills/review/SKILL.md · skills/status/SKILL.md</p>
 </section>
 
 <section id="flow">
@@ -257,7 +257,7 @@
           <line class="ln" x1="170" y1="556" x2="170" y2="583" marker-end="url(#fl-a)"/>
           <rect class="hu" x="20" y="586" width="300" height="44" rx="8"/>
           <text class="t tu" x="170" y="606" text-anchor="middle">GATE 2 · merge (human)</text>
-          <text class="s" x="170" y="622" text-anchor="middle">card: accepted · no agent merges</text>
+          <text class="s" x="170" y="622" text-anchor="middle">card: accepted · you decide the merge</text>
 
           <line class="ln" x1="170" y1="630" x2="170" y2="657" marker-end="url(#fl-a)"/>
           <rect class="ag" x="20" y="660" width="300" height="62" rx="8"/>
@@ -472,7 +472,7 @@
       <dl>
         <div><dt>Every session</dt><dd><code>feedback.py send</code> is denied, and so are the <code>script</code>, <code>expect</code>, <code>unbuffer</code> and <code>pty.spawn</code> wrappers. <code>gh issue create|comment|edit</code> and <code>gh api … issues</code> calls aimed at delixcrew are denied too. The triage write paths are closed as well (see the note above). <code>trust.py allow</code>, <code>trust.py</code> under a terminal wrapper and any command naming <code>delixcrew/trust.json</code> are denied; exactly one <code>cat &gt; &lt;path&gt; &lt;&lt;'EOF'</code> heredoc is checked on its first line only, like one <code>feedback.py add</code> heredoc.</dd></div>
         <div><dt>Reviewer</dt><dd>security runs only scanners (gitleaks, semgrep, pip-audit, trivy, …) and git read commands; the other reviewers cannot use Bash.</dd></div>
-        <div><dt>Implementer</dt><dd>Shell writes into a protected path inside the worktree are denied. Before <code>git commit</code>, <code>gitleaks protect</code> runs on the staged changes; a finding stops the commit. Without gitleaks a note goes to <code>.delix/warnings.log</code>. A push runs only as <code>git push [-u] origin &lt;HEAD|branch&gt;</code> from the card's own branch, never the default branch, and <code>gh pr merge</code> is denied. A <code>git config</code> call that names an <code>alias.</code>, <code>remote.</code>, <code>push.</code>, <code>url.</code>, <code>include</code> or <code>help.</code> key is denied there unless git reads it as a read: <code>get</code> or <code>list</code> as its first argument, or a read option such as <code>--get</code> among the options before the key; a word after the key and a comment do not count (T049). It also denies <code>git update-ref</code> and every <code>git remote</code> form except plain <code>git remote</code>, <code>-v</code> / <code>--verbose</code>, <code>show</code> and <code>get-url</code>, so a card session does not rewrite refs or remotes with those commands (T044, K296). A <code>docs/delix/delix.json</code> that is not a JSON object, or a byte that is not UTF-8 in a git setting the rule reads, makes it deny the command with a message instead of failing. The rules read a command both by the loose word scan and the way bash builds its argv, so a quoted blank, an option value with a comma or a bracket, a backslash-newline, a redirection and the text of an <code>sh -c</code> string do not hide the subcommand, and an alias that starts with a global option such as <code>-c</code> is followed to its command. A quote that is never closed in front of a <code>git</code> word is denied with a message (T047). The bash view reads a command in one pass the way bash does: it follows command substitutions in double quotes, in heredoc bodies and glued to a word, takes a <code>#</code> as a comment only at the start of a word, ends a heredoc body at its delimiter, reads brace groups as bash does, and reads <code>$'…'</code> to its end without decoding escapes such as <code>\x67</code>; an alias value is split the way git splits it. A command nested too deep for the hook to read is denied with a message (T048). A command that holds a <code>#</code>, a <code>(</code> or a backtick is read by the bash view as well (T049). The push rule is a check on the command's words, an allowlist that fails closed: defence in depth, not a GitHub boundary (see Known limits on the usage page).</dd></div>
+        <div><dt>Implementer</dt><dd>Shell writes into a protected path inside the worktree are denied. Before <code>git commit</code>, <code>gitleaks protect</code> runs on the staged changes, and before a push <code>gitleaks git</code> reads every commit from <code>origin/&lt;default_branch&gt;</code> to HEAD; a finding or a failed scan stops the command. A command that commits and pushes is denied, so the scan reads the commit first (T077). Without gitleaks a note goes to <code>.delix/warnings.log</code>. A push runs only as <code>git push [-u] origin &lt;HEAD|branch&gt;</code> from the card's own branch, never the default branch, and <code>gh pr merge</code> is denied. A <code>git config</code> call that names an <code>alias.</code>, <code>remote.</code>, <code>push.</code>, <code>url.</code>, <code>include</code> or <code>help.</code> key is denied there unless git reads it as a read: <code>get</code> or <code>list</code> as its first argument, or a read option such as <code>--get</code> among the options before the key; a word after the key and a comment do not count (T049). It also denies <code>git update-ref</code> and every <code>git remote</code> form except plain <code>git remote</code>, <code>-v</code> / <code>--verbose</code>, <code>show</code> and <code>get-url</code>, so a card session does not rewrite refs or remotes with those commands (T044, K296). A <code>docs/delix/delix.json</code> that is not a JSON object, or a byte that is not UTF-8 in a git setting the rule reads, makes it deny the command with a message instead of failing. The rules read a command both by the loose word scan and the way bash builds its argv, so a quoted blank, an option value with a comma or a bracket, a backslash-newline, a redirection and the text of an <code>sh -c</code> string do not hide the subcommand, and an alias that starts with a global option such as <code>-c</code> is followed to its command. A quote that is never closed in front of a <code>git</code> word is denied with a message (T047). The bash view reads a command in one pass the way bash does: it follows command substitutions in double quotes, in heredoc bodies and glued to a word, takes a <code>#</code> as a comment only at the start of a word, ends a heredoc body at its delimiter, reads brace groups as bash does, and reads <code>$'…'</code> to its end without decoding escapes such as <code>\x67</code>; an alias value is split the way git splits it. A command nested too deep for the hook to read is denied with a message (T048). A command that holds a <code>#</code>, a <code>(</code> or a backtick is read by the bash view as well (T049). The push rule is a check on the command's words, an allowlist that fails closed: defence in depth, not a GitHub boundary (see Known limits on the usage page).</dd></div>
       </dl>
     </article>
     <article class="hook">
@@ -692,7 +692,7 @@
 </section>
 
 <footer>
-  <p><span data-version="0.8.0">delixcrew 0.8.0</span> · as of 2026-11-24. Compiled from the repository files; each section lists its sources.</p>
+  <p><span data-version="0.9.0">delixcrew 0.9.0</span> · as of 2026-12-13. Compiled from the repository files; each section lists its sources.</p>
   <p>Source code and issues: <a href="https://github.com/tahircengiz/delixcrew">github.com/tahircengiz/delixcrew</a> · <a href="tr/index.html" hreflang="tr">Türkçe</a></p>
   <p>Visit statistics: this site counts page views with Umami, self-hosted by the maintainer and served through Cloudflare at stats.delix.dev. It sets no cookies; no personal data is sold or shared.</p>
   <p class="src"><b>Source:</b> CLAUDE.md (Site analytics) · tests/site_tests.sh</p>

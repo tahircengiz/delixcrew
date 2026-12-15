@@ -26,7 +26,7 @@
 </header>
 <main id="main" class="wrap">
 <header class="hero">
-  <div class="kicker"><span class="ver" data-version="0.8.0">delixcrew 0.8.0</span><span>Claude Code plugin · MIT</span></div>
+  <div class="kicker"><span class="ver" data-version="0.9.0">delixcrew 0.9.0</span><span>Claude Code plugin · MIT</span></div>
   <h1>delix<span>Crew</span></h1>
   <p class="thesis">Önce spec yazılır. Kodu ajanlar yazar. <em>Son kararı insan verir.</em></p>
   <p class="lede">İşi yöneten ana oturuma <strong>ekip lideri</strong> (lead) denir. Ekip lideri sana tek tek soru sorar (bu soru turuna grill denir) ve cevaplardan bir tech spec yazar. Sonra işi <strong>kartlara</strong>, yani küçük ve birbirinden ayrı iş birimlerine böler. Her kart, kendi worktree'sinde çalışan ayrı bir uygulayıcı oturumuna gider. Sonucu, dosya değiştiremeyen inceleme ajanları kontrol eder.</p>
@@ -102,7 +102,7 @@
         <!-- Ekip lideri -->
         <rect class="ag" x="240" y="150" width="320" height="118" rx="10"/>
         <text class="t" x="400" y="176" text-anchor="middle">Ekip lideri oturumu</text>
-        <text class="k" x="400" y="196" text-anchor="middle">ana checkout · kod yazmaz · üst model</text>
+        <text class="k" x="400" y="196" text-anchor="middle">ana checkout · kart kodu yazmaz · üst model</text>
         <text class="m" x="400" y="222" text-anchor="middle">start · spec · dispatch · review · triage</text>
         <text class="m" x="400" y="242" text-anchor="middle">verify · close · status · feedback</text>
         <line class="ln h" x1="410" y1="80" x2="410" y2="147" marker-end="url(#tp-h)"/>
@@ -182,7 +182,7 @@
     <table class="mx">
       <thead><tr><th>Bileşen</th><th>Okur</th><th>Yazar</th><th>Sınırı koyan</th></tr></thead>
       <tbody>
-        <tr><th>Ekip lideri</th><td><code>CLAUDE.md</code>, <code>STATUS.md</code>, <code>docs/delix/*</code>, rapor, diff, <code>gh pr checks</code></td><td><code>SPEC.md</code>, kartlar, <code>*.dispatch.md</code>, <code>STATE.json</code>, verifications, metrics, feedback taslağı, intake kaydı (<code>docs/delix/intake.json</code> olan projede)</td><td>Skill metni: kod yazmaz (<code>Mode: direct</code> dışında), kartı kendisi yapmaz, merge etmez</td></tr>
+        <tr><th>Ekip lideri</th><td><code>CLAUDE.md</code>, <code>STATUS.md</code>, <code>docs/delix/*</code>, rapor, diff, <code>gh pr checks</code></td><td><code>SPEC.md</code>, kartlar, <code>*.dispatch.md</code>, <code>STATE.json</code>, verifications, metrics, feedback taslağı, intake kaydı (<code>docs/delix/intake.json</code> olan projede)</td><td>Skill metni: kod yazmaz (<code>Mode: direct</code> dışında), kartı kendisi yapmaz, bir PR'ı yalnız sen seçince merge eder</td></tr>
         <tr><th>Uygulayıcı</th><td>Kart, SPEC'te kartın REQ bölümü, <code>delix.json</code>, rol notu</td><td>Files listesindeki kod, yeni testler, <code>.delix/*</code>, commit, PR</td><td>write_gate, bash_gate, Stop gate (yalnız yerel <code>.delix/card</code> varsa)</td></tr>
         <tr><th>architect</th><td>SPEC, repo, kartlar</td><td>Hiçbir dosya; kartları ve wave planını metin olarak döndürür</td><td><code>tools: Read, Grep, Glob</code> + hook</td></tr>
         <tr><th>qa</th><td>Diff, kart, SPEC, test çıktısı</td><td>Hiçbir dosya; <code>ACCEPT</code> · <code>ACCEPT_WITH_NOTES</code> · <code>REJECT</code> · <code>ESCALATE</code></td><td><code>tools: Read, Grep, Glob</code> + hook</td></tr>
@@ -191,7 +191,7 @@
       </tbody>
     </table>
   </div>
-  <p class="src"><b>Kaynak:</b> README.md (Roles, Files on the project side) · agents/*.md · skills/implement/SKILL.md §0 · scripts/write_gate.py · scripts/bash_gate.py · skills/intake/SKILL.md · skills/lead/SKILL.md</p>
+  <p class="src"><b>Kaynak:</b> README.md (Roles, Files on the project side) · agents/*.md · skills/implement/SKILL.md §0 · scripts/write_gate.py · scripts/bash_gate.py · skills/intake/SKILL.md · skills/lead/SKILL.md · skills/review/SKILL.md · skills/status/SKILL.md</p>
 </section>
 
 <section id="akis">
@@ -257,7 +257,7 @@
           <line class="ln" x1="170" y1="556" x2="170" y2="583" marker-end="url(#fl-a)"/>
           <rect class="hu" x="20" y="586" width="300" height="44" rx="8"/>
           <text class="t tu" x="170" y="606" text-anchor="middle">KAPI 2 · merge (insan)</text>
-          <text class="s" x="170" y="622" text-anchor="middle">kart: accepted · ajan merge etmez</text>
+          <text class="s" x="170" y="622" text-anchor="middle">kart: accepted · merge kararı senin</text>
 
           <line class="ln" x1="170" y1="630" x2="170" y2="657" marker-end="url(#fl-a)"/>
           <rect class="ag" x="20" y="660" width="300" height="62" rx="8"/>
@@ -472,7 +472,7 @@
       <dl>
         <div><dt>Her oturum</dt><dd><code>feedback.py send</code> reddedilir; <code>script</code>, <code>expect</code>, <code>unbuffer</code> ve <code>pty.spawn</code> sarmalayıcıları da reddedilir. delixcrew'u hedefleyen <code>gh issue create|comment|edit</code> ve <code>gh api … issues</code> çağrıları da reddedilir. Triage yazma yolları da kapalıdır (yukarıdaki not). <code>trust.py allow</code>, bir terminal sarmalayıcısı altında <code>trust.py</code> ve <code>delixcrew/trust.json</code> adını geçiren her komut reddedilir; tam olarak bir <code>cat &gt; &lt;path&gt; &lt;&lt;'EOF'</code> heredoc'u, tek bir <code>feedback.py add</code> heredoc'u gibi yalnız ilk satırından denetlenir.</dd></div>
         <div><dt>Reviewer</dt><dd>security yalnız tarayıcı (gitleaks, semgrep, pip-audit, trivy, …) ve git okuma komutu çalıştırır; diğer reviewer'lar Bash kullanamaz.</dd></div>
-        <div><dt>Uygulayıcı</dt><dd>Worktree içindeki korumalı yola shell ile yazma reddedilir. <code>git commit</code> öncesinde staged değişikliklerde <code>gitleaks protect</code> koşar; bulgu varsa commit durur. gitleaks yoksa <code>.delix/warnings.log</code>'a not düşülür. Push yalnız kartın kendi dalından, hiçbir zaman varsayılan daldan değil, <code>git push [-u] origin &lt;HEAD|dal&gt;</code> biçiminde çalışır ve <code>gh pr merge</code> reddedilir. Orada <code>alias.</code>, <code>remote.</code>, <code>push.</code>, <code>url.</code>, <code>include</code> ya da <code>help.</code> anahtarını anan bir <code>git config</code> çağrısı, git onu okuma olarak okumuyorsa reddedilir: ilk argümanı <code>get</code> ya da <code>list</code> olmalı ya da anahtardan önceki seçeneklerde <code>--get</code> gibi bir okuma seçeneği bulunmalı; anahtardan sonraki kelime ve yorum sayılmaz (T049). Ayrıca <code>git update-ref</code>'i ve düz <code>git remote</code>, <code>-v</code> / <code>--verbose</code>, <code>show</code> ve <code>get-url</code> dışındaki her <code>git remote</code> biçimini reddeder; kart oturumu bu komutlarla ref ya da remote yazmaz (T044, K296). JSON nesnesi olmayan bir <code>docs/delix/delix.json</code> ya da kuralın okuduğu bir git ayarındaki UTF-8 olmayan bayt, komutun hata vermek yerine bir mesajla reddedilmesini sağlar. Kurallar bir komutu hem gevşek kelime taramasıyla hem de bash'in kurduğu argv gibi okur; bu yüzden tırnak içindeki boşluk, virgüllü ya da köşeli parantezli bir seçenek değeri, satır sonundan önceki ters bölü, bir yönlendirme ve bir <code>sh -c</code> dizgesinin metni alt komutu gizlemez, <code>-c</code> gibi bir genel seçenekle başlayan alias da komutuna kadar izlenir. Bir <code>git</code> kelimesinin önünde hiç kapanmayan tırnak mesajla reddedilir (T047). bash görünümü bir komutu bash gibi tek geçişte okur: komut ikamesini çift tırnak içinde, heredoc gövdesinde ve bir kelimeye bitişikken de izler, <code>#</code>'i yalnız kelime başında yorum sayar, heredoc gövdesini sınırlayıcısında bitirir, süslü parantez gruplarını bash gibi okur, <code>$'…'</code>'yu da sonuna kadar okur ama <code>\x67</code> gibi kaçışları çözmez; alias değeri git'in böldüğü gibi bölünür. Hook'un okuyamayacağı kadar derin iç içe bir komut mesajla reddedilir (T048). İçinde <code>#</code>, <code>(</code> ya da ters tırnak geçen bir komutu bash görünümü de okur (T049). Push kuralı, komutun kelimeleri üzerinde fail closed çalışan bir izin listesi denetimidir: derinlemesine savunmadır, GitHub sınırı değildir (bkz. kullanım sayfasındaki Bilinen sınırlar).</dd></div>
+        <div><dt>Uygulayıcı</dt><dd>Worktree içindeki korumalı yola shell ile yazma reddedilir. <code>git commit</code> öncesinde staged değişikliklerde <code>gitleaks protect</code> koşar, push öncesinde <code>gitleaks git</code> <code>origin/&lt;default_branch&gt;</code>'ten HEAD'e kadar her commit'i okur; bulgu varsa ya da tarama hata verirse komut durur. Hem commit hem push yapan bir komut reddedilir, böylece tarama önce commit'i okur (T077). gitleaks yoksa <code>.delix/warnings.log</code>'a not düşülür. Push yalnız kartın kendi dalından, hiçbir zaman varsayılan daldan değil, <code>git push [-u] origin &lt;HEAD|dal&gt;</code> biçiminde çalışır ve <code>gh pr merge</code> reddedilir. Orada <code>alias.</code>, <code>remote.</code>, <code>push.</code>, <code>url.</code>, <code>include</code> ya da <code>help.</code> anahtarını anan bir <code>git config</code> çağrısı, git onu okuma olarak okumuyorsa reddedilir: ilk argümanı <code>get</code> ya da <code>list</code> olmalı ya da anahtardan önceki seçeneklerde <code>--get</code> gibi bir okuma seçeneği bulunmalı; anahtardan sonraki kelime ve yorum sayılmaz (T049). Ayrıca <code>git update-ref</code>'i ve düz <code>git remote</code>, <code>-v</code> / <code>--verbose</code>, <code>show</code> ve <code>get-url</code> dışındaki her <code>git remote</code> biçimini reddeder; kart oturumu bu komutlarla ref ya da remote yazmaz (T044, K296). JSON nesnesi olmayan bir <code>docs/delix/delix.json</code> ya da kuralın okuduğu bir git ayarındaki UTF-8 olmayan bayt, komutun hata vermek yerine bir mesajla reddedilmesini sağlar. Kurallar bir komutu hem gevşek kelime taramasıyla hem de bash'in kurduğu argv gibi okur; bu yüzden tırnak içindeki boşluk, virgüllü ya da köşeli parantezli bir seçenek değeri, satır sonundan önceki ters bölü, bir yönlendirme ve bir <code>sh -c</code> dizgesinin metni alt komutu gizlemez, <code>-c</code> gibi bir genel seçenekle başlayan alias da komutuna kadar izlenir. Bir <code>git</code> kelimesinin önünde hiç kapanmayan tırnak mesajla reddedilir (T047). bash görünümü bir komutu bash gibi tek geçişte okur: komut ikamesini çift tırnak içinde, heredoc gövdesinde ve bir kelimeye bitişikken de izler, <code>#</code>'i yalnız kelime başında yorum sayar, heredoc gövdesini sınırlayıcısında bitirir, süslü parantez gruplarını bash gibi okur, <code>$'…'</code>'yu da sonuna kadar okur ama <code>\x67</code> gibi kaçışları çözmez; alias değeri git'in böldüğü gibi bölünür. Hook'un okuyamayacağı kadar derin iç içe bir komut mesajla reddedilir (T048). İçinde <code>#</code>, <code>(</code> ya da ters tırnak geçen bir komutu bash görünümü de okur (T049). Push kuralı, komutun kelimeleri üzerinde fail closed çalışan bir izin listesi denetimidir: derinlemesine savunmadır, GitHub sınırı değildir (bkz. kullanım sayfasındaki Bilinen sınırlar).</dd></div>
       </dl>
     </article>
     <article class="hook">
@@ -692,7 +692,7 @@
 </section>
 
 <footer>
-  <p><span data-version="0.8.0">delixcrew 0.8.0</span> · durum 2026-11-24. İçerik repo dosyalarından derlendi; her bölümün altında kaynağı yazar.</p>
+  <p><span data-version="0.9.0">delixcrew 0.9.0</span> · durum 2026-12-13. İçerik repo dosyalarından derlendi; her bölümün altında kaynağı yazar.</p>
   <p>Kaynak kod ve issue'lar: <a href="https://github.com/tahircengiz/delixcrew">github.com/tahircengiz/delixcrew</a> · <a href="../index.html" hreflang="en">English</a></p>
   <p>Ziyaret istatistiği: bu site sayfa görüntülemelerini, bakımcının kendi sunucusunda çalışan ve Cloudflare üzerinden stats.delix.dev adresinden sunulan Umami ile sayar. Çerez kullanmaz; kişisel veri satılmaz ya da paylaşılmaz.</p>
   <p class="src"><b>Kaynak:</b> CLAUDE.md (Site analytics) · tests/site_tests.sh</p>
