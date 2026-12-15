@@ -1543,7 +1543,7 @@ bakımcının. Size S · Tier 3 🔐 · dalga 56 · kart T094.
 | 28.2 | Sürüm kartı T094: taslak, lead prototipi (10 dosya, 47 edit; tam takım 29 dosya, 2087 ✔, Python 3.9 ve 3.13), architect incelemesi (FIX: 3 P1, 4 P2, hepsi işlendi); kart main'e kapı 1'den sonra girer (K653) | ✔ 2026-12-13 |
 | 28.3 | Güvenlik onayı (`.claude-plugin/plugin.json`) ve kapı 1, ayrı ayrı: bakımcının sohbetteki açık evet'leri (K654) | ✔ 2026-12-13 |
 | 28.4 | I068 kabul edildi (bakımcının sohbetteki `accept I068` mesajı, `work: T094`); kart `docs/delix/tasks/T094-release-0-9-0.md`, kesin metinler `T094.edits.md`; dispatch ✔ 2026-12-15 (bakımcı başlattı), PR #123 @ `8c5ceee`, CI ve Stop gate yeşil; tur 1: qa ACCEPT, security 🔐 HUMAN_APPROVAL (en yüksek Low); düzeltme turu 1 (K656, `03d576e`); tur 2: CI ve Stop gate yeşil, qa ACCEPT_WITH_NOTES (2 P2), security 🔐 HUMAN_APPROVAL (2 Low, belge ifadesi); güvenlik onayı ve kapı 2: bakımcı birleştirdi, PR #123 `90e6d6b` (2026-12-15T17:01:50Z), head = qa tur 2 SHA'sı; T094 `accepted`, oturum arşivlendi; qa P2'si intake I070 (`defer`) | ✔ 2026-12-15 |
-| 28.5 | `v0.9.0` etiketi (`90e6d6b`) ve sürüm sonrası bakımcı adımları (ayrıntı depo dışı notta) | ◐ |
+| 28.5 | `v0.9.0` etiketi: bakımcının sohbetteki seçimiyle `90e6d6b`'ye atıldı ve gönderildi; site dört sayfada 0.9.0, CI yeşil. Kalan: sürüm sonrası bakımcı adımları (ayrıntı depo dışı notta) | ◐ |
 | 28.6 | Tek Tier 3 kod kartı: bekleyen beş security Low ve Stop gate gözlemi (K650), K536'nın mesaj metni (K652), T094'ün iki Low'u (belge ifadesi); 0.9.1 | ◻ |
 | 28.7 | Brief ölçümü (25.4), K651 | ◻ |
 
@@ -1576,7 +1576,7 @@ Kayıtlar: açık kart yok (PR #119 dependabot, bekliyor); `docs/delix/STATE.jso
 `docs/delix/specs/G-claude-security.md` başka bir oturumun, dokunulmaz. Lead bu oturumda bir kez sıkıştırıldı; devir
 28.5'ten sonra, 28.6 başlamadan önce önerilir.
 
-Sıradaki K numarası K658. Son güncelleme (28): 2026-12-15, main `90e6d6b` üstünde.
+Sıradaki K numarası K658. Son güncelleme (28): 2026-12-15, main `f6fd42f` üstünde.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
