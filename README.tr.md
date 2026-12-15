@@ -20,8 +20,8 @@ Skill'ler kullanıcının dilinde cevap verir; etiketler, durum değerleri ve ka
   oturumda her Write, Edit ve Bash çağrısı `delixcrew: python3 not found on PATH …` satırıyla engellenir.
 - **`git`**: uygulayıcı oturumlar kart dallarında, worktree'lerde çalışır.
 - İsteğe bağlı: **`gh`** (GitHub CLI, oturum açık) PR açmak ve okumak için; remote yoksa commit'ler kart dalında kalır ve
-  rapor `**PR:** none` yazar. **`gitleaks`**: uygulayıcının her commit'inden önce sır taraması; yoksa
-  `.delix/warnings.log`'a not düşülür.
+  rapor `**PR:** none` yazar. **`gitleaks`** (8.19 ya da yenisi): uygulayıcının her commit'inden ve
+  push'undan önce sır taraması; yoksa `.delix/warnings.log`'a not düşülür.
 
 GitHub SSH anahtarı gerekmez: `marketplace add` önce SSH'ı dener, olmazsa HTTPS'e geçer.
 
@@ -132,11 +132,16 @@ bölümünde. Güvenlik bildirimi: [SECURITY.md](SECURITY.md).
   Uygulayıcı worktree'sinde, worktree içindeki korumalı yola kabuk yazmasını reddeder ve her `git commit`'ten önce
   `gitleaks protect --staged` çalıştırır. Orada push yalnız
   `git push [-u|--set-upstream] [--force-with-lease] origin <HEAD|dal>` biçiminde, kartın varsayılan dal olmayan kendi
-  dalından, `remote.origin.push` yokken, aynı komutta `cd` ve `add`, `commit`, `status`, `diff`, `log`, `show`
+  dalından, `remote.origin.push` yokken, aynı komutta `cd` ve `add`, `status`, `diff`, `log`, `show`
   dışında bir git komutu yokken çalışır; o komutta bunlardan başka yalnız `gh pr create`, `tail` ya da `head`'e bir
   pipe, `>`, `1>`, `2>` ya da `&>` ile `/dev/null`'a bir yönlendirme (bir boşlukla ya da boşluksuz), `2>&1`, `1>&2` ve
   `>&2` tanımlayıcı kopyaları ve sınırlayıcısı tırnaklı bir heredoc bulunur, kabuğun genişlettiği bir kelime bulunmaz
-  (T052, T054). Dal adı biçimi ayrıca dalın upstream'inin olmamasını ya
+  (T052, T054). Böyle bir push'tan önce `gitleaks git`, `origin/<default_branch>`'ten HEAD'e kadar her commit'in
+  yamasını okur; commit'in nasıl yapıldığı fark etmez. Bulgu varsa push reddedilir; tarama hata verirse,
+  `refs/remotes/origin/<default_branch>` yoksa, o commit'lerin arasında bir merge ya da kök commit'i ya da bir submodule
+  değişikliği varsa, depoda bir `info/grafts` dosyası ya da replace ref varsa da reddedilir. Aynı komuttaki
+  `git commit` de reddedilir, çünkü tarama hook çalıştığı anda var olan commit'leri okur (T077).
+  Dal adı biçimi ayrıca dalın upstream'inin olmamasını ya
   da dalın kendisi
   olmasını ister. Git'in kendi listesinde olmayan bir git genel seçeneği de, `help.autocorrect` açıkken git'in
   listelemediği bir komut adı da orada reddedilir. Orada `alias.`, `remote.`, `push.`, `url.`, `include` ya da `help.`
@@ -417,7 +422,8 @@ Hook'lar plugin kurulu her oturumda yüklenir; uygulayıcı kapıları yalnız s
 üstündeki bir klasör bir kart worktree'sinin köküyse (yerel bir `.delix/card`), inceleyici kapıları yalnız `agent_type`
 `delixcrew:*` ise çalışır. Deneysel Agent Teams kullanılmaz. Plugin monitor'ı yok: eski izleyici pilotta
 ve 3 teşhis koşusunda hiç başlamadı, 2026-11-01'de kaldırıldı (retro A9, K35). `/delixcrew:status` `-p`'de de çalışır.
-`gitleaks` kuruluysa commit öncesi sır taraması yapılır; yoksa `.delix/warnings.log`'a not düşer.
+`gitleaks` kuruluysa uygulayıcının her commit'inden ve push'undan önce sır taraması yapılır; yoksa
+`.delix/warnings.log`'a not düşer.
 
 Tek lead (`/delixcrew:lead`) skill metni ve bir betiktir, hook değildir (K571): skill'leri çalıştırmayan bir oturum
 durdurulmaz ve kontrol yalnız Claude Desktop'ta (Code sekmesi) çalışır. Terminalde (`claude -p`, `claude -w`) akış
@@ -494,7 +500,7 @@ kelimelerini, aynı satırda `git` ve `update-ref` kelimelerini, okuma biçimler
 okuyan ve okuma seçeneğinden önce başka bir seçenek taşıyan `git config` çağrısını (`--file=<dosya>` ya da
 `git remote get-url origin` kullan), bir `git` kelimesinin önünde, heredoc gövdesinde de, hiç kapanmayan
 tırnağı (tırnağı kapat ya da metni bir dosyaya yaz), hook'un okuyamayacağı kadar derin iç içe bir komutu, `cd` ya da
-`add`, `commit`, `status`, `diff`, `log`, `show` dışında bir git komutu da içeren bir komuttaki push'u ve
+`add`, `status`, `diff`, `log`, `show` dışında bir git komutu da içeren bir komuttaki push'u ve
 `gh pr create` ile `tail` ya da `head`'e bir pipe dışında başka bir komut, bir `--output` seçeneği, `/dev/null`'a
 `>`, `1>`, `2>` ya da `&>` (bir boşlukla ya da boşluksuz) ve `2>&1`, `1>&2`, `>&2` dışında bir yönlendirme,
 sınırlayıcısı tırnaksız bir heredoc, `<<-` ya da `<<<`, tek tırnak dışında bir `$`, ters tırnak ya da ters eğik çizgi,
@@ -503,6 +509,19 @@ kelimesi de içeren bir komuttaki push'u reddeder (T052; öteki komutu ayrı bir
 İzin verilen tek `cat` heredoc'u Write aracının reddettiğini yazabilir: öteki Bash yazımları gibi worktree'nin
 `.git`'ine ve worktree dışındaki bir hedefe ulaşabilir (T059, A13; bkz. yukarıdaki Bash yazma kuralı). 2.44'ten eski git
 ile promisor (kısmi klon) bir repoda eksik bir nesne, hook'lar index'i okurken uzak depodan yine çekilebilir (K225).
+
+Push öncesi sır taraması da (T077) derinlemesine savunmadır, sınır değildir. Yamaları okur: commit mesajındaki bir sır
+ondan geçer, Git LFS'te yalnız işaretçi dosyalarını görür. gitleaks'in uyduğuna uyar: satır içi bir `gitleaks:allow`
+yorumu, bir `.gitleaksignore` dosyası ve projenin `.gitleaks.toml`'u. gitleaks'in yerleşik yapılandırması bazı dosyaları
+yoluna göre atlar, örneğin `.svg`, `.png` ve `.pdf` dosyalarını, `package-lock.json`'ı ve `node_modules/`'ı: oradaki bir
+sır bulunmaz ve atlandığını hiçbir şey bildirmez. Tarama komuttan önce çalışır ve yereldeki
+`refs/remotes/origin/<default_branch>`'ten başlar; bu yüzden o ref'i taşıyan bir oturum ya da taramadan sonra dalı
+taşıyan bir program, taramanın okumadığı commit'leri gönderir; bu, `.delix/card`'ı silmekle aynı sınıftır. 8.19'dan eski
+gitleaks'te `git` komutu yoktur, orada commit gönderen her push reddedilir. gitleaks yoksa push taranmadan çalışır;
+merge, submodule, grafts ve replace ref denetimleri de çalışmaz. Yukarıdaki push kuralının tanımadığı bir push da,
+örneğin bir betik dosyasındaki, taranmaz ve not bırakmaz. Commit öncesi tarama erken uyarıdır: index'i komuttan önce
+okur, aynı çağrının stage ettiğini kaçırır; alt komuttan önceki bir genel seçenek (`git -C <dir> commit`) de onu
+atlatır. O commit'leri push öncesi tarama okur.
 
 `/delixcrew:status` ve delix-board yalnız yerel dosyaları ve yerel git'i okur: `git fetch` ve `gh` çalıştırmaz
 (delix-board'un `githubChecks` seçeneği açık değilse; varsayılan kapalıdır), bu yüzden uzak dal bilgisi son fetch

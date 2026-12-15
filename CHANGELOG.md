@@ -2,16 +2,37 @@
 
 Earlier versions: git history and the [v0.2.0 release](https://github.com/tahircengiz/delixcrew/releases/tag/v0.2.0).
 
-## Unreleased
+## 0.9.0 — 2026-12-13
 
-- **The implementer hooks stay on below the worktree's root** (T093): the write, Bash and Stop gates looked for
+- **The implementer hooks stay on below the worktree's root** (🔐 T093; #122): the write, Bash and Stop gates looked for
   `.delix/card` only in the shell's directory, so a `cd` into a subdirectory switched them off (until now a known
   limit). They now look from that directory upward and work on the card worktree's root: a relative path counts from the
   shell's directory, the secret scan before a commit reads the whole index, and the Stop gate runs the commands at the
   root. A submodule, a repository or a worktree inside the card worktree is under the same gates, and a push from there
   is denied. Below the root a shell write is matched from both directories: in `web/` a redirect into `scripts/x.py` is
   denied when `scripts/**` is protected. At the root, and outside a card worktree, nothing changes.
-- **`/delixcrew:start` restates the request and gains a direct mode and a single-session brief** (T091, T092): start
+- **A push from a card worktree is scanned for secrets** (🔐 K530, K539, K541, K542; #106): the scan before a commit
+  reads the index before the command runs, so content that the same call staged (`git add` and `git commit` together,
+  `git commit -a` or a path) was committed unscanned and could reach the remote. Now `gitleaks git` reads the patch of
+  every commit from `origin/<default_branch>` to HEAD before the push runs, however the commit was made. The push is
+  denied on a finding, when the scan fails, when that ref is missing, and when those commits hold a merge, a root
+  commit or a submodule change, or the repository holds an `info/grafts` file or a replace ref, because the scan does
+  not read that history. `git commit` needs a call of its own: a command that commits and pushes is denied. The scan
+  needs gitleaks 8.19 or newer; without gitleaks the push runs and `.delix/warnings.log` gets a note. Known limits says
+  what the scan does not see. A security advisory follows the release.
+- **One registered lead session per project, in Claude Desktop** (K571, K586–K589; #112, #114, #115, #116): the new
+  `scripts/lead.py` keeps `lead` in the main checkout's `docs/delix/STATE.json`. `/delixcrew:dispatch`,
+  `/delixcrew:review` and `/delixcrew:close` check it first; the first of them registers and pins its session, and in
+  another session they stop and name the registered lead. The new `/delixcrew:lead` shows it, `takeover` moves it when
+  no card session is open, `--force` only after you name the open cards and say yes. A card session starts its last
+  message with `DELIX T<nnn> <STATUS> PR #<n>`, and after your merge at gate 2 the lead archives that session. The board
+  shows the registered lead. In a terminal the flow is as before. This is skill text and a script, not a hook.
+- **The spec review asks before it adds anything** (K595, K596; #111, #115): the architect and security mark each
+  finding on a spec `fix` (no new behaviour) or `add` (a new feature, command, constraint or security measure).
+  `/delixcrew:spec` shows all `add`s at once, each with what changes, an example, what happens without it and the
+  lead's pick; you answer `yes`, `no` or `later`, and no `add` enters the spec before that. The lead applies the P0
+  and P1 `fix` findings itself and counts them in its report. At most one re-review runs, and only when you ask.
+- **`/delixcrew:start` restates the request and gains a direct mode and a single-session brief** (#120, #121): start
   restates a plain request with 1–3 checkable criteria in the message that proposes size and tier, and writes no file
   (`docs/delix/` included) before you accept. `Mode: direct` (size S, Tier 1, not an intake item, the exact lines fit
   in one message, no card in work): the lead shows the edits, the test command and the branch; after your yes it makes
@@ -24,7 +45,7 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
   root cause before a bug fix, and a fresh full run with the red and green lines. `/delixcrew:verify` shows the
   criteria it checked, word for word. In a project without `delix.json`, start also checks the paths against the
   plugin's default protected list when it proposes the tier.
-- **Gate 2 merge and the board's Git actions run after a question** (K640, K641): at gate 2 (`/delixcrew:review`,
+- **Gate 2 merge and the board's Git actions run after a question** (K640, K641; #118): at gate 2 (`/delixcrew:review`,
   and `/delixcrew:verify` with `ACCEPT`) the lead asks one `AskUserQuestion` question and runs
   `gh pr merge <n> --squash --match-head-commit <sha>` only when you pick it. `/delixcrew:status`, and the cleanup step
   of `/delixcrew:close`, ask which Git actions to run and run only the picked ones; a Tier 3 card's merge still goes
@@ -33,8 +54,8 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
   and the skills say why: sending feedback and applying a triage decision (they publish text that starts from issue
   text or the conversation) and the Stop gate approval (it lets the Stop gate run the repository's commands). A push
   the lead runs from a Git actions pick gets no pre-push secret scan (Known limits).
-- **README, README.tr and the site explain the finished-marker deny and the dispatch check** (K458, K459): the hook
-  section of both READMEs quotes the two `Cause:` sentences that the write gate adds when a finished card's
+- **README, README.tr and the site explain the finished-marker deny and the dispatch check** (K458, K459; #108): the
+  hook section of both READMEs quotes the two `Cause:` sentences that the write gate adds when a finished card's
   `.delix/card` blocks the next card, and says what each means, what the lead does and that no sentence follows when
   neither applies. The `/delixcrew:dispatch` Flow row and the usage page's dispatch step say that every card record
   gets `file` and that before the first session the lead checks origin/HEAD with `default_branch` from the main
@@ -69,8 +90,8 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
   names are cut to 40 characters with control and format characters turned into spaces; the results are written
   to no file, store or log. README, README.tr and both usage pages say that delix-board runs `gh` only with the
   option on. The line is informational: merge decisions stay on GitHub.
-- **delix-board 0.2.1 keeps the CI result toast after a failed check round** (I053, I055, I056): when a pull
-  request's checks were pending and a later `gh` round failed (`CI ?`), the next result that is not pending now
+- **delix-board 0.2.1 keeps the CI result toast after a failed check round** (I053, I055, I056; #117): when a
+  pull request's checks were pending and a later `gh` round failed (`CI ?`), the next result that is not pending now
   gives the one toast; before, it gave none. A result read again after a failed round, with no pending between,
   still gives no toast, and `CI ?` still shows after a failed round. The plugin README and the pane spec now say
   that a desktop session nobody has opened yet has not started the board, so it shares no runs and shows no local
