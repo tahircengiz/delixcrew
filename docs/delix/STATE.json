@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/F-intake-decisions.md",
   "size": "M",
-  "updated": "2026-12-15T16:53:36Z",
+  "updated": "2026-12-15T17:02:37Z",
   "env_owner": null,
   "waves": [
     {
@@ -3392,7 +3392,7 @@
       "file": "docs/delix/tasks/T094-release-0-9-0.md",
       "role": "devops",
       "tier": 3,
-      "status": "in_review",
+      "status": "accepted",
       "pr": 123,
       "rounds": 1,
       "cost_usd": null,
@@ -3441,7 +3441,13 @@
           "at": "2026-12-15T16:53:36Z"
         }
       ],
-      "session_id": "local_5a7d0880-f7ff-489a-a1e9-10c71fd0fb14"
+      "session_id": "local_5a7d0880-f7ff-489a-a1e9-10c71fd0fb14",
+      "merged": {
+        "sha": "90e6d6b34b087863ff56abc3b4ac635011f88492",
+        "head": "03d576e5c901cbc8dab9cbd98166f5e44571b8b4",
+        "at": "2026-12-15T17:01:50Z"
+      },
+      "archived_at": "2026-12-15T17:02:37Z"
     }
   },
   "status_values": [

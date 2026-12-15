@@ -1485,6 +1485,26 @@
       "reason": "One event. The texts describe the normal path; the CHANGELOG and the skill state the condition.",
       "consent": null,
       "work": null
+    },
+    {
+      "id": "I070",
+      "title": "The tools lines give gitleaks 8.19 as the floor for both secret scans; only the scan before a push needs it",
+      "refs": [
+        "T094.R2.2"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@90e6d6b",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "One event. The floor is right for the push scan and harmless for the commit scan; Known limits states which scan an older version stops.",
+      "consent": null,
+      "work": null
     }
   ]
 }
