@@ -141,3 +141,20 @@ and every hook denial of your own commands. Do not write STATE.json. Read only t
 prompt.
 
 ## Review findings (filled by the lead)
+- Round 1 (`8c5ceee`, PR #123): the deterministic gates are green (CI `test` and `check` pass, the Stop gate gives
+  `[exit 0]` twice, the ten files equal the card's table). qa: ACCEPT (0 P0, 0 P1, 0 P2). security: 🔐 HUMAN_APPROVAL,
+  nothing above Low. `/security-review` was not run: the diff has no code (as for T068, K443).
+- **[fix, the maintainer's decision in chat, K656] The new Known limits text on the push scan leaves out three limits.**
+  The CHANGELOG says that Known limits names what the scan does not see, so the first published text has to name them.
+  Measured by the lead on the base's scripts with gitleaks 8.30.1 and a made-up token in throwaway repositories:
+  - gitleaks' built-in configuration skips files by path: `.svg`, `.png`, `.pdf`, `.docx`, `package-lock.json`, `go.sum`
+    and `node_modules/` pass the commit scan and the push scan; `.jpg`, `.gif`, `.xlsx` and `yarn.lock` pass the push scan
+    (commit scan not measured). `.json`, `.env`, `.webp` and `.pptx` are denied at the push.
+  - A push that the push rule does not recognise (measured: in a script file) is not scanned and leaves no note.
+  - `git -C <dir> commit`, `git -c k=v commit` and `git --no-pager commit` start no commit scan; the push scan reads
+    those commits.
+- Fix text: one passage in `README.md`, `README.tr.md`, `site/usage.html` and `site/tr/usage.html`; the exact blocks are in
+  the fix message to the session. No other file changes. After the fix (first 16 hex of the sha256), in place of the
+  table above: `README.md` 551 lines `8a034f94a14aac6d`, `README.tr.md` 554 lines `828c25ee1e50ef66`, `site/usage.html`
+  `f1018a7534e19724`, `site/tr/usage.html` `9e29bf4bb0801476`. `git diff --numstat origin/main...HEAD` then gives
+  `25 7 README.md` and `25 6 README.tr.md`; the other eight lines stay.
