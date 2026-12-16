@@ -1710,6 +1710,8 @@ maliyeti nasıl değiştirdiğini ölçmek; brief kalır mı, değişir mi, kalk
 
 Kayıtlar: istemler, gizli test, koşucu, ölçüm betiği, altı koşunun kaydı, son raporu ve yaması
 `~/Backups/delixcrew-lead-notes/brief-olcumu/` (depo dışı). Yeniden koşmak: `series.sh <boş çalışma kökü>` (ücretli).
+Tasarımdan tek sapma: ilk ayar denemesinde kullanıcının çıktı stili ve eklentileri oturum kaydında göründüğü için altı koşuya
+`--setting-sources project` eklendi; ikinci denemede stil `default`, kullanıcı eklentisi yoktu.
 
 Açık riskler: [Düşük] ölçüm tek iş ve tek modeldir; şablon ya da varsayılan model değişirse sonuç taşınmaz. Önceki açık
 riskler (§29) sürüyor.
