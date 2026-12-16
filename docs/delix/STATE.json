@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/F-intake-decisions.md",
   "size": "M",
-  "updated": "2026-12-16T09:41:30Z",
+  "updated": "2026-12-16T10:08:24Z",
   "env_owner": null,
   "waves": [
     {
@@ -3460,13 +3460,24 @@
       "file": "docs/delix/tasks/T095-followup-0-9-1.md",
       "role": "backend",
       "tier": 3,
-      "status": "open",
-      "pr": null,
+      "status": "in_review",
+      "pr": 124,
       "rounds": 0,
       "cost_usd": null,
       "spec": null,
-      "agents": [],
-      "session_id": null
+      "agents": [
+        {
+          "role": "implementer",
+          "by": "main",
+          "round": 0,
+          "sha": null,
+          "verdict": null,
+          "at": "2026-12-16T09:42:12Z",
+          "branch": "claude/elated-wilson-731814",
+          "session": "delix-t095-s-r-m-0-9-1"
+        }
+      ],
+      "session_id": "local_5b80b483-35c0-4ebf-a589-0c20b30cf008"
     }
   },
   "status_values": [
