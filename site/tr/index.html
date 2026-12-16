@@ -479,7 +479,7 @@
       <h3>stop_gate.py</h3>
       <p class="when">Stop · komut başına 540 sn</p>
       <dl>
-        <div><dt>Yalnız uygulayıcı</dt><dd><code>test_command</code> ve <code>extra_checks</code> koşar, çıktı <code>.delix/test-result.txt</code>'ye yazılır. Biri başarısızsa çıkış kodu 2 olur ve uygulayıcı çalışmaya devam eder. Turun her durmasında yeniden koşarlar; çalışma ağacı son yeşil koşudan beri değişmediyse koşmazlar.</dd></div>
+        <div><dt>Yalnız uygulayıcı</dt><dd><code>test_command</code> ve <code>extra_checks</code> koşar, çıktı <code>.delix/test-result.txt</code>'ye yazılır. Biri başarısızsa çıkış kodu 2 olur ve uygulayıcı çalışmaya devam eder. Turun her durmasında yeniden koşarlar; çalışma ağacı son yeşil koşudan beri değişmediyse aynı turun sonraki durmasında koşmazlar.</dd></div>
         <div><dt>Onay</dt><dd>Komutlar yalnız o listeyi bu repo için kendi terminalinden <code>python3 &lt;plugin dir&gt;/scripts/trust.py allow</code> ile, <code>TRUST &lt;hash&gt;</code> yazarak onayladıysan koşar; worktree'ler onayı devralır. Onay yoksa hiçbir şey koşmaz, <code>.delix/test-result.txt</code>'ye <code>[not run: commands not approved, hash &lt;h12&gt;]</code> yazılır, çıkış kodu bir kez 2 olur ve uygulayıcı <code>BLOCKED</code> bildirir.</dd></div>
         <div><dt>Çıkış yolu</dt><dd>Rapor <code>NEEDS_CONTEXT</code> ya da <code>BLOCKED</code> diyorsa uygulayıcı durabilir. Bir turda üçüncü başarısız koşudan sonra hook <code>BLOCKED</code> ister ve sonraki durmayı geçirir; böylece sonsuz döngü olmaz.</dd></div>
         <div><dt>Sınır</dt><dd>Yalnız bu yerel komutlar koşar. Kartın doğrulama komutunu ve tam suite'i review'da ekip lideri çalıştırır.</dd></div>

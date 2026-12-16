@@ -479,7 +479,7 @@
       <h3>stop_gate.py</h3>
       <p class="when">Stop · 540 s per command</p>
       <dl>
-        <div><dt>Implementer only</dt><dd>Runs <code>test_command</code> and <code>extra_checks</code> and writes the output to <code>.delix/test-result.txt</code>. If one fails, the exit code is 2 and the implementer goes on working. They run again at every stop of the turn, except when the work tree has not changed since the last green run.</dd></div>
+        <div><dt>Implementer only</dt><dd>Runs <code>test_command</code> and <code>extra_checks</code> and writes the output to <code>.delix/test-result.txt</code>. If one fails, the exit code is 2 and the implementer goes on working. They run again at every stop of the turn; a later stop of the same turn skips them when the work tree has not changed since the last green run.</dd></div>
         <div><dt>Approval</dt><dd>The commands run only when you approved that exact list for this repository from your own terminal with <code>python3 &lt;plugin dir&gt;/scripts/trust.py allow</code>, typing <code>TRUST &lt;hash&gt;</code>; worktrees inherit the approval. Without it nothing runs, <code>.delix/test-result.txt</code> gets <code>[not run: commands not approved, hash &lt;h12&gt;]</code>, the exit code is 2 once and the implementer reports <code>BLOCKED</code>.</dd></div>
         <div><dt>Way out</dt><dd>If the report says <code>NEEDS_CONTEXT</code> or <code>BLOCKED</code>, the implementer can stop. After the third failed run in a turn the hook asks for <code>BLOCKED</code> and lets the next stop pass, so there is no endless loop.</dd></div>
         <div><dt>Limit</dt><dd>Only these local commands run. The lead runs the card's verification command and the full suite during review.</dd></div>

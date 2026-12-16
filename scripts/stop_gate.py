@@ -42,7 +42,7 @@ def tree_id(root):
     a green run."""
     try:
         head = git(root, "rev-parse", "HEAD")
-        st = git(root, "--no-optional-locks", "status", "--porcelain", "-z", "--untracked-files=all")
+        st = git(root, "--no-optional-locks", "status", "--porcelain", "-z", "--no-renames", "--untracked-files=all")
     except UnicodeDecodeError:
         return None
     if head is None or st is None or head.returncode or st.returncode:
@@ -53,7 +53,7 @@ def tree_id(root):
             i = os.lstat(os.path.join(root, path))
             h.update(f"{path} {i.st_size} {i.st_mtime_ns}\0".encode("utf-8", "surrogateescape"))
         except (OSError, ValueError):
-            pass  # a deleted path, or the old name of a rename: its status line is in the hash
+            pass  # a deleted path: its status line is in the hash
     return h.hexdigest()
 
 

@@ -272,6 +272,8 @@ for n in range(17):
     os.makedirs(d + "/d%d" % n)
 deny("B28 more than 16 directories", "names more than 16 directories", d, "; ".join("cd %s/d%d" % (d, n) for n in range(17)) + "; " + G + " status", STUB)
 allow("B29 ten directories", d, "; ".join("cd %s/d%d" % (d, n) for n in range(10)) + "; " + G + " status", STUB)
+for n, t in enumerate(("~\ud800", "~a\0b")):  # a home name no system can look up: a message, no traceback
+    deny("B%d a home name that cannot be read" % (30 + n), PD, d, G + " status; cd " + t, STUB)
 
 print("== C: replace refs")
 RD = ("delixcrew: the repository holds a replace ref, which changes the history the " + PU + " reads; every worktree "

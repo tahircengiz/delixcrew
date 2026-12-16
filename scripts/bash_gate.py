@@ -642,8 +642,8 @@ def setting_dirs():
         _dirs.extend(dict.fromkeys((cwd, tree or shell, shell)))
         for t, git_dir in names:
             for d in list(_dirs):
-                p = os.path.join(d, os.path.expanduser(t))
                 try:
+                    p = os.path.join(d, os.path.expanduser(t))  # raises for a ~name that is no text a system can read
                     both = os.path.realpath(p), os.path.normpath(p)  # a shell takes `link/..` by name, git does not
                 except (OSError, ValueError, RecursionError):
                     deny(PUSH_DENY)
@@ -933,7 +933,7 @@ def index_tree(d):
     def run(stdin, *args):
         try:
             r = subprocess.run(["git", "-c", "core.fsmonitor=false", "-C", d, *args], input=stdin, capture_output=True,
-                               timeout=max(0.1, 20 - (time.monotonic() - START)), env=env)
+                               timeout=40 - (time.monotonic() - START), env=env)  # past 40 s of the hook: denies
         except (OSError, subprocess.TimeoutExpired):
             r = None
         if r is None or r.returncode != 0:
