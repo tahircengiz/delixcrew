@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/F-intake-decisions.md",
   "size": "M",
-  "updated": "2026-12-16T11:20:26Z",
+  "updated": "2026-12-16T11:22:36Z",
   "env_owner": null,
   "waves": [
     {
@@ -3460,7 +3460,7 @@
       "file": "docs/delix/tasks/T095-followup-0-9-1.md",
       "role": "backend",
       "tier": 3,
-      "status": "in_review",
+      "status": "accepted",
       "pr": 124,
       "rounds": 1,
       "cost_usd": null,
@@ -3509,7 +3509,13 @@
           "at": "2026-12-16T11:20:10Z"
         }
       ],
-      "session_id": "local_5b80b483-35c0-4ebf-a589-0c20b30cf008"
+      "session_id": "local_5b80b483-35c0-4ebf-a589-0c20b30cf008",
+      "merged": {
+        "sha": "9c2b156fbe20bec45aa3e31e6eddc4208fdabb75",
+        "head": "daa83e247de9d726ddbf2c9b535eb3d486474175",
+        "at": "2026-12-16T11:21:59Z"
+      },
+      "archived_at": null
     }
   },
   "status_values": [

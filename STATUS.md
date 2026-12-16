@@ -1592,8 +1592,8 @@ yoktu). Size S · Tier 3 🔐 · dalga 57 · kart T095.
 | 29.2 | Lead prototipi: 24 dosya; tam takım iki Python sürümünde yeşil (31 dosya, 2339 ✔) | ✔ 2026-12-16 |
 | 29.3 | Kart T095, özel brif ve dispatch (K664: kapı 1'e dek depo dışında); security ön incelemesi iki geçiş, architect bir geçiş: üçü de FIX, bulguların hepsi işlendi | ✔ 2026-12-16 |
 | 29.4 | Güvenlik onayı (korumalı hook betikleri, `.claude-plugin/plugin.json`) ve kapı 1, bakımcı ayrı ayrı onayladı | ✔ 2026-12-16 |
-| 29.5 | Dispatch ✔, PR #124; tur 1: qa ACCEPT_WITH_NOTES, security 🔐 HUMAN_APPROVAL (1 Low, süreç bütünlüğü); düzeltme turu 1; tur 2 (`daa83e2`): qa ACCEPT_WITH_NOTES, security 🔐 HUMAN_APPROVAL, bulgu yok; kapı 2 bakımcıda | ◐ |
-| 29.6 | `v0.9.1` etiketi, GitHub Release ve kurulum güncellemesi (bakımcının onayıyla); Spec I REQ-5'in metni (lead, birleşmeden sonra) | ◻ |
+| 29.5 | Dispatch ✔, PR #124; tur 1: qa ACCEPT_WITH_NOTES, security 🔐 HUMAN_APPROVAL (1 Low, süreç bütünlüğü); düzeltme turu 1; tur 2 (`daa83e2`): qa ACCEPT_WITH_NOTES, security 🔐 HUMAN_APPROVAL, bulgu yok; kapı 2: bakımcı onayladı, PR #124 birleşti (`9c2b156`) | ✔ 2026-12-16 |
+| 29.6 | Spec I REQ-5 ve tech spec metinleri ✔, intake I070 kapandı, I071 eklendi ✔; `v0.9.1` etiketi, GitHub Release ve kurulum güncellemesi bakımcının onayını bekliyor | ◐ |
 | 29.7 | Brief ölçümü (25.4), K651 | ◻ |
 
 - **K659** (bakımcı, geri alınır) Yeniden üretilen 11 noktanın hepsi tek kartta düzeltilir.
@@ -1611,18 +1611,20 @@ yoktu). Size S · Tier 3 🔐 · dalga 57 · kart T095.
 - **K667** (bakımcı, geri alınır) Tur 1'in tek Low bulgusu ve iki P2, birleştirmeden önce tek düzeltme turunda kapanır
   (K656 gibi).
 
-Açık riskler: [Orta] 28.6'daki Low'lar 0.9.1'e dek kurulumlarda düzeltilmemiş durumda. [Orta] I061: sıradaki dalga
+Açık riskler: [Orta] 28.6'daki Low'lar main'de düzeltildi; kurulumlar `v0.9.1`'e
+güncellenene dek açık. [Orta] I061: sıradaki dalga
 kendiliğinden açılmıyor. [Orta] Paralel lead'ler STATE ve STATUS'u birlikte yazabilir; yazmadan önce `git fetch`.
 [Düşük] Prototip geçici klasörde; yaması `~/Backups/delixcrew-lead-notes/0.9.1-prototip/` altına kopyalanır. [Düşük]
 GitHub güvenlik duyurusu taslakları bakımcıda. [Orta] Tam takım bu Mac'te 392 sn (taban 383); başka programlar
 yüklüyken 515 sn ölçüldü, Stop gate'in komut sınırı 540 sn.
 
-Kayıtlar: açık kart T095 (PR #119 dependabot, bekliyor). Özel not ve ölçümler `~/Backups/delixcrew-lead-notes/`
+Kayıtlar: açık kart yok (PR #119 dependabot, bekliyor). T095'in oturumu arşivlenemedi (uygulama sabitli ya da
+kullanımda görüyor), bakımcı kenar çubuğundan arşivler. Özel not ve ölçümler `~/Backups/delixcrew-lead-notes/`
 (`2026-12-16-0.9.1-adaylar.md`, `0.9.1-olcum/`, `0.9.1-prototip/`); kart paketi ve devir notu `T095/` (`OKU.md`). Lead
-bu oturumda iki kez sıkıştırıldı; T095 birleşince tek ardıl lead önerilir (`/delixcrew:lead takeover` açık kart
+bu oturumda üç kez sıkıştırıldı; T095 birleşince tek ardıl lead önerilir (`/delixcrew:lead takeover` açık kart
 varken devretmez, bitiş notu da bu oturuma gelir). T095'in başlatma kartı 2026-12-16'da çıkarıldı.
 
-Sıradaki K numarası K668. Son güncelleme (29): 2026-12-16, main `1c9f119` üstünde.
+Sıradaki K numarası K668. Son güncelleme (29): 2026-12-16, main `9c2b156` üstünde.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.

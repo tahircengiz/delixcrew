@@ -253,4 +253,8 @@ Read no other card and no spec; of the repository only the files you edit and wh
   also compared the old and the new Bash hook on 1500 generated commands: no crash, and no command that the old hook
   denies passes now.
 - [P2, qa, not fixed] The limit of 16 directories counts the shell's own directory too, so 15 named directories pass
-  and 16 are denied (measured). The README says it this way; the CHANGELOG line and the message are short of it by one.
+  and 16 are denied (measured). The README says it this way; the CHANGELOG line and the message do not. Intake I071
+  (defer).
+- Merged 2026-12-16 as `9c2b156`; the merged head is the reviewed `daa83e2`. Records of the lead after the merge:
+  Spec I REQ-5 and the Stop hook lines of `docs/spec/ekip-tech-spec.md` follow the new behaviour; intake I070 is closed
+  by this card, I065 keeps only its start skill half.

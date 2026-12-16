@@ -130,7 +130,8 @@ T<nnn> merged <sha7>")` çağırır ve kartın `archived_at`'ini yazar.
 Dispatch'te kullanıcı sohbette dalgaların sırayla açılmasını onaylarsa Lead bunu
 `lead.auto_open` = `{"waves": [<dalga no>, …], "session": "<Lead kimliği>", "at": "<ISO-8601 Z>"}` olarak yazar (K572,
 K582). Dalga numarası `STATE.json.waves[]` öğesinin `wave` alanı; liste biçimli dalgada 1'den başlayan sıra (K591).
-Her kapı 2 STATE yazımından sonra, arşiv sonucundan bağımsız, Lead şu kuralla bakar: **boş yer** = `in_progress`,
+`accepted` yazan her kapı 2 STATE yazımından sonra (`escalated` kart açmaz; T095), arşiv sonucundan bağımsız, Lead şu
+kuralla bakar: **boş yer** = `in_progress`,
 `in_review`, `fixing` kart sayısı < `delix.json.max_parallel`; **uygun kart** = `open`, dalgası `auto_open.waves`'te
 ve önceki bütün dalgaların bütün kartları `accepted`; dalga ve kart kimliği sırasıyla ilk uygun kart açılır.
 #### Scenario: Tier 1–2 kart

@@ -1383,7 +1383,7 @@
     },
     {
       "id": "I065",
-      "title": "The commit scan and the start skill call a gitleaks subcommand that its help no longer lists; it still works",
+      "title": "The start skill calls a gitleaks subcommand that its help no longer lists; it still works",
       "refs": [
         "T091.R2.1"
       ],
@@ -1392,12 +1392,12 @@
         "misleading_doc": false,
         "blocks_flow": false,
         "against_principle": false,
-        "reproduced": "main@0640cde",
+        "reproduced": "main@9c2b156",
         "covered_by": null
       },
       "decision": "defer",
       "basis": "table",
-      "reason": "One event. The command still finds a staged fake key on gitleaks 8.30.1; change the hook and the skill together when it is removed.",
+      "reason": "One event. The commit scan uses the listed command since 0.9.1; the skill's command still finds a staged fake key on gitleaks 8.30.1.",
       "consent": null,
       "work": null
     },
@@ -1498,11 +1498,31 @@
         "blocks_flow": false,
         "against_principle": false,
         "reproduced": "main@90e6d6b",
+        "covered_by": "T095"
+      },
+      "decision": "duplicate",
+      "basis": "table",
+      "reason": "Fixed on main by T095 (0.9.1): the commit scan uses the same command as the push scan, so the floor is right for both.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I071",
+      "title": "The 16-directory limit also counts the shell's own directory; the message and the changelog leave that out",
+      "refs": [
+        "T095.R2.1"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@9c2b156",
         "covered_by": null
       },
       "decision": "defer",
       "basis": "table",
-      "reason": "One event. The floor is right for the push scan and harmless for the commit scan; Known limits states which scan an older version stops.",
+      "reason": "One event. The README counts the shell's directory and is right; the limit is far above normal commands and denies, it never lets one through.",
       "consent": null,
       "work": null
     }

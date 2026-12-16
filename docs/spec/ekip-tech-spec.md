@@ -154,7 +154,8 @@ kullanılmaz (oturuma bağlı, resume'da kırılgan).
 - **Stop hook** (uygulayıcı, `scripts/stop_kapisi.py`): projenin `docs/ekip/ekip.json` → `test_komutu` (+ `ek_kontroller`)
   koşar, geçmezse `exit 2` ve çıktıyı `.ekip/test-sonucu.txt`'ye yazar; pytest varsayılmaz (pilot LLMPortal: `python3 -m
   compileall -q portal/app && python3 -I tests/i18n_check.py && bash tests/gen_env_test.sh`, birim testleri GTR9 imajında;
-  ruff/mypy/pytest kurulu değil, `ek_kontroller` boş). `stop_hook_active` true ise `exit 0`; cap 8 ardışık
+  ruff/mypy/pytest kurulu değil, `ek_kontroller` boş). `stop_hook_active` true ise `exit 0` (0.9.1'den beri değil,
+  T095: her durmada yeniden koşar, çalışma ağacı son yeşil koşudan beri aynıysa atlar, tur başına 3 kırmızıda durur); cap 8 ardışık
   (`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`); hook ilk turda uyacak kadar bilgi vermeli; `onFailure: block`. A3: `test_komutu`
   yerelde koşabilen birim testlerini içermeli.
 - **PreToolUse** (uygulayıcı, `scripts/yazma_kapisi.py`, K29): var olan test dosyası (`ekip.json.test_yollari`, varsayılan
@@ -218,14 +219,14 @@ Guardrail: interaktif oturumda dolar kapısı yok → `maxTurns`, `-p`'de `--max
 
 Agent Teams ile uygulama · aynı dosyaya iki ajan, "backlog'da çalış" · orkestratörün kodu kendisinin düzeltmesi ·
 self-review'ü saymak · her bulguyu düzeltmek, inceleyiciye "sorun bul" demek · rol kısıtını prompt'a bırakmak ·
-`stop_hook_active` kontrolsüz Stop hook · worktree'de `${CLAUDE_PROJECT_DIR}` · spec şişirmek, bağlamı worker'a
+`stop_hook_active` ve koşu sınırı olmayan Stop hook · worktree'de `${CLAUDE_PROJECT_DIR}` · spec şişirmek, bağlamı worker'a
 kopyalamak · ajanın kendi çıktısını paylaşılan belleğe yazması · `--dangerously-skip-permissions` · merge oranını kalite
 saymak · 50 subagent, vague brief.
 
 ## 12. Riskler
 
 - [Orta] Paralel oturumlar çakışır → kartta dosya sahipliği, `mimar` kontrolü, ≤ 3 paralel.
-- [Orta] Stop hook döngüsü token yakar → cap 8, ilk turda uyulabilir mesaj, `stop_hook_active`.
+- [Orta] Stop hook döngüsü token yakar → cap 8, ilk turda uyulabilir mesaj, `stop_hook_active`, tur başına en çok 3 kırmızı koşu (T095).
 - [Orta] Plugin agent frontmatter'ındaki kısıtlar yok sayılır → `tools` + plugin hooks.json; eval ile doğrulanır.
 - [Orta] Harness bileşenleri model nesline bağlı varsayımlar taşır → pilot sonunda "bir bileşeni çıkar, taşıyıcı mı"
   turu.
