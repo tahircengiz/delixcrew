@@ -1456,7 +1456,7 @@ Size S · Tier 2 · dalga 53.
 | 25.2 | Dispatch: `/delixcrew:dispatch T091`; lead denetimi: 8 dosya `dbc4090`'dan beri aynı, C–F'nin her Find'ı bir kez, main CI yeşil, açık kart yok, korumalı yol yok; dispatch dosyası `2a8b6f9`. Oturum `delix-t091-start-brief` (`local_3f1d3d4f-f079-4a3a-8f61-6dadee8a8e68`), kendi worktree'si, T091 `in_progress` | ✔ 2026-12-12 |
 | 25.3 | İnceleme tur 1 (PR #120, `9139173`): kapılar yeşil, qa `ACCEPT_WITH_NOTES` (2 P2), security `CLEAN` (5 Low, yalnız PR'ın yeni metninde; ayrıntı depo dışı notta). Düzeltme turu 1 aynı oturumda (K643). Tur 2 (`9ea08b9`, değişikliğin tamamı): kapılar yeşil, qa `ACCEPT_WITH_NOTES` (2 P2), security `CLEAN` (4 Low); yeni tur yok | ✔ 2026-12-12 |
 | 25.3b | Kapı 2: eval `size-tier-classification` 3/3 (0,36 USD, bakımcı onayıyla), PR #120 bakımcının seçimiyle birleşti (`0640cde`, head `9ea08b9` = qa tur 2); T091 `accepted`, oturum arşivlendi; canlı site dört sayfada yeni metni gösteriyor | ✔ 2026-12-12 |
-| 25.4 | Ölçüm: aynı küçük iş 6 kez, brief'li ve brief'siz (tahmin 4–5 USD, bakımcıya sorulur); brief metni bir daha değişecekse ondan sonra | ◻ |
+| 25.4 | Ölçüm: aynı küçük iş 6 kez, brief'li ve brief'siz (tahmin 4–5 USD, bakımcıya sorulur); brief metni bir daha değişecekse ondan sonra: §30 | ✔ 2026-12-16 |
 | 25.5 | Kalan notlar: I065–I067 `defer`; I068 (site, lead'in iki istisnası) bakımcının `accept I068`'ini bekliyor; 4 security Low depo dışı notta, düzeltme bakımcının isteğiyle açılır (K418) | ◻ |
 
 - **K643** (bakımcı, geri alınır) T091'in inceleme notları birleşmeden önce kapatılır. Gerekçe: hepsi bu PR'ın getirdiği
@@ -1545,7 +1545,7 @@ bakımcının. Size S · Tier 3 🔐 · dalga 56 · kart T094.
 | 28.4 | I068 kabul edildi (bakımcının sohbetteki `accept I068` mesajı, `work: T094`); kart `docs/delix/tasks/T094-release-0-9-0.md`, kesin metinler `T094.edits.md`; dispatch ✔ 2026-12-15 (bakımcı başlattı), PR #123 @ `8c5ceee`, CI ve Stop gate yeşil; tur 1: qa ACCEPT, security 🔐 HUMAN_APPROVAL (en yüksek Low); düzeltme turu 1 (K656, `03d576e`); tur 2: CI ve Stop gate yeşil, qa ACCEPT_WITH_NOTES (2 P2), security 🔐 HUMAN_APPROVAL (2 Low, belge ifadesi); güvenlik onayı ve kapı 2: bakımcı birleştirdi, PR #123 `90e6d6b` (2026-12-15T17:01:50Z), head = qa tur 2 SHA'sı; T094 `accepted`, oturum arşivlendi; qa P2'si intake I070 (`defer`) | ✔ 2026-12-15 |
 | 28.5 | `v0.9.0` etiketi: bakımcının sohbetteki seçimiyle `90e6d6b`'ye atıldı ve gönderildi; site dört sayfada 0.9.0, CI yeşil. Kalan: sürüm sonrası bakımcı adımları (ayrıntı depo dışı notta) | ◐ |
 | 28.6 | Tek Tier 3 kod kartı: bekleyen beş security Low ve Stop gate gözlemi (K650), K536'nın mesaj metni (K652), T094'ün iki Low'u (belge ifadesi); 0.9.1; §29'a taşındı | ◐ |
-| 28.7 | Brief ölçümü (25.4), K651 | ◻ |
+| 28.7 | Brief ölçümü (25.4), K651: §30 | ✔ 2026-12-16 |
 
 - **K650** (bakımcı, geri alınır) Önce 0.9.0. Depo dışı notta bekleyen beş security Low'u (T085, T088, T092 birer, T093
   iki) ve Stop gate gözlemi sürümden hemen sonra tek bir Tier 3 kartta düzeltilir, 0.9.1 ile çıkar. Gerekçe: main'deki
@@ -1594,7 +1594,7 @@ yoktu). Size S · Tier 3 🔐 · dalga 57 · kart T095.
 | 29.4 | Güvenlik onayı (korumalı hook betikleri, `.claude-plugin/plugin.json`) ve kapı 1, bakımcı ayrı ayrı onayladı | ✔ 2026-12-16 |
 | 29.5 | Dispatch ✔, PR #124; tur 1: qa ACCEPT_WITH_NOTES, security 🔐 HUMAN_APPROVAL (1 Low, süreç bütünlüğü); düzeltme turu 1; tur 2 (`daa83e2`): qa ACCEPT_WITH_NOTES, security 🔐 HUMAN_APPROVAL, bulgu yok; kapı 2: bakımcı onayladı, PR #124 birleşti (`9c2b156`) | ✔ 2026-12-16 |
 | 29.6 | Spec I REQ-5 ve tech spec metinleri ✔, intake I070 kapandı, I071 eklendi; `v0.9.1` etiketi (`9c2b156`) ve GitHub Release yayında, bakımcının onayıyla; bu Mac'teki kurulum ana checkout'tan okur, 0.9.1 | ✔ 2026-12-16 |
-| 29.7 | Brief ölçümü (25.4), K651: §30 | ◐ |
+| 29.7 | Brief ölçümü (25.4), K651: §30 | ✔ 2026-12-16 |
 
 - **K659** (bakımcı, geri alınır) Yeniden üretilen 11 noktanın hepsi tek kartta düzeltilir.
 - **K660** (bakımcı, geri alınır) Stop gate gözlemi için üç davranıştan biri seçildi; ayrıntı özel notta, kartla
@@ -1635,9 +1635,9 @@ maliyeti nasıl değiştirdiğini ölçmek; brief kalır mı, değişir mi, kalk
 | # | Adım | Durum |
 |---|---|---|
 | 30.1 | Devir; tasarım, iki istem, gizli kabul testi ve ölçüm betikleri; gizli test tabanda 0/12, birleşmiş çözümde 12/12 | ✔ 2026-12-16 |
-| 30.2 | Bakımcının tasarım ve maliyet onayı | ◻ |
-| 30.3 | Ayar denemesi (tek kısa çağrı) ve altı koşu | ◻ |
-| 30.4 | Sonuçlar, karar kuralının uygulanması, gerekirse kart önerisi | ◻ |
+| 30.2 | Bakımcının tasarım ve maliyet onayı (koşu başına tavan 2 USD, toplamda 8 USD'de dur) | ✔ 2026-12-16 |
+| 30.3 | Ayar denemesi (iki kısa çağrı, 0,11 USD) ve altı koşu (3,38 USD); hepsi ilk denemede bitti, izin reddi yok | ✔ 2026-12-16 |
+| 30.4 | Sonuçlar ve karar kuralı: **brief kalır**, kart gerekmez (K670) | ✔ 2026-12-16 |
 
 **Tasarım (koşulardan önce yazıldı)**
 - **İş:** T086'nın işi (S, Tier 2): `scripts/board.py` "## Leads" bölümünün başına kayıtlı Lead satırını, öteki lead
@@ -1671,10 +1671,50 @@ maliyeti nasıl değiştirdiğini ölçmek; brief kalır mı, değişir mi, kalk
 - **K669** (lead, geri alınır) Düz kol "Done when"i almaz ama aynı bilgiyi istek metninde alır: ölçülen şey bilgi farkı değil,
   şablonun eklediği yapı ve kurallardır.
 
-Kayıtlar: istemler, gizli test, koşucu ve ölçüm betiği `~/Backups/delixcrew-lead-notes/brief-olcumu/` (depo dışı; koşu
-kayıtları `kosu/` altına gelir).
+**Sonuçlar** (koşu sırasıyla; token: çıktı / önbellek okuma / önbellek yazma; bir denetim birden çok ✘ satırı yazabilir)
 
-Sıradaki K numarası K670. Son güncelleme (30): 2026-12-16, main `8faf874` üstünde.
+| Koşu | Kol | USD | Süre | API süresi | Tur | Token | Gizli test | Eski testler | Yeni ✔ satırı / eski kodda ✘ satırı |
+|---|---|---|---|---|---|---|---|---|---|
+| r1 | düz | 0,563 | 106 sn | 77 sn | 14 | 8,6K / 447K / 38K | 12/12 | yeşil | 1 / 1 |
+| r2 | brief | 0,686 | 217 sn | 99 sn | 14 | 12,2K / 534K / 42K | 12/12 | yeşil | 15 / 14 |
+| r3 | brief | 0,540 | 168 sn | 70 sn | 12 | 8,6K / 409K / 36K | 12/12 | yeşil | 13 / 12 |
+| r4 | düz | 0,544 | 97 sn | 67 sn | 15 | 7,9K / 498K / 36K | 12/12 | yeşil | 8 / 11 |
+| r5 | düz | 0,521 | 154 sn | 65 sn | 13 | 7,6K / 447K / 35K | 12/12 | yeşil | 10 / 10 |
+| r6 | brief | 0,530 | 155 sn | 80 sn | 10 | 9,6K / 313K / 34K | 12/12 | yeşil | 9 / 9 |
+
+| | düz | brief | oran |
+|---|---|---|---|
+| Maliyet, ortanca (ortalama) | 0,544 (0,542) USD | 0,540 (0,585) USD | 0,99 (1,08) |
+| Süre, ortanca | 106 sn | 168 sn | 1,58 |
+| Çıktı token'ı, ortanca | 7,9K | 9,6K | 1,22 |
+| Kabul (12/12 ve eski testler yeşil) | 3/3 | 3/3 | |
+| Kendi testi eski kodda kırmızı | 3/3 | 3/3 | |
+| Son rapordaki test sayıları kayıtla uyuşuyor | 3/3 | 2/3 | |
+| İlk düzenlemeden önce test koşusu | 1/3 | 3/3 | |
+| Koddan önce yazılmış kırmızı test | 0/3 | 3/3 | |
+| Ayrı dal ve commit, `docs/delix/` dışarıda | 0/3 | 3/3 | |
+| Ölçüt başına kırmızı ve yeşil kanıtlı rapor | 0/3 | 3/3 | |
+
+- **Kuralın sonucu: kalır.** Kabul eşit, ortanca maliyet oranı 0,99 (sınır 1,5). Üç brief koşusu uygulanabilen her satıra
+  uydu (hata ayıklama satırı bu işte boştu), kısalacak ya da düzelecek satır çıkmadı.
+- **Brief ne kattı:** daha doğru sonuç değil, incelemeye hazır iş: dal, commit, önce kırmızı test ve ölçüt başına kanıt.
+  Bedeli yaklaşık bir dakika; farkın çoğu fazladan test koşusu (API süresi ortancası 67 ve 80 sn).
+- **Tavan etkisi:** düz kol da 12/12 aldı; bu iş, brief'in doğruluğu artırıp artırmadığını gösteremez. "Brief sonucu
+  iyileştirir" diye yazılmaz.
+- **Rapor hatası:** r6 "dokuz yeni denetimin sekizi kırmızıydı, biri önceden yeşildi" yazdı; kayıtta ve yeniden koşuda
+  dokuzu da kırmızı. Brief'in istediği kanıt da yanlış yazılabilir; `/delixcrew:verify` testleri bu yüzden kendisi koşar.
+- **İstenmeyen ek:** r1, r4 (düz) ve r2 (brief) `CHANGELOG.md`'ye de kayıt ekledi; üçü de raporunda söyledi.
+
+- **K670** (lead, geri alınır) `templates/single-session.md` olduğu gibi kalır; README, README.tr ve site metni de değişmez:
+  brief için kazanç iddiası taşımıyorlar ve ölçüm yeni bir iddiayı desteklemiyor. Kart önerilmedi.
+
+Kayıtlar: istemler, gizli test, koşucu, ölçüm betiği, altı koşunun kaydı, son raporu ve yaması
+`~/Backups/delixcrew-lead-notes/brief-olcumu/` (depo dışı). Yeniden koşmak: `series.sh <boş çalışma kökü>` (ücretli).
+
+Açık riskler: [Düşük] ölçüm tek iş ve tek modeldir; şablon ya da varsayılan model değişirse sonuç taşınmaz. Önceki açık
+riskler (§29) sürüyor.
+
+Sıradaki K numarası K671. Son güncelleme (30): 2026-12-16, main `8faf874` üstünde.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
