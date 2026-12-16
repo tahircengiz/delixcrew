@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# T052 (spec C K296, K331, R-L1): in an implementer worktree a line that pushes holds only git add, commit, status,
-# diff, log, show, gh pr create and the push, joined by && || ; | or a newline, with words no shell expands; a push
+# T052 (spec C K296, K331, R-L1): in an implementer worktree a line that pushes holds only git add, status, diff,
+# log, show, gh pr create and the push, joined by && || ; | or a newline, with words no shell expands; a push
 # may pipe into tail or head, and the line redirects only to /dev/null. The trigger words are assembled at run time; this
 # file holds none of them. ASCII only.
 # Run: bash tests/push_line_tests.sh
@@ -21,7 +21,7 @@ mk(){ # <dir> <branch> [card]: a repo with one empty commit on <branch>; with "c
 mk "$W" claude/t1 card; mk "$L" claude/t1
 $G -C "$W" remote add origin "$W.git"; $G -C "$W" update-ref refs/remotes/origin/main HEAD
 $G -C "$W" symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
-LINE_DENY="delixcrew: in an implementer session a $P shares its line only with $G add, commit, status, diff, log, show and gh pr create, pipes only into tail or head and redirects only to /dev/null; run every other command in a separate call"
+LINE_DENY="delixcrew: in an implementer session a $P shares its line only with $G add, status, diff, log, show and gh pr create, pipes only into tail or head and redirects only to /dev/null; run every other command in a separate call"
 COMMIT_DENY="delixcrew: in an implementer session $G commit runs in a call of its own, before the $P; the secret scan before a $P reads the commits that exist when the hook runs"
 js(){ python3 -c 'import json,sys; print(json.dumps({"tool_name":"Bash","cwd":sys.argv[1],"tool_input":{"command":sys.argv[2]}}))' "$1" "$2"; }
 run(){ js "$1" "$2" | python3 "$S/bash_gate.py"; }

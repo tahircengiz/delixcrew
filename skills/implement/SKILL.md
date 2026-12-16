@@ -46,10 +46,10 @@ role tag.
 - Run the card's **Verification command**; compare with the expected output. Run `delix.json.extra_checks`.
 - Write the Verification command output to `.delix/evidence/verification.txt` (the reviewer reads it): one block per
   command, `$ <command>`, its output, `[exit <code>]`. Never put it in `.delix/test-result.txt`: the Stop gate rewrites
-  `.delix/test-result.txt` at every stop with the `delix.json` commands only. For ui-ux / template changes a screenshot or
+  that file at every run with the `delix.json` commands only. For ui-ux / template changes a screenshot or
   Playwright evidence is mandatory (`.delix/evidence/`).
-- The Stop hook does not close the turn until the tests pass; if they do not pass in 3 attempts, report `BLOCKED`, no
-  tricks.
+- The Stop hook runs the tests again at every stop and does not close the turn until they pass; if they do not pass in
+  3 runs, it asks for `BLOCKED`: report it, no tricks.
 - If the Stop hook says the commands are not approved (`[not run: commands not approved, hash …]` in
   `.delix/test-result.txt`), do not try to approve or bypass it: write `BLOCKED` in `.delix/report.md` naming the
   `trust.py allow` command from the hook message, then stop.

@@ -212,7 +212,7 @@ allow "alias without the push"              "$W" "$G lg"
 for a in q r a b lg c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11; do $G -C "$W" config --unset "alias.$a"; done
 allow "aliases removed"                     "$W" "$G status"
 
-# R-P3b (lead, round 1): a push shares its line only with git add, commit, status, diff, log or show (no global option)
+# R-P3b (lead, round 1): a push shares its line only with git add, status, diff, log or show (no global option)
 deny "checkout main, then HEAD"             "$W" "$G checkout main && $G $P origin HEAD"
 deny "switch main; HEAD"                    "$W" "$G switch main; $G $P -u origin HEAD"
 deny "alias co, then HEAD"                  "$W" "$G co main && $G $P origin HEAD"

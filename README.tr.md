@@ -7,7 +7,7 @@
 çalışan bir **uygulayıcı** oturumuna verir, **salt-okunur inceleyicilerle** (qa, security) denetler. İnsan yalnız iki
 kapıda devrededir: **spec onayı** ve **PR merge**. Kısıtlar prompt'ta değil harness'tadır: inceleyici rollerin `tools`
 listesinde yazma aracı yoktur, plugin hook'ları korunan yollara yazmayı ve test dosyası değiştirmeyi engeller, Stop
-hook'u testler geçmeden uygulayıcı turunu kapatmaz.
+hook'u testler geçmeden uygulayıcı turunu kapatmaz; üç kırmızı koşudan sonra `BLOCKED` bildirmesini ister.
 
 English version: [README.md](README.md). Tasarım ve kanıt: [tech spec](docs/spec/ekip-tech-spec.md) ·
 [araştırma raporu](docs/research/reports/Çoklu%20ajan%20yazılım%20ekibi%20orkestrasyonu.md) · kararlar [STATUS.md](STATUS.md).
@@ -20,8 +20,9 @@ Skill'ler kullanıcının dilinde cevap verir; etiketler, durum değerleri ve ka
   oturumda her Write, Edit ve Bash çağrısı `delixcrew: python3 not found on PATH …` satırıyla engellenir.
 - **`git`**: uygulayıcı oturumlar kart dallarında, worktree'lerde çalışır.
 - İsteğe bağlı: **`gh`** (GitHub CLI, oturum açık) PR açmak ve okumak için; remote yoksa commit'ler kart dalında kalır ve
-  rapor `**PR:** none` yazar. **`gitleaks`** (8.19 ya da yenisi): uygulayıcının her commit'inden ve
-  push'undan önce sır taraması; yoksa `.delix/warnings.log`'a not düşülür.
+  rapor `**PR:** none` yazar. **`gitleaks`** (8.19 ya da yenisi): uygulayıcının, Bash hook'unun tanıdığı her
+  commit'inden ve push'undan önce sır taraması ([Bilinen sınırlar](#bilinen-sınırlar)); yoksa ikisi de taranmadan
+  çalışır ve `.delix/warnings.log`'a not düşülür.
 
 GitHub SSH anahtarı gerekmez: `marketplace add` önce SSH'ı dener, olmazsa HTTPS'e geçer.
 
@@ -100,7 +101,7 @@ claude plugin install delix-board@delixcrew
 üretilir, `.gitignore`'da) ve `docs/delix/intake.json` (ref'leri, kanıtı, kararı, dayanağı, gerekçesi, onayı ve
 `work` alanıyla intake öğeleri; `scripts/intake.py check` denetler; yalnız ekip liderinden istediğiniz projede
 `templates/intake.json`'dan kurulur, varsayılan olarak yoktur). Uygulayıcı worktree'sinde `.delix/card`
-(hook'ları aktifleştirir), `.delix/report.md`, `.delix/test-result.txt`, `.delix/evidence/`.
+(hook'ları aktifleştirir), `.delix/report.md`, `.delix/test-result.txt`, `.delix/stop-gate.json`, `.delix/evidence/`.
 
 ## Bu plugin makinende ne yapar
 
@@ -129,8 +130,10 @@ bölümünde. Güvenlik bildirimi: [SECURITY.md](SECURITY.md).
   security inceleyicisi yalnız izinli bir
   tarayıcı ya da okuma komutuyla başlayan ve bilinen hiçbir yazma kalıbına uymayan komutları çalıştırabilir; bu bir kalıp
   denetimidir, sandbox değildir. Diğer inceleyicilere Bash verilmez.
-  Uygulayıcı worktree'sinde, worktree içindeki korumalı yola kabuk yazmasını reddeder ve her `git commit`'ten önce
-  `gitleaks protect --staged` çalıştırır. Orada push yalnız
+  Uygulayıcı worktree'sinde, worktree içindeki korumalı yola kabuk yazmasını reddeder. Bir `git commit` çalışmadan önce
+  `gitleaks git`, index'i HEAD'in üstünde bir commit olarak, push öncesi taramayla aynı seçeneklerle okur; hook o
+  commit'i `git mktree` ve `git commit-tree` ile yapar, hiçbir ref onu adlandırmaz, index yalnız okunur ve git o
+  commit'i kendi temizliğinde siler. Bulgu varsa ya da tarama hata verirse commit reddedilir. Orada push yalnız
   `git push [-u|--set-upstream] [--force-with-lease] origin <HEAD|dal>` biçiminde, kartın varsayılan dal olmayan kendi
   dalından, `remote.origin.push` yokken, aynı komutta `cd` ve `add`, `status`, `diff`, `log`, `show`
   dışında bir git komutu yokken çalışır; o komutta bunlardan başka yalnız `gh pr create`, `tail` ya da `head`'e bir
@@ -144,7 +147,9 @@ bölümünde. Güvenlik bildirimi: [SECURITY.md](SECURITY.md).
   Dal adı biçimi ayrıca dalın upstream'inin olmamasını ya
   da dalın kendisi
   olmasını ister. Git'in kendi listesinde olmayan bir git genel seçeneği de, `help.autocorrect` açıkken git'in
-  listelemediği bir komut adı da orada reddedilir. Orada `alias.`, `remote.`, `push.`, `url.`, `include` ya da `help.`
+  listelemediği bir komut adı da orada reddedilir. Kural takma adları ve `help.autocorrect`'i shell'in klasöründe ve
+  komutun `cd`, `pushd`, `-C` ya da `--git-dir`'den sonra adını verdiği her klasörde okur; bunun 16'dan çok klasör
+  ettiği bir komut reddedilir. Orada `alias.`, `remote.`, `push.`, `url.`, `include` ya da `help.`
   anahtarını anan bir `git config` çağrısı, git onu okuma olarak okumuyorsa reddedilir: ilk argümanı `get` ya da `list`
   olmalı ya da anahtardan önceki seçeneklerde `--get` gibi bir okuma seçeneği bulunmalı; anahtardan sonraki kelime ve
   yorum sayılmaz (T049). `gh pr merge` orada reddedilir: kapı 2 kullanıcınındır (T041, K279).
@@ -165,7 +170,12 @@ bölümünde. Güvenlik bildirimi: [SECURITY.md](SECURITY.md).
   görünümü de okur (T049).
 - `Stop`, [`scripts/stop_gate.py`](scripts/stop_gate.py)'yi yalnız uygulayıcı worktree'sinde çalıştırır: projenin
   `docs/delix/delix.json` dosyasındaki `test_command` ve `extra_checks` komutlarını kabukta çalıştırır; bunlar geçene
-  dek tur bitmez. Bu komutlar plugin'in değil, projenizin komutlarıdır. Onları yalnız o listeyi bu repo için (repo
+  ya da `.delix/report.md` `NEEDS_CONTEXT` veya `BLOCKED` diyene dek tur bitmez. Komutları turun her durmasında yeniden
+  çalıştırır. Bir turun üçüncü kırmızı koşusundan sonra uygulayıcıdan `BLOCKED` yazmasını ister ve sonraki durma koşusuz
+  geçer. Turu bir Stop hook'u zaten sürdürdüyse, çalışma ağacı son yeşil koşununkiyle aynıyken de durma koşusuz geçer:
+  aynı HEAD, aynı `git status` ve listelediği her dosyanın aynı boyutu ve zamanı (listelemediği bir dosya, örneğin yok
+  sayılan bir dosya, sayılmaz). Turun kırmızı koşuları ve o çalışma ağacı `.delix/stop-gate.json`'da durur.
+  Bu komutlar plugin'in değil, projenizin komutlarıdır. Onları yalnız o listeyi bu repo için (repo
   `git_common_dir`'i ve listenin SHA-256'sı) kendi terminalinizden `trust.py allow` ile onayladıysanız çalıştırır.
   Onaylı bir checkout'un worktree'leri onayı devralır; değişen liste yeni onay ister. Onay yoksa hiçbir şey
   çalıştırmaz, `.delix/test-result.txt`'ye `[not run: commands not approved, hash <h12>]` yazar, size komutu verir
@@ -205,7 +215,7 @@ bölümünde. Güvenlik bildirimi: [SECURITY.md](SECURITY.md).
 - Projenizde: `docs/delix/` (spec, kartlar, `cost_usd` alanlarıyla `STATE.json`, doğrulama raporları); ekip lideri
   skill'leri yazar ve `.gitignore`'da değildir, yani commit ettiğinizde reponuz kadar açık olur; `docs/delix/BOARD.md`
   yalnız `board.py --write` ile (`.gitignore`'da). Uygulayıcı worktree'sinde: `.delix/report.md`,
-  `.delix/test-result.txt`, `.delix/evidence/` ve `gitleaks` yoksa `.delix/warnings.log`.
+  `.delix/test-result.txt`, `.delix/stop-gate.json`, `.delix/evidence/` ve `gitleaks` yoksa `.delix/warnings.log`.
 - Ev dizininizde: geri bildirim kuyruğu `~/.claude/delixcrew/feedback/` (dizin `0700`, dosyalar `0600`) ve triage
   kayıtları `~/.claude/delixcrew/triage/<n>.json`; Stop gate onayları `~/.claude/delixcrew/trust.json` (dizin `0700`,
   dosya `0600`; `{"version": 1, "entries": [...]}`, her kayıt bir `git_common_dir`, bir `sha256` ve bir `approved_at`
@@ -422,8 +432,8 @@ Hook'lar plugin kurulu her oturumda yüklenir; uygulayıcı kapıları yalnız s
 üstündeki bir klasör bir kart worktree'sinin köküyse (yerel bir `.delix/card`), inceleyici kapıları yalnız `agent_type`
 `delixcrew:*` ise çalışır. Deneysel Agent Teams kullanılmaz. Plugin monitor'ı yok: eski izleyici pilotta
 ve 3 teşhis koşusunda hiç başlamadı, 2026-11-01'de kaldırıldı (retro A9, K35). `/delixcrew:status` `-p`'de de çalışır.
-`gitleaks` kuruluysa uygulayıcının her commit'inden ve push'undan önce sır taraması yapılır; yoksa
-`.delix/warnings.log`'a not düşer.
+`gitleaks` kuruluysa uygulayıcının, Bash hook'unun tanıdığı her commit'inden ve push'undan önce sır taraması yapılır
+(iki taramanın sınırları aşağıda); yoksa `.delix/warnings.log`'a not düşer.
 
 Tek lead (`/delixcrew:lead`) skill metni ve bir betiktir, hook değildir (K571): skill'leri çalıştırmayan bir oturum
 durdurulmaz ve kontrol yalnız Claude Desktop'ta (Code sekmesi) çalışır. Terminalde (`claude -p`, `claude -w`) akış
@@ -462,6 +472,10 @@ yoktur, bu yazımı yalnız auto mode sınıflandırıcısı görür (K358). Wor
 (`printf … > .git` ya da `git add -f .delix/card`) üç hook'u kapatır; bu, `.delix/card`'ı silmekle aynı
 sınıftır (bkz. aşağıdaki push kuralı; K361). Yazma kapısı aynı değişikliği Write ve Edit ile
 reddeder (T059).
+
+Stop gate kırmızı koşuları tur başına sayar, yeni bir prompt sayımı baştan başlatır. `.delix/stop-gate.json` ve
+`.delix/report.md` oturumun kendi dosyalarıdır: onları yazan bir oturum koşusuz durabilir; bu, `.delix/card`'ı silmekle
+aynı sınıftır. Review turun bitmiş olmasına değil, `.delix/test-result.txt`'ye ve CI sonucuna bakar.
 
 Stop gate onayının (`trust.py allow`) sınırları şunlardır. Onay dosyaları değil komut metnini kapsar: onaylı bir
 repoda listeyi koruyup `tests/`'i değiştiren bir dal onları çalıştırır; bu, testleri o dalda sizin çalıştırmanızla
@@ -517,11 +531,11 @@ yoluna göre atlar, örneğin `.svg`, `.png` ve `.pdf` dosyalarını, `package-l
 sır bulunmaz ve atlandığını hiçbir şey bildirmez. Tarama komuttan önce çalışır ve yereldeki
 `refs/remotes/origin/<default_branch>`'ten başlar; bu yüzden o ref'i taşıyan bir oturum ya da taramadan sonra dalı
 taşıyan bir program, taramanın okumadığı commit'leri gönderir; bu, `.delix/card`'ı silmekle aynı sınıftır. 8.19'dan eski
-gitleaks'te `git` komutu yoktur, orada commit gönderen her push reddedilir. gitleaks yoksa push taranmadan çalışır;
-merge, submodule, grafts ve replace ref denetimleri de çalışmaz. Yukarıdaki push kuralının tanımadığı bir push da,
-örneğin bir betik dosyasındaki, taranmaz ve not bırakmaz. Commit öncesi tarama erken uyarıdır: index'i komuttan önce
-okur, aynı çağrının stage ettiğini kaçırır; alt komuttan önceki bir genel seçenek (`git -C <dir> commit`) de onu
-atlatır. O commit'leri push öncesi tarama okur.
+gitleaks'te `git` komutu yoktur, orada her commit ve commit gönderen her push reddedilir. gitleaks yoksa ikisi de
+taranmadan çalışır; merge, submodule, grafts ve replace ref denetimleri de çalışmaz. Yukarıdaki push kuralının
+tanımadığı bir push da, örneğin bir betik dosyasındaki, taranmaz ve not bırakmaz. Commit öncesi tarama aynı gitleaks
+kurallarına uyar ve erken uyarıdır: index'i komuttan önce okur, aynı çağrının stage ettiğini kaçırır; alt komuttan
+önceki bir genel seçenek (`git -C <dir> commit`) de onu atlatır. O commit'leri push öncesi tarama okur.
 
 `/delixcrew:status` ve delix-board yalnız yerel dosyaları ve yerel git'i okur: `git fetch` ve `gh` çalıştırmaz
 (delix-board'un `githubChecks` seçeneği açık değilse; varsayılan kapalıdır), bu yüzden uzak dal bilgisi son fetch

@@ -40,6 +40,12 @@ def valid_session(s):
     return isinstance(s, str) and SESSION.fullmatch(s) is not None
 
 
+def clean(t):
+    """0.9.1: the title without its control, format, surrogate, private use and unassigned characters: letters, marks,
+    numbers, punctuation, symbols and spaces stay. Stored and printed this way."""
+    return "".join(c for c in t if unicodedata.category(c)[0] in "LMNPS" or unicodedata.category(c) == "Zs")
+
+
 def valid_title(t):
     return isinstance(t, str) and len(t) <= 120 and all(unicodedata.category(c) not in ("Cc", "Zl", "Zp") for c in t)
 
@@ -130,20 +136,20 @@ def main(argv):
         return 0
     if a.cmd == "check" and lead is not None:
         return err(3, "another session is the lead: %s (%s), since %s; to move the lead here, run "
-                      "/delixcrew:lead takeover" % (lead["title"], lead["session"], lead["since"]))
+                      "/delixcrew:lead takeover" % (clean(lead["title"]), lead["session"], clean(lead["since"])))
     open_cards = []
     if a.cmd == "takeover":
         cards = data.get("cards", {})
         open_cards = sorted(k for k, v in cards.items() if isinstance(v, dict) and v.get("status") in OPEN)
         if (open_cards and not a.force) or (a.force and set(confirm) != set(open_cards)):
             return err(4, "open card sessions: " + (", ".join(open_cards) or "none"))
-    new = {"session": a.session, "title": a.title, "since": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    new = {"session": a.session, "title": clean(a.title), "since": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     if not write(path, data, new):
         return err(2, "lead.py: cannot write STATE.json: " + path)
     if a.cmd == "check":
         print("registered")
         return 0
-    print("previous lead: none" if lead is None else "previous lead: %s (%s)" % (lead["title"], lead["session"]))
+    print("previous lead: none" if lead is None else "previous lead: %s (%s)" % (clean(lead["title"]), lead["session"]))
     if a.force and open_cards:
         print("finish notes of %s go to the previous lead; follow these cards with /delixcrew:status"
               % ", ".join(open_cards))
