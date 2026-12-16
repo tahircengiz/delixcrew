@@ -1544,7 +1544,7 @@ bakımcının. Size S · Tier 3 🔐 · dalga 56 · kart T094.
 | 28.3 | Güvenlik onayı (`.claude-plugin/plugin.json`) ve kapı 1, ayrı ayrı: bakımcının sohbetteki açık evet'leri (K654) | ✔ 2026-12-13 |
 | 28.4 | I068 kabul edildi (bakımcının sohbetteki `accept I068` mesajı, `work: T094`); kart `docs/delix/tasks/T094-release-0-9-0.md`, kesin metinler `T094.edits.md`; dispatch ✔ 2026-12-15 (bakımcı başlattı), PR #123 @ `8c5ceee`, CI ve Stop gate yeşil; tur 1: qa ACCEPT, security 🔐 HUMAN_APPROVAL (en yüksek Low); düzeltme turu 1 (K656, `03d576e`); tur 2: CI ve Stop gate yeşil, qa ACCEPT_WITH_NOTES (2 P2), security 🔐 HUMAN_APPROVAL (2 Low, belge ifadesi); güvenlik onayı ve kapı 2: bakımcı birleştirdi, PR #123 `90e6d6b` (2026-12-15T17:01:50Z), head = qa tur 2 SHA'sı; T094 `accepted`, oturum arşivlendi; qa P2'si intake I070 (`defer`) | ✔ 2026-12-15 |
 | 28.5 | `v0.9.0` etiketi: bakımcının sohbetteki seçimiyle `90e6d6b`'ye atıldı ve gönderildi; site dört sayfada 0.9.0, CI yeşil. Kalan: sürüm sonrası bakımcı adımları (ayrıntı depo dışı notta) | ◐ |
-| 28.6 | Tek Tier 3 kod kartı: bekleyen beş security Low ve Stop gate gözlemi (K650), K536'nın mesaj metni (K652), T094'ün iki Low'u (belge ifadesi); 0.9.1 | ◻ |
+| 28.6 | Tek Tier 3 kod kartı: bekleyen beş security Low ve Stop gate gözlemi (K650), K536'nın mesaj metni (K652), T094'ün iki Low'u (belge ifadesi); 0.9.1; §29'a taşındı | ◐ |
 | 28.7 | Brief ölçümü (25.4), K651 | ◻ |
 
 - **K650** (bakımcı, geri alınır) Önce 0.9.0. Depo dışı notta bekleyen beş security Low'u (T085, T088, T092 birer, T093
@@ -1579,6 +1579,40 @@ Kayıtlar: açık kart yok (PR #119 dependabot, bekliyor); `docs/delix/STATE.jso
 lead oturumunda ("delix | Lead • 0.9.1 düzeltme kartı", bakımcı 2026-12-16'da başlattı), devri `lead.py takeover` ile o alır.
 
 Sıradaki K numarası K659. Son güncelleme (28): 2026-12-16, main `cffcde0` üstünde.
+
+## 29. T095: 0.9.1 düzeltme kartı 🔐 (2026-12-16, spec yok)
+
+Hedef: 0.9.0'ın arkasına bırakılan düzeltmeleri (28.6) tek Tier 3 kod kartıyla 0.9.1 olarak çıkarmak. Yeni Lead
+"delix | Lead • 0.9.1 düzeltme kartı" (`local_680853bf…`), devir 2026-12-16T07:11:02Z (`lead.py takeover`, açık kart
+yoktu). Size S · Tier 3 🔐 · dalga 57 · kart T095.
+
+| # | Adım | Durum |
+|---|---|---|
+| 29.1 | Devir; 12 adayın temiz main'de yeniden üretimi (11 üredi, 1 düştü); karar paketi (K659–K662) | ✔ 2026-12-16 |
+| 29.2 | Lead prototipi: kod bitti, iki yeni test dosyası yeşil; kalan: eski mesaj metnini arayan testler, belgeler, sürüm metni | ◐ |
+| 29.3 | Kart T095, metin dosyası, özel brif, architect incelemesi (K664: kapı 1'e dek depo dışında) | ◻ |
+| 29.4 | Güvenlik onayı (korumalı hook betikleri, `.claude-plugin/plugin.json`) ve kapı 1, ayrı ayrı | ◻ |
+| 29.5 | Dispatch, inceleme (qa, security), kapı 2 | ◻ |
+| 29.6 | `v0.9.1` etiketi, GitHub Release ve kurulum güncellemesi (bakımcının onayıyla); Spec I REQ-5'in metni (lead, birleşmeden sonra) | ◻ |
+| 29.7 | Brief ölçümü (25.4), K651 | ◻ |
+
+- **K659** (bakımcı, geri alınır) Yeniden üretilen 11 noktanın hepsi tek kartta düzeltilir.
+- **K660** (bakımcı, geri alınır) Stop gate gözlemi için üç davranıştan biri seçildi; ayrıntı özel notta, kartla
+  birlikte herkese açılır.
+- **K661** (bakımcı, geri alınır) Herkese açık olmayan noktalar özel brifte durur; kart ve PR yalnız dosyaları ve
+  bulgu sınıfını söyler (K418, K532; T077 ve T092 gibi).
+- **K662** (bakımcı, geri alınır) 0.9.1 sürüm artışı aynı kartta yapılır.
+- **K663** (lead, geri alınır) Adaylardan biri düştü: iki git sürümünde (2.43.0, 2.54.0) ölçüldü, üremedi.
+- **K664** (lead, geri alınır) Kart ve metin dosyası kapı 1'e dek depo dışında durur (K653 gibi).
+
+Açık riskler: [Orta] 28.6'daki Low'lar 0.9.1'e dek kurulumlarda düzeltilmemiş durumda. [Orta] I061: sıradaki dalga
+kendiliğinden açılmıyor. [Orta] Paralel lead'ler STATE ve STATUS'u birlikte yazabilir; yazmadan önce `git fetch`.
+[Düşük] Prototip geçici klasörde; yaması `~/Backups/delixcrew-lead-notes/0.9.1-prototip/` altına kopyalanır.
+
+Kayıtlar: açık kart yok (PR #119 dependabot, bekliyor). Özel not ve ölçümler `~/Backups/delixcrew-lead-notes/`
+(`2026-12-16-0.9.1-adaylar.md`, `0.9.1-olcum/`, `0.9.1-prototip/`). Lead bu oturumda bir kez sıkıştırıldı.
+
+Sıradaki K numarası K665. Son güncelleme (29): 2026-12-16, main `1c9f119` üstünde.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
