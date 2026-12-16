@@ -1617,7 +1617,8 @@ yüklüyken 515 sn ölçüldü, Stop gate'in komut sınırı 540 sn.
 
 Kayıtlar: açık kart T095 (PR #119 dependabot, bekliyor). Özel not ve ölçümler `~/Backups/delixcrew-lead-notes/`
 (`2026-12-16-0.9.1-adaylar.md`, `0.9.1-olcum/`, `0.9.1-prototip/`); kart paketi ve devir notu `T095/` (`OKU.md`). Lead
-bu oturumda iki kez sıkıştırıldı; kapı 1'den sonra tek ardıl lead önerilir (`/delixcrew:lead takeover`).
+bu oturumda iki kez sıkıştırıldı; T095 birleşince tek ardıl lead önerilir (`/delixcrew:lead takeover` açık kart
+varken devretmez, bitiş notu da bu oturuma gelir). T095'in başlatma kartı 2026-12-16'da çıkarıldı.
 
 Sıradaki K numarası K667. Son güncelleme (29): 2026-12-16, main `1c9f119` üstünde.
 
