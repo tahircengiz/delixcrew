@@ -1566,6 +1566,8 @@ bakımcının. Size S · Tier 3 🔐 · dalga 56 · kart T094.
   bırakılmaz. Ölçüm ve metin özeti kartın tur 1 kaydında.
 - **K657** (lead, geri alınır) T094'te `/security-review` koşulmadı: diff'te kod yok (T068'deki gibi, K443). Security
   rolünün incelemesi tam yapıldı.
+- **K658** (lead, geri alınır) T094 tur 2'de qa'nın tablo notu I070 olarak ertelendi; security'nin iki Low'u (belge
+  ifadesi) 28.6'nın adayları arasında.
 
 Açık riskler: [Orta] T077 ve T093 düzeltmeleri öteki kurulumlara ancak 28.5'teki güncellemeyle ulaşır. [Orta] I061: sıradaki dalga
 kendiliğinden açılmıyor. [Orta] Paralel lead'ler STATE ve STATUS'u birlikte yazabilir; yazmadan önce `git fetch`.
@@ -1573,10 +1575,10 @@ kendiliğinden açılmıyor. [Orta] Paralel lead'ler STATE ve STATUS'u birlikte 
 
 Kayıtlar: açık kart yok (PR #119 dependabot, bekliyor); `docs/delix/STATE.json`,
 `docs/delix/intake.json`. Özel notlar `~/Backups/delixcrew-lead-notes/`. İzlenmeyen
-`docs/delix/specs/G-claude-security.md` başka bir oturumun, dokunulmaz. Lead bu oturumda bir kez sıkıştırıldı; devir
-28.5'ten sonra, 28.6 başlamadan önce önerilir.
+`docs/delix/specs/G-claude-security.md` başka bir oturumun, dokunulmaz. Lead bu oturumda iki kez sıkıştırıldı; 28.6 yeni
+lead oturumunda ("delix | Lead • 0.9.1 düzeltme kartı", bakımcı 2026-12-16'da başlattı), devri `lead.py takeover` ile o alır.
 
-Sıradaki K numarası K658. Son güncelleme (28): 2026-12-15, main `f6fd42f` üstünde.
+Sıradaki K numarası K659. Son güncelleme (28): 2026-12-16, main `cffcde0` üstünde.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
