@@ -247,3 +247,10 @@ Read no other card and no spec; of the repository only the files you edit and wh
   `scripts/bash_gate.py` `49b3a37ae77f4a08`, `scripts/stop_gate.py` `96ece40f0f0163ea`, `site/index.html`
   `7a1b164278f538d5`, `site/tr/index.html` `2efb8fb3005b48ff`, `tests/gate_followup_tests.sh` `9b6026c58459d5c0`
   (83 `✔`; numstat 331 0). Full suite: 31 files, 2341 checks.
+- Round 2 (`daa83e2`, whole diff): the deterministic gates are green (CI `test` and `check` pass, the Stop gate gives
+  `[exit 0]` twice with 2341 checks, the five files equal the round 1 list and the other 19 the card's table). qa:
+  ACCEPT_WITH_NOTES (0 P0, 0 P1, 1 P2). security: 🔐 HUMAN_APPROVAL, no finding; the round 1 finding is fixed. The lead
+  also compared the old and the new Bash hook on 1500 generated commands: no crash, and no command that the old hook
+  denies passes now.
+- [P2, qa, not fixed] The limit of 16 directories counts the shell's own directory too, so 15 named directories pass
+  and 16 are denied (measured). The README says it this way; the CHANGELOG line and the message are short of it by one.

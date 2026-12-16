@@ -1592,7 +1592,7 @@ yoktu). Size S · Tier 3 🔐 · dalga 57 · kart T095.
 | 29.2 | Lead prototipi: 24 dosya; tam takım iki Python sürümünde yeşil (31 dosya, 2339 ✔) | ✔ 2026-12-16 |
 | 29.3 | Kart T095, özel brif ve dispatch (K664: kapı 1'e dek depo dışında); security ön incelemesi iki geçiş, architect bir geçiş: üçü de FIX, bulguların hepsi işlendi | ✔ 2026-12-16 |
 | 29.4 | Güvenlik onayı (korumalı hook betikleri, `.claude-plugin/plugin.json`) ve kapı 1, bakımcı ayrı ayrı onayladı | ✔ 2026-12-16 |
-| 29.5 | Dispatch ✔, PR #124; tur 1: qa ACCEPT_WITH_NOTES, security 🔐 HUMAN_APPROVAL (1 Low, süreç bütünlüğü); düzeltme turu 1 sürüyor; kapı 2 | ◐ |
+| 29.5 | Dispatch ✔, PR #124; tur 1: qa ACCEPT_WITH_NOTES, security 🔐 HUMAN_APPROVAL (1 Low, süreç bütünlüğü); düzeltme turu 1; tur 2 (`daa83e2`): qa ACCEPT_WITH_NOTES, security 🔐 HUMAN_APPROVAL, bulgu yok; kapı 2 bakımcıda | ◐ |
 | 29.6 | `v0.9.1` etiketi, GitHub Release ve kurulum güncellemesi (bakımcının onayıyla); Spec I REQ-5'in metni (lead, birleşmeden sonra) | ◻ |
 | 29.7 | Brief ölçümü (25.4), K651 | ◻ |
 
