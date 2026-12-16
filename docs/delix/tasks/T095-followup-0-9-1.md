@@ -235,3 +235,15 @@ branch, assumptions, and every hook denial of your own commands. Name edits by t
 Read no other card and no spec; of the repository only the files you edit and what the implement skill names.
 
 ## Review findings (filled by the lead)
+- Round 1 (`db99b48`, PR #124): the deterministic gates are green (CI `test` and `check` pass, the Stop gate gives
+  `[exit 0]` twice, the 24 files equal the card's table). qa: ACCEPT_WITH_NOTES (0 P0, 0 P1, 2 P2). security:
+  🔐 HUMAN_APPROVAL, one Low (class: process integrity); it stays private until the fix is merged (K418). The lead
+  reproduced it on the branch; main does not have it. `/security-review` was not run: it reads the branch checked out in
+  the lead's folder, which stays on main.
+- **[fix, the maintainer's decision in chat]** One round for the Low finding, a time limit in the same script, and the two
+  P2: `tree_id` read the old name of a rename without its status prefix (harmless), and the `stop_gate.py` item of both
+  overview pages did not say that only a later stop of the same turn can skip the run. Five files; the exact edits are in
+  the fix message to the session. After the fix (first 16 hex of the sha256), in place of the table above:
+  `scripts/bash_gate.py` `49b3a37ae77f4a08`, `scripts/stop_gate.py` `96ece40f0f0163ea`, `site/index.html`
+  `7a1b164278f538d5`, `site/tr/index.html` `2efb8fb3005b48ff`, `tests/gate_followup_tests.sh` `9b6026c58459d5c0`
+  (83 `✔`; numstat 331 0). Full suite: 31 files, 2341 checks.

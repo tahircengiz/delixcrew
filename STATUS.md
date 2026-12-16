@@ -1592,7 +1592,7 @@ yoktu). Size S · Tier 3 🔐 · dalga 57 · kart T095.
 | 29.2 | Lead prototipi: 24 dosya; tam takım iki Python sürümünde yeşil (31 dosya, 2339 ✔) | ✔ 2026-12-16 |
 | 29.3 | Kart T095, özel brif ve dispatch (K664: kapı 1'e dek depo dışında); security ön incelemesi iki geçiş, architect bir geçiş: üçü de FIX, bulguların hepsi işlendi | ✔ 2026-12-16 |
 | 29.4 | Güvenlik onayı (korumalı hook betikleri, `.claude-plugin/plugin.json`) ve kapı 1, bakımcı ayrı ayrı onayladı | ✔ 2026-12-16 |
-| 29.5 | Dispatch (kart main'de, oturumu bakımcı başlatır), inceleme (qa, security), kapı 2 | ◐ |
+| 29.5 | Dispatch ✔, PR #124; tur 1: qa ACCEPT_WITH_NOTES, security 🔐 HUMAN_APPROVAL (1 Low, süreç bütünlüğü); düzeltme turu 1 sürüyor; kapı 2 | ◐ |
 | 29.6 | `v0.9.1` etiketi, GitHub Release ve kurulum güncellemesi (bakımcının onayıyla); Spec I REQ-5'in metni (lead, birleşmeden sonra) | ◻ |
 | 29.7 | Brief ölçümü (25.4), K651 | ◻ |
 
@@ -1608,6 +1608,8 @@ yoktu). Size S · Tier 3 🔐 · dalga 57 · kart T095.
   sha256 ve sayıları verir.
 - **K666** (lead, geri alınır) `tests/hook_tests.sh`'in tek denetimi beklentisini değiştirir: Stop gate davranışı (K660)
   değiştiği için eski beklenti yeni kuralla çelişiyordu. Kart bunu açıkça yazar, denetim silinmez.
+- **K667** (bakımcı, geri alınır) Tur 1'in tek Low bulgusu ve iki P2, birleştirmeden önce tek düzeltme turunda kapanır
+  (K656 gibi).
 
 Açık riskler: [Orta] 28.6'daki Low'lar 0.9.1'e dek kurulumlarda düzeltilmemiş durumda. [Orta] I061: sıradaki dalga
 kendiliğinden açılmıyor. [Orta] Paralel lead'ler STATE ve STATUS'u birlikte yazabilir; yazmadan önce `git fetch`.
@@ -1620,7 +1622,7 @@ Kayıtlar: açık kart T095 (PR #119 dependabot, bekliyor). Özel not ve ölçü
 bu oturumda iki kez sıkıştırıldı; T095 birleşince tek ardıl lead önerilir (`/delixcrew:lead takeover` açık kart
 varken devretmez, bitiş notu da bu oturuma gelir). T095'in başlatma kartı 2026-12-16'da çıkarıldı.
 
-Sıradaki K numarası K667. Son güncelleme (29): 2026-12-16, main `1c9f119` üstünde.
+Sıradaki K numarası K668. Son güncelleme (29): 2026-12-16, main `1c9f119` üstünde.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
