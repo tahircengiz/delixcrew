@@ -1591,8 +1591,8 @@ yoktu). Size S · Tier 3 🔐 · dalga 57 · kart T095.
 | 29.1 | Devir; 12 adayın temiz main'de yeniden üretimi (11 üredi, 1 düştü); karar paketi (K659–K662) | ✔ 2026-12-16 |
 | 29.2 | Lead prototipi: 24 dosya; tam takım iki Python sürümünde yeşil (31 dosya, 2339 ✔) | ✔ 2026-12-16 |
 | 29.3 | Kart T095, özel brif ve dispatch (K664: kapı 1'e dek depo dışında); security ön incelemesi iki geçiş, architect bir geçiş: üçü de FIX, bulguların hepsi işlendi | ✔ 2026-12-16 |
-| 29.4 | Güvenlik onayı (korumalı hook betikleri, `.claude-plugin/plugin.json`) ve kapı 1, ayrı ayrı; bakımcıda | ◐ |
-| 29.5 | Dispatch, inceleme (qa, security), kapı 2 | ◻ |
+| 29.4 | Güvenlik onayı (korumalı hook betikleri, `.claude-plugin/plugin.json`) ve kapı 1, bakımcı ayrı ayrı onayladı | ✔ 2026-12-16 |
+| 29.5 | Dispatch (kart main'de, oturumu bakımcı başlatır), inceleme (qa, security), kapı 2 | ◐ |
 | 29.6 | `v0.9.1` etiketi, GitHub Release ve kurulum güncellemesi (bakımcının onayıyla); Spec I REQ-5'in metni (lead, birleşmeden sonra) | ◻ |
 | 29.7 | Brief ölçümü (25.4), K651 | ◻ |
 
@@ -1615,7 +1615,7 @@ kendiliğinden açılmıyor. [Orta] Paralel lead'ler STATE ve STATUS'u birlikte 
 GitHub güvenlik duyurusu taslakları bakımcıda. [Orta] Tam takım bu Mac'te 392 sn (taban 383); başka programlar
 yüklüyken 515 sn ölçüldü, Stop gate'in komut sınırı 540 sn.
 
-Kayıtlar: açık kart yok (PR #119 dependabot, bekliyor). Özel not ve ölçümler `~/Backups/delixcrew-lead-notes/`
+Kayıtlar: açık kart T095 (PR #119 dependabot, bekliyor). Özel not ve ölçümler `~/Backups/delixcrew-lead-notes/`
 (`2026-12-16-0.9.1-adaylar.md`, `0.9.1-olcum/`, `0.9.1-prototip/`); kart paketi ve devir notu `T095/` (`OKU.md`). Lead
 bu oturumda iki kez sıkıştırıldı; kapı 1'den sonra tek ardıl lead önerilir (`/delixcrew:lead takeover`).
 
