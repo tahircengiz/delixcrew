@@ -7,9 +7,11 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import CONFIG_DENY, REVIEWERS, deny, find_card, gate_config, git, matches, read_input  # noqa: E402
 
+START = time.monotonic()
 g = read_input()
 cmd = ((g.get("tool_input") or {}).get("command") or "").strip()
 agent = (g.get("agent_type") or "").strip()
@@ -172,9 +174,11 @@ QUOTE_DENY = ("delixcrew: a quote that is never closed stands in front of a git 
               "close the quote or put the text in a file, then run the command again")
 DEEP_DENY = ("delixcrew: the command nests quotes or substitutions deeper than this hook reads; split it or put the "
              "text in a file, then run the command again")
-LINE_DENY = ("delixcrew: in an implementer session a push shares its line only with git add, commit, status, diff, "
-             "log, show and gh pr create, pipes only into tail or head and redirects only to /dev/null; run every "
-             "other command in a separate call")
+DIRS_DENY = ("delixcrew: the command names more than 16 directories, or a few of them very often, and this hook reads "
+             "the git settings of each; split it, then run the parts in separate calls")
+LINE_DENY = ("delixcrew: in an implementer session a push shares its line only with git add, status, diff, log, show "
+             "and gh pr create, pipes only into tail or head and redirects only to /dev/null; run every other command "
+             "in a separate call")
 COMMIT_DENY = ("delixcrew: in an implementer session git commit runs in a call of its own, before the push; the "
                "secret scan before a push reads the commits that exist when the hook runs")
 BASE_DENY = ("delixcrew: the secret scan before a push reads the commits from refs/remotes/origin/{0} to HEAD; that "
@@ -185,8 +189,8 @@ SUBMODULE_DENY = ("delixcrew: the commits this push sends add, change or remove 
                   "secret scan does not read; the user pushes this branch from their own terminal")
 GRAFTS_DENY = ("delixcrew: the git dir holds an info/grafts file, which changes the history the secret scan before a "
                "push reads; remove it, then push again")
-REPLACE_DENY = ("delixcrew: the repository holds a replace ref, which changes the history the push reads; remove it "
-                "with git replace -d, then push again")
+REPLACE_DENY = ("delixcrew: the repository holds a replace ref, which changes the history the push reads; every "
+                "worktree shares it, so the user removes it or pushes this branch from their own terminal")
 GIT_ARG_OPTS = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env", "--attr-source",
                 "--shallow-file"}  # R-P2: take the next token
 GIT_FLAG_OPTS = {"-v", "--version", "-h", "--help", "-p", "--paginate", "-P", "--no-pager", "--no-replace-objects",
@@ -563,18 +567,18 @@ def git_split(v):
     return None if q else out + ["".join(cur)]
 
 
-def git_text(*args):
-    """R-U5: git(tree, *args); a byte that is not UTF-8 in its output denies with a message, it does not raise."""
+def git_text(*args, at=None):
+    """R-U5: git(at or tree, *args); a byte that is not UTF-8 in its output denies with a message, it does not raise."""
     try:
-        return git(tree or shell, *args)
+        return git(at or tree or shell, *args)
     except UnicodeDecodeError:
         deny(ENC_DENY)
 
 
-def git_unset(*args):
+def git_unset(*args, at=None):
     """R-P3a: stdout of a config / symbolic-ref read; "" for exit 1 with empty stdout (not set). Any other result
     (no git, timeout, another exit code, exit 1 with output) denies."""
-    r = git_text(*args)
+    r = git_text(*args, at=at)
     if r is None or r.returncode not in (0, 1) or (r.returncode == 1 and r.stdout):
         deny(PUSH_DENY)
     return r.stdout if r.returncode == 0 else ""
@@ -614,6 +618,47 @@ def own_upstream(b):
     return _upstream[b]
 
 
+_dirs = []
+
+
+def setting_dirs():
+    """0.9.1: the directories whose git settings a command of the line may read: the card worktree's root, the shell's
+    own repository and each directory the line names after cd, pushd, -C or --git-dir, from each one before it."""
+    if not _dirs:
+        names = []  # (name, whether --git-dir names it) in the order of the line: `cd a && cd a` is two steps
+        for toks in segs:
+            for x, t in enumerate(toks):
+                if t.casefold() in ("cd", "chdir", "pushd"):  # the first word that is no option; none is the home
+                    x += 1
+                    while x < len(toks) and toks[x].startswith("-"):
+                        x += 1
+                    names.append((toks[x] if x < len(toks) else "~", False))
+                elif t in ("-C", "--git-dir") and x + 1 < len(toks):
+                    names.append((toks[x + 1], t != "-C"))
+                elif t.startswith("--git-dir="):
+                    names.append((t[len("--git-dir="):], True))
+        if len(set(names)) > 16 or len(names) > 64:
+            deny(DIRS_DENY)
+        _dirs.extend(dict.fromkeys((cwd, tree or shell, shell)))
+        for t, git_dir in names:
+            for d in list(_dirs):
+                p = os.path.join(d, os.path.expanduser(t))
+                try:
+                    both = os.path.realpath(p), os.path.normpath(p)  # a shell takes `link/..` by name, git does not
+                except (OSError, ValueError, RecursionError):
+                    deny(PUSH_DENY)
+                for p in both:
+                    if git_dir and os.path.isfile(p):  # a file that points to a git dir
+                        if os.path.basename(p) != ".git":
+                            deny(PUSH_DENY)
+                        p = os.path.dirname(p)
+                    if p not in _dirs and os.path.isdir(p):
+                        _dirs.append(p)
+            if len(_dirs) > 16:
+                deny(DIRS_DENY)
+    return _dirs
+
+
 _aliases = []
 
 
@@ -622,10 +667,11 @@ def alias_check(name):
     or http-push token, or a longer chain. The list is read once per command, when a subcommand needs it."""
     if not _aliases:
         amap = {}
-        for item in git_unset("config", "-z", "--get-regexp", "^alias\\.").split("\0"):  # R-A2: key, newline, value
-            key, _, val = item.partition("\n")
-            if key.casefold().startswith("alias."):
-                amap.setdefault(key[len("alias."):].casefold(), []).append(val)
+        for d in setting_dirs():
+            for item in git_unset("config", "-z", "--get-regexp", "^alias\\.", at=d).split("\0"):  # R-A2: key\nvalue
+                key, _, val = item.partition("\n")
+                if key.casefold().startswith("alias."):
+                    amap.setdefault(key[len("alias."):].casefold(), []).append(val)
         _aliases.extend([amap, set()])
     amap, ok = _aliases
     if name in ok:
@@ -675,11 +721,13 @@ def autocorrect_check(name):
     so such a name denies. The setting is read once per command; the command list (builtins, main, others, alias)
     only when the setting is on."""
     if not _known:
-        v = git_unset("config", "--get", "help.autocorrect")  # "" only when unset; a key with no value prints "\n"
-        on = v != "" and v.strip().casefold() not in AUTOCORRECT_OFF
-        _known.append({x.casefold() for x in git_unset("--list-cmds=builtins,main,others,alias").split()} if on
-                      else None)
-    if _known[0] is not None and name not in _known[0]:
+        _known.append([])
+        for d in setting_dirs():
+            v = git_unset("config", "--get", "help.autocorrect", at=d)  # "" only when unset; no value prints "\n"
+            if v != "" and v.strip().casefold() not in AUTOCORRECT_OFF:
+                names = git_unset("--list-cmds=builtins,main,others,alias", at=d).split()
+                _known[0].append({x.casefold() for x in names})
+    if any(name not in names for names in _known[0]):
         deny(PUSH_DENY)
 
 
@@ -854,6 +902,85 @@ if pushed and not simple_line(cmd):  # R-L1 (K331): another command or a redirec
 if pushed and committed:  # K530: the scan below reads the commits that exist when the hook runs
     deny(COMMIT_DENY)
 
+SCAN_OPTS = ("--no-color --no-ext-diff --no-textconv --text --no-show-signature --format=medium --date=default "
+             "--src-prefix=a/ --dst-prefix=b/ --submodule=short ")
+
+
+def secret_scan(gl, d, rng, what, parts=1):
+    """K530, 0.9.1: gitleaks reads the patches of the commits <rng> names in d. Returns its result when it finds
+    nothing (exit 0) or a secret (exit 2); any other exit, a timeout, or a line on stderr with exit 0 (its git log
+    failed) denies. The time left of the hook's 60 s (minus 10) goes to the <parts> scans still to run."""
+    timeout = max(1, min(40, 50 - (time.monotonic() - START)) / parts)
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "GITLEAKS_"))}  # K212; gitleaks' config
+    env.update(GIT_NO_LAZY_FETCH="1", GIT_NO_REPLACE_OBJECTS="1")
+    try:
+        r = subprocess.run([gl, "git", "--no-banner", "--no-color", "--redact", "--exit-code", "2", "--log-level",
+                            "warn", "--log-opts", SCAN_OPTS + rng, d],
+                           cwd=d, capture_output=True, text=True, errors="replace", timeout=timeout, env=env)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        deny(f"delixcrew: gitleaks failed ({type(e).__name__}); {what} blocked")
+    if r.returncode != 2 and (r.returncode != 0 or r.stderr.strip()):
+        deny(f"delixcrew: gitleaks failed (code {r.returncode}); {what} blocked. Output: {r.stderr.strip()[:300]}")
+    return r
+
+
+def index_tree(d):
+    """0.9.1: the tree object of the index of d, from git ls-files and git mktree: git write-tree can write the index
+    back, which takes index.lock and runs the repository's post-index-change hook. Bytes: a path need not be UTF-8."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}  # as common.git (K212)
+    env["GIT_NO_LAZY_FETCH"] = "1"
+
+    def run(stdin, *args):
+        try:
+            r = subprocess.run(["git", "-c", "core.fsmonitor=false", "-C", d, *args], input=stdin, capture_output=True,
+                               timeout=max(0.1, 20 - (time.monotonic() - START)), env=env)
+        except (OSError, subprocess.TimeoutExpired):
+            r = None
+        if r is None or r.returncode != 0:
+            deny(f"delixcrew: git {args[0]} failed; commit blocked")
+        return r.stdout
+
+    dirs = {b"": []}  # directory -> its entries as mktree reads them
+    for item in run(b"", "ls-files", "-s", "-z").split(b"\0")[:-1]:
+        meta, path = item.split(b"\t", 1)
+        mode, sha, stage = meta.split()
+        if stage != b"0":
+            deny("delixcrew: the index holds an unresolved conflict; commit blocked. Run git add on the resolved files "
+                 "in a call of its own, then commit")
+        parent, _, name = path.rpartition(b"/")
+        up = parent
+        while up not in dirs:
+            dirs[up] = []
+            up = up.rpartition(b"/")[0]
+        dirs[parent].append(b"%s %s %s\t%s\0" % (mode, b"commit" if mode == b"160000" else b"blob", sha, name))
+    levels = {}
+    for p in dirs:
+        levels.setdefault(p.count(b"/") + 1 if p else 0, []).append(p)
+    for n in sorted(levels, reverse=True):  # the deepest first: a tree names its subtrees
+        shas = run(b"\0".join(b"".join(dirs[p]) for p in levels[n]), "mktree", "--missing", "-z", "--batch").split()
+        if n == 0:
+            return (shas or [run(b"", "mktree").strip()])[0].decode()  # an empty index gives an empty tree
+        if len(shas) != len(levels[n]):
+            deny("delixcrew: git mktree failed; commit blocked")
+        for p, sha in zip(levels[n], shas):
+            parent, _, name = p.rpartition(b"/")
+            dirs[parent].append(b"040000 tree %s\t%s\0" % (sha, name))
+
+
+def index_commit(d):
+    """0.9.1: the index of d as a commit that no ref names, as the range secret_scan reads. gitleaks' own staged diff
+    ran programs the repository configures, and read nothing when that diff failed or a path is marked -diff."""
+    head = git_text("rev-parse", "--verify", "--quiet", "HEAD^{commit}", at=d)
+    if head is None or head.returncode not in (0, 1):
+        deny("delixcrew: git rev-parse failed; commit blocked")
+    parent = head.stdout.strip()
+    c = git_text("-c", "user.name=delixcrew", "-c", "user.email=delixcrew@localhost", "commit-tree", index_tree(d),
+                 *(["-p", parent] if parent else []), "-m", "secret scan of the index", at=d)
+    if c is None or c.returncode != 0:
+        deny("delixcrew: git commit-tree failed; commit blocked")
+    return (parent + ".." if parent else "--root ") + c.stdout.strip()
+
+
 # K530: the scan before a commit sees the index when the hook runs, but a commit can stage what it records (git add
 # in the same call, -a, a pathspec, a script). A push sends commits however they were made, so before a push gitleaks
 # reads the patch of each commit from origin/<default_branch> to HEAD (no external diff, no textconv, binary as
@@ -873,9 +1000,9 @@ if gl:
     gp = git_text("rev-parse", "--git-path", "info/grafts")
     if gp is None or gp.returncode != 0 or os.path.lexists(os.path.join(cwd, gp.stdout.strip())):
         deny(GRAFTS_DENY)
-    rr = git_text("for-each-ref", "--count=1", "--format=%(refname)", "refs/replace/")  # any replace ref
+    rr = git_text("replace", "-l")  # any replace ref, also one for-each-ref skips (it dangles or cannot be read)
     if rr is None or rr.returncode != 0:
-        deny("delixcrew: git for-each-ref failed; push blocked")
+        deny("delixcrew: git replace -l failed; push blocked")
     if rr.stdout.strip():
         deny(REPLACE_DENY)
     revs = git_text("--no-replace-objects", "rev-list", "--parents", rng)  # a line per commit: it, then its parents
@@ -890,22 +1017,11 @@ if gl:
     if any("160000" in x[1:].split()[:2] for x in raw.stdout.splitlines() if x.startswith(":")):  # a gitlink
         deny(SUBMODULE_DENY)
     if revs.stdout.strip():
-        env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "GITLEAKS_"))}  # K212; gitleaks' config
-        env.update(GIT_NO_LAZY_FETCH="1", GIT_NO_REPLACE_OBJECTS="1")
-        opts = ("--no-color --no-ext-diff --no-textconv --text --no-show-signature --format=medium --date=default "
-                "--src-prefix=a/ --dst-prefix=b/ --submodule=short " + rng)
-        try:
-            r = subprocess.run([gl, "git", "--no-banner", "--no-color", "--redact", "--exit-code", "2", "--log-level",
-                                "warn", "--log-opts", opts, cwd],
-                               cwd=cwd, capture_output=True, text=True, errors="replace", timeout=40, env=env)
-        except (OSError, subprocess.TimeoutExpired) as e:
-            deny(f"delixcrew: gitleaks failed ({type(e).__name__}); push blocked")
+        r = secret_scan(gl, cwd, rng, "push")
         if r.returncode == 2:
             summary = r.stderr.strip().splitlines()[-8:]
             deny("delixcrew: gitleaks found a secret in the commits this push sends; push blocked. To see where: "
-                 f"gitleaks git -v --redact --log-opts '{opts}'\n" + "\n".join(summary))
-        if r.returncode != 0 or r.stderr.strip():
-            deny(f"delixcrew: gitleaks failed (code {r.returncode}); push blocked. Output: {r.stderr.strip()[:300]}")
+                 f"gitleaks git -v --redact --log-opts '{SCAN_OPTS}{rng}'\n" + "\n".join(summary))
 elif pushed:
     warn = os.path.join(cwd, ".delix", "warnings.log")
     os.makedirs(os.path.dirname(warn), exist_ok=True)
@@ -918,15 +1034,13 @@ if re.search(r"\bgit\s+commit\b", cmd):
         deny("delixcrew: git rev-parse failed; commit blocked")
     if gl:
         trees = dict.fromkeys((cwd, tree))  # T093: both below the root, the command may start with cd ..
-        for d in trees:
-            r = subprocess.run([gl, "protect", "--staged", "--no-banner", "--redact", "--exit-code", "2"],
-                               cwd=d, capture_output=True, text=True, timeout=50 // len(trees))
+        for n, d in enumerate(trees):
+            rng = index_commit(d)
+            r = secret_scan(gl, d, rng, "commit", len(trees) - n)
             if r.returncode == 2:
-                summary = (r.stdout or r.stderr).strip().splitlines()[-8:]
-                deny("delixcrew: gitleaks found a secret in the staged changes; commit blocked.\n" + "\n".join(summary))
-            if r.returncode not in (0, 2):
-                deny(f"delixcrew: gitleaks failed (code {r.returncode}); commit blocked. "
-                     f"Output: {(r.stderr or '')[:300]}")
+                summary = r.stderr.strip().splitlines()[-8:]
+                deny("delixcrew: gitleaks found a secret in the staged changes; commit blocked. To see where: "
+                     f"gitleaks git -v --redact --log-opts '{SCAN_OPTS}{rng}'\n" + "\n".join(summary))
     else:
         warn = os.path.join(cwd, ".delix", "warnings.log")
         os.makedirs(os.path.dirname(warn), exist_ok=True)

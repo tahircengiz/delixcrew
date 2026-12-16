@@ -8,7 +8,7 @@ task cards, hands each card to an **implementer** session running in its own wor
 (qa, security) check the result. A human is involved at exactly two gates: **spec approval** and **PR merge**. The
 constraints live in the harness, not in the prompt: reviewer roles have no write tool in their `tools` list, plugin hooks
 block writes to protected paths and changes to test files, and the Stop hook does not close an implementer turn until the
-tests pass.
+tests pass; after three red runs it asks the implementer to report `BLOCKED`.
 
 Türkçe sürüm: [README.tr.md](README.tr.md). Design and evidence (Turkish): [tech spec](docs/spec/ekip-tech-spec.md) ·
 [research report](docs/research/reports/Çoklu%20ajan%20yazılım%20ekibi%20orkestrasyonu.md) · decisions [STATUS.md](STATUS.md).
@@ -22,7 +22,8 @@ The skills reply in the user's language; labels, status values and verdict token
 - **`git`**: implementer sessions work in worktrees on card branches.
 - Optional: **`gh`** (GitHub CLI, signed in) to open and read PRs; without a remote the commits stay on the card branch
   and the report says `**PR:** none`. **`gitleaks`** (8.19 or newer): a secret scan before every implementer commit
-  and push; without it a note goes to `.delix/warnings.log`.
+  and push that the Bash hook recognises ([Known limits](#known-limits)); without it they run unscanned and a note goes
+  to `.delix/warnings.log`.
 
 No GitHub SSH key is needed: `marketplace add` tries SSH and falls back to HTTPS.
 
@@ -100,7 +101,7 @@ claude plugin install delix-board@delixcrew
 on request, in `.gitignore`) and `docs/delix/intake.json` (the intake items with their refs, evidence, decision,
 basis, reason, consent and `work`, checked by `scripts/intake.py check`; only where you asked the lead to set it
 up from `templates/intake.json`, not by default). In the implementer worktree: `.delix/card`
-(activates the hooks), `.delix/report.md`, `.delix/test-result.txt`, `.delix/evidence/`.
+(activates the hooks), `.delix/report.md`, `.delix/test-result.txt`, `.delix/stop-gate.json`, `.delix/evidence/`.
 
 ## What this plugin does on your machine
 
@@ -130,7 +131,10 @@ What runs locally, what it writes and when it uses the network. What a feedback 
   The security reviewer may run only commands that start with an
   allowlisted scanner or read command and match no known write pattern; this is a pattern check, not a sandbox. The
   other reviewers get no Bash. In an implementer worktree it denies shell writes into a protected path inside the
-  worktree and runs `gitleaks protect --staged` before every `git commit`. There a push runs only as
+  worktree. Before a `git commit` runs, `gitleaks git` reads the index as a commit on top of HEAD, with the same options
+  as the scan before a push; the hook makes that commit with `git mktree` and `git commit-tree`, no ref names it, the
+  index is only read, and git's own clean-up removes it. A finding or a scan that fails denies the commit. There a push
+  runs only as
   `git push [-u|--set-upstream] [--force-with-lease] origin <HEAD|branch>` from the card's own branch, which is not the
   default branch, with no `remote.origin.push`, and with no `cd` and no git command other than `add`,
   `status`, `diff`, `log` or `show` in the same command; that command holds nothing else but `gh pr create`, a pipe
@@ -143,7 +147,9 @@ What runs locally, what it writes and when it uses the network. What a feedback 
   scan reads the commits that exist when the hook runs (T077).
   The branch name form also needs the branch's upstream unset
   or the branch itself. A git global option outside git's own list is denied there, and so is a command name git
-  does not list while `help.autocorrect` is on. A `git config` call that names an `alias.`, `remote.`, `push.`, `url.`,
+  does not list while `help.autocorrect` is on. The rule reads aliases and `help.autocorrect` in the shell's directory
+  and in every directory the command names after `cd`, `pushd`, `-C` or `--git-dir`; a command for which that is more
+  than 16 directories is denied. A `git config` call that names an `alias.`, `remote.`, `push.`, `url.`,
   `include` or `help.` key is denied there unless git reads it as a read: `get` or `list` as its first argument, or a
   read option such as `--get` among the options before the key; a word after the key and a comment do not count (T049).
   `gh pr merge` is denied there: gate 2 is the user's (T041, K279). It
@@ -165,7 +171,13 @@ What runs locally, what it writes and when it uses the network. What a feedback 
   view as well (T049).
 - `Stop` runs [`scripts/stop_gate.py`](scripts/stop_gate.py), only in an implementer worktree: it runs `test_command`
   and `extra_checks` from the project's `docs/delix/delix.json` through the shell, and the turn does not end until they
-  pass. These are your project's commands, not the plugin's. It runs them only when you approved that exact list for
+  pass or `.delix/report.md` says `NEEDS_CONTEXT` or `BLOCKED`. It runs them again at every stop of the turn. After the
+  third red run of a turn it asks the implementer to write `BLOCKED`, and the next stop passes without a run. When a
+  Stop hook has already continued the turn, a stop also passes without a run if the work tree is the one of the last
+  green run: the same HEAD, the same `git status`, and the same size and time of every file it lists (a file it does not
+  list, such as an ignored one, does not count). The red runs of the turn and that work tree are kept in
+  `.delix/stop-gate.json`.
+  These are your project's commands, not the plugin's. It runs them only when you approved that exact list for
   this repository (its `git_common_dir` and a SHA-256 of the list) with `trust.py allow` from your own terminal.
   Worktrees of an approved checkout inherit the approval; a changed list needs a new one. Without approval it runs
   nothing, writes `[not run: commands not approved, hash <h12>]` to `.delix/test-result.txt`, prints the command for
@@ -206,7 +218,8 @@ What runs locally, what it writes and when it uses the network. What a feedback 
 - In your project: `docs/delix/` (spec, cards, `STATE.json` with its `cost_usd` fields, verification reports), written
   by the lead skills and not git-ignored, so once you commit them they are as public as your repository;
   `docs/delix/BOARD.md` only with `board.py --write` (git-ignored). In the implementer worktree: `.delix/report.md`,
-  `.delix/test-result.txt`, `.delix/evidence/`, and `.delix/warnings.log` when `gitleaks` is missing.
+  `.delix/test-result.txt`, `.delix/stop-gate.json`, `.delix/evidence/`, and `.delix/warnings.log` when `gitleaks` is
+  missing.
 - In your home directory: the feedback queue `~/.claude/delixcrew/feedback/` (directory `0700`, files `0600`) and the
   triage records `~/.claude/delixcrew/triage/<n>.json`; the Stop gate approvals `~/.claude/delixcrew/trust.json`
   (directory `0700`, file `0600`; `{"version": 1, "entries": [...]}`, each entry a `git_common_dir`, a `sha256` and an
@@ -422,7 +435,8 @@ one above it, is the root of a card worktree (a local `.delix/card`), the review
 `delixcrew:*`. Experimental Agent Teams are not used. There is no plugin monitor:
 the former watcher never started in the pilot and 3 diagnostic runs and was removed on 2026-11-01 (retro A9, K35).
 `/delixcrew:status` also works under `-p`. When `gitleaks` is installed, a secret scan runs before every
-implementer commit and push; otherwise a note is appended to `.delix/warnings.log`.
+implementer commit and push that the Bash hook recognises (the limits of both scans are below); otherwise a note is
+appended to `.delix/warnings.log`.
 
 The single lead (`/delixcrew:lead`) is skill text and a script, not a hook (K571): a session that does not run the
 skills is not stopped, and the check runs only in Claude Desktop (Code tab). In a terminal (`claude -p`, `claude -w`)
@@ -463,6 +477,10 @@ classifier sees this write (K358). A Bash command that changes the worktree's `.
 `git add -f .delix/card`) switches the three hooks off; that is the same class as deleting `.delix/card`
 (see the push rule below; K361). The write gate denies that change through Write and
 Edit (T059).
+
+The Stop gate counts red runs per turn, so a new prompt starts the count again. `.delix/stop-gate.json` and
+`.delix/report.md` are the session's own files: a session that writes them can stop without a run, the same class as
+deleting `.delix/card`. The review reads `.delix/test-result.txt` and the CI result, not the fact that the turn ended.
 
 The Stop gate approval (`trust.py allow`) has these limits. It covers the command text, not the files it runs: on an
 approved repository, a branch that changes `tests/` but keeps the list runs them, as if you ran the tests on that
@@ -516,11 +534,12 @@ also skips files by path, such as `.svg`, `.png` and `.pdf` files, `package-lock
 there is not found, and nothing reports the skip. The scan runs before the command and starts at the local
 `refs/remotes/origin/<default_branch>`, so a session that moves that ref, or a program that moves the branch after the
 scan, sends commits the scan did not read; that is the same class as deleting `.delix/card`. gitleaks older than 8.19
-has no `git` command, so every push that sends a commit is denied there. Without gitleaks the push runs unscanned, and
-none of the checks on merges, submodules, grafts or replace refs runs either. A push that the push rule above does not
-recognise, such as one in a script file, is not scanned either and leaves no note. The scan before a commit is an early
-warning: it reads the index before the command runs, so it misses what the same call stages, and a global option before
-the subcommand (`git -C <dir> commit`) skips it; the scan before the push reads those commits.
+has no `git` command, so every commit and every push that sends a commit is denied there. Without gitleaks both run
+unscanned, and none of the checks on merges, submodules, grafts or replace refs runs either. A push that the push rule
+above does not recognise, such as one in a script file, is not scanned either and leaves no note. The scan before a
+commit follows the same gitleaks rules and is an early warning: it reads the index before the command runs, so it misses
+what the same call stages, and a global option before the subcommand (`git -C <dir> commit`) skips it; the scan before
+the push reads those commits.
 
 `/delixcrew:status` and delix-board read only local files and local git: they run no `git fetch` and no `gh`
 (unless delix-board's `githubChecks` option is on; it is off by default), so remote branch data is as of your last

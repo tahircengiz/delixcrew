@@ -2,6 +2,31 @@
 
 Earlier versions: git history and the [v0.2.0 release](https://github.com/tahircengiz/delixcrew/releases/tag/v0.2.0).
 
+## 0.9.1 — 2026-12-16
+
+- **The Stop gate runs the tests again at every stop** (T095, K660): until now it ran them only at the first stop of a
+  turn. When a Stop hook had already continued the turn, the next stop passed without a run, so a turn could end on red
+  tests, or on code changed after the run. Now every stop runs them again. As before, a `BLOCKED` or `NEEDS_CONTEXT`
+  report lets the session stop, and commands that are not approved never run. Apart from these a stop passes without a
+  run only when the work tree is the one of the last green run, or after three red runs in the turn; at the third one
+  the gate asks the implementer to write `BLOCKED` and name the failing command. A command that runs longer than 540 s
+  counts as red. `.delix/stop-gate.json` keeps the count and that tree. The time your `test_command` takes is now spent
+  at each stop that follows a change.
+- **Security fixes in the Bash hook and the lead record** (🔐 T095): Low findings of the security reviews are fixed in
+  `scripts/bash_gate.py`, `scripts/lead.py` and the next-card text of `/delixcrew:review` and `/delixcrew:dispatch`.
+  Their classes are process integrity and input validation. What you notice: the scan before a commit is now
+  `gitleaks git` with the options of the scan before a push, so it needs gitleaks 8.19 or newer too (an older one denies
+  every commit), and a commit is denied while the index holds an unresolved merge conflict; a command that names more
+  than 16 directories is denied; format, private use and unassigned characters are dropped from a lead title; and
+  `escalated` at gate 2 opens no next card. A security advisory follows the release.
+- **The push rule's messages say what is allowed** (K536, K652; T095): the message for a push that shares its line no
+  longer lists `git commit`, which has had its own rule since 0.9.0, and the one for a replace ref says that every
+  worktree shares it and that the user removes it.
+- **`Mode: direct` checks that gitleaks read the files** (T095): `/delixcrew:start` also runs
+  `git diff --staged --numstat`, and an `ERR` line or a `-` there counts as a failed scan.
+- **README, README.tr and the site say when the secret scan runs** (T095): before the commits and pushes that the hook
+  recognises, and only with gitleaks installed.
+
 ## 0.9.0 — 2026-12-13
 
 - **The implementer hooks stay on below the worktree's root** (🔐 T093; #122): the write, Bash and Stop gates looked for

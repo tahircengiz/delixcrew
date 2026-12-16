@@ -28,7 +28,7 @@ PUSH_DENY="delixcrew: an implementer session pushes only its own card branch ($G
 REF_DENY="delixcrew: an implementer session does not write $G refs or change ${R}s ($U, $R set-head, $UR, add, remove); those run from the user's own terminal"
 QUOTE_DENY="delixcrew: a quote that is never closed stands in front of a $G command, which this hook cannot read; close the quote or put the text in a file, then run the command again"
 DEEP_DENY="delixcrew: the command nests quotes or substitutions deeper than this hook reads; split it or put the text in a file, then run the command again"
-LINE_DENY="delixcrew: in an implementer session a $P shares its line only with $G add, commit, status, diff, log, show and gh pr create, pipes only into tail or head and redirects only to /dev/null; run every other command in a separate call"
+LINE_DENY="delixcrew: in an implementer session a $P shares its line only with $G add, status, diff, log, show and gh pr create, pipes only into tail or head and redirects only to /dev/null; run every other command in a separate call"
 nest(){ python3 -c 'import sys; k = int(sys.argv[2]); print("echo " + "\"$(" * k + sys.argv[1] + " status" + ")\"" * k)' "$G" "$1"; }
 DEEP="$(nest 3000)"; NEST="$(nest 100)"
 js(){ python3 -c 'import json,sys; print(json.dumps({"tool_name":"Bash","cwd":sys.argv[1],"tool_input":{"command":sys.argv[2]}}))' "$1" "$2"; }

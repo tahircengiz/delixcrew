@@ -39,13 +39,13 @@ allow(){ rm -f "$LA"; out=$(run "$2" "$3" "$4" 2>&1); rc=$?; if [ $rc -eq 0 ] &&
 deny(){ rm -f "$LA"; out=$(run "$2" "$3" "$4" 2>&1); rc=$?; if [ $rc -eq 0 ] && echo "$out" | grep -q '"permissionDecision": "deny"' && echo "$out" | grep -qF "$5"; then echo "$OK $1"; else echo "$NO $1 (expected deny, exit $rc: $5): $out"; FAIL=1; fi; }
 check(){ if eval "$2"; then echo "$OK $1"; else echo "$NO $1"; FAIL=1; fi; }
 CD="delixcrew: in an implementer session $G $C runs in a call of its own, before the $P; the secret scan before a $P reads the ${C}s that exist when the hook runs"
-LD="delixcrew: in an implementer session a $P shares its line only with $G add, $C, status, diff, log, show and gh pr create, pipes only into tail or head and redirects only to /dev/null; run every other command in a separate call"
+LD="delixcrew: in an implementer session a $P shares its line only with $G add, status, diff, log, show and gh pr create, pipes only into tail or head and redirects only to /dev/null; run every other command in a separate call"
 PD="delixcrew: an implementer session ${P}es only its own card branch ($G $P [-u] origin <branch>); the default branch and every other $P run from the user's own terminal"
 BD="delixcrew: the secret scan before a $P reads the ${C}s from refs/remotes/origin/main to HEAD; that ref is missing, so run $G fetch origin, then $P again"
 MD="delixcrew: the ${C}s this $P sends hold a merge $C or a root $C, whose own changes the secret scan does not read; rebase onto origin/main, then $P again"
 SD="delixcrew: the ${C}s this $P sends add, change or remove a submodule, whose own ${C}s the secret scan does not read; the user ${P}es this branch from their own terminal"
 GD="delixcrew: the $G dir holds an info/grafts file, which changes the history the secret scan before a $P reads; remove it, then $P again"
-RD="delixcrew: the repository holds a replace ref, which changes the history the $P reads; remove it with $G replace -d, then $P again"
+RD="delixcrew: the repository holds a replace ref, which changes the history the $P reads; every worktree shares it, so the user removes it or ${P}es this branch from their own terminal"
 LO="--no-color --no-ext-diff --no-textconv --text --no-show-signature --format=medium --date=default --src-prefix=a/ --dst-prefix=b/ --submodule=short"
 FD="delixcrew: gitleaks found a secret in the ${C}s this $P sends; $P blocked. To see where: gitleaks $G -v --redact --log-opts '$LO "
 F0="delixcrew: gitleaks failed (code 0); $P blocked. Output: ERR x"

@@ -104,7 +104,8 @@ import json,sys; p=sys.argv[1]; d=json.load(open(p)); d["test_command"]="false";
 PY
 tapprove; tstop; [ $? -eq 2 ] && echo "✔ stop: tests broken, blocks (exit 2)" || { echo "✘ stop: expected exit 2 on broken tests"; FAIL=1; }
 grep -qF '[exit 1]' "$T/.delix/test-result.txt" && ! grep -qF '[not run:' "$T/.delix/test-result.txt" && echo "✔ stop: broken test ran ([exit 1], no [not run:)" || { echo "✘ stop: broken test did not run: $(cat "$T/.delix/test-result.txt")"; FAIL=1; }
-printf '{"cwd":"%s","stop_hook_active":true}' "$T" | python3 "$S/stop_gate.py" 2>/dev/null; [ $? -eq 0 ] && echo "✔ stop: stop_hook_active → stops" || { echo "✘ stop_hook_active"; FAIL=1; }
+# T095: a red turn whose commands are not approved any more says so once (exit 2), then stops
+for n in 2 0; do printf '{"cwd":"%s","stop_hook_active":true}' "$T" | python3 "$S/stop_gate.py" 2>/dev/null; [ $? -eq $n ] && echo "✔ stop: stop_hook_active, red, not approved → exit $n" || { echo "✘ stop_hook_active: expected exit $n"; FAIL=1; }; done
 echo "NEEDS_CONTEXT: card unclear" > "$T/.delix/report.md"
 printf '{"cwd":"%s","stop_hook_active":false}' "$T" | python3 "$S/stop_gate.py" 2>/dev/null; [ $? -eq 0 ] && echo "✔ stop: NEEDS_CONTEXT report → stops" || { echo "✘ NEEDS_CONTEXT"; FAIL=1; }
 # No python3 on PATH: each PreToolUse hook still blocks (exit 2) and says why in one line

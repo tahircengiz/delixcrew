@@ -111,10 +111,10 @@ re-dispatch appends a new record.
 **Next card (Spec I REQ-5, Claude Desktop).** When the user approves in this chat that the waves open in order, write
 `lead.auto_open` = `{"waves": [<wave no>, …], "session": "<this session's id>", "at": "<ISO-8601 Z>"}` (the wave
 number is the `wave` field of the `STATE.json.waves[]` item; for a list-shaped wave, its position counted from 1).
-After every gate-2 STATE write (`/delixcrew:review` §4), whatever the archive result: a free slot means fewer
-`in_progress`, `in_review` and `fixing` cards than `delix.json.max_parallel`; an eligible card is `open`, its wave is in
-`auto_open.waves`, and every card of every earlier wave is `accepted`. With a free slot, open the first eligible card in
-wave and card id order:
+After every gate-2 STATE write that sets `accepted` (`/delixcrew:review` §4; never after `escalated`), whatever the
+archive result: a free slot means fewer `in_progress`, `in_review` and `fixing` cards than `delix.json.max_parallel`; an
+eligible card is `open`, its wave is in `auto_open.waves`, and every card of every earlier wave is `accepted`. With a
+free slot, open the first eligible card in wave and card id order:
 - Tier 1–2 and `auto_open.session` equal to this session's id: `start_session` with `initiation: user_asked`,
   `use_worktree: true`, `context: fresh`, then the records above (`in_progress`, the implementer record, `session_id`).
 - Tier 3, or `start_session` refused, or `auto_open.session` not this session's id: the one-click card

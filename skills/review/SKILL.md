@@ -116,9 +116,9 @@ unsaved changes), leave `archived_at` `null`, tell the user its reason in one li
 `session_id`, call nothing, leave `archived_at` `null` and tell the user in one line to archive the card's session
 themselves. Never call `archive_session` with `self`. In a terminal nothing is archived (K575).
 
-In Claude Desktop, after every gate-2 STATE write, whatever the archive result, apply the next-card rule of
-`/delixcrew:dispatch` step 4 (Spec I REQ-5). In a terminal, as before: if a dependent wave exists, open the next wave
-with `/delixcrew:dispatch` step 4.
+In Claude Desktop, after every gate-2 STATE write that sets `accepted`, whatever the archive result, apply the
+next-card rule of `/delixcrew:dispatch` step 4 (Spec I REQ-5); `escalated` opens no card. In a terminal, as before: if
+a dependent wave exists, open the next wave with `/delixcrew:dispatch` step 4.
 
 **Feedback capture.** Only if one of these happened in this review: (1) a delixcrew hook denied an action and you judged
 the denial a false positive; (2) a delixcrew skill step could not be followed as written (the instruction contradicted
