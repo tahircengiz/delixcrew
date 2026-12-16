@@ -1594,7 +1594,7 @@ yoktu). Size S · Tier 3 🔐 · dalga 57 · kart T095.
 | 29.4 | Güvenlik onayı (korumalı hook betikleri, `.claude-plugin/plugin.json`) ve kapı 1, bakımcı ayrı ayrı onayladı | ✔ 2026-12-16 |
 | 29.5 | Dispatch ✔, PR #124; tur 1: qa ACCEPT_WITH_NOTES, security 🔐 HUMAN_APPROVAL (1 Low, süreç bütünlüğü); düzeltme turu 1; tur 2 (`daa83e2`): qa ACCEPT_WITH_NOTES, security 🔐 HUMAN_APPROVAL, bulgu yok; kapı 2: bakımcı onayladı, PR #124 birleşti (`9c2b156`) | ✔ 2026-12-16 |
 | 29.6 | Spec I REQ-5 ve tech spec metinleri ✔, intake I070 kapandı, I071 eklendi; `v0.9.1` etiketi (`9c2b156`) ve GitHub Release yayında, bakımcının onayıyla; bu Mac'teki kurulum ana checkout'tan okur, 0.9.1 | ✔ 2026-12-16 |
-| 29.7 | Brief ölçümü (25.4), K651 | ◻ |
+| 29.7 | Brief ölçümü (25.4), K651: §30 | ◐ |
 
 - **K659** (bakımcı, geri alınır) Yeniden üretilen 11 noktanın hepsi tek kartta düzeltilir.
 - **K660** (bakımcı, geri alınır) Stop gate gözlemi için üç davranıştan biri seçildi; ayrıntı özel notta, kartla
@@ -1625,6 +1625,56 @@ bu oturumda üç kez sıkıştırıldı; T095 birleşince tek ardıl lead öneri
 varken devretmez, bitiş notu da bu oturuma gelir). T095'in başlatma kartı 2026-12-16'da çıkarıldı.
 
 Sıradaki K numarası K668. Son güncelleme (29): 2026-12-16, main `9c2b156` üstünde.
+
+## 30. Brief ölçümü (2026-12-16; adım 29.7, ilk adı 25.4; K651)
+
+Hedef: `/delixcrew:start`'ın yazdığı tek oturum brief'inin (`templates/single-session.md`) aynı küçük işte sonucu ve
+maliyeti nasıl değiştirdiğini ölçmek; brief kalır mı, değişir mi, kalkar mı kararını sayıya bağlamak. Yeni Lead
+"delix | Lead • brief ölçümü" (`local_cfbc7ac9…`), devir 2026-12-16T12:00:55Z (`lead.py takeover`, açık kart yoktu).
+
+| # | Adım | Durum |
+|---|---|---|
+| 30.1 | Devir; tasarım, iki istem, gizli kabul testi ve ölçüm betikleri; gizli test tabanda 0/12, birleşmiş çözümde 12/12 | ✔ 2026-12-16 |
+| 30.2 | Bakımcının tasarım ve maliyet onayı | ◻ |
+| 30.3 | Ayar denemesi (tek kısa çağrı) ve altı koşu | ◻ |
+| 30.4 | Sonuçlar, karar kuralının uygulanması, gerekirse kart önerisi | ◻ |
+
+**Tasarım (koşulardan önce yazıldı)**
+- **İş:** T086'nın işi (S, Tier 2): `scripts/board.py` "## Leads" bölümünün başına kayıtlı Lead satırını, öteki lead
+  checkout'ları için uyarıyı ve `--json`'a `lead` alanını ekler. Gerçek ve bitmiş bir iş: doğru çözüm (`2e48339`) belli.
+- **Depo:** her koşuya ayrı, tek kullanımlık kopya; taban `1ce6cb4` (T086'dan önceki main), tek commit, uzak depo yok,
+  `docs/delix/`, `docs/spec/`, `STATUS.md` ve `evals/` çıkarılmış (cevabı ve geleceği taşıyorlar). Bu checkout'ta koşulmaz.
+- **Kollar:** "düz" = yalnız istek metni (177 sözcük); "brief" = aynı istek metni + şablonun Done when, Out of scope ve
+  How to build bölümleri (460 sözcük), dosyası da depoda. Bütün kabul ölçütleri iki kolun istek metninde de yazar.
+- **Sıra:** düz, brief, brief, düz, düz, brief; art arda, aynı gün.
+- **Model ve ortam:** `claude-opus-5-5`, effort `high`, izin kipi `auto`, Claude Code 2.1.334, `claude -p --safe-mode`
+  (kullanıcı CLAUDE.md'si, plugin, hook, skill ve MCP yok), WebFetch ve WebSearch kapalı, test komutu
+  `bash tests/board_tests.sh` (15 sn; tam takım 392 sn sürdüğü için kullanılmaz).
+- **Ölçülen:** maliyet (`total_cost_usd`), token (çıktı, girdi, önbellek okuma ve yazma), süre, tur sayısı; kabul: gizli
+  kara kutu testi (12 denetim, oturum görmez) ve tabandaki `board_tests.sh`; oturumun kendi testleri (tabandaki kodda
+  kırmızı mı); süreç: ilk düzenlemeden önce test, önce kırmızı, son düzenlemeden sonra yeşil koşu, dal ve commit, dokunulan
+  dosyalar, son rapordaki iddiaların kayıtla uyuşması.
+- **Karar kuralı** (kabul = 12/12 ve eski testler yeşil; maliyet = kolun ortancası; kalite sinyali = kabul, ısıran kendi
+  testi, doğru rapor; "daha iyi" = en az iki koşu fark):
+  - **Kalır:** brief'in kabulü düzden az değil ve maliyeti düzün 1,5 katını aşmıyor. README'ye ölçülen sayı eklenebilir.
+  - **Değişir:** kabul az değil, maliyet 1,5 katı aşıyor, ama en az bir kalite sinyali daha iyi: o sinyali getirmeyen
+    How to build satırları kısalır. Üç koşunun en az ikisinde uyulmayan satır da düzeltilir ya da çıkar.
+  - **Kalkar:** brief'in kabulü düzden az, ya da maliyet 1,5 katı aşıyor ve hiçbir sinyal daha iyi değil: How to build
+    bölümü çıkar; Request, Done when ve Out of scope kalır (`/delixcrew:verify --request` ölçütleri oradan okur). README,
+    README.tr ve dört site sayfasındaki "test-first kuralları" sözü de aynı kartta değişir.
+- **Sınırlar:** tek iş, tek model, kol başına üç koşu: yön gösterir, istatistik kanıtı değildir. İstek iyi tarif edilmiştir
+  (kipin şartı bu); brief'in belirsiz istekteki etkisi ölçülmez. Bakımcının kendi CLAUDE.md'si kapalıdır; orada benzer
+  kurallar olduğu için gerçek kullanımda fark daha küçük olabilir.
+
+- **K668** (lead, geri alınır) İş, yapay bir görev yerine bitmiş T086 kartıdır; gizli test kara kutudur ki çözümün iç isimleri
+  sonucu bozmasın (A10-c'de 3 denetim yalnız metin sözleşmesinden kalmıştı, K43).
+- **K669** (lead, geri alınır) Düz kol "Done when"i almaz ama aynı bilgiyi istek metninde alır: ölçülen şey bilgi farkı değil,
+  şablonun eklediği yapı ve kurallardır.
+
+Kayıtlar: istemler, gizli test, koşucu ve ölçüm betiği `~/Backups/delixcrew-lead-notes/brief-olcumu/` (depo dışı; koşu
+kayıtları `kosu/` altına gelir).
+
+Sıradaki K numarası K670. Son güncelleme (30): 2026-12-16, main `8faf874` üstünde.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
