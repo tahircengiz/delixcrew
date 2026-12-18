@@ -1525,6 +1525,31 @@
       "reason": "One event. The README counts the shell's directory and is right; the limit is far above normal commands and denies, it never lets one through.",
       "consent": null,
       "work": null
+    },
+    {
+      "id": "I073",
+      "title": "Outside the desktop app the lead cannot run or track card sessions; in a card worktree the gates treat it as implementer",
+      "refs": [
+        "lead.2026-12-18.2"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": true,
+        "blocks_flow": true,
+        "against_principle": false,
+        "reproduced": "main@1e7bf12",
+        "covered_by": null
+      },
+      "decision": "accept",
+      "basis": "table",
+      "reason": "Reproduced on current main: the role follows the shell directory, and the README says Claude runs the headless sessions that the dispatch step hands to the user.",
+      "consent": {
+        "decision": "accept",
+        "table": "accept",
+        "events": 1,
+        "at": "2026-12-18T08:23:38Z"
+      },
+      "work": "spec J"
     }
   ]
 }

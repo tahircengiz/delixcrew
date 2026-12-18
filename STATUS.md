@@ -1718,6 +1718,42 @@ riskler (§29) sürüyor.
 
 Sıradaki K numarası K671. Son güncelleme (30): 2026-12-16, main `8faf874` üstünde.
 
+## 32. Spec J: terminal ve IDE'de kart başlatma ve izleme (2026-12-18; I073)
+
+| # | Adım | Durum |
+|---|---|---|
+| 32.1 | IDE eklentisindeki bir lead oturumunun raporu intake'e (I073, `lead.2026-12-18.2`); rol tespiti main `1e7bf12`'de yeniden üretildi; `accept I073` (kullanıcı) | ✔ 2026-12-18 |
+| 32.2 | `/delixcrew:start I073`: Size M, Tier 2; grill 6 soru (K690–K695); prototip iki koşu, 0,69 USD | ✔ 2026-12-18 |
+| 32.3 | Spec yazıldı; architect job A FIX (P1×4, P2×3), yedisi kaynakta doğrulandı ve işlendi; onay paketi K708 | ✔ 2026-12-18 |
+| 32.4 | Kapı 1: [`J-terminal-card-launch.md`](docs/delix/specs/J-terminal-card-launch.md) rev 2 onaylandı | ✔ 2026-12-18 |
+| 32.5 | Dispatch (kayıtlı lead): architect job B ile kart A (`scripts/run_card.py` + test) ve kart B (skill, README, site) | ◻ |
+
+**Ne değişecek:** terminal ve IDE'de lead, sohbetteki evet'ten sonra Tier 1–2 kartı yeni bir başlatıcıyla arka planda
+kendisi açar, bitişte uyanır ve maliyeti kaydeder; aynı worktree'de ikinci başlatma reddedilir; skill'ler lead'e üst
+düzeyde `cd` yaptırmaz. Tier 3 kullanıcının açtığı interaktif oturumda kalır. Masaüstü yolu değişmez.
+
+**Kararlar** (ayrıntı spec §9):
+- K690 (kullanıcı) K575 terminal ve IDE için Tier 1–2'de değişir · K691 (kullanıcı) ret mesajına ipucu yok ·
+  K692 (kullanıcı) başlatıcı korumalı yol değil, Tier 2 · K693 (kullanıcı) log ve kilit worktree'nin git dizininde ·
+  K694 (kullanıcı, ölçüm) prototip · K695 (kullanıcı) child ortamından `CLAUDE*` değişkenleri çıkar ·
+  K708 (`add`, kullanıcı) `CLAUDE_CONFIG_DIR` istisnası.
+- K696–K707 (lead): spec harfi J; `flock`, fd child'a geçer; worktree'yi lead kurar; tier `STATE.json`'dan; terminalde
+  `auto_open` yok; rol oturum kimliğinden alınmaz; kilit betikte, hook'ta değil; §4 sabit, iki kart aynı dalgada;
+  I010 ile ilişki; istem son argüman; fix round ve yeniden başlatma kuralları; metrik eşlemesi.
+
+**Prototip** (Claude Code 2.1.334, masaüstü): iç içe `claude -p` miras ortamla da `CLAUDE*` atılmış ortamla da başladı,
+auto mode arka plan başlatmasına izin verdi, bitişte lead uyandı. Sorun: söylenen tavan 0,15 USD'ydi, iki koşu 0,69 USD
+tuttu; `--max-budget-usd 0.07` ilk turu (0,35 ve 0,34 USD) durdurmadı, sınır turdan sonra denetleniyor (README'ye girer).
+
+**Yolda:** aynı gün aynı checkout'ta board lead'i (§31, K672–K689, T096) paralel çalıştı; `intake.json`'da her oturum
+yalnız kendi maddesini commit'ledi. Rapor özeti ve prototip ayrıntısı depo dışında:
+`~/Backups/delixcrew-lead-notes/2026-12-18-terminal-kart.md`.
+
+Açık riskler: [Orta] IDE eklentisinde bitişte uyanma ölçülmedi (M1). [Düşük] Kart oturumunun başlattığı bir süreç kilidi
+uzatabilir (M4; fail closed).
+
+Sıradaki K numarası K709. Son güncelleme (32): 2026-12-18, main `c902f6e` üstünde.
+
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
 - [Orta] Rol oturumları paralel çalışırken aynı dosyaya dokunma; görev bölme bunu bağımlılık olarak çözmeli.
