@@ -1,6 +1,7 @@
 # SPEC — Spec J: Terminal ve IDE'de kart oturumunu lead başlatır, izler; worktree başına tek oturum
 
-> Size: **M** · Tier: 2 · Date: 2026-12-18 · Status: **approved (gate 1, 2026-12-18)** (rev 6)
+> Size: **M** · Tier: 2 · Date: 2026-12-18 · Status: **approved (gate 1, 2026-12-18)** (rev 7)
+> rev 7 (2026-12-18, T097 review tur 3): security Low (depo dışı notta, K418) tur sınırında kabul edildi; düzeltme dalga 59'dan sonra (K723).
 > rev 6 (2026-12-18, T097 review tur 2): security Low (geri okumada FIFO) kullanıcı kararıyla kartta düzeltilir (K721).
 > rev 5 (2026-12-18, T098 review tur 1): security Low (düzeltme turu istem dosyası) kullanıcı kararıyla kartta düzeltilir (K720).
 > rev 4 (2026-12-18, T097 review tur 1): security Low (sert bağ log yolunda) kullanıcı kararıyla kartta düzeltilir (K717).
@@ -243,3 +244,6 @@ dışarı açma yok.
 - **K721** (kullanıcı, 2026-12-18, geri alınır; T097 review tur 2, security Low) `run_card.py` sonucu geri okurken
   logu `O_NONBLOCK` ile açar ve düzenli dosya değilse sonuç yok sayar; koşu sırasında loga konan bir FIFO koşuyu
   bekletemez (K717'yi geri okumaya genişletir). Testler G6 ve G7 (T097 tur 3).
+- **K723** (kullanıcı, 2026-12-18, geri alınır; T097 review tur 3, tur sınırı 3) T097'nin security Low'u (depo dışı
+  notta, K418) kart oturumuna yeni hak vermediği için T097 olduğu gibi kabul edilir; düzeltme dalga 59'dan sonra
+  küçük bir kartta.

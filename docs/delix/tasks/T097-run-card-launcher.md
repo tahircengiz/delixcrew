@@ -370,3 +370,7 @@ Do not write STATE.json. Read only this card, spec §3–§4 and `scripts/lead.p
   `4aa35ef43f55`; `run_card_tests.sh` 241 lines, `e1cb4397c26f`. The test leaves no `yes` or `sleep` process behind
   (the writer is killed by its pid). G6 and G7 each wait up to 10 s only when the code is wrong; green, the file runs
   in about 3 s.
+- Round 3 (`d9ddace`, PR #126): the files equal the lead prototype byte for byte; the Stop gate gave `[exit 0]` on its
+  first run; CI `test` and `check` pass. qa: ACCEPT (0 P0, 0 P1, 0 P2). security: FIX, one Low, in the lead's
+  out-of-repo note (K418). The round cap (3) is reached; the maintainer accepted the card as it is (K723), and the fix
+  goes into a small card after wave 59.

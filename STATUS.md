@@ -1781,7 +1781,7 @@ Sıradaki K numarası (bu iş) K687. Son güncelleme (31): 2026-12-18, main `5e5
 | 32.3 | Spec yazıldı; architect job A FIX (P1×4, P2×3), yedisi kaynakta doğrulandı ve işlendi; onay paketi K708 | ✔ 2026-12-18 |
 | 32.4 | Kapı 1: [`J-terminal-card-launch.md`](docs/delix/specs/J-terminal-card-launch.md) rev 2 onaylandı | ✔ 2026-12-18 |
 | 32.5 | Dispatch ✔ (kayıtlı lead): architect job B; T097 (`scripts/run_card.py` + test, 40 denetim) ve T098 (skill, README, site), dalga 59 (T099 ile); bağımsız prototipler kartlarda (T097 red 1/39, yeşil 40/40, altı mutasyon; T098 `lead_flow` 51/24 → 75, site 23 ✔); onay paketi K710 (kullanıcı); job C SAFE_PARALLEL | ✔ 2026-12-18 |
-| 32.6 | Kart oturumları, review, kapı 2; birleşme sırası T097 → T098 (K713). T097 PR #126 (`8c71167`): Stop kapısı ikinci koşuda `[exit 0]`, CI yeşil; tur 1 qa ACCEPT, security FIX (bir Low, CWE-59), bakımcı kartta düzeltmeyi seçti (K717), tur 2 lead prototipiyle (42 ✔, dört mutasyon); tur 2 `88d3e84` prototiple birebir, Stop kapısı üçüncü koşuda `[exit 0]`, CI yeşil; tur 2 qa ACCEPT, security FIX (bir Low, geri okumada DoS), bakımcı kartta düzeltmeyi seçti (K721), tur 3 lead prototipiyle (44 ✔, iki mutasyon). T098 PR #128 (`cc912be`): CI yeşil, Stop kapısı ikinci turda `[exit 0]`; tur 1 qa ACCEPT, security FIX (bir Low, CWE-377), bakımcı kartta düzeltmeyi seçti (K720), tur 2 lead prototipiyle (lead_flow 75 ✔, site 23 ✔); tur 2 `91f8d1c`: tam takım 31/31, Stop kapısı `[exit 0]`, CI yeşil; qa ACCEPT, security CLEAN; kapı 2 T097'den sonra (K713). Kayıtlar: lead notu `~/Backups/delixcrew-lead-notes/2026-12-18-vscode-pano.md`, girdiler `.delix/review-T09x*/` (git dışı) | ◐ |
+| 32.6 | Kart oturumları, review, kapı 2; birleşme sırası T097 → T098 (K713). T097 PR #126 (`8c71167`): Stop kapısı ikinci koşuda `[exit 0]`, CI yeşil; tur 1 qa ACCEPT, security FIX (bir Low, CWE-59), bakımcı kartta düzeltmeyi seçti (K717), tur 2 lead prototipiyle (42 ✔, dört mutasyon); tur 2 `88d3e84` prototiple birebir, Stop kapısı üçüncü koşuda `[exit 0]`, CI yeşil; tur 2 qa ACCEPT, security FIX (bir Low, geri okumada DoS), bakımcı kartta düzeltmeyi seçti (K721), tur 3 lead prototipiyle (44 ✔, iki mutasyon); tur 3 `d9ddace` prototiple bayt bayt aynı, kapı ilk koşuda `[exit 0]`, CI yeşil; qa ACCEPT, security FIX (bir Low, depo dışı notta), tur sınırında bakımcı kabul etti (K723); kapı 2 bekliyor. T098 PR #128 (`cc912be`): CI yeşil, Stop kapısı ikinci turda `[exit 0]`; tur 1 qa ACCEPT, security FIX (bir Low, CWE-377), bakımcı kartta düzeltmeyi seçti (K720), tur 2 lead prototipiyle (lead_flow 75 ✔, site 23 ✔); tur 2 `91f8d1c`: tam takım 31/31, Stop kapısı `[exit 0]`, CI yeşil; qa ACCEPT, security CLEAN; kapı 2 T097'den sonra (K713). Kayıtlar: lead notu `~/Backups/delixcrew-lead-notes/2026-12-18-vscode-pano.md`, girdiler `.delix/review-T09x*/` (git dışı) | ◐ |
 
 **Ne değişecek:** terminal ve IDE'de lead, sohbetteki evet'ten sonra Tier 1–2 kartı yeni bir başlatıcıyla arka planda
 kendisi açar, bitişte uyanır ve maliyeti kaydeder; aynı worktree'de ikinci başlatma reddedilir; skill'ler lead'e üst
@@ -1810,7 +1810,9 @@ düzeyde `cd` yaptırmaz. Tier 3 kullanıcının açtığı interaktif oturumda 
   T099; her oturum `pgrep` boşken bitirir · K719 T099'da (belge ve sürüm satırı) yerel kapı yerine CI ve lead'in hedefli
   koşuları; kapı 2 ekranında yazılır, merge bakımcının · K720 (kullanıcı) T098'in security Low'u kartta düzeltilir:
   düzeltme turu istem dosyası `mktemp` ile (spec §9) · K721 (kullanıcı) T097 tur 2'nin security Low'u kartta
-  düzeltilir: geri okuma `O_NONBLOCK` ve düzenli dosya denetimiyle (spec §9).
+  düzeltilir: geri okuma `O_NONBLOCK` ve düzenli dosya denetimiyle (spec §9) · K722 T098 tur 2 kaydı T097'nin kapı 2
+  push'uyla birlikte push edilir · K723 (kullanıcı) T097 tur 3'ün security Low'u (depo dışı notta, K418) tur
+  sınırında kabul edilir; düzeltme dalga 59'dan sonra küçük bir kartta (spec §9).
 
 **Prototip** (Claude Code 2.1.334, masaüstü): iç içe `claude -p` miras ortamla da `CLAUDE*` atılmış ortamla da başladı,
 auto mode arka plan başlatmasına izin verdi, bitişte lead uyandı. Sorun: söylenen tavan 0,15 USD'ydi, iki koşu 0,69 USD
@@ -1823,8 +1825,9 @@ yalnız kendi maddesini commit'ledi. Rapor özeti ve prototip ayrıntısı depo 
 Açık riskler: [Orta] IDE eklentisinde bitişte uyanma ölçülmedi (M1). [Düşük] Kart oturumunun başlattığı bir süreç kilidi
 uzatabilir (M4; fail closed). [Orta] Makine yükü (44 Claude süreci, bir VM, başka projenin Stop kapısı) zamanlama
 testlerini kırmızıya çeviriyor; kapılar yeniden kırmızı olursa CI kanıtıyla devam etmek bakımcının kararı (I050).
+[Düşük] T097'nin kabul edilen security Low'u açık (depo dışı notta, K723); düzeltme kartı dalga 59'dan sonra.
 
-Sıradaki K numarası K722. Son güncelleme (32): 2026-12-18, main `af844a7` üstünde.
+Sıradaki K numarası K724. Son güncelleme (32): 2026-12-18, main `7122b8e` üstünde.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
