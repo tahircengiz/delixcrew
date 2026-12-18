@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/J-terminal-card-launch.md",
   "size": "M",
-  "updated": "2026-12-18T19:01:22Z",
+  "updated": "2026-12-18T19:56:02Z",
   "env_owner": null,
   "waves": [
     {
@@ -3582,7 +3582,7 @@
       "file": "docs/delix/tasks/T097-run-card-launcher.md",
       "role": "backend",
       "tier": 2,
-      "status": "in_review",
+      "status": "accepted",
       "pr": 126,
       "rounds": 3,
       "cost_usd": null,
@@ -3647,7 +3647,12 @@
           "at": "2026-12-18T19:21:29Z"
         }
       ],
-      "session_id": "local_0e7539e0-df51-4fea-9d6e-3bd85aa3cf63"
+      "session_id": "local_0e7539e0-df51-4fea-9d6e-3bd85aa3cf63",
+      "merged": {
+        "sha": "0e93b34ba98aec95662ebedc1b497ccff008f3bf",
+        "head": "d9ddace898acc3ba72516fafab04f36224b54cc4",
+        "at": "2026-12-18T19:56:02Z"
+      }
     },
     "T098": {
       "file": "docs/delix/tasks/T098-terminal-launch-docs.md",
