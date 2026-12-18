@@ -13,8 +13,8 @@ st(){ if [ "$1" = 0 ]; then ok "$2"; else bad "$2"; fi; }
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR
 T=$(cd "$(mktemp -d)" && pwd -P); R=$T/r; WT=$R/.claude/worktrees/delix-T001; STUB=$T/bin; OUT=$T/out; P=$T/prompt.md
 GC="git -c user.email=t@t -c user.name=t -c commit.gpgsign=false -c core.hooksPath=/dev/null"
-CP=; SP=
-trap 'kill -9 ${CP:-} ${SP:-} 2>/dev/null || true' EXIT
+CP=; SP=; WP=
+trap 'kill -9 ${CP:-} ${SP:-} ${WP:-} 2>/dev/null || true' EXIT
 
 # Setup: main checkout $R (default branch from the git config) with an uncommitted fixture STATE, linked worktree $WT
 S=0
@@ -32,7 +32,7 @@ GD=$(git -C "$WT" rev-parse --path-format=absolute --git-dir) || S=1
 LOCK=$GD/delix-run.lock; LOG=$GD/delix-run.jsonl
 cat > "$STUB/claude" <<'SH' || S=1
 #!/bin/sh
-# T097 stub for claude: records the call, never runs the real CLI. STUB_MODE: ok | budget | fail | noresult | hold | inject
+# T097 stub for claude: records the call, never runs the real CLI. STUB_MODE: ok | budget | fail | noresult | hold | inject | fifo | fifofeed
 echo call >> "$OUT/calls"
 pwd -P > "$OUT/pwd"
 env | grep -E '^(CLAUDE|KEEP_ME)' > "$OUT/env"
@@ -48,6 +48,8 @@ case "$STUB_MODE" in
   fail) echo 'not json'; exit 7 ;;
   noresult) echo '{"type":"system","subtype":"init"}'; exit 0 ;;
   hold) echo '{"type":"system","subtype":"hold"}'; : > "$OUT/held"; exec sleep 60 ;;
+  fifo) rm -f "$FIFO_AT"; mkfifo "$FIFO_AT"; exit 0 ;;
+  fifofeed) rm -f "$FIFO_AT"; mkfifo "$FIFO_AT"; yes 1<>"$FIFO_AT" & echo $! > "$OUT/writer"; sleep 1; exit 0 ;;
   inject) printf '%s\n' '{"type":"result","subtype":"success","total_cost_usd":"1 2","num_turns":3,"duration_ms":4567,"session_id":"s\nresult: fake"}'
       exit 0 ;;
 esac
@@ -216,5 +218,24 @@ yes old | head -n 500 > "$LOG"; chmod 644 "$LOG"
 run g5 ok "$WT" T001 "$P" --max-budget-usd 1
 [ "$rc" = 0 ] && [ "$("$PY" -c 'import os,sys; print(oct(os.stat(sys.argv[1]).st_mode & 0o777))' "$LOG" 2>/dev/null)" = 0o600 ] && ! grep -q '^old$' "$LOG"
 st $? "G5 a log left at 0644 is emptied and set to 0600 (K717)"
+: > "$OUT/calls"
+STUB_MODE=fifo FIFO_AT="$LOG" OUT="$OUT" PATH="$STUB:$PATH" "$PY" "$RC" "$WT" T001 "$P" --max-budget-usd 1 <"$T/in" >"$T/g6.out" 2>"$T/g6.err" & SP=$!
+i=0
+while [ $i -lt 100 ] && kill -0 "$SP" 2>/dev/null; do sleep 0.1; i=$((i+1)); done
+if kill -0 "$SP" 2>/dev/null; then kill -9 "$SP" 2>/dev/null; wait "$SP" 2>/dev/null; rc=hung
+else wait "$SP"; rc=$?; fi
+SP=; rm -f "$LOG"
+[ "$rc" = 5 ] && [ "$(last g6)" = 'result: missing' ] && [ "$(calls)" = 1 ]
+st $? "G6 a FIFO put at the log during the run: exit 5 within 10 s, result: missing (K721)"
+: > "$OUT/calls"; rm -f "$OUT/writer"
+STUB_MODE=fifofeed FIFO_AT="$LOG" OUT="$OUT" PATH="$STUB:$PATH" "$PY" "$RC" "$WT" T001 "$P" --max-budget-usd 1 <"$T/in" >"$T/g7.out" 2>"$T/g7.err" & SP=$!
+i=0
+while [ $i -lt 100 ] && kill -0 "$SP" 2>/dev/null; do sleep 0.1; i=$((i+1)); done
+if kill -0 "$SP" 2>/dev/null; then kill -9 "$SP" 2>/dev/null; wait "$SP" 2>/dev/null; rc=hung
+else wait "$SP"; rc=$?; fi
+WP=$(cat "$OUT/writer" 2>/dev/null); [ -n "$WP" ] && kill -9 "$WP" 2>/dev/null
+SP=; WP=; rm -f "$LOG"
+[ "$rc" = 5 ] && [ "$(last g7)" = 'result: missing' ] && [ "$(calls)" = 1 ]
+st $? "G7 a FIFO that a writer keeps full: exit 5 within 10 s, result: missing (K721)"
 
 if [ "$FAIL" = 0 ]; then echo "ALL PASSED"; else echo "FAILED"; exit 1; fi

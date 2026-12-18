@@ -73,10 +73,12 @@ def shown(obj, key):
 
 def last_result(log):
     """The last log line that parses as a JSON object with "type": "result", or None (also when the log cannot be
-    read back)."""
+    read back or is not a regular file)."""
     found = None
     try:
-        with os.fdopen(os.open(log, os.O_RDONLY | os.O_NOFOLLOW), "rb") as f:
+        with os.fdopen(os.open(log, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as f:
+            if not stat.S_ISREG(os.fstat(f.fileno()).st_mode):  # K721: a FIFO put at the log does not hang
+                return None
             for line in f:
                 try:
                     obj = json.loads(line)
