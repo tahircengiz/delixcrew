@@ -2,6 +2,19 @@
 
 Earlier versions: git history and the [v0.2.0 release](https://github.com/tahircengiz/delixcrew/releases/tag/v0.2.0).
 
+## Unreleased
+
+- **delix-board 0.2.2 logs each pane open and says when the pane is not drawn** (I072, T096; #125): every open
+  writes one line to Claude Code's debug log: `delix-board: pane open isPlaced <true|false>` (with the host's
+  reason when false) and the pane's shown, focused and placed state, or `delix-board: pane open rejected: <error>`.
+  The first drawing after each open writes `delix-board: pane render surface <surface> placement <seat>`; a
+  drawing that fails writes `delix-board: pane render failed: <error>` and the pane shows one line of text instead
+  of the board. The variable parts are cut to 200 characters, with control and format characters turned into
+  spaces. When the pane is open but not drawn on this surface, `/delix-board` answers with Claude Code's reason,
+  `delix panosu açık ama bu yüzeyde çizilmedi: <reason>`, and when Claude Code refuses the open,
+  `delix panosu açılamadı; nedeni debug log'da.` The lines are for diagnosis: where the VS Code extension places
+  the pane is not documented and has not been checked, and the plugin README says how to read the lines.
+
 ## 0.9.1 — 2026-12-16
 
 - **The Stop gate runs the tests again at every stop** (T095, K660): until now it ran them only at the first stop of a

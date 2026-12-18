@@ -1,6 +1,6 @@
 # delix-board — tech spec ve mimari
 
-Tarih: 2026-11-02 · Durum: **onaylandı** (2026-11-02, "Onayla, kodla") · Sürüm: delix-board 0.2.1 (ilk onay 0.1.1;
+Tarih: 2026-11-02 · Durum: **onaylandı** (2026-11-02, "Onayla, kodla") · Sürüm: delix-board 0.2.2 (ilk onay 0.1.1;
 kök plugin sürümünü bu belge değiştirmez)
 
 ## 1. Amaç
@@ -291,7 +291,7 @@ ile düşürür. Debug log satırları §8'de.
 
 ```
 plugins/delix-board/
-  .claude-plugin/plugin.json      name delix-board, version 0.2.1, types ./types/index.d.ts, userConfig.extraPatterns
+  .claude-plugin/plugin.json      name delix-board, version 0.2.2, types ./types/index.d.ts, userConfig.extraPatterns
                                   ve userConfig.githubChecks (Spec H REQ-3)
   hooks/hooks.json                { "modules": ["./register.tsx"] }
   hooks/register.tsx              bağlama: session.start, session.attach, command, timers, tool.call,
