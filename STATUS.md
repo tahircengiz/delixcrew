@@ -1733,7 +1733,8 @@ yoktu; önceki lead `local_cfbc7ac9…`). Size S · Tier 2 · dalga 58 · kart T
 | 31.3 | Kart T096 (architect job B); lead prototipi: red 108/7, yeşil 114/0 (2.1.334 ve 2.1.346), tam takım 31 dosya exit 0; kapanış satırı önerisi geri çekildi (K675) | ✔ 2026-12-18 |
 | 31.4 | Kapı 1: bakımcı kartı onayladı; lead devri; push bakımcının onayıyla | ✔ 2026-12-18 |
 | 31.5 | Dispatch ✔ (tek tık kart, oturum `local_5522a5d5…`), PR #125 (`416665b`, beş dosya prototiple sha256'da aynı); tur 1: Stop kapısı `[exit 0]` ×2, CI `test` ✔, lead koşusu `git archive 416665b`'dan 114/0 (2.1.334 ve 2.1.346), qa ACCEPT, security CLEAN; kapı 2: bakımcı onayladı, PR #125 birleşti (`5f98703`; head `416665b` qa SHA'sıyla aynı, K297), `accepted`; kart oturumunun arşivi uygulamada reddedildi (sabitli ya da kullanımda), bakımcı kenar çubuğundan arşivler | ✔ 2026-12-18 |
-| 31.6 | Birleşmeden sonra gerçek VS Code koşusu (debug log satırları); gerekirse sürüm kartı (K680) | ◻ |
+| 31.6 | Sürüm kartı T099 (delix-board 0.2.2, 🔐 Tier 3, dalga 59): kart ve 🔐 evet bakımcıdan 2026-12-18; lead prototipi kartta (114/0, numstat 13/0, 2/2, 1/1; tam takım 31 dosya exit 0, 546 sn) | ◐ |
+| 31.7 | T099 birleşince gerçek VS Code koşusu: `claude plugin marketplace update delixcrew`, `claude plugin update delix-board@delixcrew`, yeniden başlat, debug log'daki `delix-board: pane …` satırları | ◻ |
 
 - **K672** (bakımcı, geri alınır) Board başlamamışken (`rt.top` boş) `/delix-board` kökü bulmaz, board'u başlatmaz;
   K568'in başlatma kuralı aynen kalır.
@@ -1755,6 +1756,12 @@ yoktu; önceki lead `local_cfbc7ac9…`). Size S · Tier 2 · dalga 58 · kart T
   yolu gerekebilir, karar kapı 2'den sonra.
 - **K681** (lead, geri alınır) Review'da lead'in mod testi koşusu ve qa/security, Stop kapısı bitince başladı: zamanlama
   testlerine yük binmesin, reviewer'lar dolu `test-result.txt` görsün.
+- **K683** (lead, geri alınır) T099: S, Tier 3 (`plugins/*/.claude-plugin/**`), Spec J kartlarıyla dalga 59; dosyaları ayrı.
+- **K684** (lead, geri alınır) 0.2.2 maddesi CHANGELOG'da yeni `## Unreleased` başlığında (T067, T070 ve K564 kalıbı).
+- **K685** (lead, geri alınır) Sürüm artışının gerekçesi: #117 ile #125 arasında 0.2.1 kuranlara `plugin update` "en son
+  sürüm" der ve T096'yı getirmez; 0.2.1 adı iki ayrı kodu anlatırdı. Bu Mac'teki 0.2.0 kurulumu her durumda güncellenir.
+- **K686** (lead, geri alınır) Pano spec'inin 288. satırı değişmez: oradaki 0.2.1 kök `delix` plugin'inin 2026-11-02
+  kabul kaydı (T078 ve T090 da dokunmadı).
 
 Rapor özeti, kanıt ve architect çıktısı depo dışında: `~/Backups/delixcrew-lead-notes/2026-12-18-vscode-pano.md`.
 
@@ -1763,7 +1770,7 @@ onları koşmaz, lead review'da kart commit'inden koşar. [Orta] Yeşil `vscode`
 host'u değil. [Düşük] `gate.test.ts` I1 yük altında 5 sn zaman aşımına düşebilir (prototipte yük ortalaması 20'de bir
 kez).
 
-Sıradaki K numarası (bu iş) K682. Son güncelleme (31): 2026-12-18, main `5f98703` üstünde.
+Sıradaki K numarası (bu iş) K687. Son güncelleme (31): 2026-12-18, main `5e51df2` üstünde.
 
 ## 32. Spec J: terminal ve IDE'de kart başlatma ve izleme (2026-12-18; I073)
 
@@ -1773,7 +1780,8 @@ Sıradaki K numarası (bu iş) K682. Son güncelleme (31): 2026-12-18, main `5f9
 | 32.2 | `/delixcrew:start I073`: Size M, Tier 2; grill 6 soru (K690–K695); prototip iki koşu, 0,69 USD | ✔ 2026-12-18 |
 | 32.3 | Spec yazıldı; architect job A FIX (P1×4, P2×3), yedisi kaynakta doğrulandı ve işlendi; onay paketi K708 | ✔ 2026-12-18 |
 | 32.4 | Kapı 1: [`J-terminal-card-launch.md`](docs/delix/specs/J-terminal-card-launch.md) rev 2 onaylandı | ✔ 2026-12-18 |
-| 32.5 | Dispatch (kayıtlı lead): architect job B ile kart A (`scripts/run_card.py` + test) ve kart B (skill, README, site) | ◻ |
+| 32.5 | Dispatch ✔ (kayıtlı lead): architect job B; T097 (`scripts/run_card.py` + test, 40 denetim) ve T098 (skill, README, site), dalga 59 (T099 ile); bağımsız prototipler kartlarda (T097 red 1/39, yeşil 40/40, altı mutasyon; T098 `lead_flow` 51/24 → 75, site 23 ✔); onay paketi K710 (kullanıcı); job C SAFE_PARALLEL | ✔ 2026-12-18 |
+| 32.6 | Kart oturumları, review, kapı 2; birleşme sırası T097 → T098 (K713) | ◻ |
 
 **Ne değişecek:** terminal ve IDE'de lead, sohbetteki evet'ten sonra Tier 1–2 kartı yeni bir başlatıcıyla arka planda
 kendisi açar, bitişte uyanır ve maliyeti kaydeder; aynı worktree'de ikinci başlatma reddedilir; skill'ler lead'e üst
@@ -1783,10 +1791,19 @@ düzeyde `cd` yaptırmaz. Tier 3 kullanıcının açtığı interaktif oturumda 
 - K690 (kullanıcı) K575 terminal ve IDE için Tier 1–2'de değişir · K691 (kullanıcı) ret mesajına ipucu yok ·
   K692 (kullanıcı) başlatıcı korumalı yol değil, Tier 2 · K693 (kullanıcı) log ve kilit worktree'nin git dizininde ·
   K694 (kullanıcı, ölçüm) prototip · K695 (kullanıcı) child ortamından `CLAUDE*` değişkenleri çıkar ·
-  K708 (`add`, kullanıcı) `CLAUDE_CONFIG_DIR` istisnası.
+  K708 (`add`, kullanıcı) `CLAUDE_CONFIG_DIR` istisnası · K710 (`add`, kullanıcı, dispatch) kilit ve log `O_NOFOLLOW`,
+  log 0600, özet değerleri izin listesi.
 - K696–K707 (lead): spec harfi J; `flock`, fd child'a geçer; worktree'yi lead kurar; tier `STATE.json`'dan; terminalde
   `auto_open` yok; rol oturum kimliğinden alınmaz; kilit betikte, hook'ta değil; §4 sabit, iki kart aynı dalgada;
   I010 ile ilişki; istem son argüman; fix round ve yeniden başlatma kuralları; metrik eşlemesi.
+- Dispatch (lead; K682 §31 aralığından): kartlar T097 ve T098, dalga 59 · K711 yeni aralık K710–K729 · K712 dispatch
+  dosyalarında yük kuralı (I050) · K713 birleşme sırası T097 → T098 (site her push'ta yayınlanır) · K714 T097
+  kutusundaki sha256 yalnız bilgi, ölçüt test sayıları. Architect'in 8 `fix` bulgusu kartlarda; `ekip-tech-spec.md`
+  düzeltmesi birleşmeden sonra lead kaydı. U1 ölçüldü: `claude -p` `error_max_turns` ve `error_max_budget_usd`'de 1 ile
+  çıkar (2.1.334, iki koşu 0,0032 USD).
+- I050'ye yeni olay (`lead.2026-12-18.3`): yük ortalaması 22'de bir ReDoS denetimi kaldı, tek başına geçti; `5e51df2`
+  kodlu kopyada tam takım yük 15–24'te 546 sn sürdü (Stop kapısı komut başına 540 sn). Tablo artık accept; karar
+  bakımcıda.
 
 **Prototip** (Claude Code 2.1.334, masaüstü): iç içe `claude -p` miras ortamla da `CLAUDE*` atılmış ortamla da başladı,
 auto mode arka plan başlatmasına izin verdi, bitişte lead uyandı. Sorun: söylenen tavan 0,15 USD'ydi, iki koşu 0,69 USD
@@ -1799,7 +1816,7 @@ yalnız kendi maddesini commit'ledi. Rapor özeti ve prototip ayrıntısı depo 
 Açık riskler: [Orta] IDE eklentisinde bitişte uyanma ölçülmedi (M1). [Düşük] Kart oturumunun başlattığı bir süreç kilidi
 uzatabilir (M4; fail closed).
 
-Sıradaki K numarası K709. Son güncelleme (32): 2026-12-18, main `c902f6e` üstünde.
+Sıradaki K numarası K715. Son güncelleme (32): 2026-12-18, main `5e51df2` üstünde.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.

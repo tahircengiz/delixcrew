@@ -1,6 +1,8 @@
 # SPEC — Spec J: Terminal ve IDE'de kart oturumunu lead başlatır, izler; worktree başına tek oturum
 
-> Size: **M** · Tier: 2 · Date: 2026-12-18 · Status: **approved (gate 1, 2026-12-18)** (rev 2)
+> Size: **M** · Tier: 2 · Date: 2026-12-18 · Status: **approved (gate 1, 2026-12-18)** (rev 3)
+> rev 3 (2026-12-18, dispatch): architect job B `add` (kilit ve log `O_NOFOLLOW`, log 0600, özet değerleri izin
+> listesi) kullanıcı onay paketinde onayladı (K710). Dispatch kararları K710–K729 aralığında.
 > rev 2 (2026-12-18): architect job A FIX (P1×4, P2×3), yedisi kaynakta doğrulandı. P1 `fix` üçü işlendi (REQ-6,
 > REQ-7, K706, K707); P1 `add` (`CLAUDE_CONFIG_DIR`) kullanıcı onayladı (K708); P2'lerin çelişki olanları işlendi (REQ-1
 > örneği, REQ-2 `lsof`, REQ-4 tam sayı, REQ-8 eksik yerler, DoD'de grup öldürme), kalanı §8'de.
@@ -224,3 +226,7 @@ dışarı açma yok.
 - **K708** (`add`, kullanıcı, 2026-12-18, geri alınır; architect P1-4) `CLAUDE_CONFIG_DIR` child'a geçer: ayrı ayar
   klasörüyle çalışan lead'in kart oturumu varsayılan klasörü açmaz; delixcrew yalnız orada kuruluysa korumalar
   (yazma, Bash, Stop gate) kart oturumunda da yüklenir.
+- **K710** (`add`, kullanıcı, 2026-12-18, geri alınır; architect job B P2) `run_card.py` kilidi ve logu `O_NOFOLLOW`
+  ile açar, logu 0600 izniyle oluşturur; özet satırındaki her değer `[A-Za-z0-9_.:+-]{1,100}` ile tam eşleşmezse `?`
+  basılır. Kart oturumu log yolunu sembolik bağla değiştirip sonraki koşuya başka bir dosyayı sıfırlatamaz ve lead'in
+  okuduğu çıktıya satır ekleyemez (T097).

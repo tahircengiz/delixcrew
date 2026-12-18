@@ -1053,19 +1053,20 @@
       "title": "Timing tests of the hook gates fail when several full test runs share the machine",
       "refs": [
         "T068.R1.1",
-        "T076.R2.1"
+        "T076.R2.1",
+        "lead.2026-12-18.3"
       ],
       "evidence": {
         "gate_open": false,
         "misleading_doc": false,
         "blocks_flow": false,
         "against_principle": false,
-        "reproduced": "not-tried",
+        "reproduced": "main@5e51df2",
         "covered_by": null
       },
-      "decision": "needs-info",
-      "basis": "table",
-      "reason": "Seen once in a card session while two full test runs and other sessions shared the machine; each test passed alone and in a sequential run. Not reproduced on main yet; the table asks for a reproduction.",
+      "decision": null,
+      "basis": null,
+      "reason": null,
       "consent": null,
       "work": null
     },
