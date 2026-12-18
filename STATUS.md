@@ -1718,6 +1718,51 @@ riskler (§29) sürüyor.
 
 Sıradaki K numarası K671. Son güncelleme (30): 2026-12-16, main `8faf874` üstünde.
 
+## 31. T096: VS Code'da pano "açıldı" deniyor ama görünmüyor (2026-12-18; I072, spec yok)
+
+Hedef: delix-board'un VS Code eklentisindeki raporu (`/delix-board` "açıldı" diyor, pane görünmüyor, nedeni hiçbir yerde
+kayıtlı değil) teşhis edilebilir kılmak: açılış ve render satırları, dürüst cevap, render yedeği, test ve belge. Kök
+neden bu kartın konusu değil; birleşmeden sonraki gerçek VS Code koşusunun debug log'u gösterecek. Lead
+"delix | Lead • VS Code pano görünürlüğü" (`local_e5ac5b96…`), devir 2026-12-18T09:11:20Z (`lead.py takeover`, açık kart
+yoktu; önceki lead `local_cfbc7ac9…`). Size S · Tier 2 · dalga 58 · kart T096.
+
+| # | Adım | Durum |
+|---|---|---|
+| 31.1 | Rapor intake'e (I072, `lead.2026-12-18.1`, `reproduced: not-tried`); tablo needs-info, bakımcı `accept I072` | ✔ 2026-12-18 |
+| 31.2 | `/delixcrew:start I072`: Size S, Tier 2, tek kart; architect'in açık soruları bakımcıya (K672–K674); host tipleri Claude Code 2.1.346'nın eklenti tip dosyasından doğrulandı | ✔ 2026-12-18 |
+| 31.3 | Kart T096 (architect job B); lead prototipi: red 108/7, yeşil 114/0 (2.1.334 ve 2.1.346), tam takım 31 dosya exit 0; kapanış satırı önerisi geri çekildi (K675) | ✔ 2026-12-18 |
+| 31.4 | Kapı 1: bakımcı kartı onayladı; lead devri; push bakımcının onayıyla | ✔ 2026-12-18 |
+| 31.5 | Dispatch (tek tık kart), review, kapı 2 | ◻ |
+| 31.6 | Birleşmeden sonra gerçek VS Code koşusu (debug log satırları); gerekirse sürüm kartı (K680) | ◻ |
+
+- **K672** (bakımcı, geri alınır) Board başlamamışken (`rt.top` boş) `/delix-board` kökü bulmaz, board'u başlatmaz;
+  K568'in başlatma kuralı aynen kalır.
+- **K673** (bakımcı, geri alınır) Her açılıştan sonraki ilk Pane render'ı yüzey ve yerle tek debug satırı yazar.
+- **K674** (bakımcı) Rapordaki VS Code oturumunda band görünüyordu: attach gelmiş, board etkindi; sorun yerleşimde,
+  render'da ya da bir kapanışta.
+- **K675** (lead, geri alınır) `ui.close` satırı önerildi, prototipten sonra geri çekildi: test kitinde (2.1.334 ve
+  2.1.346) `$.ui.close` yok, olay tetiklenemiyor; eski bir motorun bilmediği olay adı modülün tamamını reddettirir.
+- **K676** (lead) Aynı checkout'ta paralel Spec J oturumuyla numara paylaşımı: bu iş K672–K689, T096, STATUS §31;
+  Spec J K690–K709, §32; `intake.json`'da her oturum yalnız kendi maddesini commit'ler.
+- **K677** (lead, geri alınır) S9 (`share.test.ts`) tek assertion değiştirir: boş liste yerine board'un iki pane
+  satırının sıralı tam listesi (filtre değil, başka her satır yine düşürür).
+- **K678** (lead, geri alınır) Yeni testler ayrı dosyada (`pane.test.tsx`): `board.test.tsx`'teki `world()` her açılışa
+  `isPlaced: true` verir ve test hook'ları ilk-en-dışta sıralanır.
+- **K679** (lead) K43'ün tek oturum + verify yolu yerine kart akışı: başlangıçta açık bir dal vardı (K672'nin sorusu)
+  ve iş kart, review ve kapı 2 olarak istendi.
+- **K680** (lead) Sürüm artışı kartın dışında (`plugins/*/.claude-plugin/**` korumalı, kartı Tier 3 yapar). Bu Mac'te
+  delix-board önbellekten 0.2.0 olarak yüklü; T096'nın gerçek VS Code koşusu için sürüm kartı ya da başka bir yükleme
+  yolu gerekebilir, karar kapı 2'den sonra.
+
+Rapor özeti, kanıt ve architect çıktısı depo dışında: `~/Backups/delixcrew-lead-notes/2026-12-18-vscode-pano.md`.
+
+Açık riskler: [Orta] Mod testleri (`claude plugin test plugins/delix-board`) `test_command`'da ve CI'da yok; Stop kapısı
+onları koşmaz, lead review'da kart commit'inden koşar. [Orta] Yeşil `vscode` testi test kitinin tablosunu sınar, gerçek
+host'u değil. [Düşük] `gate.test.ts` I1 yük altında 5 sn zaman aşımına düşebilir (prototipte yük ortalaması 20'de bir
+kez).
+
+Sıradaki K numarası (bu iş) K681. Son güncelleme (31): 2026-12-18, main `9865b87` üstünde.
+
 ## 32. Spec J: terminal ve IDE'de kart başlatma ve izleme (2026-12-18; I073)
 
 | # | Adım | Durum |

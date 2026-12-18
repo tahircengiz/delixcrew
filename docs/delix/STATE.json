@@ -1,12 +1,12 @@
 {
   "lead": {
-    "session": "local_cfbc7ac9-afac-4094-9358-6dba56520da4",
-    "title": "delix | Lead \u2022 brief \u00f6l\u00e7\u00fcm\u00fc",
-    "since": "2026-12-16T12:00:55Z"
+    "session": "local_e5ac5b96-aa61-4e1f-8917-02949597595d",
+    "title": "delix | Lead \u2022 VS Code pano g\u00f6r\u00fcn\u00fcrl\u00fc\u011f\u00fc",
+    "since": "2026-12-18T09:11:20Z"
   },
   "spec": "docs/delix/specs/J-terminal-card-launch.md",
   "size": "M",
-  "updated": "2026-12-18T08:51:27Z",
+  "updated": "2026-12-18T09:12:56Z",
   "env_owner": null,
   "waves": [
     {
@@ -360,6 +360,13 @@
         "T095"
       ],
       "note": "No spec, size S. T095 \ud83d\udd10 Tier 3 backend: release 0.9.1; the Stop gate runs at every stop (K660), Low fixes in the Bash hook, the lead record and two skills, corrected texts; the exact edits are in a private brief until the merge (K532, K661). Reviewed by architect and security (two passes); lead prototype in the card. Security approval and gate 1 by the maintainer in chat, 2026-12-16."
+    },
+    {
+      "wave": 58,
+      "cards": [
+        "T096"
+      ],
+      "note": "No spec, size S. T096 Tier 2 backend: delix-board pane open diagnosis lines, an honest /delix-board reply and a render fallback (intake I072, K672-K680). Card by architect job B; lead prototype in the card (114 pass on 2.1.334 and 2.1.346). Gate 1 by the maintainer in chat, 2026-12-18."
     }
   ],
   "cards": {
@@ -3516,6 +3523,18 @@
         "at": "2026-12-16T11:21:59Z"
       },
       "archived_at": null
+    },
+    "T096": {
+      "file": "docs/delix/tasks/T096-board-pane-diagnosis.md",
+      "role": "backend",
+      "tier": 2,
+      "status": "open",
+      "pr": null,
+      "rounds": 0,
+      "cost_usd": null,
+      "spec": null,
+      "agents": [],
+      "session_id": null
     }
   },
   "status_values": [

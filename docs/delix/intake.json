@@ -1527,6 +1527,31 @@
       "work": null
     },
     {
+      "id": "I072",
+      "title": "In one surface the board command says the pane opened, yet no pane shows and nothing records why",
+      "refs": [
+        "lead.2026-12-18.1"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "not-tried",
+        "covered_by": null
+      },
+      "decision": "accept",
+      "basis": "maintainer",
+      "reason": "The open result and render errors are never recorded and the closed-pane reply has no test; root-cause evidence can only come from a real run after this diagnostic change.",
+      "consent": {
+        "decision": "accept",
+        "table": "needs-info",
+        "events": 1,
+        "at": "2026-12-18T08:05:33Z"
+      },
+      "work": "T096"
+    },
+    {
       "id": "I073",
       "title": "Outside the desktop app the lead cannot run or track card sessions; in a card worktree the gates treat it as implementer",
       "refs": [
