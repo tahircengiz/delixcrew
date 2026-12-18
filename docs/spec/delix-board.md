@@ -206,11 +206,18 @@ Sağda "Panoyu aç" düğmesi. `hasSurvey` iken çekilir. delix projesi değilse
 
 **Komut:** `/delix-board [pano|bekleme|kart <Tnnn>|olcum]` paneli açar ve görünümü seçer.
 **Açılış:** mod başlayınca (§8) delix projesi bulunursa pane bir kez açılır.
+**Açılış yanıtı (I072, T096):** host `isPlaced: true` derse `delix panosu açıldı (<görünüm>).` (host pane'i
+yerleştirdi; görünür olduğu doğrulanmaz), `false` derse `delix panosu açık ama bu yüzeyde çizilmedi: <reason>`,
+açılışı reddederse `delix panosu açılamadı; nedeni debug log'da.` Üç açılış yolu (mod başlangıcı, komut, banddaki
+Pano) aynı `openPane`'i kullanır. Pane render'ı hata atarsa tek satır metin çizilir; host hata atan pane'i `unload`
+ile düşürür. Debug log satırları §8'de.
 
 ## 7. Yüzeyler ve görsel dil
 
 - **masaüstü / vscode / mobile:** ikonlar ve grafikler `Svg` (Lucide tarzı 24px çizgi ikonlar, elle yazılmış path'ler:
   lock, git-merge, timer, check-circle, x-circle, alert-triangle, flask, users, file). Çubuk ve sparkline Svg.
+  VS Code eklentisi Svg'yi görüntü olarak çizer (Claude Code eklenti tipleri, 2.1.346); pane'in VS Code'da nereye
+  yerleştiği belgelenmemiş ve doğrulanmadı (I072).
 - **terminal:** Svg yok; çubuk, yığılmış çubuk ve sparkline tek `Raster` (blok karakterler `█▏▎▍▌▋▊▉`, sparkline
   `▁▂▃▄▅▆▇█`, renkler hücre başına); ikonlar tek genişlikli Unicode geometrik işaretler (● ◐ ○ ✓ ✕ ▲ ◆), emoji değil.
 - Ortak yapı (Box/Text/Button) iki yüzeyde aynı; yalnız `gfx` katmanı yüzeye göre çizer. Her görünüm iki yüzeyde de
@@ -231,6 +238,13 @@ Sağda "Panoyu aç" düğmesi. `hasSurvey` iken çekilir. delix projesi değilse
   kaydedilir; UI çizmez. Masaüstünde kimsenin açmadığı oturumda (ör. lead'in başlattığı, kimsenin açmadığı kart
   oturumu) mod `session.attach`'e, yani oturum açılana dek başlamaz: koşu izlemez ve paylaşmaz, yerel kapı ve CI
   satırı çizmez, toast vermez; açılmadan önce başlayan koşu sonra da izlenmez (K568).
+- Debug log (I072, T096; yalnız `{ to: 'debug' }`): her pane açılışı bir satır yazar:
+  `delix-board: pane open isPlaced <true|false>`, `false` ise `reason <host metni>`, ardından `$.ui.panes()`'te kendi
+  pane'inin shown, focused, placed alanları (çağrı başarısızsa `panes ?`); reddedilen açılış
+  `delix-board: pane open rejected: <hata>`. Her açılıştan sonraki ilk Pane render'ı
+  `delix-board: pane render surface <yüzey> placement <yer>`, hata atan render `delix-board: pane render failed: <hata>`
+  yazar. Değişken alanlar `cut(…, 200)` ile kesilir (kontrol ve biçim karakterleri boşluk), satır en çok 300
+  karakter; yalnız sabit önek, host alanları ve hata metni. `$.ui.log` hata atarsa satır düşer, açılış ve çizim sürer.
 - Salt okunur: `$.fs.write` yok; `$.process.run` yalnız salt-okur yerel git (Spec C, K257, K262, K263, K275, K277,
   K284, K293, K294). Her çağrı `git --no-optional-locks -c core.fsmonitor=false` ile başlar ve 5 sn zaman aşımlıdır;
   depo çağrıları oturumun checkout'unda, worktree çağrıları o worktree'de (`cwd`) koşar. Açılışta bir kez
@@ -266,7 +280,8 @@ Sağda "Panoyu aç" düğmesi. `hasSurvey` iken çekilir. delix projesi değilse
 2. `claude plugin test plugins/delix-board`: fixture STATE (LLMPortal'dan kırpılmış, iki `waves` biçimi) ile
    (a) pano kartları ve kapıları, (b) bekleme: run_all çıktısı fixture'ından sayaçlar ve bitiş toast'ı, (c) kart
    ayrıntısı Files ve tur geçmişi, (d) ölçüm "ölçülmedi" ayrımı, boş durum, headless no-op; her biri `terminal` ve
-   `desktop` yüzeyinde.
+   `desktop` yüzeyinde; (e) pane açılış yanıtı, debug log satırları, render yedeği ve `vscode` yüzeyinde dört görünüm
+   ile band (I072, `tests/pane.test.tsx`).
 3. LLMPortal'da gerçekten açıldı: masaüstü pane'de dört görünüm ekran görüntüsüyle; terminalde (`claude --plugin-dir`)
    en az pano metni okundu.
 4. README'de kurulum (`claude plugin install delix-board@delix-local`) ve görsel.
@@ -299,6 +314,7 @@ plugins/delix-board/
   tests/gate.test.ts              Spec H REQ-1, REQ-2, REQ-5 (yerel kapı)
   tests/share.test.ts             Spec H REQ-7, REQ-5 sınıf 3 (öteki oturumlar)
   tests/ci.test.ts                Spec H REQ-3, REQ-4, REQ-5 sınıf 4–5 (GitHub CI)
+  tests/pane.test.tsx             I072: pane açılış tanısı ve yanıtı, render yedeği, vscode yüzeyi
   README.md                       kurulum, görünümler, ekran görüntüsü
 ```
 
