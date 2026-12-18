@@ -1,6 +1,7 @@
 # SPEC — Spec J: Terminal ve IDE'de kart oturumunu lead başlatır, izler; worktree başına tek oturum
 
-> Size: **M** · Tier: 2 · Date: 2026-12-18 · Status: **approved (gate 1, 2026-12-18)** (rev 5)
+> Size: **M** · Tier: 2 · Date: 2026-12-18 · Status: **approved (gate 1, 2026-12-18)** (rev 6)
+> rev 6 (2026-12-18, T097 review tur 2): security Low (geri okumada FIFO) kullanıcı kararıyla kartta düzeltilir (K721).
 > rev 5 (2026-12-18, T098 review tur 1): security Low (düzeltme turu istem dosyası) kullanıcı kararıyla kartta düzeltilir (K720).
 > rev 4 (2026-12-18, T097 review tur 1): security Low (sert bağ log yolunda) kullanıcı kararıyla kartta düzeltilir (K717).
 > rev 3 (2026-12-18, dispatch): architect job B `add` (kilit ve log `O_NOFOLLOW`, log 0600, özet değerleri izin
@@ -239,3 +240,6 @@ dışarı açma yok.
 - **K720** (kullanıcı, 2026-12-18, geri alınır; T098 review tur 1, security Low) Terminalde düzeltme turunun istem
   dosyasını lead `mktemp "${TMPDIR:-/tmp}/delix-fix-T<nnn>.XXXXXX"` ile oluşturur (benzersiz ad, 0600); paylaşılan
   `/tmp`'te başka bir kullanıcı adı önceden alıp istemi değiştiremez. Review skill'i ve iki README (T098).
+- **K721** (kullanıcı, 2026-12-18, geri alınır; T097 review tur 2, security Low) `run_card.py` sonucu geri okurken
+  logu `O_NONBLOCK` ile açar ve düzenli dosya değilse sonuç yok sayar; koşu sırasında loga konan bir FIFO koşuyu
+  bekletemez (K717'yi geri okumaya genişletir). Testler G6 ve G7 (T097 tur 3).

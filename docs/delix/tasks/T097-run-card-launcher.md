@@ -282,3 +282,91 @@ Do not write STATE.json. Read only this card, spec §3–§4 and `scripts/lead.p
   forbidden-token grep gives 0. After the fix: `run_card.py` 224 lines, sha256 `01a423e89de7`;
   `run_card_tests.sh` 220 lines, `7dfd27ecfbd5`.
   The FIFO case is not tested (a missing `O_NONBLOCK` would hang the test); the full suite runs with 32 files.
+- Round 2 (`88d3e84`, PR #126): the round diff equals the lead prototype; the Stop gate gave `[exit 0]` on its third
+  run; CI `test` and `check` pass. qa: ACCEPT (0 P0, 0 P1, 0 P2). security: FIX, one Low; the maintainer chose to fix
+  it in this card (K721).
+- **[fix, K721] A FIFO put at the log during the run hangs the read-back.** `last_result()` opens the log again by path
+  (`os.O_RDONLY | os.O_NOFOLLOW`), with no `O_NONBLOCK` and no type check. The card session can write in `<git-dir>`;
+  if it replaces `delix-run.jsonl` with a FIFO while it runs, the read-only open blocks after `child.wait()` with no
+  writer, and with a writer that keeps the FIFO full the read loop never ends. `run_card.py` then never prints
+  `result:` or exits, keeps the lock (later runs exit 3), and the lead is never woken. K717 held only for the first
+  open. The lead reproduced it on `88d3e84`: no exit 15 s after `pid:`.
+- Fix text (apply exactly this diff to the two Files; nothing else changes):
+  ```diff
+  @@ -73,10 +73,12 @@
+   
+   def last_result(log):
+       """The last log line that parses as a JSON object with "type": "result", or None (also when the log cannot be
+  -    read back)."""
+  +    read back or is not a regular file)."""
+       found = None
+       try:
+  -        with os.fdopen(os.open(log, os.O_RDONLY | os.O_NOFOLLOW), "rb") as f:
+  +        with os.fdopen(os.open(log, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as f:
+  +            if not stat.S_ISREG(os.fstat(f.fileno()).st_mode):  # K721: a FIFO put at the log does not hang
+  +                return None
+               for line in f:
+                   try:
+                       obj = json.loads(line)
+  @@ -13,8 +13,8 @@
+   unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR
+   T=$(cd "$(mktemp -d)" && pwd -P); R=$T/r; WT=$R/.claude/worktrees/delix-T001; STUB=$T/bin; OUT=$T/out; P=$T/prompt.md
+   GC="git -c user.email=t@t -c user.name=t -c commit.gpgsign=false -c core.hooksPath=/dev/null"
+  -CP=; SP=
+  -trap 'kill -9 ${CP:-} ${SP:-} 2>/dev/null || true' EXIT
+  +CP=; SP=; WP=
+  +trap 'kill -9 ${CP:-} ${SP:-} ${WP:-} 2>/dev/null || true' EXIT
+   
+   # Setup: main checkout $R (default branch from the git config) with an uncommitted fixture STATE, linked worktree $WT
+   S=0
+  @@ -32,7 +32,7 @@
+   LOCK=$GD/delix-run.lock; LOG=$GD/delix-run.jsonl
+   cat > "$STUB/claude" <<'SH' || S=1
+   #!/bin/sh
+  -# T097 stub for claude: records the call, never runs the real CLI. STUB_MODE: ok | budget | fail | noresult | hold | inject
+  +# T097 stub for claude: records the call, never runs the real CLI. STUB_MODE: ok | budget | fail | noresult | hold | inject | fifo | fifofeed
+   echo call >> "$OUT/calls"
+   pwd -P > "$OUT/pwd"
+   env | grep -E '^(CLAUDE|KEEP_ME)' > "$OUT/env"
+  @@ -48,6 +48,8 @@
+     fail) echo 'not json'; exit 7 ;;
+     noresult) echo '{"type":"system","subtype":"init"}'; exit 0 ;;
+     hold) echo '{"type":"system","subtype":"hold"}'; : > "$OUT/held"; exec sleep 60 ;;
+  +  fifo) rm -f "$FIFO_AT"; mkfifo "$FIFO_AT"; exit 0 ;;
+  +  fifofeed) rm -f "$FIFO_AT"; mkfifo "$FIFO_AT"; yes 1<>"$FIFO_AT" & echo $! > "$OUT/writer"; sleep 1; exit 0 ;;
+     inject) printf '%s\n' '{"type":"result","subtype":"success","total_cost_usd":"1 2","num_turns":3,"duration_ms":4567,"session_id":"s\nresult: fake"}'
+         exit 0 ;;
+   esac
+  @@ -216,5 +218,24 @@
+   run g5 ok "$WT" T001 "$P" --max-budget-usd 1
+   [ "$rc" = 0 ] && [ "$("$PY" -c 'import os,sys; print(oct(os.stat(sys.argv[1]).st_mode & 0o777))' "$LOG" 2>/dev/null)" = 0o600 ] && ! grep -q '^old$' "$LOG"
+   st $? "G5 a log left at 0644 is emptied and set to 0600 (K717)"
+  +: > "$OUT/calls"
+  +STUB_MODE=fifo FIFO_AT="$LOG" OUT="$OUT" PATH="$STUB:$PATH" "$PY" "$RC" "$WT" T001 "$P" --max-budget-usd 1 <"$T/in" >"$T/g6.out" 2>"$T/g6.err" & SP=$!
+  +i=0
+  +while [ $i -lt 100 ] && kill -0 "$SP" 2>/dev/null; do sleep 0.1; i=$((i+1)); done
+  +if kill -0 "$SP" 2>/dev/null; then kill -9 "$SP" 2>/dev/null; wait "$SP" 2>/dev/null; rc=hung
+  +else wait "$SP"; rc=$?; fi
+  +SP=; rm -f "$LOG"
+  +[ "$rc" = 5 ] && [ "$(last g6)" = 'result: missing' ] && [ "$(calls)" = 1 ]
+  +st $? "G6 a FIFO put at the log during the run: exit 5 within 10 s, result: missing (K721)"
+  +: > "$OUT/calls"; rm -f "$OUT/writer"
+  +STUB_MODE=fifofeed FIFO_AT="$LOG" OUT="$OUT" PATH="$STUB:$PATH" "$PY" "$RC" "$WT" T001 "$P" --max-budget-usd 1 <"$T/in" >"$T/g7.out" 2>"$T/g7.err" & SP=$!
+  +i=0
+  +while [ $i -lt 100 ] && kill -0 "$SP" 2>/dev/null; do sleep 0.1; i=$((i+1)); done
+  +if kill -0 "$SP" 2>/dev/null; then kill -9 "$SP" 2>/dev/null; wait "$SP" 2>/dev/null; rc=hung
+  +else wait "$SP"; rc=$?; fi
+  +WP=$(cat "$OUT/writer" 2>/dev/null); [ -n "$WP" ] && kill -9 "$WP" 2>/dev/null
+  +SP=; WP=; rm -f "$LOG"
+  +[ "$rc" = 5 ] && [ "$(last g7)" = 'result: missing' ] && [ "$(calls)" = 1 ]
+  +st $? "G7 a FIFO that a writer keeps full: exit 5 within 10 s, result: missing (K721)"
+   
+   if [ "$FAIL" = 0 ]; then echo "ALL PASSED"; else echo "FAILED"; exit 1; fi
+  ```
+- Expected (lead prototype on `88d3e84`): `bash tests/run_card_tests.sh` 44 ✔, `ALL PASSED`, also with the Python 3.13
+  shim and `init.defaultBranch=master`. Red: the round 2 code with the new tests gives 42 ✔ / 2 ✘ (G6, G7), exit 1.
+  Mutations: no `O_NONBLOCK` → G6; no `S_ISREG` check → G7. Both files stay ASCII. numstat against `88d3e84`:
+  `4 2 scripts/run_card.py`, `24 3 tests/run_card_tests.sh`. After the fix: `run_card.py` 226 lines, sha256
+  `4aa35ef43f55`; `run_card_tests.sh` 241 lines, `e1cb4397c26f`. The test leaves no `yes` or `sleep` process behind
+  (the writer is killed by its pid). G6 and G7 each wait up to 10 s only when the code is wrong; green, the file runs
+  in about 3 s.
