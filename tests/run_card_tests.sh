@@ -35,7 +35,7 @@ cat > "$STUB/claude" <<'SH' || S=1
 # T097 stub for claude: records the call, never runs the real CLI. STUB_MODE: ok | budget | fail | noresult | hold | inject
 echo call >> "$OUT/calls"
 pwd -P > "$OUT/pwd"
-env > "$OUT/env"
+env | grep -E '^(CLAUDE|KEEP_ME)' > "$OUT/env"
 : > "$OUT/argv"
 for a in "$@"; do printf '%s\n' "$a" >> "$OUT/argv"; done
 head -c 1 > "$OUT/stdin"
@@ -206,5 +206,15 @@ st $? "G2 a symlink at the lock: exit 2, the target is untouched, no call"
 run g3 inject "$WT" T001 "$P" --max-budget-usd 1
 [ "$rc" = 0 ] && [ "$(last g3)" = 'result: success cost_usd=? turns=3 duration_ms=4567 session=?' ] && [ "$(grep -c '^result:' "$T/g3.out")" = 1 ]
 st $? "G3 a value outside [A-Za-z0-9_.:+-]{1,100} prints ? and adds no line"
+: > "$OUT/calls"
+rm -f "$LOG"; printf 'keep\n' > "$T/victim3"; ln "$T/victim3" "$LOG"
+run g4 ok "$WT" T001 "$P" --max-budget-usd 1
+rm -f "$LOG"
+[ "$rc" = 2 ] && prefix g4 && grep -qF delix-run.jsonl "$T/g4.err" && [ "$(cat "$T/victim3")" = keep ] && [ "$(calls)" = 0 ]
+st $? "G4 a hard link at the log: exit 2, the other file is untouched, no call (K717)"
+yes old | head -n 500 > "$LOG"; chmod 644 "$LOG"
+run g5 ok "$WT" T001 "$P" --max-budget-usd 1
+[ "$rc" = 0 ] && [ "$("$PY" -c 'import os,sys; print(oct(os.stat(sys.argv[1]).st_mode & 0o777))' "$LOG" 2>/dev/null)" = 0o600 ] && ! grep -q '^old$' "$LOG"
+st $? "G5 a log left at 0644 is emptied and set to 0600 (K717)"
 
 if [ "$FAIL" = 0 ]; then echo "ALL PASSED"; else echo "FAILED"; exit 1; fi

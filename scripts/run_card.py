@@ -16,6 +16,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 
@@ -178,9 +179,20 @@ def main(argv):
 
     log = os.path.join(git_dir, "delix-run.jsonl")
     try:
-        stream = os.fdopen(os.open(log, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600), "wb")
+        lfd = os.open(log, os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
     except OSError as e:
         return err(2, "cannot open %s: %s" % (log, e))
+    try:  # K717: a hard link or a FIFO at the log stops the run; only then is it emptied and set to 0600
+        st = os.fstat(lfd)
+        if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
+            raise OSError("not a regular file with one link")
+        os.ftruncate(lfd, 0)
+        os.fchmod(lfd, 0o600)
+        fcntl.fcntl(lfd, fcntl.F_SETFL, fcntl.fcntl(lfd, fcntl.F_GETFL) & ~os.O_NONBLOCK)
+    except OSError as e:
+        os.close(lfd)
+        return err(2, "cannot open %s: %s" % (log, e))
+    stream = os.fdopen(lfd, "wb")
     print("log: " + log, flush=True)
 
     cmd = [os.path.abspath(claude), "-p", "--permission-mode", "auto", "--max-turns", a.max_turns,
