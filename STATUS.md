@@ -1732,7 +1732,7 @@ yoktu; önceki lead `local_cfbc7ac9…`). Size S · Tier 2 · dalga 58 · kart T
 | 31.2 | `/delixcrew:start I072`: Size S, Tier 2, tek kart; architect'in açık soruları bakımcıya (K672–K674); host tipleri Claude Code 2.1.346'nın eklenti tip dosyasından doğrulandı | ✔ 2026-12-18 |
 | 31.3 | Kart T096 (architect job B); lead prototipi: red 108/7, yeşil 114/0 (2.1.334 ve 2.1.346), tam takım 31 dosya exit 0; kapanış satırı önerisi geri çekildi (K675) | ✔ 2026-12-18 |
 | 31.4 | Kapı 1: bakımcı kartı onayladı; lead devri; push bakımcının onayıyla | ✔ 2026-12-18 |
-| 31.5 | Dispatch ✔ (tek tık kart, oturum `local_5522a5d5…`), PR #125 (`416665b`, beş dosya prototiple sha256'da aynı); tur 1: Stop kapısı `[exit 0]` ×2, CI `test` ✔, lead koşusu `git archive 416665b`'dan 114/0 (2.1.334 ve 2.1.346), qa ACCEPT, security CLEAN; kapı 2 bakımcıda | ◐ |
+| 31.5 | Dispatch ✔ (tek tık kart, oturum `local_5522a5d5…`), PR #125 (`416665b`, beş dosya prototiple sha256'da aynı); tur 1: Stop kapısı `[exit 0]` ×2, CI `test` ✔, lead koşusu `git archive 416665b`'dan 114/0 (2.1.334 ve 2.1.346), qa ACCEPT, security CLEAN; kapı 2: bakımcı onayladı, PR #125 birleşti (`5f98703`; head `416665b` qa SHA'sıyla aynı, K297), `accepted`; kart oturumunun arşivi uygulamada reddedildi (sabitli ya da kullanımda), bakımcı kenar çubuğundan arşivler | ✔ 2026-12-18 |
 | 31.6 | Birleşmeden sonra gerçek VS Code koşusu (debug log satırları); gerekirse sürüm kartı (K680) | ◻ |
 
 - **K672** (bakımcı, geri alınır) Board başlamamışken (`rt.top` boş) `/delix-board` kökü bulmaz, board'u başlatmaz;
@@ -1753,6 +1753,8 @@ yoktu; önceki lead `local_cfbc7ac9…`). Size S · Tier 2 · dalga 58 · kart T
 - **K680** (lead) Sürüm artışı kartın dışında (`plugins/*/.claude-plugin/**` korumalı, kartı Tier 3 yapar). Bu Mac'te
   delix-board önbellekten 0.2.0 olarak yüklü; T096'nın gerçek VS Code koşusu için sürüm kartı ya da başka bir yükleme
   yolu gerekebilir, karar kapı 2'den sonra.
+- **K681** (lead, geri alınır) Review'da lead'in mod testi koşusu ve qa/security, Stop kapısı bitince başladı: zamanlama
+  testlerine yük binmesin, reviewer'lar dolu `test-result.txt` görsün.
 
 Rapor özeti, kanıt ve architect çıktısı depo dışında: `~/Backups/delixcrew-lead-notes/2026-12-18-vscode-pano.md`.
 
@@ -1761,7 +1763,7 @@ onları koşmaz, lead review'da kart commit'inden koşar. [Orta] Yeşil `vscode`
 host'u değil. [Düşük] `gate.test.ts` I1 yük altında 5 sn zaman aşımına düşebilir (prototipte yük ortalaması 20'de bir
 kez).
 
-Sıradaki K numarası (bu iş) K681. Son güncelleme (31): 2026-12-18, main `9865b87` üstünde.
+Sıradaki K numarası (bu iş) K682. Son güncelleme (31): 2026-12-18, main `5f98703` üstünde.
 
 ## 32. Spec J: terminal ve IDE'de kart başlatma ve izleme (2026-12-18; I073)
 

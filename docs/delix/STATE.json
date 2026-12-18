@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/J-terminal-card-launch.md",
   "size": "M",
-  "updated": "2026-12-18T09:48:37Z",
+  "updated": "2026-12-18T10:14:29Z",
   "env_owner": null,
   "waves": [
     {
@@ -3528,7 +3528,7 @@
       "file": "docs/delix/tasks/T096-board-pane-diagnosis.md",
       "role": "backend",
       "tier": 2,
-      "status": "in_review",
+      "status": "accepted",
       "pr": 125,
       "rounds": 1,
       "cost_usd": null,
@@ -3561,7 +3561,13 @@
           "at": "2026-12-18T09:48:37Z"
         }
       ],
-      "session_id": "local_5522a5d5-6260-4d80-b077-767e83cebc36"
+      "session_id": "local_5522a5d5-6260-4d80-b077-767e83cebc36",
+      "merged": {
+        "sha": "5f987030c8b7cfccfe6af0a7139a0e5cb1c16635",
+        "head": "416665bdaa02b5a447478150772fc002f6ab3414",
+        "at": "2026-12-18T10:14:07Z"
+      },
+      "archived_at": null
     }
   },
   "status_values": [
