@@ -126,6 +126,19 @@ The board starts only in a session someone can see: in the terminal when the ses
 when the app is attached at the start or when you open the session later. Until then a desktop session (such as a
 card session the lead started and nobody has opened) tracks and shares no runs, shows no local gate or CI line and
 gives no toast; a run that began before you opened it stays untracked.
+In the VS Code extension the board uses the desktop app's views; Claude Code's plugin types say the editor draws each
+SVG as an image. Where the extension places the pane is not documented and has not been checked.
+`/delix-board` answers `delix panosu açıldı (<view>).` when Claude Code reports the pane placed: the host's word that
+it drew the pane, not a check that it is in view. When the pane is open but not drawn on this surface, it answers
+`delix panosu açık ama bu yüzeyde çizilmedi: <reason>` with Claude Code's reason, and when Claude Code refuses the
+open, `delix panosu açılamadı; nedeni debug log'da.` The board writes one line to Claude Code's debug log for each
+open: `delix-board: pane open isPlaced <true|false>` (with `reason <text>` when false) and the pane's shown, focused
+and placed state as Claude Code lists it, or `delix-board: pane open rejected: <error>`; for the first drawing after
+each open, `delix-board: pane render surface <surface> placement <seat>`; for a drawing that fails,
+`delix-board: pane render failed: <error>`, and the pane then shows one line of text instead of the board.
+If `isPlaced true` lines come with no render line, Claude Code did not ask the board to draw; a render line with no
+failed line means the board handed over its drawing. The variable parts are cut to 200 characters, with control and
+format characters turned into spaces.
 
 ## Development
 

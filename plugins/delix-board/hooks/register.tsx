@@ -4,13 +4,13 @@
 // attaching (the desktop app runs over the SDK); a plain `claude -p` run starts nothing.
 
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, Register } from 'claude-code'
+import type { EngineInterface, Register, UiOpenResult } from 'claude-code'
 
 import type { CiRow, CiSummary, Run, ShareCtx, SharedEntry, Slug, Snapshot, View } from '../types'
 import { CI_ENV, CI_LOG, CI_MAX_BYTES, CI_ROUND_MS, CI_TIMEOUT_MS, checksArgv, ciDue, ciNext, ciTargets, parseChecks, rejectClass } from './ci'
 import { basename, findTop, newCache, readSnapshot, utf8Bytes } from './data'
 import { makeKit } from './gfx'
-import { backgroundOutputPath, matchCommand } from './parse'
+import { backgroundOutputPath, cut, matchCommand } from './parse'
 import { MAX_DELETES, MAX_ENTRIES, MAX_READS, SHARE_PREFIX, STORE_LOG, isSweepable, readShared } from './share'
 import { band, pane, PANE, VIEWS, type Ctx } from './views'
 import { endShared, expected, finishRun, followGates, onAppended, patchRun, pollRuns, publishRuns, startRun } from './wait'
@@ -28,9 +28,9 @@ const ciAtom = atom({ plugin: 'delix-board', key: 'ci' } as const, {}, { shape: 
 
 const ARG_VIEWS: Record<string, View> = { pano: 'pano', bekleme: 'bekleme', kart: 'kart', olcum: 'olcum', 'ölçüm': 'olcum' }
 
-type Runtime = { isActive: boolean; top: string | null; isRefreshing: boolean; cache: ReturnType<typeof newCache>; extra: string[]; isCiOn: boolean; isCiBusy: boolean }
+type Runtime = { isActive: boolean; top: string | null; isRefreshing: boolean; cache: ReturnType<typeof newCache>; extra: string[]; isCiOn: boolean; isCiBusy: boolean; isRenderOwed: boolean }
 
-const rt: Runtime = { isActive: false, top: null, isRefreshing: false, cache: newCache(), extra: [], isCiOn: false, isCiBusy: false }
+const rt: Runtime = { isActive: false, top: null, isRefreshing: false, cache: newCache(), extra: [], isCiOn: false, isCiBusy: false, isRenderOwed: false }
 
 async function refresh($: EngineInterface) {
   if (rt.top === null || rt.isRefreshing) return
@@ -133,8 +133,42 @@ async function ciRound($: EngineInterface) {
   }
 }
 
-function openPane($: EngineInterface) {
-  return $.ui.open({ id: PANE, title: 'delix' })
+/** I072: the most a pane diagnosis line holds; its variable parts are cut to 200 characters first. */
+const DIAG_MAX = 300
+
+/** I072: one debug line of at most DIAG_MAX characters; a `$.ui.log` that throws loses the line, nothing else. */
+function diag($: EngineInterface, text: string) {
+  try {
+    $.ui.log(text.slice(0, DIAG_MAX), { to: 'debug' })
+  } catch {
+    // the line is lost; the caller goes on
+  }
+}
+
+/** I072: this plugin's own pane as `$.ui.panes()` lists it; `panes ?` when the call fails or this build lacks it. */
+async function ownPane($: EngineInterface): Promise<string> {
+  try {
+    const p = (await $.ui.panes()).find(x => x.id === PANE)
+    return p === undefined ? 'pane not listed' : `shown ${p.isShown} focused ${p.isFocused} placed ${p.isPlaced}`
+  } catch {
+    return 'panes ?'
+  }
+}
+
+/**
+ * I072: opens the pane for its three callers (activate, the command, the band's Pano button) and writes one debug
+ * line. A refused open is logged and gives null, so the `void` callers leave no unhandled rejection.
+ */
+async function openPane($: EngineInterface): Promise<UiOpenResult | null> {
+  rt.isRenderOwed = true
+  const opened = await $.ui.open({ id: PANE, title: 'delix' }).catch((error: unknown) => {
+    diag($, `delix-board: pane open rejected: ${cut(String(error), 200)}`)
+    return null
+  })
+  if (opened === null) return null
+  const reason = opened.isPlaced ? '' : ` reason ${cut(opened.reason, 200)}`
+  diag($, `delix-board: pane open isPlaced ${opened.isPlaced}${reason} · ${await ownPane($)}`)
+  return opened
 }
 
 /** Starts the board once: the session's checkout, refresh and run timers, the pane in a delix project. */
@@ -173,6 +207,7 @@ export const register: Register = (on, options) => {
   // Spec H REQ-3 (K508): read once; only `true` turns the CI line on, and a change applies after a restart.
   rt.isCiOn = options.githubChecks === true
   rt.isCiBusy = false
+  rt.isRenderOwed = false
 
   on('session.start', async ($, e, next) => {
     const started = await next(e)
@@ -197,10 +232,11 @@ export const register: Register = (on, options) => {
     if (card && /^t\d{3}$/.test(card)) await update($, selectedAtom, () => card.toUpperCase())
     await refresh($)
     const opened = await openPane($)
+    if (opened === null) return { text: `delix panosu açılamadı; nedeni debug log'da.` }
     return {
       text: opened.isPlaced
         ? `delix panosu açıldı (${VIEWS.find(v => v.id === (chosen ?? 'pano'))?.label ?? 'Pano'}).`
-        : 'delix panosu bu yüzeyde açılamadı.',
+        : `delix panosu açık ama bu yüzeyde çizilmedi: ${cut(opened.reason, 200)}`,
     }
   })
 
@@ -316,9 +352,21 @@ export const register: Register = (on, options) => {
     return next(e)
   }).catch(($, e, next) => next(e))
 
+  // I072: the first render after each open says where it drew (D2); a throw draws one line, so the host does not
+  // unload the pane, and writes one debug line.
   on('ui.render', { component: 'Pane', requestId: 'delix-board' }, async ($, e) => {
-    const k = makeKit($, e, e.props.bodyColumns)
-    return pane($, await context($, k))
+    if (rt.isRenderOwed) {
+      rt.isRenderOwed = false
+      diag($, `delix-board: pane render surface ${cut(String(e.surface), 20)} placement ${cut(String(e.props.placement), 20)}`)
+    }
+    try {
+      const k = makeKit($, e, e.props.bodyColumns)
+      return pane($, await context($, k))
+    } catch (error) {
+      diag($, `delix-board: pane render failed: ${cut(String(error), 200)}`)
+      const { Text } = $.ui.resolve(e)
+      return <Text>delix panosu çizilemedi; ayrıntı debug log'da.</Text>
+    }
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {

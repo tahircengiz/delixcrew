@@ -523,7 +523,8 @@ test('S9 kötü değer: untrusted entries are checked field by field; refresh do
     expect(await band.find({ type: 'Text', text: '+2' })).toBeDefined()
     await band.unmount()
   }
-  expect(logs).toEqual([])
+  // T096 (I072): the board's own pane lines carry host fields only; the bad entries add no line.
+  expect([...logs].sort()).toEqual(['delix-board: pane open isPlaced true · panes ?', 'delix-board: pane render surface terminal placement dock'])
 
   const x = readShared('runs-1:x', JSON.parse(JSON.stringify(badX(NOW))), CTXQ, NOW)
   expect(x?.where).toBe('?')
