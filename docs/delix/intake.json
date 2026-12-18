@@ -1064,10 +1064,15 @@
         "reproduced": "main@5e51df2",
         "covered_by": null
       },
-      "decision": null,
-      "basis": null,
-      "reason": null,
-      "consent": null,
+      "decision": "accept",
+      "basis": "table",
+      "reason": "Timing checks with fixed limits in seconds fail on a loaded machine while the same code passes alone and in CI; on one day three card gates went red only from them.",
+      "consent": {
+        "decision": "accept",
+        "table": "accept",
+        "events": 3,
+        "at": "2026-12-18T15:15:26Z"
+      },
       "work": null
     },
     {

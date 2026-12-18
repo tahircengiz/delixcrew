@@ -231,4 +231,54 @@ Every guarded step (the kills, reading CP) is skipped when `CP` or `SP` is empty
 Do not write STATE.json. Read only this card, spec §3–§4 and `scripts/lead.py` / `scripts/common.py:31-40` as style.
 
 ## Review findings (filled by the lead)
-- Round 1: …
+- Round 1 (`8c71167`, PR #126): the Stop gate gave `[exit 0]` on its second run (first run red only on a
+  `push_gate_tests.sh` timing check under load, I050); CI `test` and `check` pass; only the two Files changed; the
+  Verification greps give 0 and the sha256 prefixes equal the report. qa: ACCEPT (0 P0, 0 P1, 0 P2). security: FIX,
+  one Low; the maintainer chose to fix it in this card (K717, extends K710 as K218 did for `test-result.txt`).
+- **[fix, K717] A hard link at the log empties another file.** `O_NOFOLLOW` refuses only a symlink. With a hard link at
+  `<git-dir>/delix-run.jsonl`, the open with `O_TRUNC` empties the linked file and the run writes its stream into it;
+  the 0600 mode applies only to a new file. A FIFO at that path blocks the open. Reproduced by the lead: a file opened
+  through a hard link with `O_WRONLY|O_CREAT|O_TRUNC|O_NOFOLLOW` was emptied and rewritten, kept mode 0644, `nlink` 2.
+- **[fix, K717] The test stub writes the whole environment to the temp folder** (`env > "$OUT/env"`); B1 needs only the
+  `CLAUDE*` and `KEEP_ME` lines.
+- Fix text (these replace Interfaces step 8's open call; nothing else changes). In `scripts/run_card.py`:
+  - after `import shutil` add the line `import stat`;
+  - replace the four lines that open the log (from the `    try:` above `        stream = os.fdopen(os.open(log, …`
+    to the first `        return err(2, "cannot open %s: %s" % (log, e))` after it) with:
+    ```python
+        try:
+            lfd = os.open(log, os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+        except OSError as e:
+            return err(2, "cannot open %s: %s" % (log, e))
+        try:  # K717: a hard link or a FIFO at the log stops the run; only then is it emptied and set to 0600
+            st = os.fstat(lfd)
+            if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
+                raise OSError("not a regular file with one link")
+            os.ftruncate(lfd, 0)
+            os.fchmod(lfd, 0o600)
+            fcntl.fcntl(lfd, fcntl.F_SETFL, fcntl.fcntl(lfd, fcntl.F_GETFL) & ~os.O_NONBLOCK)
+        except OSError as e:
+            os.close(lfd)
+            return err(2, "cannot open %s: %s" % (log, e))
+        stream = os.fdopen(lfd, "wb")
+    ```
+  In `tests/run_card_tests.sh`: the stub line `env > "$OUT/env"` becomes
+  `env | grep -E '^(CLAUDE|KEEP_ME)' > "$OUT/env"`, and after the `G3` line (`st $? "G3 …"`) add G4 and G5:
+    ```bash
+    : > "$OUT/calls"
+    rm -f "$LOG"; printf 'keep\n' > "$T/victim3"; ln "$T/victim3" "$LOG"
+    run g4 ok "$WT" T001 "$P" --max-budget-usd 1
+    rm -f "$LOG"
+    [ "$rc" = 2 ] && prefix g4 && grep -qF delix-run.jsonl "$T/g4.err" && [ "$(cat "$T/victim3")" = keep ] && [ "$(calls)" = 0 ]
+    st $? "G4 a hard link at the log: exit 2, the other file is untouched, no call (K717)"
+    yes old | head -n 500 > "$LOG"; chmod 644 "$LOG"
+    run g5 ok "$WT" T001 "$P" --max-budget-usd 1
+    [ "$rc" = 0 ] && [ "$("$PY" -c 'import os,sys; print(oct(os.stat(sys.argv[1]).st_mode & 0o777))' "$LOG" 2>/dev/null)" = 0o600 ] && ! grep -q '^old$' "$LOG"
+    st $? "G5 a log left at 0644 is emptied and set to 0600 (K717)"
+    ```
+- Expected (lead prototype on `8c71167`): with the test edits only, 40 ✔ / 2 ✘ (G4, G5), exit 1; with the fix,
+  **42 ✔**, `ALL PASSED`, also with the Python 3.13 shim and `init.defaultBranch=master`. Mutations: the round 1 code
+  → G4, G5; no `st_nlink` check → G4; no `fchmod` → G5; no `ftruncate` → C1, G5. Both files stay ASCII; the
+  forbidden-token grep gives 0. After the fix: `run_card.py` 224 lines, sha256 `01a423e89de7`;
+  `run_card_tests.sh` 220 lines, `7dfd27ecfbd5`.
+  The FIFO case is not tested (a missing `O_NONBLOCK` would hang the test); the full suite runs with 32 files.

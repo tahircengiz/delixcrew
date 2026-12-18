@@ -1,6 +1,7 @@
 # SPEC — Spec J: Terminal ve IDE'de kart oturumunu lead başlatır, izler; worktree başına tek oturum
 
-> Size: **M** · Tier: 2 · Date: 2026-12-18 · Status: **approved (gate 1, 2026-12-18)** (rev 3)
+> Size: **M** · Tier: 2 · Date: 2026-12-18 · Status: **approved (gate 1, 2026-12-18)** (rev 4)
+> rev 4 (2026-12-18, T097 review tur 1): security Low (sert bağ log yolunda) kullanıcı kararıyla kartta düzeltilir (K717).
 > rev 3 (2026-12-18, dispatch): architect job B `add` (kilit ve log `O_NOFOLLOW`, log 0600, özet değerleri izin
 > listesi) kullanıcı onay paketinde onayladı (K710). Dispatch kararları K710–K729 aralığında.
 > rev 2 (2026-12-18): architect job A FIX (P1×4, P2×3), yedisi kaynakta doğrulandı. P1 `fix` üçü işlendi (REQ-6,
@@ -230,3 +231,7 @@ dışarı açma yok.
   ile açar, logu 0600 izniyle oluşturur; özet satırındaki her değer `[A-Za-z0-9_.:+-]{1,100}` ile tam eşleşmezse `?`
   basılır. Kart oturumu log yolunu sembolik bağla değiştirip sonraki koşuya başka bir dosyayı sıfırlatamaz ve lead'in
   okuduğu çıktıya satır ekleyemez (T097).
+- **K717** (kullanıcı, 2026-12-18, geri alınır; T097 review tur 1, security Low) K710'u genişletir (K218 emsali): `run_card.py`
+  logu `O_TRUNC` olmadan `O_WRONLY|O_CREAT|O_NOFOLLOW|O_NONBLOCK` ile açar; `fstat` normal dosya ve tek bağ göstermezse
+  çıkış 2 verir; ancak sonra `ftruncate` ve `fchmod 0600` uygular ve `O_NONBLOCK`'u kaldırır. Sert bağ ya da FIFO başka bir
+  dosyayı boşaltamaz, koşuyu bekletemez. Test stub'ı ortamın yalnız `CLAUDE*` ve `KEEP_ME` satırlarını yazar (T097).

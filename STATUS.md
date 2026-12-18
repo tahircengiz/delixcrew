@@ -1733,7 +1733,7 @@ yoktu; önceki lead `local_cfbc7ac9…`). Size S · Tier 2 · dalga 58 · kart T
 | 31.3 | Kart T096 (architect job B); lead prototipi: red 108/7, yeşil 114/0 (2.1.334 ve 2.1.346), tam takım 31 dosya exit 0; kapanış satırı önerisi geri çekildi (K675) | ✔ 2026-12-18 |
 | 31.4 | Kapı 1: bakımcı kartı onayladı; lead devri; push bakımcının onayıyla | ✔ 2026-12-18 |
 | 31.5 | Dispatch ✔ (tek tık kart, oturum `local_5522a5d5…`), PR #125 (`416665b`, beş dosya prototiple sha256'da aynı); tur 1: Stop kapısı `[exit 0]` ×2, CI `test` ✔, lead koşusu `git archive 416665b`'dan 114/0 (2.1.334 ve 2.1.346), qa ACCEPT, security CLEAN; kapı 2: bakımcı onayladı, PR #125 birleşti (`5f98703`; head `416665b` qa SHA'sıyla aynı, K297), `accepted`; kart oturumunun arşivi uygulamada reddedildi (sabitli ya da kullanımda), bakımcı kenar çubuğundan arşivler | ✔ 2026-12-18 |
-| 31.6 | Sürüm kartı T099 (delix-board 0.2.2, 🔐 Tier 3, dalga 59): kart ve 🔐 evet bakımcıdan 2026-12-18; lead prototipi kartta (114/0, numstat 13/0, 2/2, 1/1; tam takım 31 dosya exit 0, 546 sn) | ◐ |
+| 31.6 | Sürüm kartı T099 (delix-board 0.2.2, 🔐 Tier 3, dalga 59): kart ve 🔐 evet bakımcıdan 2026-12-18; lead prototipi kartta (114/0, numstat 13/0, 2/2, 1/1; tam takım 31 dosya exit 0, 546 sn). PR #127 (`b386d11`), CI yeşil; Stop kapısı üç kez yalnız `push_gate_tests.sh` zamanlamalarından kırmızı (yük 13–27, I050), oturum BLOCKED yazdı; kapılar sırayla yeniden koşacak | ◐ |
 | 31.7 | T099 birleşince gerçek VS Code koşusu: `claude plugin marketplace update delixcrew`, `claude plugin update delix-board@delixcrew`, yeniden başlat, debug log'daki `delix-board: pane …` satırları | ◻ |
 
 - **K672** (bakımcı, geri alınır) Board başlamamışken (`rt.top` boş) `/delix-board` kökü bulmaz, board'u başlatmaz;
@@ -1781,7 +1781,7 @@ Sıradaki K numarası (bu iş) K687. Son güncelleme (31): 2026-12-18, main `5e5
 | 32.3 | Spec yazıldı; architect job A FIX (P1×4, P2×3), yedisi kaynakta doğrulandı ve işlendi; onay paketi K708 | ✔ 2026-12-18 |
 | 32.4 | Kapı 1: [`J-terminal-card-launch.md`](docs/delix/specs/J-terminal-card-launch.md) rev 2 onaylandı | ✔ 2026-12-18 |
 | 32.5 | Dispatch ✔ (kayıtlı lead): architect job B; T097 (`scripts/run_card.py` + test, 40 denetim) ve T098 (skill, README, site), dalga 59 (T099 ile); bağımsız prototipler kartlarda (T097 red 1/39, yeşil 40/40, altı mutasyon; T098 `lead_flow` 51/24 → 75, site 23 ✔); onay paketi K710 (kullanıcı); job C SAFE_PARALLEL | ✔ 2026-12-18 |
-| 32.6 | Kart oturumları, review, kapı 2; birleşme sırası T097 → T098 (K713) | ◻ |
+| 32.6 | Kart oturumları, review, kapı 2; birleşme sırası T097 → T098 (K713). T097 PR #126 (`8c71167`): Stop kapısı ikinci koşuda `[exit 0]`, CI yeşil; tur 1 qa ACCEPT, security FIX (bir Low, CWE-59), bakımcı kartta düzeltmeyi seçti (K717), tur 2 lead prototipiyle (42 ✔, dört mutasyon). T098 PR #128 (`cc912be`): CI yeşil, Stop kapısı iki kez yükten kırmızı | ◐ |
 
 **Ne değişecek:** terminal ve IDE'de lead, sohbetteki evet'ten sonra Tier 1–2 kartı yeni bir başlatıcıyla arka planda
 kendisi açar, bitişte uyanır ve maliyeti kaydeder; aynı worktree'de ikinci başlatma reddedilir; skill'ler lead'e üst
@@ -1802,8 +1802,12 @@ düzeyde `cd` yaptırmaz. Tier 3 kullanıcının açtığı interaktif oturumda 
   düzeltmesi birleşmeden sonra lead kaydı. U1 ölçüldü: `claude -p` `error_max_turns` ve `error_max_budget_usd`'de 1 ile
   çıkar (2.1.334, iki koşu 0,0032 USD).
 - I050'ye yeni olay (`lead.2026-12-18.3`): yük ortalaması 22'de bir ReDoS denetimi kaldı, tek başına geçti; `5e51df2`
-  kodlu kopyada tam takım yük 15–24'te 546 sn sürdü (Stop kapısı komut başına 540 sn). Tablo artık accept; karar
-  bakımcıda.
+  kodlu kopyada tam takım yük 15–24'te 546 sn sürdü (Stop kapısı komut başına 540 sn). Bakımcı `accept I050` dedi
+  (2026-12-18, basis table); kart dalga 59'dan sonra.
+- Review (lead): K715 başka oturumun aktardığı karar intake onayı sayılmadı, I050 bakımcıya bu oturumda soruldu · K716
+  I050 kartı dalga 59 kapanınca (açık PR'ların Stop kapılarını değiştirmesin) · K717 (kullanıcı) T097'nin security
+  Low'u kartta düzeltilir, K710'u genişletir (spec §9) · K718 Stop kapıları sırayla yeniden koşar: T098, T097 tur 2,
+  T099; her oturum `pgrep` boşken bitirir.
 
 **Prototip** (Claude Code 2.1.334, masaüstü): iç içe `claude -p` miras ortamla da `CLAUDE*` atılmış ortamla da başladı,
 auto mode arka plan başlatmasına izin verdi, bitişte lead uyandı. Sorun: söylenen tavan 0,15 USD'ydi, iki koşu 0,69 USD
@@ -1814,9 +1818,10 @@ yalnız kendi maddesini commit'ledi. Rapor özeti ve prototip ayrıntısı depo 
 `~/Backups/delixcrew-lead-notes/2026-12-18-terminal-kart.md`.
 
 Açık riskler: [Orta] IDE eklentisinde bitişte uyanma ölçülmedi (M1). [Düşük] Kart oturumunun başlattığı bir süreç kilidi
-uzatabilir (M4; fail closed).
+uzatabilir (M4; fail closed). [Orta] Makine yükü (44 Claude süreci, bir VM, başka projenin Stop kapısı) zamanlama
+testlerini kırmızıya çeviriyor; kapılar yeniden kırmızı olursa CI kanıtıyla devam etmek bakımcının kararı (I050).
 
-Sıradaki K numarası K715. Son güncelleme (32): 2026-12-18, main `5e51df2` üstünde.
+Sıradaki K numarası K719. Son güncelleme (32): 2026-12-18, main `58b5337` üstünde.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
