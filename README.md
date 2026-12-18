@@ -228,8 +228,8 @@ What runs locally, what it writes and when it uses the network. What a feedback 
   `approved_at` time). It is written only by `trust.py allow` and ignored when it is a symlink, not yours or readable by
   others. To withdraw an approval, delete its object from `entries`, or the file; there is no revoke or list command.
 - Temporary: the `/delixcrew:verify` workspace `${TMPDIR:-/tmp}/delix-verify-<name>/`; the fix round prompt of a card
-  started in a terminal, a file the lead writes under `${TMPDIR:-/tmp}` for `scripts/run_card.py`; and the issue or
-  comment body that `feedback.py send` and `triage.py apply` hand to `gh`, deleted after the call.
+  started in a terminal, a file the lead creates with `mktemp` under `${TMPDIR:-/tmp}` for `scripts/run_card.py`; and
+  the issue or comment body that `feedback.py send` and `triage.py apply` hand to `gh`, deleted after the call.
 
 **When it uses the network.** The hook scripts open no connection of their own; they run `git` and `gitleaks` locally.
 The Stop gate runs your project's own commands (above), whatever network they use. Beyond those, the network is used

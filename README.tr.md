@@ -226,8 +226,9 @@ bölümünde. Güvenlik bildirimi: [SECURITY.md](SECURITY.md).
   yok sayılır. Bir onayı geri almak için nesnesini `entries`'ten ya da dosyayı silin; geri alma ya da listeleme komutu
   yoktur.
 - Geçici: `/delixcrew:verify` çalışma alanı `${TMPDIR:-/tmp}/delix-verify-<ad>/`; terminalde başlatılan bir kartın
-  düzeltme turu istemi, lead'in `scripts/run_card.py` için `${TMPDIR:-/tmp}` altına yazdığı bir dosya; ve
-  `feedback.py send` ile `triage.py apply`'ın `gh`'ye verdiği issue ya da yorum gövdesi; çağrıdan sonra silinir.
+  düzeltme turu istemi, lead'in `scripts/run_card.py` için `${TMPDIR:-/tmp}` altında `mktemp` ile oluşturduğu bir
+  dosya; ve `feedback.py send` ile `triage.py apply`'ın `gh`'ye verdiği issue ya da yorum gövdesi; çağrıdan sonra
+  silinir.
 
 **Ağa ne zaman çıkar.** Hook betikleri kendileri bağlantı açmaz; `git` ve `gitleaks`'i yerelde çalıştırır. Stop kapısı
 projenizin kendi komutlarını çalıştırır (yukarıda); onların ağ kullanımı kendilerinindir. Bunların dışında ağı şu

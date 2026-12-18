@@ -76,8 +76,9 @@ that the reviewers' diff was made from; never 7 characters, never re-read after 
 - Send the fix to the **implementer session** (`SendMessage` / a message to the session, or re-issue the dispatch); do not
   fix it yourself. Default for a headless (`claude -p`) card in a terminal (Spec J REQ-6): a **new** `-p` session in
   the same worktree, started like round 0 with `scripts/run_card.py` (Bash, `run_in_background: true`, the shell stays
-  in the main checkout). Its prompt file is a new file under `${TMPDIR:-/tmp}`, never in the main checkout or a git
-  directory (K705): the dispatch file + `Fix round n: the card is already implemented and committed (<sha>); fix only
+  in the main checkout). Its prompt file is the new file that `mktemp "${TMPDIR:-/tmp}/delix-fix-T<nnn>.XXXXXX"`
+  creates (a unique name, mode 0600), never in the main checkout or a git directory (K705): the dispatch file +
+  `Fix round n: the card is already implemented and committed (<sha>); fix only
   the P0/P1s below` + the card's "Review findings" section + a `git diff <default_branch>...<sha> --stat` summary. The
   wave's yes in this chat covers the fix rounds up to `max_review_rounds` (K706); add each run's `cost_usd` to
   `cards.<T>.cost_usd` (K707). When §1 raised the card to Tier 3, `run_card.py` exits 4 and the card moves to an
