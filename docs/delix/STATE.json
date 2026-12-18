@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/J-terminal-card-launch.md",
   "size": "M",
-  "updated": "2026-12-18T09:12:56Z",
+  "updated": "2026-12-18T09:48:37Z",
   "env_owner": null,
   "waves": [
     {
@@ -3528,13 +3528,40 @@
       "file": "docs/delix/tasks/T096-board-pane-diagnosis.md",
       "role": "backend",
       "tier": 2,
-      "status": "open",
-      "pr": null,
-      "rounds": 0,
+      "status": "in_review",
+      "pr": 125,
+      "rounds": 1,
       "cost_usd": null,
       "spec": null,
-      "agents": [],
-      "session_id": null
+      "agents": [
+        {
+          "role": "implementer",
+          "by": "main",
+          "round": 0,
+          "sha": null,
+          "verdict": null,
+          "at": "2026-12-18T09:21:13Z",
+          "branch": "claude/loving-hofstadter-629766",
+          "session": "delix-t096-pane-a-l-tan"
+        },
+        {
+          "role": "qa",
+          "by": "main",
+          "round": 1,
+          "sha": "416665bdaa02b5a447478150772fc002f6ab3414",
+          "verdict": "ACCEPT",
+          "at": "2026-12-18T09:46:49Z"
+        },
+        {
+          "role": "security",
+          "by": "main",
+          "round": 1,
+          "sha": "416665bdaa02b5a447478150772fc002f6ab3414",
+          "verdict": "CLEAN",
+          "at": "2026-12-18T09:48:37Z"
+        }
+      ],
+      "session_id": "local_5522a5d5-6260-4d80-b077-767e83cebc36"
     }
   },
   "status_values": [

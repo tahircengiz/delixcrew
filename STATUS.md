@@ -1732,7 +1732,7 @@ yoktu; önceki lead `local_cfbc7ac9…`). Size S · Tier 2 · dalga 58 · kart T
 | 31.2 | `/delixcrew:start I072`: Size S, Tier 2, tek kart; architect'in açık soruları bakımcıya (K672–K674); host tipleri Claude Code 2.1.346'nın eklenti tip dosyasından doğrulandı | ✔ 2026-12-18 |
 | 31.3 | Kart T096 (architect job B); lead prototipi: red 108/7, yeşil 114/0 (2.1.334 ve 2.1.346), tam takım 31 dosya exit 0; kapanış satırı önerisi geri çekildi (K675) | ✔ 2026-12-18 |
 | 31.4 | Kapı 1: bakımcı kartı onayladı; lead devri; push bakımcının onayıyla | ✔ 2026-12-18 |
-| 31.5 | Dispatch (tek tık kart), review, kapı 2 | ◻ |
+| 31.5 | Dispatch ✔ (tek tık kart, oturum `local_5522a5d5…`), PR #125 (`416665b`, beş dosya prototiple sha256'da aynı); tur 1: Stop kapısı `[exit 0]` ×2, CI `test` ✔, lead koşusu `git archive 416665b`'dan 114/0 (2.1.334 ve 2.1.346), qa ACCEPT, security CLEAN; kapı 2 bakımcıda | ◐ |
 | 31.6 | Birleşmeden sonra gerçek VS Code koşusu (debug log satırları); gerekirse sürüm kartı (K680) | ◻ |
 
 - **K672** (bakımcı, geri alınır) Board başlamamışken (`rt.top` boş) `/delix-board` kökü bulmaz, board'u başlatmaz;
