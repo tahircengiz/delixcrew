@@ -1,6 +1,7 @@
 # SPEC — Spec J: Terminal ve IDE'de kart oturumunu lead başlatır, izler; worktree başına tek oturum
 
-> Size: **M** · Tier: 2 · Date: 2026-12-18 · Status: **approved (gate 1, 2026-12-18)** (rev 4)
+> Size: **M** · Tier: 2 · Date: 2026-12-18 · Status: **approved (gate 1, 2026-12-18)** (rev 5)
+> rev 5 (2026-12-18, T098 review tur 1): security Low (düzeltme turu istem dosyası) kullanıcı kararıyla kartta düzeltilir (K720).
 > rev 4 (2026-12-18, T097 review tur 1): security Low (sert bağ log yolunda) kullanıcı kararıyla kartta düzeltilir (K717).
 > rev 3 (2026-12-18, dispatch): architect job B `add` (kilit ve log `O_NOFOLLOW`, log 0600, özet değerleri izin
 > listesi) kullanıcı onay paketinde onayladı (K710). Dispatch kararları K710–K729 aralığında.
@@ -235,3 +236,6 @@ dışarı açma yok.
   logu `O_TRUNC` olmadan `O_WRONLY|O_CREAT|O_NOFOLLOW|O_NONBLOCK` ile açar; `fstat` normal dosya ve tek bağ göstermezse
   çıkış 2 verir; ancak sonra `ftruncate` ve `fchmod 0600` uygular ve `O_NONBLOCK`'u kaldırır. Sert bağ ya da FIFO başka bir
   dosyayı boşaltamaz, koşuyu bekletemez. Test stub'ı ortamın yalnız `CLAUDE*` ve `KEEP_ME` satırlarını yazar (T097).
+- **K720** (kullanıcı, 2026-12-18, geri alınır; T098 review tur 1, security Low) Terminalde düzeltme turunun istem
+  dosyasını lead `mktemp "${TMPDIR:-/tmp}/delix-fix-T<nnn>.XXXXXX"` ile oluşturur (benzersiz ad, 0600); paylaşılan
+  `/tmp`'te başka bir kullanıcı adı önceden alıp istemi değiştiremez. Review skill'i ve iki README (T098).

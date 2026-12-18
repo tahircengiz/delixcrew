@@ -265,4 +265,38 @@ for p in ("README.tr.md", "site/tr/usage.html"):
 Do not write STATE.json. Read only this card and spec §3.
 
 ## Review findings (filled by the lead)
-- Round 1: …
+- Round 1 (`cc912be`, PR #128): the Stop gate gave `[exit 0]` twice on its second turn (the first turn was red only on
+  load-sensitive timing checks, I050); CI `test` and `check` pass; the nine files equal the lead's prototype (sha256
+  prefixes and numstat as in the box). qa: ACCEPT (0 P0, 0 P1, 0 P2). security: FIX, one Low; the maintainer chose to
+  fix it in this card (K720).
+- **[fix, K720] The fix round prompt file has no unique name or mode.** `skills/review/SKILL.md:79` asks only for "a new
+  file under `${TMPDIR:-/tmp}`". Where `TMPDIR` is unset (the shared `/tmp` of a multi-user host), another local user
+  can create that name first, writable by them, and change the prompt before `run_card.py` reads it; the prompt starts
+  an auto mode session. On macOS `$TMPDIR` is a per-user folder.
+- Fix text (three files, nothing else changes; all lines stay within 120 characters):
+  - `skills/review/SKILL.md`: the two lines
+    `  in the main checkout). Its prompt file is a new file under `${TMPDIR:-/tmp}`, never in the main checkout or a git`
+    and `  directory (K705): the dispatch file + `Fix round n: the card is already implemented and committed (<sha>); fix only`
+    become the three lines
+    ```text
+      in the main checkout). Its prompt file is the new file that `mktemp "${TMPDIR:-/tmp}/delix-fix-T<nnn>.XXXXXX"`
+      creates (a unique name, mode 0600), never in the main checkout or a git directory (K705): the dispatch file +
+      `Fix round n: the card is already implemented and committed (<sha>); fix only
+    ```
+  - `README.md`: the two lines from `  started in a terminal, a file the lead writes under` to `deleted after the call.`
+    become
+    ```text
+      started in a terminal, a file the lead creates with `mktemp` under `${TMPDIR:-/tmp}` for `scripts/run_card.py`; and
+      the issue or comment body that `feedback.py send` and `triage.py apply` hand to `gh`, deleted after the call.
+    ```
+  - `README.tr.md`: the two lines from `  düzeltme turu istemi, lead'in` to `çağrıdan sonra silinir.` become
+    ```text
+      düzeltme turu istemi, lead'in `scripts/run_card.py` için `${TMPDIR:-/tmp}` altında `mktemp` ile oluşturduğu bir
+      dosya; ve `feedback.py send` ile `triage.py apply`'ın `gh`'ye verdiği issue ya da yorum gövdesi; çağrıdan sonra
+      silinir.
+    ```
+- Expected (lead prototype on `cc912be`): numstat `3 2 skills/review/SKILL.md`, `2 2 README.md`, `3 2 README.tr.md`
+  against `cc912be` (the other six files unchanged); `lead_flow_tests.sh` 75 ✔ ALL PASSED; `site_tests.sh` 23 ✔, 0 ✘;
+  `lead_skill_tests.sh` ALL PASSED. sha256 prefixes after the fix: `skills/review/SKILL.md` `727b8e5de04c`,
+  `README.md` `22189d39a0f9`, `README.tr.md` `393c5a6f156b`. The site pages do not name the prompt file and do not
+  change.
