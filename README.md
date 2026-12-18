@@ -219,14 +219,17 @@ What runs locally, what it writes and when it uses the network. What a feedback 
   by the lead skills and not git-ignored, so once you commit them they are as public as your repository;
   `docs/delix/BOARD.md` only with `board.py --write` (git-ignored). In the implementer worktree: `.delix/report.md`,
   `.delix/test-result.txt`, `.delix/stop-gate.json`, `.delix/evidence/`, and `.delix/warnings.log` when `gitleaks` is
-  missing.
+  missing. When the lead starts a card in a terminal with `scripts/run_card.py`, the card worktree's git directory
+  (`git rev-parse --git-dir`) holds the lock `delix-run.lock` and the log `delix-run.jsonl`, the session's full stream
+  with tool output; both stay out of commits and pushes and go with the worktree.
 - In your home directory: the feedback queue `~/.claude/delixcrew/feedback/` (directory `0700`, files `0600`) and the
   triage records `~/.claude/delixcrew/triage/<n>.json`; the Stop gate approvals `~/.claude/delixcrew/trust.json`
   (directory `0700`, file `0600`; `{"version": 1, "entries": [...]}`, each entry a `git_common_dir`, a `sha256` and an
   `approved_at` time). It is written only by `trust.py allow` and ignored when it is a symlink, not yours or readable by
   others. To withdraw an approval, delete its object from `entries`, or the file; there is no revoke or list command.
-- Temporary: the `/delixcrew:verify` workspace `${TMPDIR:-/tmp}/delix-verify-<name>/`, and the issue or comment body
-  that `feedback.py send` and `triage.py apply` hand to `gh`, deleted after the call.
+- Temporary: the `/delixcrew:verify` workspace `${TMPDIR:-/tmp}/delix-verify-<name>/`; the fix round prompt of a card
+  started in a terminal, a file the lead creates with `mktemp` under `${TMPDIR:-/tmp}` for `scripts/run_card.py`; and
+  the issue or comment body that `feedback.py send` and `triage.py apply` hand to `gh`, deleted after the call.
 
 **When it uses the network.** The hook scripts open no connection of their own; they run `git` and `gitleaks` locally.
 The Stop gate runs your project's own commands (above), whatever network they use. Beyond those, the network is used
@@ -234,8 +237,9 @@ by these commands, each with your own accounts:
 - Claude runs them when a skill says so: `triage.py index|show|record|preview` read issues of this repository with
   `gh issue list|view` (`/delixcrew:triage`, `/delixcrew:start #<n>`); `gh repo view`, `gh pr create` (implementer) and
   `gh pr checks` (review) on your project's remote; `ssh` and `rsync` to the `verify.remote` host in `delix.json`, only
-  when that block exists (`/delixcrew:verify`, `/delixcrew:review`); headless implementer sessions with `claude -p`
-  (`/delixcrew:dispatch`, and a fix round in `/delixcrew:review`). Claude runs `gh pr merge` only after you pick it in
+  when that block exists (`/delixcrew:verify`, `/delixcrew:review`); headless implementer sessions with `claude -p`,
+  which the lead starts in a terminal through `scripts/run_card.py` after your yes in chat (`/delixcrew:dispatch`,
+  and a fix round in `/delixcrew:review`). Claude runs `gh pr merge` only after you pick it in
   the gate 2 question, and a Git actions push only after you pick it in `/delixcrew:status` (K640).
 - Only you run them, in your own terminal (they need a TTY and a typed `SEND <hash>` or `APPLY <hash>`):
   `feedback.py send` (`gh issue list`, `gh issue create`) and `triage.py apply` (`gh label`,
@@ -439,10 +443,20 @@ implementer commit and push that the Bash hook recognises (the limits of both sc
 appended to `.delix/warnings.log`.
 
 The single lead (`/delixcrew:lead`) is skill text and a script, not a hook (K571): a session that does not run the
-skills is not stopped, and the check runs only in Claude Desktop (Code tab). In a terminal (`claude -p`, `claude -w`)
-the flow is as before: the skills write `Lead check: skipped (terminal)`, and nothing is archived or pinned (K575).
+skills is not stopped, and the check runs only in Claude Desktop (Code tab). In a terminal or an IDE extension the
+skills write `Lead check: skipped (terminal)` and nothing is archived or pinned; after your yes in chat the lead starts
+Tier 1–2 cards itself in the background with `scripts/run_card.py` and reads each result when the card ends, and Tier 3
+cards run in an interactive session that you open (K575, K690).
 That a pinned session is kept out of the app's automatic archiving comes from the app's documentation and was not
 measured (K574).
+
+The card launcher `scripts/run_card.py` allows one card session per worktree through a lock in the worktree's git
+directory; a `claude -p` that you or the lead run by hand skips the lock (K702). Its tier check reads `STATE.json` and
+is a skill guard, not a security boundary. `--max-budget-usd` does not limit the first turn: Claude Code checks the
+limit after a turn (measured with 2.1.334: with 0.07 USD the first turn cost 0.35 USD and the run then stopped with
+`error_max_budget_usd`; K694). That the lead wakes up when the card ends was measured only in Claude Desktop, not in an
+IDE extension or a plain terminal. Variables whose name starts with `CLAUDE` do not reach the card session, except
+`CLAUDE_CONFIG_DIR` (K695, K708): give a provider setting in the `env` block of `settings.json` in your settings folder.
 
 `Mode: direct` (`/delixcrew:start`) is skill text too: no hook checks your yes, the Tier 1 limit, a protected path or a
 changed test there, and no hook scans its commit for secrets, because the implementer gates run only where

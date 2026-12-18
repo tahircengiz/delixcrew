@@ -39,7 +39,8 @@ put the line `Lead check: skipped (terminal)` in your reply and go on (K575).
   `{"card": "T<nnn>", "who": "lead", "since": "<ISO>"}`; when done, return the environment to the default
   branch and set the field to `null`. Implementer sessions do not touch this environment (unless the card says so).
 - Compare the touched paths with `delix.json` (`protected_paths`, `test_paths`): if a protected path was touched, raise
-  to Tier 3 and mark 🔐; if a test file was changed (other than adding new tests), **REJECT** directly.
+  to Tier 3 (set `STATE.json.cards.<T>.tier` to 3) and mark 🔐; if a test file was changed (other than adding
+  new tests), **REJECT** directly.
 
 ## 2. Independent review (parallel, zero chat context)
 With the `Agent` tool, at the same time:
@@ -73,10 +74,17 @@ that the reviewers' diff was made from; never 7 characters, never re-read after 
   session. If it is archived (for example after 7 days idle), call `unarchive_session` first, then send; if that
   fails, tell the user in one line and propose the re-dispatch below. Without a `session_id`, use the route below.
 - Send the fix to the **implementer session** (`SendMessage` / a message to the session, or re-issue the dispatch); do not
-  fix it yourself. Default for a headless (`claude -p`) card: a **new** `-p` session in the same worktree (cwd = worktree,
-  no `-w`): prompt = dispatch file + `Fix round n: the card is already implemented and committed (<sha>); fix only the
-  P0/P1s below` + the card's "Review findings" section + a `git diff <default_branch>...<sha> --stat` summary (the
-  `/delixcrew:dispatch` step 4 command). Do not use `--resume`: measured (LLMPortal T009, A2, 2026-11-02): same finding,
+  fix it yourself. Default for a headless (`claude -p`) card in a terminal (Spec J REQ-6): a **new** `-p` session in
+  the same worktree, started like round 0 with `scripts/run_card.py` (Bash, `run_in_background: true`, the shell stays
+  in the main checkout). Its prompt file is the new file that `mktemp "${TMPDIR:-/tmp}/delix-fix-T<nnn>.XXXXXX"`
+  creates (a unique name, mode 0600), never in the main checkout or a git directory (K705): the dispatch file +
+  `Fix round n: the card is already implemented and committed (<sha>); fix only
+  the P0/P1s below` + the card's "Review findings" section + a `git diff <default_branch>...<sha> --stat` summary. The
+  wave's yes in this chat covers the fix rounds up to `max_review_rounds` (K706); add each run's `cost_usd` to
+  `cards.<T>.cost_usd` (K707). When §1 raised the card to Tier 3, `run_card.py` exits 4 and the card moves to an
+  interactive session that the user opens in the same worktree:
+  `( cd <worktree> && claude --plugin-dir <plugin root> --permission-mode auto )`.
+  Do not use `--resume`: measured (LLMPortal T009, A2, 2026-11-02): same finding,
   `--resume` 1.11 USD / 1.74M cache reads, new `-p` **0.44 USD** / 218K; both green and equivalent (pilot T004 `--resume`
   1.8–2.1 USD). `--resume` only when the implementer's half-finished context is needed (a `NEEDS_CONTEXT` answer). Put
   the finding text into the prompt **in full**: the card file in the worktree does not contain the current findings on

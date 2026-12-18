@@ -335,7 +335,7 @@
         <tr><th>Spec incelemesi</th><td><span class="pill ag">architect</span></td><td><span class="pill ag">architect</span></td><td><span class="pill ag">architect</span> <span class="pill ag">security</span></td></tr>
         <tr><th>PR incelemesi</th><td><span class="pill ag">qa</span></td><td><span class="pill ag">qa</span> <span class="pill ag">security</span></td><td><span class="pill ag">qa</span> <span class="pill ag">security</span> tüm maddeler; varsa <code>/security-review</code>, boy L'de Claude Security</td></tr>
         <tr><th><svg class="ico il" aria-hidden="true"><use href="../assets/icons.svg#i-lock"/></svg> onayı</th><td class="muted">yok</td><td class="muted">yok</td><td><span class="pill hu"><svg class="ico"><use href="../assets/icons.svg#i-lock"/></svg>kart başına</span> Kullanıcı sohbette açıkça "evet" der. Ardından ekip lideri kartın başlığına <code>**🔐 Approved:** &lt;tarih&gt; &lt;kim&gt;</code> satırını yazar ve main'e commit eder. Bu satır yoksa write gate korumalı yolu reddeder.</td></tr>
-        <tr><th>Uygulayıcı oturumu</th><td>Terminalde headless <code>claude -p</code></td><td>Terminalde headless <code>claude -p</code></td><td>Etkileşimli; oturumu kullanıcı açar, iş gözünün önünde yürür</td></tr>
+        <tr><th>Uygulayıcı oturumu</th><td>Headless <code>claude -p</code>; terminalde ve IDE eklentisinde lead, kullanıcının sohbetteki evet'inden sonra <code>scripts/run_card.py</code> ile başlatır</td><td>Headless <code>claude -p</code>; terminalde ve IDE eklentisinde lead, kullanıcının sohbetteki evet'inden sonra <code>scripts/run_card.py</code> ile başlatır</td><td>Etkileşimli; oturumu kullanıcı açar, iş gözünün önünde yürür</td></tr>
         <tr><th>verify'da</th><td>security yalnız açıkça <code>--tier 1</code> denirse atlanır</td><td>Varsayılan kademe</td><td>Korumalı yol görülünce otomatik; sonuç <code>ACCEPT 🔐</code></td></tr>
       </tbody>
     </table>
@@ -350,7 +350,7 @@
       </tbody>
     </table>
   </div>
-  <p class="src"><b>Kaynak:</b> skills/start/SKILL.md §2 · skills/spec/SKILL.md §3 · skills/review/SKILL.md §1–2 · skills/dispatch/SKILL.md §2, §4 · skills/verify/SKILL.md §0 · skills/close/SKILL.md §3</p>
+  <p class="src"><b>Kaynak:</b> skills/start/SKILL.md §2 · skills/spec/SKILL.md §3 · skills/review/SKILL.md §1–2 · skills/dispatch/SKILL.md §2, §4 · skills/verify/SKILL.md §0 · skills/close/SKILL.md §3 · scripts/run_card.py</p>
 </section>
 
 <section id="hooks">
