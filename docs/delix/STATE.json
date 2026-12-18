@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/J-terminal-card-launch.md",
   "size": "M",
-  "updated": "2026-12-18T15:15:26Z",
+  "updated": "2026-12-18T17:19:27Z",
   "env_owner": null,
   "waves": [
     {
@@ -3603,6 +3603,16 @@
           "sha": "8c711670d7defe19654bbb77a454495ce8db2bb9",
           "verdict": "FIX",
           "at": "2026-12-18T14:25:47Z"
+        },
+        {
+          "role": "implementer",
+          "by": "main",
+          "round": 0,
+          "sha": null,
+          "verdict": null,
+          "at": "2026-12-18T13:12:44Z",
+          "branch": "claude/amazing-bhabha-e9694c",
+          "session": "delix-t097-kart-ba-lat-c"
         }
       ],
       "session_id": "local_0e7539e0-df51-4fea-9d6e-3bd85aa3cf63"
@@ -3616,19 +3626,57 @@
       "rounds": 0,
       "cost_usd": null,
       "spec": "docs/delix/specs/J-terminal-card-launch.md",
-      "agents": [],
+      "agents": [
+        {
+          "role": "implementer",
+          "by": "main",
+          "round": 0,
+          "sha": null,
+          "verdict": null,
+          "at": "2026-12-18T13:12:42Z",
+          "branch": "claude/kind-kowalevski-8fa5cd",
+          "session": "delix-t098-terminal-dal"
+        }
+      ],
       "session_id": "local_a1983121-2f17-4777-a124-e5d28c2d4f17"
     },
     "T099": {
       "file": "docs/delix/tasks/T099-board-0-2-2.md",
       "role": "docs",
       "tier": 3,
-      "status": "in_progress",
+      "status": "in_review",
       "pr": 127,
-      "rounds": 0,
+      "rounds": 1,
       "cost_usd": null,
       "spec": null,
-      "agents": [],
+      "agents": [
+        {
+          "role": "implementer",
+          "by": "main",
+          "round": 0,
+          "sha": null,
+          "verdict": null,
+          "at": "2026-12-18T13:12:38Z",
+          "branch": "claude/xenodochial-dubinsky-f510f6",
+          "session": "delix-t099-delix-board-0"
+        },
+        {
+          "role": "qa",
+          "by": "main",
+          "round": 1,
+          "sha": "b386d11ecd3ec6f9c056d2e898a7b3c984aea606",
+          "verdict": "ACCEPT_WITH_NOTES",
+          "at": "2026-12-18T17:17:29Z"
+        },
+        {
+          "role": "security",
+          "by": "main",
+          "round": 1,
+          "sha": "b386d11ecd3ec6f9c056d2e898a7b3c984aea606",
+          "verdict": "\ud83d\udd10 HUMAN_APPROVAL",
+          "at": "2026-12-18T17:19:27Z"
+        }
+      ],
       "session_id": "local_49773ae4-47fd-4eeb-b46d-16756182ba3d"
     }
   },
