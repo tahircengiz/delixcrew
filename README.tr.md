@@ -216,14 +216,18 @@ bölümünde. Güvenlik bildirimi: [SECURITY.md](SECURITY.md).
   skill'leri yazar ve `.gitignore`'da değildir, yani commit ettiğinizde reponuz kadar açık olur; `docs/delix/BOARD.md`
   yalnız `board.py --write` ile (`.gitignore`'da). Uygulayıcı worktree'sinde: `.delix/report.md`,
   `.delix/test-result.txt`, `.delix/stop-gate.json`, `.delix/evidence/` ve `gitleaks` yoksa `.delix/warnings.log`.
+  Lead bir kartı terminalde `scripts/run_card.py` ile başlattığında kart worktree'sinin git dizini
+  (`git rev-parse --git-dir`) kilidi `delix-run.lock`'u ve logu `delix-run.jsonl`'ı (oturumun araç çıktıları dahil
+  tam akışı) tutar; ikisi de commit'e ve push'a girmez, worktree ile birlikte gider.
 - Ev dizininizde: geri bildirim kuyruğu `~/.claude/delixcrew/feedback/` (dizin `0700`, dosyalar `0600`) ve triage
   kayıtları `~/.claude/delixcrew/triage/<n>.json`; Stop gate onayları `~/.claude/delixcrew/trust.json` (dizin `0700`,
   dosya `0600`; `{"version": 1, "entries": [...]}`, her kayıt bir `git_common_dir`, bir `sha256` ve bir `approved_at`
   zamanı). Bu dosyayı yalnız `trust.py allow` yazar; sembolik bağlantıysa, sizin değilse ya da başkaları okuyabiliyorsa
   yok sayılır. Bir onayı geri almak için nesnesini `entries`'ten ya da dosyayı silin; geri alma ya da listeleme komutu
   yoktur.
-- Geçici: `/delixcrew:verify` çalışma alanı `${TMPDIR:-/tmp}/delix-verify-<ad>/` ve `feedback.py send` ile
-  `triage.py apply`'ın `gh`'ye verdiği issue ya da yorum gövdesi; çağrıdan sonra silinir.
+- Geçici: `/delixcrew:verify` çalışma alanı `${TMPDIR:-/tmp}/delix-verify-<ad>/`; terminalde başlatılan bir kartın
+  düzeltme turu istemi, lead'in `scripts/run_card.py` için `${TMPDIR:-/tmp}` altına yazdığı bir dosya; ve
+  `feedback.py send` ile `triage.py apply`'ın `gh`'ye verdiği issue ya da yorum gövdesi; çağrıdan sonra silinir.
 
 **Ağa ne zaman çıkar.** Hook betikleri kendileri bağlantı açmaz; `git` ve `gitleaks`'i yerelde çalıştırır. Stop kapısı
 projenizin kendi komutlarını çalıştırır (yukarıda); onların ağ kullanımı kendilerinindir. Bunların dışında ağı şu
@@ -231,8 +235,9 @@ komutlar kullanır, her biri sizin hesaplarınızla:
 - Bir skill söylediğinde Claude çalıştırır: `triage.py index|show|record|preview` bu reponun issue'larını
   `gh issue list|view` ile okur (`/delixcrew:triage`, `/delixcrew:start #<n>`); projenizin remote'unda `gh repo view`,
   `gh pr create` (uygulayıcı) ve `gh pr checks` (inceleme); `delix.json`'daki `verify.remote` host'una `ssh` ve `rsync`,
-  yalnız o blok varsa (`/delixcrew:verify`, `/delixcrew:review`); `claude -p` ile başsız uygulayıcı oturumları
-  (`/delixcrew:dispatch` ve `/delixcrew:review`'daki düzeltme turu). Claude `gh pr merge`'ü yalnız kapı 2 sorusunda
+  yalnız o blok varsa (`/delixcrew:verify`, `/delixcrew:review`); `claude -p` ile başsız uygulayıcı oturumları;
+  lead bunları terminalde sohbetteki evet'inizden sonra `scripts/run_card.py` ile başlatır (`/delixcrew:dispatch` ve
+  `/delixcrew:review`'daki düzeltme turu). Claude `gh pr merge`'ü yalnız kapı 2 sorusunda
   siz seçince, bir Git actions push'unu da yalnız `/delixcrew:status`'ta siz seçince çalıştırır (K640).
 - Yalnız siz, kendi terminalinizde çalıştırırsınız (TTY ve elle yazılmış `SEND <hash>` ya da `APPLY <hash>` ister):
   `feedback.py send` (`gh issue list`, `gh issue create`) ve `triage.py apply` (`gh label`,
@@ -436,9 +441,19 @@ ve 3 teşhis koşusunda hiç başlamadı, 2026-11-01'de kaldırıldı (retro A9,
 (iki taramanın sınırları aşağıda); yoksa `.delix/warnings.log`'a not düşer.
 
 Tek lead (`/delixcrew:lead`) skill metni ve bir betiktir, hook değildir (K571): skill'leri çalıştırmayan bir oturum
-durdurulmaz ve kontrol yalnız Claude Desktop'ta (Code sekmesi) çalışır. Terminalde (`claude -p`, `claude -w`) akış
-eskisi gibidir: skill'ler `Lead check: skipped (terminal)` yazar, hiçbir şey arşivlenmez ve sabitlenmez (K575).
+durdurulmaz ve kontrol yalnız Claude Desktop'ta (Code sekmesi) çalışır. Terminalde ve IDE eklentisinde skill'ler
+`Lead check: skipped (terminal)` yazar, hiçbir şey arşivlenmez ve sabitlenmez; sohbetteki evet'inizden sonra lead
+Tier 1–2 kartları `scripts/run_card.py` ile arka planda kendisi başlatır ve kart bitince sonucunu okur, Tier 3 kartlar
+sizin açtığınız etkileşimli oturumda çalışır (K575, K690).
 Sabitlenmiş oturumun uygulamanın otomatik arşivinden muaf olduğu uygulama belgesinden gelir, ölçülmedi (K574).
+
+Kart başlatıcısı `scripts/run_card.py` worktree'nin git dizinindeki bir kilitle worktree başına tek kart oturumuna izin
+verir; sizin ya da lead'in elle çalıştırdığı bir `claude -p` kilidi atlar (K702). Tier denetimi `STATE.json`'u okur;
+bir skill korumasıdır, güvenlik sınırı değildir. `--max-budget-usd` ilk turu sınırlamaz: Claude Code sınırı turdan
+sonra denetler (2.1.334 ile ölçüldü: 0,07 USD sınırla ilk tur 0,35 USD tuttu, koşu sonra `error_max_budget_usd` ile
+durdu; K694). Kart bitince lead'in uyandığı yalnız Claude Desktop'ta ölçüldü; IDE eklentisinde ve düz terminalde
+ölçülmedi. Adı `CLAUDE` ile başlayan değişkenler kart oturumuna geçmez, `CLAUDE_CONFIG_DIR` dışında (K695, K708):
+sağlayıcı ayarını ayar klasörünüzdeki `settings.json`'un `env` bloğunda verin.
 
 `Mode: direct` da (`/delixcrew:start`) skill metnidir: evet'ini, Tier 1 sınırını, korumalı bir yolu ya da değişen bir
 testi orada hiçbir hook denetlemez, commit'ini de gizli bilgi için taramaz; çünkü uygulayıcı kapıları yalnız

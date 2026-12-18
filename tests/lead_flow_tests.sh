@@ -95,6 +95,39 @@ lacks(R, "If a dependent wave exists")
 has(C, "The lead session stays open; when the project is finished, unpin it and archive it yourself.")
 has(C, "Never call `archive_session` with `self`")
 
+# T098, Spec J REQ-6: dispatch step 4 in a terminal and the review fix round start scripts/run_card.py.
+has(D, "scripts/run_card.py")
+has(D, "run_in_background: true")
+has(D, "after the user's yes in this chat")
+has(D, "worktree add .claude/worktrees/delix-T<nnn> -b worktree-delix-T<nnn> <default_branch>")
+has(D, "never run a second `worktree add`")
+has(D, "`cards.<T>.session_id` stays `null` in a terminal")
+has(D, "`cards.<T>.cost_usd`")
+has(D, "Never start an `in_progress` card again without the user's yes in this chat")
+has(D, "Every card record also gets `tier`, the card's tier as the integer 1, 2 or 3")
+has(R, "scripts/run_card.py")
+has(R, "`run_card.py` exits 4")
+has(R, "covers the fix rounds up to `max_review_rounds`")
+has(R, "set `STATE.json.cards.<T>.tier` to 3")
+has(R, "${TMPDIR:-/tmp}")
+
+# Spec J REQ-7: the lead's shell stays in the main checkout; a `( cd ... )` subshell is allowed.
+import re
+for p in (D, R):
+    lacks(p, "cwd = worktree")
+    lacks(p, "run `cd` +")
+    lacks(p, "claude -p --worktree")
+    top = [s for s in re.findall(r"`([^`]*)`", text(p)) if s.lstrip().startswith("cd ")]
+    report(not top, "%s has %d (want 0) backtick commands starting with cd" % (p, len(top)))
+
+# Spec J REQ-8: the K575 sentence names the launcher; the old "as before" sentence is gone (EN and TR).
+has("README.md", "the lead starts Tier 1\u20132 cards itself in the background with `scripts/run_card.py`")
+has("README.tr.md", "lead Tier 1\u20132 kartlar\u0131 `scripts/run_card.py` ile arka planda kendisi ba\u015flat\u0131r")
+for p in ("README.md", "site/usage.html"):
+    lacks(p, "the flow is as before")
+for p in ("README.tr.md", "site/tr/usage.html"):
+    lacks(p, "ak\u0131\u015f eskisi gibidir")
+
 print("ALL PASSED" if not fail else "FAILED")
 sys.exit(fail)
 PY

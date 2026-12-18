@@ -26,6 +26,8 @@ task card production". Write every card in the output to `docs/delix/tasks/T<nnn
 `## Wave plan` into `STATE.json.waves`, the cards into `STATE.json.cards` (status `open`, rounds 0). Every card
 record gets `file`: the card path exactly as the implementer writes it into `.delix/card`
 (`docs/delix/tasks/T<nnn>-<slug>.md`); the hooks count a card as finished only through it (K353).
+Every card record also gets `tier`, the card's tier as the integer 1, 2 or 3, on the size S path too: in a terminal
+`scripts/run_card.py` starts a card only when its `tier` is the integer 1 or 2 (Spec J REQ-4, K699).
 
 **Additions (Spec I REQ-8).** Job B ends with `## Findings`, each `[P0|P1|P2] [fix|add] <finding> · <spec line> ·
 <suggestion>`. Apply each `fix` yourself and count it in one line in your report. An `add` (a behaviour the approved
@@ -87,21 +89,31 @@ One line per card for the user: card, role, tier, how to open it.
   `<project> | Lead • <rest of the title>`. Every implementer session gets the `title`
   `<project> | T<nnn> <a few words of the card title>`, under 60 characters, no emoji. Without these tools (terminal),
   skip this.
-- **Terminal:** Tier 1–2:
-  `claude -p --worktree delix-T<nnn> --plugin-dir <plugin root> --permission-mode auto --max-turns 60 --max-budget-usd <budget> "$(cat docs/delix/tasks/T<nnn>.dispatch.md)"`;
-  Tier 3: `claude -w delix-T<nnn> --plugin-dir <plugin root> --permission-mode auto` interactively. `--plugin-dir` is
-  needed only when the plugin is not installed permanently (otherwise the implementer cannot find the `implement` skill
-  and the hooks). `--bare` is not used. Fix round (headless card): not `--resume`, a new session in the same worktree
-  (measured, A2: 0.44 vs 1.11 USD, both green):
-  `cd <worktree> && claude -p --permission-mode auto --max-budget-usd <budget> --output-format json "$(cat <root>/docs/delix/tasks/T<nnn>.dispatch.md)
-  Fix round <n>: the card is already implemented and committed (<sha>); fix only the P0/P1s below. ## Review findings
-  <finding text, verbatim from the card's section on main> ## Diff summary $(git diff <default_branch>...<branch> --stat)"`.
-  `total_cost_usd`, `num_turns`, `duration_ms` from the result JSON go into the metrics.
+- **Terminal or IDE extension (no `start_session`; Spec J REQ-6, K690):** Tier 1–2: you open the cards of a wave
+  yourself, in the background, only after the user's yes in this chat for that wave (no `lead.auto_open` here,
+  K700). For each card:
+  1. Worktree:
+     `git -C <main checkout> worktree add .claude/worktrees/delix-T<nnn> -b worktree-delix-T<nnn> <default_branch>`.
+     When it exists already, reuse it and never run a second `worktree add` (K698, K706).
+  2. Start it with the Bash tool and `run_in_background: true`, the shell staying in the main checkout:
+     `python3 <plugin root>/scripts/run_card.py <main checkout>/.claude/worktrees/delix-T<nnn> T<nnn> <main checkout>/docs/delix/tasks/T<nnn>.dispatch.md --max-budget-usd <budget> --plugin-dir <plugin root>`.
+     `--plugin-dir` is needed only when the plugin is not installed permanently (otherwise the implementer cannot find
+     the `implement` skill and the hooks); `--bare` is not used. The script prints `log: <path>` and `pid: <n>` first
+     (`tail -f <path>` follows the session) and one `result:` line at the end (`result: missing` when there is none).
+  3. In one STATE write: status `in_progress` and the implementer record below with `"session": "-p"` and
+     `"branch": "worktree-delix-T<nnn>"`.
+  4. When the run ends, go to step 5. Add the `cost_usd` of each run that prints one (round 0 and every fix round) to
+     `cards.<T>.cost_usd` and give `turns` and `duration_ms` to the user in your message; `cards.<T>.session_id`
+     stays `null` in a terminal and the `-p` session id goes into no STATE field (K707). Exit 3: another session holds
+     the worktree; do not start the card again and tell the user the stderr line. Exit 4: the card's `tier` in
+     `STATE.json` is not the integer 1 or 2; check its record and tell the user. Exit 2 or 5: tell the user the stderr
+     and `result:` lines.
+  Never start an `in_progress` card again without the user's yes in this chat. Tier 3: as before, the user opens an
+  interactive session: `claude -w delix-T<nnn> --plugin-dir <plugin root> --permission-mode auto`.
 - The worktree branches from the default branch; if a card's dependency is not merged yet, work interface-first.
-  **Caution:** `claude -p --worktree` may not branch from the current local `main` (in T009 it opened one commit behind,
-  the implementer fast-forwarded). Do not dispatch before committing the card; write "base: <main SHA>" in the dispatch,
-  or open the worktree yourself with `git worktree add .claude/worktrees/delix-T<nnn> -b worktree-delix-T<nnn> main` and
-  run `cd` + `claude -p`.
+  **Caution (Tier 3):** `claude -w` may not branch from the current local `<default_branch>` (in T009 it opened one
+  commit behind, the implementer fast-forwarded). Do not dispatch before committing the card; write
+  "base: <main SHA>" in the dispatch.
 For every opened card, `STATE.json` status → `in_progress`, and append to `STATE.json.cards.<T>.agents` (create the
 list if missing)
 `{"role": "implementer", "by": "<lead branch>", "round": 0, "sha": null, "verdict": null, "at": "<ISO-8601 Z>", "branch": "<name>"|null, "session": "<Desktop name>"|"-p"|null}`.
