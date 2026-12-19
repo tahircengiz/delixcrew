@@ -4108,7 +4108,7 @@
       "file": "docs/delix/tasks/T106-board-readme-table.md",
       "role": "docs",
       "tier": 1,
-      "status": "in_review",
+      "status": "accepted",
       "pr": 135,
       "rounds": 1,
       "cost_usd": 1.08,
@@ -4136,7 +4136,12 @@
           "verdict": "ACCEPT",
           "at": "2026-12-19T18:50:56Z"
         }
-      ]
+      ],
+      "merged": {
+        "sha": "8c88c821134b39bf94ceddb9b8e8b143f19eb5a9",
+        "head": "a0364dd31db6f30833fc03050df9ee20cc955460",
+        "at": "2026-12-19T18:51:57Z"
+      }
     }
   },
   "status_values": [
