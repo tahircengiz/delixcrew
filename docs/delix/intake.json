@@ -1581,6 +1581,26 @@
         "at": "2026-12-18T08:23:38Z"
       },
       "work": "spec J"
+    },
+    {
+      "id": "I074",
+      "title": "A background task started by a terminal card session keeps the card run open until the task ends",
+      "refs": [
+        "lead.2026-12-19.1"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@dc8afbc",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "Seen once, in a measurement rather than a real card run; the run fails closed, holding the lock while the task runs, and ends when the task ends.",
+      "consent": null,
+      "work": null
     }
   ]
 }

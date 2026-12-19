@@ -1782,7 +1782,10 @@ Sıradaki K numarası (bu iş) K687. Son güncelleme (31): 2026-12-18, main `5e5
 | 32.4 | Kapı 1: [`J-terminal-card-launch.md`](docs/delix/specs/J-terminal-card-launch.md) rev 2 onaylandı | ✔ 2026-12-18 |
 | 32.5 | Dispatch ✔ (kayıtlı lead): architect job B; T097 (`scripts/run_card.py` + test, 40 denetim) ve T098 (skill, README, site), dalga 59 (T099 ile); bağımsız prototipler kartlarda (T097 red 1/39, yeşil 40/40, altı mutasyon; T098 `lead_flow` 51/24 → 75, site 23 ✔); onay paketi K710 (kullanıcı); job C SAFE_PARALLEL | ✔ 2026-12-18 |
 | 32.6 | Kart oturumları, review, kapı 2; birleşme sırası T097 → T098 (K713). T097 PR #126 (`8c71167`): Stop kapısı ikinci koşuda `[exit 0]`, CI yeşil; tur 1 qa ACCEPT, security FIX (bir Low, CWE-59), bakımcı kartta düzeltmeyi seçti (K717), tur 2 lead prototipiyle (42 ✔, dört mutasyon); tur 2 `88d3e84` prototiple birebir, Stop kapısı üçüncü koşuda `[exit 0]`, CI yeşil; tur 2 qa ACCEPT, security FIX (bir Low, geri okumada DoS), bakımcı kartta düzeltmeyi seçti (K721), tur 3 lead prototipiyle (44 ✔, iki mutasyon); tur 3 `d9ddace` prototiple bayt bayt aynı, kapı ilk koşuda `[exit 0]`, CI yeşil; qa ACCEPT, security FIX (bir Low, depo dışı notta), tur sınırında bakımcı kabul etti (K723); PR #126 birleşti (`0e93b34`, head = qa SHA), STATE accepted. T098 PR #128 (`cc912be`): CI yeşil, Stop kapısı ikinci turda `[exit 0]`; tur 1 qa ACCEPT, security FIX (bir Low, CWE-377), bakımcı kartta düzeltmeyi seçti (K720), tur 2 lead prototipiyle (lead_flow 75 ✔, site 23 ✔); tur 2 `91f8d1c`: tam takım 31/31, Stop kapısı `[exit 0]`, CI yeşil; qa ACCEPT, security CLEAN; PR #128 birleşti (`852fb0c`, head = qa SHA), STATE accepted. Kayıtlar: lead notu `~/Backups/delixcrew-lead-notes/2026-12-18-vscode-pano.md`, girdiler `.delix/review-T09x*/` (git dışı) · Dört kart oturumu (T096–T099) bakımcının seçimiyle arşivlendi | ✔ 2026-12-18 |
-| 32.7 | Kapanış: `docs/spec/ekip-tech-spec.md:86-88` lead düzeltmesi, M1–M4 ölçümleri, K723 düzeltme kartı, I050 kartı (K716), `/delixcrew:close` | ◻ |
+| 32.7 | Kapanış lead'i "delix \| Lead • Spec J kapanışı" (`local_8527680f…`, devir 2026-12-19T08:06:23Z, açık kart yoktu); `docs/spec/ekip-tech-spec.md` §3.4 lead düzeltmesi (job B `fix`: Tier 1–2 yolu `claude -p --worktree` yerine `run_card.py`; K726) | ✔ 2026-12-19 |
+| 32.8 | M1–M4 ölçümleri (K724): M2, M3, M4 ölçüldü (aşağıda), M4'ün yan bulgusu I074 (tablo `defer`); M1 bakımcıda, §31.7 ile aynı VS Code oturumunda (kit depo dışı notta) | ◐ |
+| 32.9 | Takip kartları (K725): K723 düzeltmesi (security Low, sınıfı DoS; ayrıntı depo dışı notta, K418) ve I050 (K716), `/delixcrew:start` ile | ◻ |
+| 32.10 | `/delixcrew:close` | ◻ |
 
 **Ne değişecek:** terminal ve IDE'de lead, sohbetteki evet'ten sonra Tier 1–2 kartı yeni bir başlatıcıyla arka planda
 kendisi açar, bitişte uyanır ve maliyeti kaydeder; aynı worktree'de ikinci başlatma reddedilir; skill'ler lead'e üst
@@ -1823,12 +1826,29 @@ tuttu; `--max-budget-usd 0.07` ilk turu (0,35 ve 0,34 USD) durdurmadı, sınır 
 yalnız kendi maddesini commit'ledi. Rapor özeti ve prototip ayrıntısı depo dışında:
 `~/Backups/delixcrew-lead-notes/2026-12-18-terminal-kart.md`.
 
-Açık riskler: [Orta] IDE eklentisinde bitişte uyanma ölçülmedi (M1). [Düşük] Kart oturumunun başlattığı bir süreç kilidi
-uzatabilir (M4; fail closed). [Orta] Makine yükü (44 Claude süreci, bir VM, başka projenin Stop kapısı) zamanlama
+**Ölçümler (2026-12-19, bu Mac; sahte depo + stub kart, depo dışı):** M2 düz terminal CLI (2.1.334, Haiku, safe-mode):
+stub 08:16:11'de bitti, lead girdi olmadan 08:16:14'te uyandı ✔. M3 (2.1.353): lead'in terminal sekmesi kapanınca da
+lead'e SIGTERM gelince de 3–4 sn içinde arka plan kabuğu, `run_card.py` ve child bitti, kilidi tutan yok, aynı
+worktree'de yeniden başlatma çıkış 0. M4 (2.1.353, gerçek `claude -p`, Haiku, iki koşu 0,0218 USD): kart oturumunun
+`nohup … &` ile başlattığı süreç yaşadı ama kilit fd'sini taşımıyordu; kilit boş, yeniden başlatma çıkış 0. Yan bulgu:
+`run_in_background` ile başlatılan görev `claude -p`'yi görev bitene dek açık tutuyor, bitişte ikinci bir tur açıyor;
+özet satırında `cost_usd` tüm koşu, `turns` ve `duration_ms` yalnız son tur (token oranından). Bitmeyen bir görev
+koşuyu ve kilidi süresiz tutar (I074). Linux ölçülmedi. Ayrıntı:
+`~/Backups/delixcrew-lead-notes/2026-12-19-specj-kapanis.md`.
+
+**Kararlar (kapanış):** K724 (kullanıcı) M2–M4 bu Mac'te Haiku ile ölçülür; M1'i bakımcı §31.7 ile birlikte VS Code'da
+yapar · K725 (kullanıcı) iki takip kartı açılır: K723 düzeltmesi ve I050 · K726 (lead, geri alınır) tech spec §3.4'te
+yalnız eskiyen cümleler değişti: Tier 1–2 yolu `run_card.py`, bütçe cümlesine K694; `--worktree` ve "lock temizlenmez"
+çıktı · K727 (lead, geri alınır) M2/M3 lead'leri `--safe-mode` ile koştu: uyanma ve süreç temizliği Claude Code'un
+çekirdeği, plugin ve hook'lar ölçülen davranışa girmez, bağlam küçük kalır · K728 (lead, geri alınır) M4'ün yan bulgusu
+kart değil intake maddesi (I074, tablo `defer`): gerçek kart koşusunda görülmedi, fail closed.
+
+Açık riskler: [Orta] IDE eklentisinde bitişte uyanma ölçülmedi (M1, bakımcıda). [Düşük] Kart oturumunun
+`run_in_background` görevi terminal koşusunu görev bitene dek açık tutar (I074; fail closed). [Orta] Makine yükü (44 Claude süreci, bir VM, başka projenin Stop kapısı) zamanlama
 testlerini kırmızıya çeviriyor; kapılar yeniden kırmızı olursa CI kanıtıyla devam etmek bakımcının kararı (I050).
 [Düşük] T097'nin kabul edilen security Low'u açık (depo dışı notta, K723); düzeltme kartı dalga 59'dan sonra.
 
-Sıradaki K numarası K724. Son güncelleme (32): 2026-12-18, main `852fb0c` üstünde.
+Sıradaki K numarası K729. Son güncelleme (32): 2026-12-19, main `dc8afbc` üstünde.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.

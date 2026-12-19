@@ -83,11 +83,13 @@ Plugin hook'ları kurulu her oturumda ateşlenir → `agent_type` ve yol ile dar
 ### 3.4 Uygulayıcı oturumu başlatma (K15, pilotta kesinleşir)
 
 Orkestratör interaktif oturumu kendisi açamaz. Seçenekler: (a) Desktop'ta `start_session` (görünür, kullanıcı
-sürebilir); (b) `claude -p --worktree --max-budget-usd --max-turns` headless (bütçe kapısı yalnız burada; `-p`
-oturumu "trusted" sayılmaz, frontmatter hook'ları çalışmaz, settings/plugin hook'ları çalışır; worktree ve lock
-temizlenmez). Öneri: Kademe 1–2 kartlar (b), Kademe 3 kartlar kullanıcının gözü önünde (a). `--bare` **kullanılmaz**
-(hooks, skills, plugins, CLAUDE.md'yi atlar). Worktree varsayılan daldan dallanır (`worktree.baseRef`); hook'larda
-`${CLAUDE_PROJECT_DIR}` değil input'taki `cwd`.
+sürebilir); (b) `claude -p --max-budget-usd --max-turns` headless (bütçe kapısı yalnız burada, turdan sonra
+denetlenir ve ilk turu sınırlamaz, K694; `-p` oturumu "trusted" sayılmaz, frontmatter hook'ları çalışmaz,
+settings/plugin hook'ları çalışır). Desktop'ta kartlar (a) ile açılır. Terminal ve IDE eklentisinde (Spec J, K690)
+Kademe 1–2 kartları lead (b) ile `scripts/run_card.py` üzerinden arka planda açar: worktree'yi lead kurar (K698),
+betik worktree başına tek oturum kilidi tutar (K697); Kademe 3 kartları kullanıcı gözü önünde `claude -w` ile açar.
+`--bare` **kullanılmaz** (hooks, skills, plugins, CLAUDE.md'yi atlar). Worktree varsayılan daldan dallanır
+(`worktree.baseRef`); hook'larda `${CLAUDE_PROJECT_DIR}` değil input'taki `cwd`.
 
 ## 4. İki eksen: boy ve kademe (K12)
 
