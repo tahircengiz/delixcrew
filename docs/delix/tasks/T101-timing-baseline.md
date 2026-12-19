@@ -369,4 +369,17 @@ Do not write STATE.json.
 - Not measured in the prototype: the full suite, `claude plugin validate .`, CI, the attempts each case used.
 
 ## Review findings (filled by the lead)
-- Round 1: …
+- Round 1 (`9c2b1b4`, PR #130): Stop gate `[exit 0]`, CI green. Lead, from `git archive`: the nine sha256 equal to
+  the prototype, the 8 files exit 0 idle with the base line counts; the quadratic mutation (`scripts/bash_gate.py:147`,
+  `{0,3}` to `*`) is red (`7 growth a run of >`, t(160000) = inf). qa ACCEPT (no finding). security CLEAN, with an
+  unsure note that the lead reproduced and raised to **P1** (maintainer: fix in this card, 2026-12-19):
+  - P1: `best()` returns `inf` when a call hits its run limit. When that happens to the `ls` baseline or to the small
+    size, the check passes: `max(limit, k * inf)` is `inf`, `t(L) / inf` is `0`, `probe - inf` is `-inf`. Lead
+    repro: the hook_tests `rtime` body against a stub hook that sleeps 6 s on `ls` only prints
+    `\u2714 demo probe (\u0394 -inf s)`, exit 0; the same on main exits 1 with `TimeoutExpired`. This breaks Review
+    Focus "A run that hits its limit counts as `inf` and fails" and is weaker than main for these runs.
+  - Fix (round 2, `tests/timing_lib.py` only, +3/-5): `best()` no longer catches `subprocess.TimeoutExpired`; a run
+    that hits its limit fails the check at once, as on main, and is not measured again. This replaces the Interfaces
+    line for `best` and Review Focus lines 316-317. Lead prototype on `9c2b1b4`: sha256 `824f9e1defc4` (36 lines),
+    the 8 files exit 0 idle with the base line counts, 4 files with Python 3.13, no `__pycache__`; the stub repro
+    exits 1 with `TimeoutExpired`; the quadratic mutation still fails (`TimeoutExpired`, `FAILED`).

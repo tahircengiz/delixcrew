@@ -105,4 +105,7 @@ with Python 3.13 and with `init.defaultBranch=master`; four code mutations each 
 expected. The numbers and hashes are in the lead's out-of-repo note (K418).
 
 ## Review findings (filled by the lead)
-- Round 1: …
+- Round 1 (`9238e72`, PR #129): Stop gate run 1 hit its 540 s limit under load with no failing check, run 2
+  `[exit 0]`; CI green. Lead, from `git archive`: sha256 of both Files equal to the prototype, `run_card_tests.sh`
+  47 ✔ on Python 3.9.6 and 3.13. qa ACCEPT (no finding), security CLEAN; the security notes and the lead's
+  measurement for them are in the out-of-repo note (K418). No fix round.
