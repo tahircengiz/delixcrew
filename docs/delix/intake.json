@@ -1887,10 +1887,15 @@
         "reproduced": "main@cb5cf78",
         "covered_by": null
       },
-      "decision": null,
-      "basis": null,
-      "reason": null,
-      "consent": null,
+      "decision": "accept",
+      "basis": "table",
+      "reason": "The site's desktop clause leaves out that the lead opens the card session itself only when the user asked in chat; otherwise it leaves a one-click card.",
+      "consent": {
+        "decision": "accept",
+        "table": "accept",
+        "events": 1,
+        "at": "2026-12-19T14:39:43Z"
+      },
       "work": null
     }
   ]
