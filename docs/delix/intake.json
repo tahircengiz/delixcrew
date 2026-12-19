@@ -1972,10 +1972,15 @@
         "reproduced": "main@8e2c636",
         "covered_by": null
       },
-      "decision": null,
-      "basis": null,
-      "reason": null,
-      "consent": null,
+      "decision": "accept",
+      "basis": "table",
+      "reason": "A user-facing README line is wrong on main: it says the bare command opens the board view, while it now opens the view that fits the session.",
+      "consent": {
+        "decision": "accept",
+        "table": "accept",
+        "events": 1,
+        "at": "2026-12-19T18:23:08Z"
+      },
       "work": null
     },
     {

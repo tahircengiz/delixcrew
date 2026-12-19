@@ -1877,7 +1877,7 @@ pano, kartsız yan oturum Özet (kısa sayılar + kendi dalının verify kaydı)
 | 33.4 | T105 (Tier 3 docs, 🔐 onaylı, dalga 64): delix-board 0.3.0 (K762), spec satırları, CHANGELOG; PR #134 birleşti (`699422e`); prototiple birebir, Stop kapısı yeşil, CI yeşil; qa ACCEPT, security 🔐 HUMAN_APPROVAL (bulgu yok, bakımcı evet) | ✔ 2026-12-19 |
 | 33.5 | Kurulu eklenti mac-change ile 0.2.2 → 0.3.0 (R1, gerçek rollback denendi; kayıt `~/Backups/mac-changes/20261219-210245-delix-board`; ledger prj_HomeLab PR #512, merge bakımcıda) | ✔ 2026-12-19 |
 | 33.6 | `/delixcrew:close`: durum ✔ (iki kart accepted, merged head = qa SHA); metrikler [`metrics.md`](docs/delix/metrics.md) (2 kart, 5 kapı, kapı dışı 19 müdahale, kart başına 9,5; push ve durum soruları hariç 4,5); drift (architect) P0/P1 yok, beş P2 I089–I093 (I092 tablo `accept`, bakımcı kararı bekliyor; diğerleri tablo `defer`); F087 intake I094 (tablo `defer`); `scripts/board.py` ve parity fixture'ı `c62d595`'te değişmedi (diff 0 satır); CHANGELOG 0.3.0 maddesi T105'te, kapanış ek yazmadı | ✔ 2026-12-19 |
-| 33.7 | Temizlik: `.claude/worktrees/delix-T104`, `delix-T105` ve dalları (bakımcının seçimiyle) | ◻ |
+| 33.7 | Temizlik (bakımcının seçimiyle): `delix-T104` ve `delix-T105` worktree'leri, iki yerel dal silindi; kayıtlar `cb1fb34` | ✔ 2026-12-19 |
 
 **Kararlar:** K749–K762 spec §Kararlar'da · K763 (lead, geri alınır) CHANGELOG maddesi `## Unreleased` altında 0.2.2
 maddesinin altına · K764 (lead, geri alınır) güvenlik onay kapısı tablosuna satır yok (T099 emsali: yalnız sürüm
@@ -1888,7 +1888,7 @@ koşmadı, lead tam takımı kendisi koştu (F087) · [Orta] TS harness (`claude
 `test_command`'da yok · [Düşük] itilmemiş STATE commit'i olan yerel main'den açılan yan worktree lead sayılır ·
 [Düşük] kurulu delixcrew kaydı 0.8.0, depo 0.9.1 (etkisi doğrulanmadı).
 
-**Açık işler (Spec K sonrası):** I092 (README komut tablosu, bakımcı kararı); intake'te I089–I091, I093, I094 (`defer`); prj_HomeLab PR #512 (bakımcı).
+**Açık işler (Spec K sonrası):** I092 (`accept` bakımcıdan 2026-12-19; iş `/delixcrew:start I092` ile); intake'te I089–I091, I093, I094 (`defer`); prj_HomeLab PR #512 (bakımcı).
 
 Commit'ler: c8baebd, cb57ca4, 59c28f9, 38217df, cc88e3a, 134d473, e711c8c, ee4d520, bef4e14, de11d58, 8e2c636.
 Son güncelleme (33): 2026-12-19, main `8e2c636` üstünde.
