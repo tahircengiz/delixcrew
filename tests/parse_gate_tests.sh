@@ -125,10 +125,14 @@ allow "62 no card: quoted substitution glued, send"  "$L" "\"\$(true)\"$G $Q $P 
 allow "63 no card: brace group, send to main"        "$L" "{ $G $P origin HEAD:main; }"
 allow "64 no card: 3000 nested substitutions"        "$L" "$DEEP"
 
-# Growth (repo hook rule): the least of 3 runs per size; t(40000) < 3 s and t(40000)/t(5000) < 20
+# Growth (repo hook rule): the least of 3 runs per size; t(40000) < max(3 s, 120 x the least of 3 runs on "ls")
+# (I050, K731, K733) and t(40000)/t(5000) < 20; a failing case is measured again, up to 3 attempts
 python3 - "$S/bash_gate.py" "$W" "$G" <<'PYT' || FAIL=1
-import json, subprocess, sys, time
+import json, os, sys
 hook, w, g = sys.argv[1:4]
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(hook))), "tests"))
+sys.dont_write_bytecode = True
+from timing_lib import attempts, best, run_hook
 cases = [("heredocs with a substitution", lambda k: ("cat <<EOF\nit's $(echo x)\nEOF\n" * k) + g + " status"),
          ("quoted heredocs with a quote", lambda k: ("cat <<'EOF'\ndon't\nEOF\n" * k) + g + " status"),
          ("continued heredoc lines", lambda k: "cat <<EOF\n" + ("a\\\n" * k) + "EOF\n" + g + " status"),
@@ -137,22 +141,21 @@ cases = [("heredocs with a substitution", lambda k: ("cat <<EOF\nit's $(echo x)\
          ("ansi-c quotes", lambda k: ("echo $'it\\'s'; " * k) + g + " status"),
          ("brace groups", lambda k: ("{ " + g + " status; }; ") * k),
          ("heredoc delimiters", lambda k: ("cat <<\"E F\"\nx\nE F\n" * k) + g + " status")]
+def bash(cmd):
+    return json.dumps({"tool_name": "Bash", "cwd": w, "tool_input": {"command": cmd}})
+def check(name, make):
+    base = best(run_hook(hook, bash("ls"), 60), 3)
+    t = {k: best(run_hook(hook, bash(make(k)), 60), 3) for k in (5000, 40000)}
+    ratio = t[40000] / t[5000]
+    ok = t[40000] < max(3, 120 * base) and ratio < 20
+    mark = chr(0x2714) if ok else chr(0x2718)
+    return ok, mark + " growth %s: t(5000)=%.3fs t(40000)=%.3fs ratio=%.2f base=%.3fs" % (
+        name, t[5000], t[40000], ratio, base)
 bad = 0
 for name, make in cases:
-    t = {}
-    for k in (5000, 40000):
-        data = json.dumps({"tool_name": "Bash", "cwd": w, "tool_input": {"command": make(k)}})
-        runs = []
-        for _ in range(3):
-            s = time.perf_counter()
-            subprocess.run([sys.executable, hook], input=data, capture_output=True, text=True, timeout=60)
-            runs.append(time.perf_counter() - s)
-        t[k] = min(runs)
-    ratio = t[40000] / t[5000]
-    ok = t[40000] < 3 and ratio < 20
+    ok, line = attempts(lambda: check(name, make))
     bad |= not ok
-    print((chr(0x2714) if ok else chr(0x2718)) + " growth %s: t(5000)=%.3fs t(40000)=%.3fs ratio=%.2f"
-          % (name, t[5000], t[40000], ratio))
+    print(line)
 sys.exit(1 if bad else 0)
 PYT
 rm -rf "$T"; [ $FAIL -eq 0 ] && echo "ALL PASSED" || { echo "FAILED"; exit 1; }

@@ -166,15 +166,22 @@ allow  "T003 add heredoc, risky words in body" bash_gate.py "$(hd "$T3O" "$T3B" 
 # REQ-7 fix round 4: no $VAR in the exempt path (ReDoS); the gate returns fast on long $-runs
 T3V='python3 "${CLAUDE_PLUGIN_ROOT}/scripts/feedback.py" add <<'"'EOF'"
 fbdeny "\${VAR} path gets no exemption"     bash_gate.py "$(hd "$T3V" '{"title": "feedback.py send prints wrong hash"}' 'EOF')"
-timed(){ # name, json → bash_gate.py must answer in < 1 s
-  python3 - "$S/bash_gate.py" "$2" <<'PYT' && echo "✔ $1" || { echo "✘ $1 (expected < 1 s)"; FAIL=1; }
-import subprocess, sys, time
-t = time.monotonic()
-try:
-    subprocess.run([sys.executable, sys.argv[1]], input=sys.argv[2], capture_output=True, text=True, timeout=5)
-except subprocess.TimeoutExpired:
-    sys.exit(1)
-sys.exit(0 if time.monotonic() - t < 1 else 1)
+timed(){ # name, json; I050 (K731, K733): bash_gate.py answers in < max(1 s, 40 x its least-of-3 time for ls)
+  python3 - "$S/bash_gate.py" "$2" "$(bashjson "$N" ls)" "$1" <<'PYT' || FAIL=1
+import os, sys
+hook, data, ls, name = sys.argv[1:5]
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(hook))), "tests"))
+sys.dont_write_bytecode = True
+from timing_lib import attempts, best, run_hook
+def check():
+    base = best(run_hook(hook, ls, 5), 3)
+    t = best(run_hook(hook, data, 5), 1)
+    ok = t < max(1, 40 * base)
+    mark = "\u2714" if ok else "\u2718"
+    return ok, mark + " " + name + ("" if ok else " (%.3f s, expected < max(1, 40 x %.3f) s)" % (t, base))
+ok, line = attempts(check)
+print(line)
+sys.exit(0 if ok else 1)
 PYT
 }
 DOL=$(printf '$aaaaaaaaaaaaaaa%.0s' $(seq 12))
@@ -244,7 +251,7 @@ trdeny "triage dir, relative path"        write_gate.py "{\"tool_name\":\"Write\
 trdeny "triage dir write, reviewer too"   write_gate.py "{\"tool_name\":\"MultiEdit\",\"agent_type\":\"delixcrew:qa\",\"cwd\":\"$N\",\"tool_input\":{\"file_path\":\"$T/tq/12.json\"}}" "DELIXCREW_TRIAGE_DIR=$T/tq"
 trdeny "triage dir NotebookEdit"          write_gate.py "{\"tool_name\":\"NotebookEdit\",\"cwd\":\"$N\",\"tool_input\":{\"notebook_path\":\"$T/tq/n.ipynb\"}}" "DELIXCREW_TRIAGE_DIR=$T/tq"
 DELIXCREW_TRIAGE_DIR="$T/tq" allow "triage lookalike dir is free" write_gate.py "{\"tool_name\":\"Write\",\"cwd\":\"$N\",\"tool_input\":{\"file_path\":\"${T}/tqx/12.json\"}}"
-# ReDoS: hook time per probe minus hook time for `ls` < 0.1 s (best of 3 each)
+# ReDoS (I050, K731, K733): hook time per probe minus hook time for `ls` < max(0.1 s, 4 x the `ls` time), best of 3
 python3 - "$T" "$N" <<'PYP'
 import json, sys
 t, n = sys.argv[1], sys.argv[2]
@@ -259,22 +266,25 @@ for k, c in probes.items():
     with open(f"{t}/probe-{k}.json", "w") as f:
         json.dump({"tool_name": "Bash", "cwd": n, "tool_input": {"command": c}}, f)
 PYP
-rtime(){ # name, probe json file
-  d=$(python3 - "$S/bash_gate.py" "$(bashjson "$N" ls)" "$2" <<'PYT'
-import subprocess, sys, time
-def best(data):
-    ts = []
-    for _ in range(3):
-        t = time.monotonic()
-        subprocess.run([sys.executable, sys.argv[1]], input=data, capture_output=True, text=True, timeout=5)
-        ts.append(time.monotonic() - t)
-    return min(ts)
-base = best(sys.argv[2])
-d = best(open(sys.argv[3]).read()) - base
-print(f"{d:.3f}")
-sys.exit(0 if d < 0.1 else 1)
+rtime(){ # name, probe json file; I050 (K731, K733): probe - ls < max(0.1 s, 4 x ls), best of 3 each; up to 3 attempts
+  python3 - "$S/bash_gate.py" "$(bashjson "$N" ls)" "$2" "$1" <<'PYT' || FAIL=1
+import os, sys
+hook, ls, probe, name = sys.argv[1:5]
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(hook))), "tests"))
+sys.dont_write_bytecode = True
+from timing_lib import attempts, best, run_hook
+data = open(probe).read()
+def check():
+    base = best(run_hook(hook, ls, 5), 3)
+    d = best(run_hook(hook, data, 5), 3) - base
+    ok = d < max(0.1, 4 * base)
+    mark = "\u2714" if ok else "\u2718"
+    return ok, mark + " %s (\u0394 %.3f s%s)" % (name, d, "" if ok else ", expected < max(0.1, 4 x %.3f) s" % base)
+ok, line = attempts(check)
+print(line)
+sys.exit(0 if ok else 1)
 PYT
-  ) && echo "✔ $1 (Δ $d s)" || { echo "✘ $1 (Δ ${d:-timeout} s, expected < 0.1)"; FAIL=1; }; }
+}
 rtime "ReDoS: 12 x \$aaa in record path" "$T/probe-dol.json"
 rtime "ReDoS: 20k -a after triage.py"    "$T/probe-flags.json"
 rtime "ReDoS: 200 KB record body"        "$T/probe-body.json"

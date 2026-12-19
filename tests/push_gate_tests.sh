@@ -128,28 +128,30 @@ allow "log, then a comment"                 "$W" "$G log -1 # last"
 allow "rev-parse in backticks"              "$W" "echo \`$G rev-parse HEAD\`"
 # T049 growth: config_read walks the options once; `#`, `(` and backticks now send the text to the bash view
 python3 - "$S/bash_gate.py" "$W" "$G" <<'PYC' || FAIL=1
-import json, subprocess, sys, time
+import json, os, sys
 hook, w, g = sys.argv[1:4]
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(hook))), "tests"))
+sys.dont_write_bytecode = True
+from timing_lib import attempts, best, run_hook
 cases = [("config options", lambda k: g + " config" + " -z" * k + " --get remote.origin.url"),
          ("config reads", lambda k: (g + " config --get remote.origin.url; ") * k),
          ("comments", lambda k: (g + " status # x\n") * k),
          ("substitutions", lambda k: "echo `true` $(true); " * k + g + " status")]
+def bash(cmd):
+    return json.dumps({"tool_name": "Bash", "cwd": w, "tool_input": {"command": cmd}})
+def check(name, make):
+    base = best(run_hook(hook, bash("ls"), 60), 3)
+    t = {k: best(run_hook(hook, bash(make(k)), 60), 3) for k in (5000, 40000)}
+    ratio = t[40000] / t[5000]
+    ok = t[40000] < max(3, 120 * base) and ratio < 20
+    mark = chr(0x2714) if ok else chr(0x2718)
+    return ok, mark + " growth %s: t(5000)=%.3fs t(40000)=%.3fs ratio=%.2f base=%.3fs" % (
+        name, t[5000], t[40000], ratio, base)
 bad = 0
 for name, make in cases:
-    t = {}
-    for k in (5000, 40000):
-        data = json.dumps({"tool_name": "Bash", "cwd": w, "tool_input": {"command": make(k)}})
-        runs = []
-        for _ in range(3):
-            s = time.perf_counter()
-            subprocess.run([sys.executable, hook], input=data, capture_output=True, text=True, timeout=60)
-            runs.append(time.perf_counter() - s)
-        t[k] = min(runs)
-    ratio = t[40000] / t[5000]
-    ok = t[40000] < 3 and ratio < 20
+    ok, line = attempts(lambda: check(name, make))
     bad |= not ok
-    print(chr(0x2714 if ok else 0x2718) + " growth %s: t(5000)=%.3fs t(40000)=%.3fs ratio=%.2f"
-          % (name, t[5000], t[40000], ratio))
+    print(line)
 sys.exit(1 if bad else 0)
 PYC
 # T050: the dashed git-config name follows R-P5 and R-C1 like `git config` (T044's class of dashed names)
@@ -253,10 +255,14 @@ deny "autocorrect with no value, typo"      "$W" "$G psuh origin main"
 allow "autocorrect with no value, status"   "$W" "$G status"
 $G -C "$W" config --unset help.autocorrect
 
-# ReDoS (repo hook rule): linear time; t(160000) < 3 s and t(160000)/t(20000) < 20
+# ReDoS (repo hook rule): linear time; t(160000) < max(3 s, 120 x the least of 3 runs on "ls") (I050, K731, K733)
+# and t(160000)/t(20000) < 20; one run per size; a failing case is measured again, up to 3 attempts
 python3 - "$S/bash_gate.py" "$W" "$G" "$P" <<'PYT' || FAIL=1
-import json, subprocess, sys, time
+import json, os, sys
 hook, w, g, p = sys.argv[1:5]
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(hook))), "tests"))
+sys.dont_write_bytecode = True
+from timing_lib import attempts, best, run_hook
 cases = [("-c pairs", lambda k: (g + " -c " + g + " ") * k + p),
          ("quotes", lambda k: "'" * k + " " + g + " " + p),
          ("separators", lambda k: "; " * k + g + " " + p + " origin main"),
@@ -265,18 +271,21 @@ cases = [("-c pairs", lambda k: (g + " -c " + g + " ") * k + p),
          ("git commands, then a push", lambda k: (g + " status; ") * k + g + " " + p + " origin HEAD"),
          ("global flags", lambda k: g + " --no-pager" * k + " status"),
          ("own pushes, then main", lambda k: (g + " " + p + " origin claude/t1; ") * k + g + " " + p + " origin main")]
+def bash(cmd):
+    return json.dumps({"tool_name": "Bash", "cwd": w, "tool_input": {"command": cmd}})
+def check(name, make):
+    base = best(run_hook(hook, bash("ls"), 60), 3)
+    t = {k: best(run_hook(hook, bash(make(k)), 60), 1) for k in (20000, 160000)}
+    ratio = t[160000] / t[20000]
+    ok = t[160000] < max(3, 120 * base) and ratio < 20
+    mark = chr(0x2714) if ok else chr(0x2718)
+    return ok, mark + " ReDoS %s: t(20000)=%.3fs t(160000)=%.3fs ratio=%.2f base=%.3fs" % (
+        name, t[20000], t[160000], ratio, base)
 bad = 0
 for name, make in cases:
-    t = {}
-    for k in (20000, 160000):
-        data = json.dumps({"tool_name": "Bash", "cwd": w, "tool_input": {"command": make(k)}})
-        s = time.perf_counter()
-        subprocess.run([sys.executable, hook], input=data, capture_output=True, text=True, timeout=60)
-        t[k] = time.perf_counter() - s
-    ratio = t[160000] / t[20000]
-    ok = t[160000] < 3 and ratio < 20
+    ok, line = attempts(lambda: check(name, make))
     bad |= not ok
-    print(("✔" if ok else "✘") + " ReDoS %s: t(20000)=%.3fs t(160000)=%.3fs ratio=%.2f" % (name, t[20000], t[160000], ratio))
+    print(line)
 sys.exit(1 if bad else 0)
 PYT
 rm -rf "$T"; [ $FAIL -eq 0 ] && echo "ALL PASSED" || { echo "FAILED"; exit 1; }

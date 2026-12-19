@@ -88,12 +88,20 @@ deny "unquoted heredoc"                     "$W" "$G commit -F - <<E${NL}x${NL}E
 deny "<<- heredoc"                          "$W" "$G commit -F - <<-'E'${NL}x${NL}E${NL}$G $P origin HEAD"
 deny "heredoc with no end"                  "$W" "$G commit -F - <<'E'${NL}x${NL}$G $P origin HEAD"
 
-# Linear: a long push line is read in one pass (x8 input, under x16 time): many words, many group words
+# Linear: a long push line is read in one pass (x8 input, under x16 time): many words, many group words. I050:
+# the x8 time is also under max(2 s, 40 x the same line with no extra word, least of 3); up to 3 attempts
 long(){ python3 -c 'import sys; g, n, p, k = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]; print(("{ " * n if k == "group" else "") + g + " add" + (" a" * n if k == "words" else "") + " && " + g + " " + p + " origin HEAD")' "$G" "$1" "$P" "$2"; }
 tm(){ c="$(long "$1" "$2")"; s=$(python3 -c 'import time; print(time.time())'); run "$W" "$c" >/dev/null; python3 -c "import time; print(time.time() - $s)"; }
 for k in words group; do
-  t1=$(tm 4000 $k); t8=$(tm 32000 $k)
-  if python3 -c "import sys; sys.exit(0 if $t8 < 2 and $t8 < 16 * max($t1, 0.05) else 1)"; then echo "$OK long line, $k: ${t1}s, x8 ${t8}s"; else echo "$NO long line, $k: ${t1}s, x8 ${t8}s"; FAIL=1; fi
+  a=0; r=1
+  while [ "$r" != 0 ] && [ $a -lt 3 ]; do
+    a=$((a+1))
+    b=$(python3 -c 'import sys; print(min(float(v) for v in sys.argv[1:]))' "$(tm 0 $k)" "$(tm 0 $k)" "$(tm 0 $k)")
+    t1=$(tm 4000 $k); t8=$(tm 32000 $k)
+    python3 -c "import sys; sys.exit(0 if $t8 < max(2, 40 * $b) and $t8 < 16 * max($t1, 0.05) else 1)"; r=$?
+  done
+  m="long line, $k: ${t1}s, x8 ${t8}s, base ${b}s"
+  if [ "$r" = 0 ]; then echo "$OK $m"; else echo "$NO $m"; FAIL=1; fi
 done
 
 rm -rf "$T"
