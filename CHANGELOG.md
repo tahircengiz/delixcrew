@@ -14,6 +14,13 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
   `delix panosu açık ama bu yüzeyde çizilmedi: <reason>`, and when Claude Code refuses the open,
   `delix panosu açılamadı; nedeni debug log'da.` The lines are for diagnosis: where the VS Code extension places
   the pane is not documented and has not been checked, and the plugin README says how to read the lines.
+- **delix-board 0.3.0 opens the pane on the view that fits the session's checkout** (Spec K, T104; #133): a card
+  worktree (one with `.delix/card`) opens Kart on its own card, which now shows the card's GitHub CI line when
+  `githubChecks` is on; the main checkout and the worktrees the board counts as a lead's open Pano; any other
+  checkout (a side session) opens the new Özet tab: the lead and its branch, the counts of running, in review and
+  fixing cards and of cards waiting at a gate, and this branch's last verify record. All five tabs stay open
+  (key `5`, or `/delix-board ozet` or `özet`), and `/delix-board` without an argument returns to the checkout's
+  default view; a refresh never changes the view you picked.
 
 ## 0.9.1 — 2026-12-16
 
