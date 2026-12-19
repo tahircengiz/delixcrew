@@ -1646,6 +1646,227 @@
       "reason": "Diagnosis only: the check still fails at once and the run stops; only the named line is missing, so the failing case is read from the traceback.",
       "consent": null,
       "work": null
+    },
+    {
+      "id": "I077",
+      "title": "The spec does not say that the card launcher looks for its result line only near the end of the log",
+      "refs": [
+        "J.close.1"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@44b87e5",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "Spec text only: the merged behaviour fails closed and its tests cover it; the spec is closed and no step reads the missing clause.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I078",
+      "title": "The start skill's size S path adds the card record without the tier that the terminal launcher requires",
+      "refs": [
+        "J.close.2"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@44b87e5",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "The dispatch skill's size S path writes the tier before any card runs, and the launcher refuses a card without one, so no card runs untiered.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I079",
+      "title": "The site calls every tier 1 and 2 implementer session headless, also in the desktop app, where they are app sessions",
+      "refs": [
+        "J.close.3"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": true,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@44b87e5",
+        "covered_by": null
+      },
+      "decision": null,
+      "basis": null,
+      "reason": null,
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I080",
+      "title": "The site's known limits leave out the terminal launch limits that the README lists",
+      "refs": [
+        "J.close.4"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@44b87e5",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "An omission, not a wrong sentence: the README carries these limits in full; the site keeps a shorter list.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I081",
+      "title": "The dispatch skill puts the rule to commit the card before dispatching under the tier 3 caution only",
+      "refs": [
+        "J.close.5"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@44b87e5",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "The rule is still in the skill and the lead follows it on every path; only its heading reads narrower than it is.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I082",
+      "title": "In a terminal the review skill names no route for resuming a card session; a resume by hand skips the launcher",
+      "refs": [
+        "J.close.6"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@44b87e5",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "Only a card that answers NEEDS_CONTEXT in a terminal reaches this, and none has so far; the route to take is a behaviour choice for the maintainer.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I083",
+      "title": "The spec's exit code table lists fewer cases for exit 2 than the card launcher uses",
+      "refs": [
+        "J.close.7"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@44b87e5",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "Spec text only: each extra case prints its own error line, and the dispatch skill tells the lead to show that line to the user.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I084",
+      "title": "The dispatch skill passes a budget to the terminal launcher but does not say where the amount comes from",
+      "refs": [
+        "J.close.8"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@44b87e5",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "No card has run through the terminal launcher outside the spec's measurement runs, which set the amount by hand.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I085",
+      "title": "On a loaded machine the full suite can pass the Stop gate's time limit, so a green change waits for the load to fall",
+      "refs": [
+        "K743",
+        "F086"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "not-tried",
+        "covered_by": null
+      },
+      "decision": "needs-info",
+      "basis": "table",
+      "reason": "Seen once on a card branch under heavy load; a timed run of the suite on current main under load is the evidence still needed.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I086",
+      "title": "Board tests with fixed time limits can fail on a loaded machine, as the hook timing checks did before",
+      "refs": [
+        "lead.2026-12-19.2"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "not-tried",
+        "covered_by": null
+      },
+      "decision": "needs-info",
+      "basis": "table",
+      "reason": "Same class as the hook timing checks; seen once in a prototype under load, not yet on current main. Needed: a red run there under load.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I087",
+      "title": "If a test run is killed midway, two launcher tests leave background writers that keep filling a temporary log",
+      "refs": [
+        "T100.R1.1"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "not-tried",
+        "covered_by": null
+      },
+      "decision": "needs-info",
+      "basis": "table",
+      "reason": "Test hygiene only, from a review note; not yet tried on current main. Needed: a run killed during those two tests, then a check for leftover writers.",
+      "consent": null,
+      "work": null
     }
   ]
 }

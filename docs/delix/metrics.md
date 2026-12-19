@@ -558,3 +558,58 @@ worktree directories to new sessions); M3 (a pinned lead is kept out of automati
 app's own tool text says so.
 
 **No single-session baseline** exists for this feature.
+
+## Spec J: terminal and IDE card launch (closed 2026-12-19; SPEC `docs/delix/specs/J-terminal-card-launch.md` rev 7, cards T097, T098, T100; with T101 for I050)
+
+Sources: `STATE.json`, `gh pr view`, and `message.usage` summed once per assistant message (deduplicated by message id,
+then `uuid`), subagents from each session's `subagents/` folder. Three lead sessions: the spec session (request,
+grill, spec, gate 1; 2026-12-18 08:03-09:15Z), the board lead that dispatched and reviewed wave 59 while it also ran
+§31 (T096, T099), and the close lead (measurements, wave 60, this close). T101 (intake I050) is not a Spec J card;
+it came from the same close and is in the tables.
+
+Session cost in USD: not measured. The M4 measurement's two `claude -p` runs reported 0.02178 USD (API equivalent).
+
+| card | tier | PR | review rounds (fix rounds) | dispatch → PR open | PR open → merge | implementer session span | implementer tokens (out / cache read / cache write) | note |
+|---|---|---|---|---|---|---|---|---|
+| T097 `scripts/run_card.py` | 2 | #126 | 3 (2) | 20 min | 6.4 h | 6.2 h | 119K / 24.7M / 314K | three security Lows; two fixed in the card (K717, K721), the third accepted at the round cap (K723) and fixed by T100 |
+| T098 skills, READMEs, site | 2 | #128 | 2 (1) | 41 min | 6.1 h | 5.6 h | 72K / 17.1M / 267K | one security Low fixed in the card (K720) |
+| T100 result read-back | 2 | #129 | 1 (0) | 15 min | 1.3 h | 1.1 h | 33K / 8.3M / 143K | Stop gate run 1 hit its 540 s limit under load, run 2 green |
+| T101 timing baseline (I050) | 2 | #130 | 2 (1) | 59 min | 1.6 h | 2.0 h | 45K / 10.7M / 197K | lead P1 from a security note (K741); one qa P2 to intake (I076) |
+
+From the request to the last merge: 29.7 h (2026-12-18T08:03Z to 2026-12-19T13:43Z, a night included).
+
+Implementers, 4 sessions: output 269K, cache read 60.8M, cache write 921K.
+
+Leads:
+- spec session: output 95K, cache read 15.9M, cache write 235K; 1 subagent: output 33K, cache read 2.1M, cache write 103K;
+- board lead (whole session, §31 included): output 440K, cache read 116.5M, cache write 2.56M; 21 subagents: output
+  509K, cache read 42.9M, cache write 3.13M;
+- close lead, to this write: output 236K, cache read 57.2M, cache write 755K, compacted once; 9 subagents before the
+  drift check: output 245K, cache read 18.9M, cache write 1.46M.
+- Measurement runs M2 and M3 (three Haiku lead sessions): under 1K output each.
+
+**Gates and interventions** (counted from the three lead transcripts: every `AskUserQuestion` question and every typed
+user message; the board lead's 29 questions split by their text: 14 Spec J, 13 §31, 2 shared):
+- Gates, 6: Spec J gate 1; merges #126 and #128; wave 60 gate 1 (with its push, one answer); merges #129 and #130.
+  Every merge ran with `--match-head-commit` on the reviewed head.
+- Interventions outside gates, 36 in all (9.0 per card; target ≤ 5, not met):
+  - push approvals, which this repository asks one by one: 10;
+  - session archives: 3;
+  - grill answers: 6; approval packages (`add`): 2;
+  - security Low and finding decisions: 5 (T097 three times, T098, T101);
+  - intake decisions: 2 (I073, I050);
+  - close decisions (measurements, M1, follow-up cards, their size and tier, the I050 method): 6;
+  - card sessions started by a click: 2.
+- Without the push and archive approvals: 23, 5.75 per card.
+- Not counted: the two shared board-lead questions and one typed "Başlat" there; three messages in T097's session that
+  ask for the Stop gate result (their sender is not recorded there); briefs from one session to another; context
+  summaries, task notifications and side-session notices.
+
+**Compared with Spec I:** 9.0 interventions per card against 2.4. Spec I asked one push answer with each gate; here
+pushes were asked one by one (10), and three security Lows on T097 took a decision each.
+
+**Measurements of the spec:** M2 and M3 measured (plain terminal CLI wakes the lead when the card ends; closing the
+terminal or SIGTERM ends the card run and frees the lock); M4 measured with a side finding (I074); M1 (IDE extension)
+not measured, with the maintainer (K724). Linux not measured.
+
+**No single-session baseline** exists for this feature.
