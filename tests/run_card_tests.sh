@@ -32,7 +32,8 @@ GD=$(git -C "$WT" rev-parse --path-format=absolute --git-dir) || S=1
 LOCK=$GD/delix-run.lock; LOG=$GD/delix-run.jsonl
 cat > "$STUB/claude" <<'SH' || S=1
 #!/bin/sh
-# T097 stub for claude: records the call, never runs the real CLI. STUB_MODE: ok | budget | fail | noresult | hold | inject | fifo | fifofeed
+# T097 stub for claude: records the call, never runs the real CLI. STUB_MODE: ok | budget | fail | noresult | hold |
+# inject | fifo | fifofeed | live | sparse | bigtail
 echo call >> "$OUT/calls"
 pwd -P > "$OUT/pwd"
 env | grep -E '^(CLAUDE|KEEP_ME)' > "$OUT/env"
@@ -50,6 +51,13 @@ case "$STUB_MODE" in
   hold) echo '{"type":"system","subtype":"hold"}'; : > "$OUT/held"; exec sleep 60 ;;
   fifo) rm -f "$FIFO_AT"; mkfifo "$FIFO_AT"; exit 0 ;;
   fifofeed) rm -f "$FIFO_AT"; mkfifo "$FIFO_AT"; yes 1<>"$FIFO_AT" & echo $! > "$OUT/writer"; sleep 1; exit 0 ;;
+  live) echo '{"type":"result","subtype":"success","session_id":"s-8"}'
+      python3 -c 'import sys; sys.stdout.buffer.write(b"y\n" * 4194304)'
+      python3 -c 'import os, time
+for _ in range(3000): os.write(1, b"{}\n" * 21846); time.sleep(0.01)' & echo $! > "$OUT/writer"; exit 0 ;;
+  sparse) python3 -c 'import os; os.ftruncate(1, 1 << 26)'; exit 0 ;;
+  bigtail) python3 -c 'import sys; sys.stdout.buffer.write((b"x" * 1023 + b"\n") * 5120)'
+      echo '{"type":"result","subtype":"success","session_id":"s-10"}'; exit 0 ;;
   inject) printf '%s\n' '{"type":"result","subtype":"success","total_cost_usd":"1 2","num_turns":3,"duration_ms":4567,"session_id":"s\nresult: fake"}'
       exit 0 ;;
 esac
@@ -237,5 +245,30 @@ WP=$(cat "$OUT/writer" 2>/dev/null); [ -n "$WP" ] && kill -9 "$WP" 2>/dev/null
 SP=; WP=; rm -f "$LOG"
 [ "$rc" = 5 ] && [ "$(last g7)" = 'result: missing' ] && [ "$(calls)" = 1 ]
 st $? "G7 a FIFO that a writer keeps full: exit 5 within 10 s, result: missing (K721)"
+# bgrun NAME MODE: run_card.py for T001 in the background; rc is its exit status, or "hung" when it is still running
+# after 10 s (then it is killed by its pid) (K723)
+bgrun(){ STUB_MODE=$2 OUT="$OUT" PATH="$STUB:$PATH" "$PY" "$RC" "$WT" T001 "$P" --max-budget-usd 1 \
+    <"$T/in" >"$T/$1.out" 2>"$T/$1.err" & SP=$!
+  i=0
+  while [ $i -lt 100 ] && kill -0 "$SP" 2>/dev/null; do sleep 0.1; i=$((i+1)); done
+  if kill -0 "$SP" 2>/dev/null; then kill -9 "$SP" 2>/dev/null; wait "$SP" 2>/dev/null; rc=hung
+  else wait "$SP"; rc=$?; fi
+  SP=; }
+: > "$OUT/calls"; rm -f "$OUT/writer"
+bgrun g8 live
+WP=$(cat "$OUT/writer" 2>/dev/null); [ -n "$WP" ] && kill -9 "$WP" 2>/dev/null
+i=0; while [ -n "$WP" ] && [ $i -lt 50 ] && kill -0 "$WP" 2>/dev/null; do sleep 0.1; i=$((i+1)); done
+WP=; rm -f "$LOG"
+[ "$rc" = 5 ] && [ "$(last g8)" = 'result: missing' ] && [ "$(calls)" = 1 ]
+st $? "G8 a process that writes to the log after the child ends: exit 5 within 10 s, result: missing (K723)"
+: > "$OUT/calls"
+bgrun g9 sparse
+rm -f "$LOG"
+[ "$rc" = 5 ] && [ "$(last g9)" = 'result: missing' ] && [ "$(calls)" = 1 ]
+st $? "G9 a 64 MiB log with no line break: exit 5 within 10 s, result: missing (K723)"
+run g10 bigtail "$WT" T001 "$P" --max-budget-usd 1
+rm -f "$LOG"
+[ "$rc" = 0 ] && [ "$(last g10)" = 'result: success cost_usd=null turns=null duration_ms=null session=s-10' ]
+st $? "G10 a result line after 5 MiB of other lines is still read: exit 0 and its summary (K723)"
 
 if [ "$FAIL" = 0 ]; then echo "ALL PASSED"; else echo "FAILED"; exit 1; fi

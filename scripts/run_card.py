@@ -12,6 +12,7 @@ prompt file, claude not on PATH, no fcntl, lock or log not openable); 3 the lock
 4 tier refused (not the integer 1 or 2, no card, STATE.json not readable); 5 the child failed or wrote no result
 line. Every stderr line of this script starts with "run_card.py: "."""
 import argparse
+import io
 import json
 import os
 import re
@@ -39,6 +40,7 @@ TURNS = re.compile(r"[1-9][0-9]*")
 VALUE = re.compile(r"[A-Za-z0-9_.:+-]{1,100}")  # K710: any other summary value prints "?"
 FIELDS = (("cost_usd", "total_cost_usd"), ("turns", "num_turns"), ("duration_ms", "duration_ms"),
           ("session", "session_id"))
+TAIL = 4 * 1024 * 1024  # K723: the result read-back reads at most this many bytes from the end of the log
 
 
 class Parser(argparse.ArgumentParser):
@@ -73,21 +75,30 @@ def shown(obj, key):
 
 def last_result(log):
     """The last log line that parses as a JSON object with "type": "result", or None (also when the log cannot be
-    read back or is not a regular file)."""
-    found = None
+    read back or is not a regular file). K723: only the bytes the log holds when it is opened are read, at most the
+    last TAIL of them; the part of a line that the window starts in is skipped."""
     try:
         with os.fdopen(os.open(log, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as f:
-            if not stat.S_ISREG(os.fstat(f.fileno()).st_mode):  # K721: a FIFO put at the log does not hang
+            st = os.fstat(f.fileno())
+            if not stat.S_ISREG(st.st_mode):  # K721: a FIFO put at the log does not hang
                 return None
-            for line in f:
-                try:
-                    obj = json.loads(line)
-                except (ValueError, RecursionError):
-                    continue
-                if isinstance(obj, dict) and obj.get("type") == "result":
-                    found = obj
+            start = max(0, st.st_size - TAIL - 1)  # one byte more shows whether the window starts at a line
+            f.seek(start)
+            lines = io.BytesIO(f.read(st.st_size - start))
     except OSError:
         return None
+    if start:
+        lines.readline()  # the cut line's tail; only the newline when the window starts at a line
+    found = None
+    for line in lines:
+        if b"{" not in line:  # no encoding that json.loads reads writes an object without this byte
+            continue
+        try:
+            obj = json.loads(line)
+        except (ValueError, RecursionError):
+            continue
+        if isinstance(obj, dict) and obj.get("type") == "result":
+            found = obj
     return found
 
 
