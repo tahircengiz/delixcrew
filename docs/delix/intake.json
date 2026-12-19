@@ -1701,10 +1701,15 @@
         "reproduced": "main@44b87e5",
         "covered_by": null
       },
-      "decision": null,
-      "basis": null,
-      "reason": null,
-      "consent": null,
+      "decision": "accept",
+      "basis": "table",
+      "reason": "The site's implementer row reads as if every tier 1 and 2 session is headless; in the desktop app the lead opens them as app sessions.",
+      "consent": {
+        "decision": "accept",
+        "table": "accept",
+        "events": 1,
+        "at": "2026-12-19T14:07:01Z"
+      },
       "work": null
     },
     {
