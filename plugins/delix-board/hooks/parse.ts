@@ -152,6 +152,8 @@ export function parseState(text: string): ParsedState | null {
       qa: str(v.qa),
       security: str(v.security),
       costUsd: typeof v.cost_usd === 'number' ? v.cost_usd : null,
+      input: str(v.input),
+      report: str(v.report),
     }))
   const owner = raw.env_owner
   const envOwner = isObject(owner) ? [str(owner.card), str(owner.who), str(owner.since)].filter(Boolean).join(' · ') : str(owner)

@@ -106,6 +106,9 @@ export type Verification = {
   qa: string | null
   security: string | null
   costUsd: number | null
+  /** Spec K REQ-4: the record's `input` (a branch, a PR, a commit) and its report path; null when absent. */
+  input: string | null
+  report: string | null
 }
 
 export type Snapshot = {
@@ -134,6 +137,10 @@ export type Snapshot = {
   selfCard: string | null
   /** Spec H REQ-3 (K507): origin's github.com repository when `githubChecks` is on; null otherwise. */
   slug: Slug | null
+  /** Spec K REQ-1 (K751): `card` with `selfCard`, `lead` when the checkout is in `leads`, else `side`; `lead` outside delix. */
+  scope: 'card' | 'lead' | 'side'
+  /** Spec K REQ-4: the session checkout's branch; null when detached or not in the worktree list. */
+  branch: string | null
 }
 
 export type RunStatus = 'running' | 'passed' | 'failed' | 'silent'
@@ -161,7 +168,7 @@ export type Run = {
   expectedChecks: number | null
 }
 
-export type View = 'pano' | 'bekleme' | 'kart' | 'olcum'
+export type View = 'pano' | 'bekleme' | 'kart' | 'olcum' | 'ozet'
 
 /** The local Stop gate as read from `.delix/test-result.txt` (Spec H REQ-1). */
 export type GateKind = 'none' | 'running' | 'passed' | 'failed' | 'notRun' | 'stalled'

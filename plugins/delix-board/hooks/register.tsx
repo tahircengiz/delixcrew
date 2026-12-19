@@ -12,11 +12,11 @@ import { basename, findTop, newCache, readSnapshot, utf8Bytes } from './data'
 import { makeKit } from './gfx'
 import { backgroundOutputPath, cut, matchCommand } from './parse'
 import { MAX_DELETES, MAX_ENTRIES, MAX_READS, SHARE_PREFIX, STORE_LOG, isSweepable, readShared } from './share'
-import { band, pane, PANE, VIEWS, type Ctx } from './views'
+import { band, defaultView, pane, PANE, VIEWS, type Ctx } from './views'
 import { endShared, expected, finishRun, followGates, onAppended, patchRun, pollRuns, publishRuns, startRun } from './wait'
 
 // The board's values; the same atoms in each file that reads them, as the module scan requires.
-const snapshotAtom = atom({ plugin: 'delix-board', key: 'snapshot' } as const, null, { shape: 'snapshot-7' })
+const snapshotAtom = atom({ plugin: 'delix-board', key: 'snapshot' } as const, null, { shape: 'snapshot-8' })
 const runsAtom = atom({ plugin: 'delix-board', key: 'runs' } as const, [], { shape: 'runs-1' })
 const viewAtom = atom({ plugin: 'delix-board', key: 'view' } as const, 'pano')
 const selectedAtom = atom({ plugin: 'delix-board', key: 'selected' } as const, null)
@@ -26,7 +26,7 @@ const shareAtom = atom({ plugin: 'delix-board', key: 'share' } as const, null, {
 const othersAtom = atom({ plugin: 'delix-board', key: 'others' } as const, [], { shape: 'others-1' })
 const ciAtom = atom({ plugin: 'delix-board', key: 'ci' } as const, {}, { shape: 'ci-1' })
 
-const ARG_VIEWS: Record<string, View> = { pano: 'pano', bekleme: 'bekleme', kart: 'kart', olcum: 'olcum', 'ölçüm': 'olcum' }
+const ARG_VIEWS: Record<string, View> = { pano: 'pano', bekleme: 'bekleme', kart: 'kart', olcum: 'olcum', 'ölçüm': 'olcum', ozet: 'ozet', 'özet': 'ozet' }
 
 type Runtime = { isActive: boolean; top: string | null; isRefreshing: boolean; cache: ReturnType<typeof newCache>; extra: string[]; isCiOn: boolean; isCiBusy: boolean; isRenderOwed: boolean }
 
@@ -171,12 +171,20 @@ async function openPane($: EngineInterface): Promise<UiOpenResult | null> {
   return opened
 }
 
+/** Spec K REQ-2: the scope's view (and the card session's own card); only activation and the bare command call it, never refresh (K752). */
+async function applyDefaultView($: EngineInterface) {
+  const d = defaultView(await read($, snapshotAtom))
+  await update($, viewAtom, () => d.view)
+  if (d.selected !== null) await update($, selectedAtom, () => d.selected)
+}
+
 /** Starts the board once: the session's checkout, refresh and run timers, the pane in a delix project. */
 async function activate($: EngineInterface, cwd: string) {
   if (rt.isActive) return
   rt.isActive = true
   rt.top = await findTop($, cwd)
   await refresh($)
+  await applyDefaultView($)
   $.clock.every(4000, () => refresh($))
   $.clock.every(2000, () => pollRuns($).catch(() => undefined).then(() => publishRuns($, false)))
   void sweepShared($)
@@ -213,7 +221,7 @@ export const register: Register = (on, options) => {
     const started = await next(e)
     await $.command.register({
       name: 'delix-board',
-      description: 'Open the delix board pane (pano, bekleme, kart <Tnnn>, olcum)',
+      description: 'Open the delix board pane (pano, bekleme, kart <Tnnn>, olcum, ozet)',
     })
     if (e.isInteractive || (await $.session.surfaces()).length > 0) await activate($, e.cwd)
     return started
@@ -231,11 +239,13 @@ export const register: Register = (on, options) => {
     if (chosen) await update($, viewAtom, () => chosen)
     if (card && /^t\d{3}$/.test(card)) await update($, selectedAtom, () => card.toUpperCase())
     await refresh($)
+    if (e.args.trim() === '') await applyDefaultView($)
+    const view = await read($, viewAtom)
     const opened = await openPane($)
     if (opened === null) return { text: `delix panosu açılamadı; nedeni debug log'da.` }
     return {
       text: opened.isPlaced
-        ? `delix panosu açıldı (${VIEWS.find(v => v.id === (chosen ?? 'pano'))?.label ?? 'Pano'}).`
+        ? `delix panosu açıldı (${VIEWS.find(v => v.id === view)?.label ?? 'Pano'}).`
         : `delix panosu açık ama bu yüzeyde çizilmedi: ${cut(opened.reason, 200)}`,
     }
   })
