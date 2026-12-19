@@ -613,3 +613,43 @@ terminal or SIGTERM ends the card run and frees the lock); M4 measured with a si
 not measured, with the maintainer (K724). Linux not measured.
 
 **No single-session baseline** exists for this feature.
+
+## Spec K: session scope in delix-board (closed 2026-12-19; SPEC `docs/delix/specs/K-board-session-scope.md` rev 2, cards T104, T105)
+
+Sources: `STATE.json`, `gh pr view`, and `message.usage` summed once per assistant message (deduplicated by message id,
+then `uuid`), subagents from the session's `subagents/` folder. One lead session (VS Code extension, terminal path:
+request, grill, spec, dispatch, review, both merges, the plugin update and this close). T104 ran as two `claude -p`
+runs (`run_card.py`, round 0 ended NEEDS_CONTEXT, then a continuation); T105 (Tier 3) ran in an interactive session
+the maintainer opened.
+
+Session cost in USD: T104 4.15 (2.74 + 1.41, the `cost_usd` of the two runs; 46 + 28 turns, 373 s + 613 s);
+T105 not measured; lead not measured.
+
+| card | tier | PR | review rounds (fix rounds) | dispatch → PR open | PR open → merge | implementer session span | implementer tokens (out / cache read / cache write) | note |
+|---|---|---|---|---|---|---|---|---|
+| T104 session scope | 2 | #133 | 1 (0) | 20 min | 23 min | 16 min (two runs) | 44K / 7.1M / 229K | round 0 NEEDS_CONTEXT (K761); the Stop gate skipped the continuation (F087, I094), the lead ran the full suite: 32/32, 422 s |
+| T105 delix-board 0.3.0 | 3 🔐 | #134 | 1 (0) | 8 min | 8 min | 22 min | 13K / 2.3M / 83K | diff equal to the lead prototype; Stop gate green |
+
+From the request to the last merge: 2.2 h (2026-12-19T15:49Z to 17:59Z).
+
+Lead, to this write: output 129K, cache read 44.7M, cache write 679K, compacted once; 8 subagents: output 70K, cache
+read 5.6M, cache write 543K (drift check included).
+
+**Gates and interventions** (counted from the lead transcript: 12 `AskUserQuestion` questions and 13 typed user
+messages, two of them queued while a turn ran):
+- Gates, 5: Spec K gate 1; merge #133; T105 card approval with its 🔐 line; the 🔐 security approval at review; merge
+  #134. Both merges ran with `--match-head-commit` on the reviewed head.
+- Interventions outside gates, 19 in all (9.5 per card; target ≤ 5, not met):
+  - push approvals: 6 (5 typed, 1 question);
+  - status questions ("ne durumda?"): 4;
+  - size and tier, grill answers: 3;
+  - card launch decisions (how to open T104, its restart, "I opened T105"): 3;
+  - version number: 1; version card request: 1; close request: 1.
+- Without the push approvals and status questions: 9, 4.5 per card.
+- Not counted: the opening request; the plugin update on the Mac (asked in the same message as a push); two
+  browser-tool notices the host injected as user turns.
+
+**Compared with Spec J:** 9.5 interventions per card against 9.0; without pushes and status questions 4.5 against
+5.75. Two cards make the per-card numbers coarse.
+
+**No single-session baseline** exists for this feature.

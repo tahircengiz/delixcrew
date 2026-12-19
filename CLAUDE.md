@@ -26,3 +26,9 @@ for the `umami.disabled` opt-out), and the visit data is not sold or shared. The
 closed: another host, path, attribute or attribute order, `async`, a second tag, an inline script, a tag outside
 `<head>` or the nil-uuid placeholder fails; its cases are in `tests/site_umami_cases.txt`. The footer of every page
 says this in one "Visit statistics" / "Ziyaret istatistiği" line.
+
+## Trying the board and plugins by hand
+- Open a cardless test worktree from `origin/main`, not from a local main that holds unpushed STATE commits: the board
+  counts such a worktree as a lead (R9, branch in the source STATE), so it opens on Pano instead of Özet (Spec K).
+- An installed plugin runs from `~/.claude/plugins/cache/delixcrew/<plugin>/<version>`, not from this repo; check new
+  behaviour with `claude --plugin-dir <repo>/plugins/<plugin>` or after updating the installed copy (Mac: `/mac-change`).

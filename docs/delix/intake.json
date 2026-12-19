@@ -1897,6 +1897,126 @@
         "at": "2026-12-19T14:39:43Z"
       },
       "work": "T103"
+    },
+    {
+      "id": "I089",
+      "title": "No board test checks that a lead's fresh worktree, not yet counted as a lead, opens on the summary view",
+      "refs": [
+        "K.close.1"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@8e2c636",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "Test gap only: the merged scope rule is correct by review and the main cases are tested; a missing test for one edge case blocks no flow.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I090",
+      "title": "No board test opens the summary view by its command argument, its number key or its tab button",
+      "refs": [
+        "K.close.2"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@8e2c636",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "Test gap only: the code that opens the summary view by argument, key and tab was checked by review and used live; no flow is blocked.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I091",
+      "title": "The spec does not say what the summary view's verify line shows when a record has no report path, or how it is coloured",
+      "refs": [
+        "K.close.3"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@8e2c636",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "Spec text only: the merged line shows a fallback word and a colour the spec does not name; harmless display detail, the spec is closed.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I092",
+      "title": "The board README says the command without an argument opens the board view; it now opens the session's view",
+      "refs": [
+        "K.close.4"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": true,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@8e2c636",
+        "covered_by": null
+      },
+      "decision": null,
+      "basis": null,
+      "reason": null,
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I093",
+      "title": "The board's pane spec has no summary view section and its command, opening and acceptance lines still name four views",
+      "refs": [
+        "K.close.5"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@8e2c636",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "Internal pane spec trails the code; the README and the plugin's own help describe the new view, so no user step is misled.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I094",
+      "title": "The Stop gate skips its run when the report merely mentions a question status near its top",
+      "refs": [
+        "F087"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@8e2c636",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "One event; the review step runs the full suite itself, so a skipped gate is caught before merge. Fails closed at review.",
+      "consent": null,
+      "work": null
     }
   ]
 }

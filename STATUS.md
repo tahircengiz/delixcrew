@@ -1864,6 +1864,35 @@ T101 ile kapandı, `44b87e5`). [Orta] Tam takım bu makinede yüksüz 477–561 
 
 Sıradaki K numarası K749. Son güncelleme (32): 2026-12-19, main `44b87e5` üstünde.
 
+## 33. Spec K: delix-board oturuma göre kapsam (2026-12-19)
+
+**Hedef:** pano oturuma göre kapsam gösterir: kart oturumu yalnız kendi kartı (+ "tüm pano" geçişi), lead oturumu tam
+pano, kartsız yan oturum Özet (kısa sayılar + kendi dalının verify kaydı).
+
+| # | Adım | Durum |
+|---|---|---|
+| 33.1 | Grill K749–K750 (kullanıcı): lead/yan ayrımı checkout'a göre, oturum kimliği yok; yeni Özet sekmesi, sekmeler açık | ✔ 2026-12-19 |
+| 33.2 | Spec [`K-board-session-scope.md`](docs/delix/specs/K-board-session-scope.md) + architect job A (rev 2, K759) + kapı 1 | ✔ 2026-12-19 |
+| 33.3 | T104 (Tier 2 frontend, dalga 63): `run_card` tur 0 NEEDS_CONTEXT (parity ham `source` ile canlı `chooseRoot` farkı) → K761 → devam koşusu; PR #133 birleşti (`c62d595`, head = qa SHA); qa ACCEPT, security CLEAN; plugin testi 122/0, tam takım 32/32 (422 sn, lead `394dc35`), CI yeşil; gerçek terminalde üç kapsam (main Pano, kart worktree Kart T104, kartsız worktree Özet); maliyet 4,15 USD | ✔ 2026-12-19 |
+| 33.4 | T105 (Tier 3 docs, 🔐 onaylı, dalga 64): delix-board 0.3.0 (K762), spec satırları, CHANGELOG; PR #134 birleşti (`699422e`); prototiple birebir, Stop kapısı yeşil, CI yeşil; qa ACCEPT, security 🔐 HUMAN_APPROVAL (bulgu yok, bakımcı evet) | ✔ 2026-12-19 |
+| 33.5 | Kurulu eklenti mac-change ile 0.2.2 → 0.3.0 (R1, gerçek rollback denendi; kayıt `~/Backups/mac-changes/20261219-210245-delix-board`; ledger prj_HomeLab PR #512, merge bakımcıda) | ✔ 2026-12-19 |
+| 33.6 | `/delixcrew:close`: durum ✔ (iki kart accepted, merged head = qa SHA); metrikler [`metrics.md`](docs/delix/metrics.md) (2 kart, 5 kapı, kapı dışı 19 müdahale, kart başına 9,5; push ve durum soruları hariç 4,5); drift (architect) P0/P1 yok, beş P2 I089–I093 (I092 tablo `accept`, bakımcı kararı bekliyor; diğerleri tablo `defer`); F087 intake I094 (tablo `defer`); `scripts/board.py` ve parity fixture'ı `c62d595`'te değişmedi (diff 0 satır); CHANGELOG 0.3.0 maddesi T105'te, kapanış ek yazmadı | ✔ 2026-12-19 |
+| 33.7 | Temizlik: `.claude/worktrees/delix-T104`, `delix-T105` ve dalları (bakımcının seçimiyle) | ◻ |
+
+**Kararlar:** K749–K762 spec §Kararlar'da · K763 (lead, geri alınır) CHANGELOG maddesi `## Unreleased` altında 0.2.2
+maddesinin altına · K764 (lead, geri alınır) güvenlik onay kapısı tablosuna satır yok (T099 emsali: yalnız sürüm
+satırı, risk yok). Sıradaki K numarası K765.
+
+**Açık riskler:** [Orta] Stop kapısı rapor ilk 600 karakterde NEEDS_CONTEXT geçince atlıyor; devam koşusunda kapı
+koşmadı, lead tam takımı kendisi koştu (F087) · [Orta] TS harness (`claude plugin test plugins/delix-board`)
+`test_command`'da yok · [Düşük] itilmemiş STATE commit'i olan yerel main'den açılan yan worktree lead sayılır ·
+[Düşük] kurulu delixcrew kaydı 0.8.0, depo 0.9.1 (etkisi doğrulanmadı).
+
+**Açık işler (Spec K sonrası):** I092 (README komut tablosu, bakımcı kararı); intake'te I089–I091, I093, I094 (`defer`); prj_HomeLab PR #512 (bakımcı).
+
+Commit'ler: c8baebd, cb57ca4, 59c28f9, 38217df, cc88e3a, 134d473, e711c8c, ee4d520, bef4e14, de11d58, 8e2c636.
+Son güncelleme (33): 2026-12-19, main `8e2c636` üstünde.
+
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
 - [Orta] Rol oturumları paralel çalışırken aynı dosyaya dokunma; görev bölme bunu bağımlılık olarak çözmeli.
