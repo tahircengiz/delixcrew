@@ -21,6 +21,7 @@ export const VIEWS: { id: View; label: string }[] = [
   { id: 'bekleme', label: 'Bekleme' },
   { id: 'kart', label: 'Kart' },
   { id: 'olcum', label: 'Ölçüm' },
+  { id: 'ozet', label: 'Özet' },
 ]
 
 const STATUS_LABEL: Record<string, string> = {
@@ -533,6 +534,8 @@ function kart($: EngineInterface, ctx: Ctx, snap: Snapshot): RenderElement {
   const i = cards.indexOf(c)
   const go = (to: Card | undefined) => () => (to ? update($, selectedAtom, () => to.id) : undefined)
   const w = Math.max(10, k.cols - 4)
+  /** Spec K REQ-3: the card's CI row as Pano and Bekleme draw it; the `ci` atom holds only cards in scope. */
+  const ci = ctx.ci[c.id]
   return (
     <Box flexDirection="column" gap={1}>
       <Box flexDirection="row" gap={1}>
@@ -550,6 +553,7 @@ function kart($: EngineInterface, ctx: Ctx, snap: Snapshot): RenderElement {
           {c.role} · Tier {c.tier ?? '?'} · wave {c.wave ?? '-'} · <Text color={statusColor(c.status)}>{STATUS_LABEL[c.status] ?? c.status}</Text> · tur {c.rounds ?? '-'} · {usd(c.costUsd)}
         </Text>
         {c.pr ? <Text dimColor>{cut(`PR: ${c.pr}`, w)}</Text> : null}
+        {ci ? <Text color={CI_TONE[ciKind(ci.checks)]}>{ciText(c.id, ci.checks)}</Text> : null}
         {c.approved ? <Text dimColor>{cut(`onay: ${c.approved}`, w)}</Text> : null}
         {c.gates.length > 0 ? gateChips(k, c.gates) : null}
       </Box>
@@ -711,6 +715,48 @@ function olcum(ctx: Ctx, snap: Snapshot): RenderElement {
   )
 }
 
+/** Spec K REQ-4: the live STATE's lead, the open work counts and this branch's last verify record; one cut line each. */
+function ozet(ctx: Ctx, snap: Snapshot): RenderElement {
+  const { k } = ctx
+  const { Box, Text } = k
+  const w = Math.max(10, k.cols - 4)
+  const lead = snap.leads.find(l => l.source) ?? snap.leads[0]
+  const live = snap.cards.filter(c => !c.isArchived)
+  const count = (status: string) => live.filter(c => c.status === status).length
+  const gates = snap.cards.filter(c => !c.isArchived && c.gates.length > 0).length
+  const branch = snap.branch
+  const record = branch === null ? undefined : snap.verifications.filter(v => v.input === branch || v.name === branch).pop()
+  return (
+    <Box flexDirection="column" gap={1}>
+      <Box flexDirection="column">
+        {sectionHead(k, 'users', ACCENT, 'Lead')}
+        {lead ? <Text>{cut(`Lead: ${lead.path} · ${lead.branch ?? '-'}`, w)}</Text> : <Text dimColor>{cut('Lead satırı yok', w)}</Text>}
+      </Box>
+      <Box flexDirection="column">
+        {sectionHead(k, 'board', ACCENT, 'Kartlar')}
+        <Text>{cut(`sürüyor ${count('in_progress')} · incelemede ${count('in_review')} · düzeltiliyor ${count('fixing')} · kapı bekleyen ${gates}`, w)}</Text>
+      </Box>
+      <Box flexDirection="column">
+        {sectionHead(k, 'check', ACCENT, 'Bu dal')}
+        {branch === null ? (
+          <Text dimColor>{cut('Dal yok (detached)', w)}</Text>
+        ) : record ? (
+          <Text color={verdictTone(record.verdict)}>{cut(`${record.verdict} · ${record.date} · ${record.report ?? 'rapor yok'}`, w)}</Text>
+        ) : (
+          <Text dimColor>{cut(`Bu dal için verify kaydı yok: ${branch}`, w)}</Text>
+        )}
+      </Box>
+    </Box>
+  )
+}
+
+/** Spec K REQ-2: the view a scope opens on; applied only at activation and by the bare command (K752). */
+export function defaultView(snap: Snapshot | null): { view: View; selected: string | null } {
+  if (snap === null || snap.scope === 'lead') return { view: 'pano', selected: null }
+  if (snap.scope === 'card') return { view: 'kart', selected: snap.selfCard }
+  return { view: 'ozet', selected: null }
+}
+
 export function pane($: EngineInterface, ctx: Ctx): RenderElement {
   const { k, snap, view } = ctx
   const { Box } = k
@@ -723,7 +769,9 @@ export function pane($: EngineInterface, ctx: Ctx): RenderElement {
           ? kart($, ctx, snap)
           : view === 'olcum'
             ? olcum(ctx, snap)
-            : pano($, ctx, snap)
+            : view === 'ozet'
+              ? ozet(ctx, snap)
+              : pano($, ctx, snap)
   return (
     <Box flexDirection="column">
       {header($, ctx)}

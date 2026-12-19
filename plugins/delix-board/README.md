@@ -47,14 +47,17 @@ delix and delix-board are independent: either can be installed without the other
 ## Views
 
 The pane opens by itself in a delix project; elsewhere `/delix-board` shows the empty state ("not a delix project").
-Switch views with the tabs, the keys `1`–`4`, or the command:
+It opens on the view that fits the session's checkout: a card worktree on Kart with its own card, a lead's checkout on
+Pano, any other checkout (a side session) on Özet. `/delix-board` without an argument applies the same rule; a refresh
+never changes the view you picked. Switch views with the tabs, the keys `1`–`5`, or the command:
 
 | Command | View | Shows |
 |---|---|---|
 | `/delix-board` or `/delix-board pano` | Pano (board) | card count, rounds, cost, a status bar, pending gates (Tier 3 approval, merge, escalation), the Spec C sections Leads (with the time each lead's STATE last changed), Ajanlar (agents: role, worktree, branch, upstream, where the changes land, uncommitted files; below it, a dimmed second line with who opened the card and its last review round), Seni bekliyor (waiting on you) and Merge'e hazır (ready to merge), both with who opened each card and its last review round, and Git işleri (git actions: each command as text; the pane never runs it), cards by wave, cards of the previous spec, verifications |
 | `/delix-board bekleme` | Bekleme (wait) | tracked long runs: elapsed time, suites and PASS/FAIL counts, the last output lines, the expected duration from earlier runs; Yerel kapılar (local gates): the Stop gate of each card worktree, informational; Diğer oturumlar (other sessions): the running Bash runs of the project's other sessions, informational; GitHub CI: the checks of the open cards' pull requests when `githubChecks` is on, informational |
-| `/delix-board kart T010` | Kart (card) | one card: header, review verdicts, Files list, the worktree report and test result, review rounds with finding severities; Kayıt: the card's `agents` ledger (who opened it, every qa / security record) |
+| `/delix-board kart T010` | Kart (card) | one card: header, review verdicts, Files list, the worktree report and test result, review rounds with finding severities; Kayıt: the card's `agents` ledger (who opened it, every qa / security record); under the PR line, the card's GitHub CI line when `githubChecks` is on |
 | `/delix-board olcum` | Ölçüm (metrics) | cost, rounds, duration and gates per card as bars, with totals; unmeasured values are marked, never guessed |
+| `/delix-board ozet` | Özet (summary) | the lead and its branch, card counts, this branch's last verify record |
 
 ![Card view](assets/board-terminal-kart.png)
 ![Metrics view](assets/board-terminal-olcum.png)

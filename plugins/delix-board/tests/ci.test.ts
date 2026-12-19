@@ -795,3 +795,16 @@ test('C25 kayıp toast: pending, a failed gh round, then pass give one toast thr
   await now.advance(60_000)
   expect(toasts).toHaveLength(1)
 })
+
+test("C-K1 kart görünümünde CI: a card session's Kart shows its card's CI line, and none for a card outside its scope (Spec K REQ-3)", ON, async ($, on) => {
+  const t0 = T(14)
+  const { now } = ciWorld(on, { top: W75, t0, disk: splitDisk(t0) })
+  await start($, W75, now)
+  await now.advance(60_000)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect(await ui.find({ type: 'Text', text: 'T075 · CI geçti (1/1)' })).toBeDefined()
+  await ui.press({ key: 'card-next' })
+  expect(await ui.find({ type: 'Text', text: 'T076' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /· CI/ })).toBeUndefined()
+  await ui.unmount()
+})

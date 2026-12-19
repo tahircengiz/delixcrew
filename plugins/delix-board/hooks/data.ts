@@ -314,6 +314,8 @@ const emptySnapshot = (root: string): Snapshot => ({
   fetchedAt: 'never fetched',
   selfCard: null,
   slug: null,
+  scope: 'lead',
+  branch: null,
 })
 
 /** One pass over the project seen from the session's checkout `top`: STATE, cards, metrics, worktrees and their .delix files. */
@@ -435,5 +437,7 @@ export async function readSnapshot($: EngineInterface, top: string, cache: Cache
     fetchedAt: derived.fetched_at,
     selfCard,
     slug: seen.slug,
+    scope: selfCard !== null ? 'card' : derived.leads.some(l => l.path === top) ? 'lead' : 'side',
+    branch: trees.find(t => t.path === top)?.branch || null,
   }
 }

@@ -146,8 +146,8 @@ komutları (`ssh build-host '… bash tests/run_all.sh'`, `scripts/build.sh`, `g
 
 ## 6. Görünümler
 
-Pane başlığı `delix`; üstte dört sekme düğmesi (Pano · Bekleme · Kart · Ölçüm) ve proje adı + STATE `updated`.
-Seçili görünüm ve kart `$.state`'te; sekme `hotkey` 1–4.
+Pane başlığı `delix`; üstte beş sekme düğmesi (Pano · Bekleme · Kart · Ölçüm · Özet) ve proje adı + STATE `updated`.
+Seçili görünüm ve kart `$.state`'te; sekme `hotkey` 1–5.
 
 **(a) Pano.** Özet şeridi: kart sayısı, durum dağılımı (renkli yığılmış çubuk), toplam maliyet, toplam tur, açık
 worktree. Wave grupları altında kart satırları: durum noktası + id + başlık + rol + tier + tur + maliyet + kapı
@@ -299,7 +299,7 @@ plugins/delix-board/
   hooks/parse.ts                  saf ayrıştırıcılar (I/O yok): state, kart md, report, test-result, metrics, run çıktısı
   hooks/data.ts                   kök bulma, mtime önbelleği, $.fs/$.process okuma → Snapshot
   hooks/wait.ts                   desenler, koşu modeli, arka plan tail, bitiş, geçmiş
-  hooks/views.tsx                 Pano, Bekleme, Kart, Ölçüm, Band, boş durum
+  hooks/views.tsx                 Pano, Bekleme, Kart, Ölçüm, Özet, Band, boş durum
   hooks/gate.ts                   saf (I/O yok): Stop kapısının komut listesi ve test-result.txt'ten
                                   yerel kapı durumu (Spec H)
   hooks/share.ts                  saf (I/O yok): öteki oturumlarla paylaşılan koşu girdisi, okuma ve temizlik

@@ -144,3 +144,46 @@ export const TIE = {
 
 /** The template's list-of-lists waves. */
 export const TEMPLATE_STATE = JSON.stringify({ waves: [['T001', 'T002'], ['T003']], cards: { T001: { tier: 2, status: 'open' } } })
+
+// Spec K (T104): one project seen from five checkouts: the main checkout, a card worktree, a side worktree with
+// verify records, a side worktree without any, and a detached one.
+export const SROOT = '/s'
+export const SCARD = '/s/.claude/worktrees/t104'
+export const SSIDE = '/s/.claude/worktrees/side'
+export const SOTHER = '/s/.claude/worktrees/x'
+export const SDET = '/s/.claude/worktrees/det'
+
+const scopeTree = (path: string, head: number, branch: string | null) =>
+  `worktree ${path}\nHEAD ${head}\n${branch === null ? 'detached' : `branch refs/heads/${branch}`}\n\n`
+export const SCOPE_TREES =
+  scopeTree(SROOT, 1, 'main') +
+  scopeTree(SCARD, 2, 'delix-T104') +
+  scopeTree(SSIDE, 3, 'claude/github-pages') +
+  scopeTree(SOTHER, 4, 'claude/x') +
+  scopeTree(SDET, 5, null)
+
+const SCOPE_STATE = {
+  spec: 'docs/delix/SPEC.md',
+  waves: [{ wave: 63, cards: ['T104', 'T105', 'T106', 'T107', 'T108'] }],
+  cards: {
+    T104: { role: 'frontend', tier: 2, status: 'in_progress', rounds: 0, pr: '#70' },
+    T105: { role: 'backend', tier: 2, status: 'in_review', rounds: 1, pr: '#71' },
+    T106: { role: 'backend', tier: 1, status: 'fixing', rounds: 1 },
+    T107: { role: 'devops', tier: 3, status: 'open', rounds: 0 },
+    T108: { role: 'docs', tier: 2, status: 'accepted', rounds: 0, pr: 'merge abc1234' },
+  },
+  verifications: [
+    { name: 'github-pages-1', input: 'claude/github-pages', date: '2026-12-01', tier: 1, verdict: 'FIX', report: 'docs/delix/verifications/2026-12-01-github-pages.md' },
+    { name: 'github-pages-2', input: 'claude/github-pages', date: '2026-12-05', tier: 1, verdict: 'FIX', report: 'docs/delix/verifications/2026-12-05-github-pages.md' },
+    { name: 'github-pages-3', input: 'claude/github-pages', date: '2026-12-10', tier: 3, verdict: 'ACCEPT 🔐', report: 'docs/delix/verifications/2026-12-10-github-pages.md' },
+    { name: 'pr-9', input: 'PR #9', date: '2026-12-11', tier: 2, verdict: 'ACCEPT', report: 'docs/delix/verifications/2026-12-11-pr-9.md' },
+  ],
+}
+
+export const SCOPE_FILES: Record<string, string> = {
+  [`${SROOT}/docs/delix/STATE.json`]: JSON.stringify(SCOPE_STATE),
+  [`${SCARD}/.delix/card`]: 'docs/delix/tasks/T104-x.md\n',
+}
+
+/** What the Özet view counts over the non-archived cards of SCOPE_STATE (T105 waits for merge, T107 for its Tier 3 lock). */
+export const SCOPE_COUNTS = { in_progress: 1, in_review: 1, fixing: 1, gates: 2 }
