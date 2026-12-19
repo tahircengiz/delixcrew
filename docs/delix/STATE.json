@@ -4,9 +4,9 @@
     "title": "delix | Lead \u2022 I079 site headless ifadesi",
     "since": "2026-12-19T14:22:16Z"
   },
-  "spec": "docs/delix/specs/J-terminal-card-launch.md",
+  "spec": "docs/delix/specs/K-board-session-scope.md",
   "size": "M",
-  "updated": "2026-12-19T14:56:46Z",
+  "updated": "2026-12-19T16:08:33Z",
   "env_owner": null,
   "waves": [
     {
@@ -398,6 +398,13 @@
         "T103"
       ],
       "note": "Intake I088 (accepted; T102.R1 P2), size S, gate 1 = card approval. Site tier matrix Desktop sentence states the in-chat condition. Lead prototyped the edits on 50e4d03: site_tests green."
+    },
+    {
+      "wave": 63,
+      "cards": [
+        "T104"
+      ],
+      "note": "Spec K docs/delix/specs/K-board-session-scope.md (gate 1 2026-12-19, K749-K760). Single code card (K757), frontend, Tier 2. Lead steps before the merge question: screenshots of the three scopes with --plugin-dir (K756). Version card later (Tier 3, plugins/delix-board/.claude-plugin/**)."
     }
   ],
   "cards": {
@@ -3978,6 +3985,17 @@
         "at": "2026-12-19T14:56:46Z"
       },
       "archived_at": "2026-12-19T14:57:14Z"
+    },
+    "T104": {
+      "file": "docs/delix/tasks/T104-board-session-scope.md",
+      "role": "frontend",
+      "tier": 2,
+      "status": "open",
+      "pr": null,
+      "rounds": 0,
+      "cost_usd": null,
+      "spec": "docs/delix/specs/K-board-session-scope.md",
+      "session_id": null
     }
   },
   "status_values": [
