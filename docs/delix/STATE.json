@@ -4108,13 +4108,13 @@
       "file": "docs/delix/tasks/T106-board-readme-table.md",
       "role": "docs",
       "tier": 1,
-      "status": "in_progress",
-      "pr": null,
-      "rounds": 0,
-      "cost_usd": null,
+      "status": "in_review",
+      "pr": 135,
+      "rounds": 1,
+      "cost_usd": 1.08,
       "spec": "docs/delix/specs/K-board-session-scope.md",
       "session_id": null,
-      "qa": null,
+      "qa": "ACCEPT",
       "security": null,
       "archived_at": null,
       "agents": [
@@ -4127,6 +4127,14 @@
           "at": "2026-12-19T18:35:01Z",
           "branch": "worktree-delix-T106",
           "session": "-p"
+        },
+        {
+          "role": "qa",
+          "by": "main",
+          "round": 1,
+          "sha": "a0364dd31db6f30833fc03050df9ee20cc955460",
+          "verdict": "ACCEPT",
+          "at": "2026-12-19T18:50:56Z"
         }
       ]
     }
