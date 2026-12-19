@@ -17,14 +17,12 @@ def run_hook(path, data, timeout=60):
 
 
 def best(fn, n=3):
-    """The least wall time in seconds of n calls of fn(); infinity as soon as one call times out."""
+    """The least wall time in seconds of n calls of fn(). A call that hits its run limit raises
+    subprocess.TimeoutExpired, which fails the check at once, as before I050."""
     runs = []
     for _ in range(n):
         start = time.perf_counter()
-        try:
-            fn()
-        except subprocess.TimeoutExpired:
-            return float("inf")
+        fn()
         runs.append(time.perf_counter() - start)
     return min(runs)
 
