@@ -17,7 +17,7 @@
 - Create (test): `plugins/delix-board/tests/scope.test.tsx`
 - Modify (test, append only): `plugins/delix-board/tests/fixtures.ts` (new exports after 146; existing exports unchanged)
 - Modify (test, append only): `plugins/delix-board/tests/ci.test.ts` (new tests at the end)
-- Modify (existing test, one added line each, K760): `plugins/delix-board/tests/board.test.tsx`: `await ui.press({ key: 'tab-pano' })` right after the `$.ui.mount` on lines 254, 265 and 889
+- Modify (existing test, one added line each, K760): `plugins/delix-board/tests/board.test.tsx`: `await ui.press({ key: 'tab-pano' })` right after the `$.ui.mount` on lines 254, 265 and 889 (K760), and on lines 694, 803 and 942 (K761)
 
 ## Interfaces
 - Produced: `Snapshot.scope: 'card' | 'lead' | 'side'` = `selfCard !== null ? 'card' : derived.leads.some(l => l.path === top) ? 'lead' : 'side'`
@@ -64,7 +64,7 @@
    - **C-K1:** mount Pane → `T075 · CI geçti (1/1)`. Press `card-next` (T076) → no `/· CI/` Text.
 
    Add the 3 board.test.tsx lines. Run → only the new tests fail (and none of the 3 edited tests).
-3. **Implement** (Files only) → `claude plugin test plugins/delix-board` → N + 8 pass, 0 fail, 6 files. If an existing test other than the 3 fails: stop with `NEEDS_CONTEXT`.
+3. **Implement** (Files only) → `claude plugin test plugins/delix-board` → N + 8 pass, 0 fail, 6 files. If an existing test other than the 6 fails: stop with `NEEDS_CONTEXT`.
 4. **Docs:** README and docs/spec edits. Added `.md` lines are at most 120 chars, with no trailing space.
 5. **Full suite:** `for t in tests/*_tests.sh; do bash "$t" || exit 1; done` (timeout 600000) → exit 0.
 6. **Evidence:** `.delix/evidence/verification.txt`: `$ cmd`, then the output, then `[exit n]` for each command.
@@ -84,7 +84,7 @@
 - `claude plugin validate plugins/delix-board` and `claude plugin validate .` → pass (warnings the base also gives are listed)
 - `git diff --quiet origin/main -- scripts/board.py tests/fixtures/board_parity.json plugins/delix-board/tests/board_parity.ts plugins/delix-board/hooks/ci.ts plugins/delix-board/hooks/wait.ts` → exit 0
 - `grep -c "snapshot-8" plugins/delix-board/hooks/register.tsx` → 1; `snapshot-7` → 0
-- `git diff --numstat origin/main -- plugins/delix-board/tests/board.test.tsx` → `3 0`
+- `git diff --numstat origin/main -- plugins/delix-board/tests/board.test.tsx` → `6 0`
 - `git diff --name-only origin/main...HEAD` → exactly the 11 Files
 
 ## Review Focus
@@ -96,7 +96,7 @@
 ## Don'ts
 - Untouchable: `plugins/delix-board/.claude-plugin/**`, `plugins/delix-board/hooks/hooks.json`, `scripts/board.py`, `tests/**` at the repo root, `docs/delix/**`, CHANGELOG, site.
 - Do not change `gfx.tsx`, `ci.ts`, `wait.ts`, `gate.ts` or `share.ts`.
-- Existing tests: only the 3 lines above. If another existing test looks wrong: `NEEDS_CONTEXT`.
+- Existing tests: only the 6 lines above. If another existing test looks wrong: `NEEDS_CONTEXT`.
 - No new dependency. Do not lock kart to one card (K753).
 
 ## Report contract
@@ -109,4 +109,5 @@
 Do not write STATE.json.
 
 ## Review findings (filled by the lead)
+- Round 0 (NEEDS_CONTEXT, 2026-12-19): three more existing tests (694, 803, 942; `gitWorld(PARITY.raw)`, self lead-c) open on Özet. Lead verified: the parity raw gives `source: lead-c` by hand, while the live look picks lead-b (newer STATE commit), so lead-c's own `by` record does not reach `byValues` and lead-c is `side` (K749). Resolution K761: one `tab-pano` press after each of those mounts, as K760.
 - Round 1: …

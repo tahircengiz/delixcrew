@@ -144,3 +144,8 @@ Korunan yol yok (Tier 2). Pane salt okur, komut çalıştırmaz; yeni bir dosya 
   `tab-pano` basışı alır (kartta açıkça listeli, başka mevcut test değişmez); `docs/spec/delix-board.md` dosya
   listesinde; `selected` yalnız null değilse yazılır; boş `leads` için `Lead satırı yok`. Lead prototipi yapılmaz:
   kart M boy ve kod kartı, temel sayıyı (N) uygulayıcı 1. adımda kaydeder.
+- **K761** (lead, geri alınır) T104 tur 0'da `NEEDS_CONTEXT`: `board.test.tsx`'te `gitWorld(PARITY.raw)` kullanan üç test
+  daha (694, 803, 942) Özet'le açılıyor. Neden ölçüldü: parity raw `source`'u elle `lead-c` veriyor, canlı görünüm
+  `chooseRoot` ile daha yeni commit'li `lead-b`'yi seçiyor; lead-c'yi lead yapan `by` kaydı yalnız kendi STATE'inde,
+  canlıda `side` (K749'un sonucu, ürün hatası değil). Bu üç teste de birer `tab-pano` basışı (K760 ile aynı); kart
+  numstat beklentisi `6 0`.
