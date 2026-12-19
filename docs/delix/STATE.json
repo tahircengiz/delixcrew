@@ -4108,7 +4108,7 @@
       "file": "docs/delix/tasks/T106-board-readme-table.md",
       "role": "docs",
       "tier": 1,
-      "status": "open",
+      "status": "in_progress",
       "pr": null,
       "rounds": 0,
       "cost_usd": null,
@@ -4116,7 +4116,19 @@
       "session_id": null,
       "qa": null,
       "security": null,
-      "archived_at": null
+      "archived_at": null,
+      "agents": [
+        {
+          "role": "implementer",
+          "by": "main",
+          "round": 0,
+          "sha": null,
+          "verdict": null,
+          "at": "2026-12-19T18:35:01Z",
+          "branch": "worktree-delix-T106",
+          "session": "-p"
+        }
+      ]
     }
   },
   "status_values": [
