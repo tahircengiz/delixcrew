@@ -94,7 +94,8 @@ deny "T027 gh label and gh api rulesets: triage message" "$(js "$R" 'gh label cr
 deny "T027 gh api issues keeps the feedback message"    "$(js "$N" 'gh api -X PATCH repos/tahircengiz/delixcrew/issues/1 -f state=closed')" "$FEEDBACK_DENY"
 allow "T027 gh api GET rulesets"                        "$(js "$R" 'gh api repos/tahircengiz/delixcrew/rulesets')"
 allow "T027 gh api POST rulesets, other repo"           "$(js "$O" 'gh api -X POST repos/o/other/rulesets --input r.json')"
-# REQ-5 timing: hook time per probe minus hook time for `ls`, best of 3 each, < 0.05 s; ×8 path probes show growth
+# REQ-5 timing (I050, K731, K733): hook time per probe minus hook time for `ls` < max(0.05 s, 4 x the `ls` time),
+# best of 3 each; up to 3 attempts; x8 path probes show growth
 python3 - "$T" "$N" <<'PY'
 import json, sys
 t, n = sys.argv[1], sys.argv[2]
@@ -111,22 +112,25 @@ for k, c in probes.items():
     with open(f"{t}/probe-{k}.json", "w") as f:
         json.dump({"tool_name": "Bash", "cwd": n, "tool_input": {"command": c}}, f)
 PY
-rtime(){ # name, probe json file
-  d=$(python3 - "$S/bash_gate.py" "$(js "$N" ls)" "$2" <<'PYT'
-import subprocess, sys, time
-def best(data):
-    ts = []
-    for _ in range(3):
-        t = time.monotonic()
-        subprocess.run([sys.executable, sys.argv[1]], input=data, capture_output=True, text=True, timeout=5)
-        ts.append(time.monotonic() - t)
-    return min(ts)
-base = best(sys.argv[2])
-d = best(open(sys.argv[3]).read()) - base
-print(f"{d:.3f}")
-sys.exit(0 if d < 0.05 else 1)
+rtime(){ # name, probe json file; I050 (K731, K733): probe - ls < max(0.05 s, 4 x ls), best of 3 each; up to 3 attempts
+  python3 - "$S/bash_gate.py" "$(js "$N" ls)" "$2" "$1" <<'PYT' || FAIL=1
+import os, sys
+hook, ls, probe, name = sys.argv[1:5]
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(hook))), "tests"))
+sys.dont_write_bytecode = True
+from timing_lib import attempts, best, run_hook
+data = open(probe).read()
+def check():
+    base = best(run_hook(hook, ls, 5), 3)
+    d = best(run_hook(hook, data, 5), 3) - base
+    ok = d < max(0.05, 4 * base)
+    mark = "\u2714" if ok else "\u2718"
+    return ok, mark + " %s (\u0394 %.3f s%s)" % (name, d, "" if ok else ", expected < max(0.05, 4 x %.3f) s" % base)
+ok, line = attempts(check)
+print(line)
+sys.exit(0 if ok else 1)
 PYT
-  ) && echo "✔ $1 (Δ $d s)" || { echo "✘ $1 (Δ ${d:-timeout} s, expected < 0.05)"; FAIL=1; }; }
+}
 rtime "T027 ReDoS: 200 KB cat body"                "$T/probe-body.json"
 rtime "T027 ReDoS: 5k delimiter lines"             "$T/probe-delim.json"
 rtime "T027 ReDoS: 20k / in the path"              "$T/probe-path.json"

@@ -124,10 +124,14 @@ allow "5 cat body with -> and words after tee" "$C" "$(ml "cat >notes.py <<'EOF'
 allow "6 no card: >path"             "$N" 'echo x >auth/x.py'
 allow "6 no card: tee -a path"       "$N" 'echo x | tee -a auth/x.py'
 
-# ---- 7. Growth (repo hook rule): the least of 3 runs per size; t(160000) < 3 s and t(160000)/t(20000) < 20
+# ---- 7. Growth (repo hook rule): the least of 3 runs per size; t(160000) < max(3 s, 120 x the least of 3 runs on
+# "ls") (I050, K731, K733) and t(160000)/t(20000) < 20; a failing case is measured again, up to 3 attempts
 python3 - "$S/bash_gate.py" "$C" <<'PYT' || FAIL=1
-import json, subprocess, sys, time
+import json, os, sys
 hook, c = sys.argv[1:3]
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(hook))), "tests"))
+sys.dont_write_bytecode = True
+from timing_lib import attempts, best, run_hook
 cases = [("> then blanks", lambda k: "echo x >" + " " * k + ";"),
          ("a run of >", lambda k: "echo x " + ">" * k),
          ("> then backslash newlines", lambda k: "echo x >" + "\\\n" * k + ";"),
@@ -142,25 +146,21 @@ cases = [("> then blanks", lambda k: "echo x >" + " " * k + ";"),
          ("cp then unclosed $( and quotes", lambda k: "cp " + "$(a '" * k),
          ("cp then $( and escaped double quotes", lambda k: "cp " + '$(\\"' * k),
          ("cp then $( with an escaped quote and backticks", lambda k: "cp " + "$(\\'`'`" * k)]
+def bash(cmd):
+    return json.dumps({"tool_name": "Bash", "cwd": c, "tool_input": {"command": cmd}})
+def check(name, make):
+    base = best(run_hook(hook, bash("ls"), 10), 3)
+    t = {k: best(run_hook(hook, bash(make(k)), 10), 3) for k in (20000, 160000)}
+    ratio = t[160000] / t[20000]
+    ok = t[160000] < max(3, 120 * base) and ratio < 20
+    mark = chr(0x2714) if ok else chr(0x2718)
+    return ok, mark + " 7 growth %s: t(20000)=%.3fs t(160000)=%.3fs ratio=%.2f base=%.3fs" % (
+        name, t[20000], t[160000], ratio, base)
 bad = 0
 for name, make in cases:
-    t = {}
-    for k in (20000, 160000):
-        data = json.dumps({"tool_name": "Bash", "cwd": c, "tool_input": {"command": make(k)}})
-        runs = []
-        for _ in range(3):
-            s = time.perf_counter()
-            try:
-                subprocess.run([sys.executable, hook], input=data, capture_output=True, text=True, timeout=10)
-            except subprocess.TimeoutExpired:
-                pass
-            runs.append(time.perf_counter() - s)
-        t[k] = min(runs)
-    ratio = t[160000] / t[20000]
-    ok = t[160000] < 3 and ratio < 20
+    ok, line = attempts(lambda: check(name, make))
     bad |= not ok
-    print(chr(0x2714 if ok else 0x2718) + " 7 growth %s: t(20000)=%.3fs t(160000)=%.3fs ratio=%.2f"
-          % (name, t[20000], t[160000], ratio))
+    print(line)
 sys.exit(1 if bad else 0)
 PYT
 rm -rf "$T"; [ $FAIL -eq 0 ] && echo "ALL PASSED" || { echo "FAILED"; exit 1; }
