@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/K-board-session-scope.md",
   "size": "M",
-  "updated": "2026-12-19T16:09:56Z",
+  "updated": "2026-12-19T16:20:20Z",
   "env_owner": null,
   "waves": [
     {
@@ -3993,7 +3993,7 @@
       "status": "in_progress",
       "pr": null,
       "rounds": 0,
-      "cost_usd": null,
+      "cost_usd": 2.74,
       "spec": "docs/delix/specs/K-board-session-scope.md",
       "session_id": null,
       "agents": [
@@ -4004,6 +4004,16 @@
           "sha": null,
           "verdict": null,
           "at": "2026-12-19T16:09:56Z",
+          "branch": "worktree-delix-T104",
+          "session": "-p"
+        },
+        {
+          "role": "implementer",
+          "by": "main",
+          "round": 0,
+          "sha": null,
+          "verdict": null,
+          "at": "2026-12-19T16:20:20Z",
           "branch": "worktree-delix-T104",
           "session": "-p"
         }
