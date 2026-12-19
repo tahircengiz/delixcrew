@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/K-board-session-scope.md",
   "size": "M",
-  "updated": "2026-12-19T17:53:14Z",
+  "updated": "2026-12-19T17:59:15Z",
   "env_owner": null,
   "waves": [
     {
@@ -4054,7 +4054,7 @@
       "file": "docs/delix/tasks/T105-board-0-3-0.md",
       "role": "docs",
       "tier": 3,
-      "status": "in_review",
+      "status": "accepted",
       "pr": 134,
       "rounds": 1,
       "cost_usd": null,
@@ -4089,7 +4089,13 @@
         }
       ],
       "qa": "ACCEPT",
-      "security": "\ud83d\udd10 HUMAN_APPROVAL"
+      "security": "\ud83d\udd10 HUMAN_APPROVAL",
+      "merged": {
+        "sha": "699422ef2b421b4637b425d150ed466b16fa50bc",
+        "head": "e4a8b6fbbaf601b00aa78415f9e986dc5ec2a514",
+        "at": "2026-12-19T17:58:59Z"
+      },
+      "archived_at": null
     }
   },
   "status_values": [
