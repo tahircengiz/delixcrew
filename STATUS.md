@@ -1784,7 +1784,7 @@ Sıradaki K numarası (bu iş) K687. Son güncelleme (31): 2026-12-18, main `5e5
 | 32.6 | Kart oturumları, review, kapı 2; birleşme sırası T097 → T098 (K713). T097 PR #126 (`8c71167`): Stop kapısı ikinci koşuda `[exit 0]`, CI yeşil; tur 1 qa ACCEPT, security FIX (bir Low, CWE-59), bakımcı kartta düzeltmeyi seçti (K717), tur 2 lead prototipiyle (42 ✔, dört mutasyon); tur 2 `88d3e84` prototiple birebir, Stop kapısı üçüncü koşuda `[exit 0]`, CI yeşil; tur 2 qa ACCEPT, security FIX (bir Low, geri okumada DoS), bakımcı kartta düzeltmeyi seçti (K721), tur 3 lead prototipiyle (44 ✔, iki mutasyon); tur 3 `d9ddace` prototiple bayt bayt aynı, kapı ilk koşuda `[exit 0]`, CI yeşil; qa ACCEPT, security FIX (bir Low, depo dışı notta), tur sınırında bakımcı kabul etti (K723); PR #126 birleşti (`0e93b34`, head = qa SHA), STATE accepted. T098 PR #128 (`cc912be`): CI yeşil, Stop kapısı ikinci turda `[exit 0]`; tur 1 qa ACCEPT, security FIX (bir Low, CWE-377), bakımcı kartta düzeltmeyi seçti (K720), tur 2 lead prototipiyle (lead_flow 75 ✔, site 23 ✔); tur 2 `91f8d1c`: tam takım 31/31, Stop kapısı `[exit 0]`, CI yeşil; qa ACCEPT, security CLEAN; PR #128 birleşti (`852fb0c`, head = qa SHA), STATE accepted. Kayıtlar: lead notu `~/Backups/delixcrew-lead-notes/2026-12-18-vscode-pano.md`, girdiler `.delix/review-T09x*/` (git dışı) · Dört kart oturumu (T096–T099) bakımcının seçimiyle arşivlendi | ✔ 2026-12-18 |
 | 32.7 | Kapanış lead'i "delix \| Lead • Spec J kapanışı" (`local_8527680f…`, devir 2026-12-19T08:06:23Z, açık kart yoktu); `docs/spec/ekip-tech-spec.md` §3.4 lead düzeltmesi (job B `fix`: Tier 1–2 yolu `claude -p --worktree` yerine `run_card.py`; K726) | ✔ 2026-12-19 |
 | 32.8 | M1–M4 ölçümleri (K724): M2, M3, M4 ölçüldü (aşağıda), M4'ün yan bulgusu I074 (tablo `defer`); M1 bakımcıda, §31.7 ile aynı VS Code oturumunda (kit depo dışı notta) | ◐ |
-| 32.9 | Takip kartları (K725): K723 düzeltmesi (security Low, sınıfı DoS; ayrıntı depo dışı notta, K418) ve I050 (K716), `/delixcrew:start` ile | ◻ |
+| 32.9 | Takip kartları (K725), dalga 60: `/delixcrew:start`, istekler ve boy/kademe bakımcıdan (K729, K730), I050 yöntemi taban çarpanı (K731); architect job B + C (SAFE_PARALLEL). T100 (Tier 2 backend, K723'ün security Low'u, sınıfı DoS; kart yalnız sınıfı anlatır, gereksinim depo dışı blokta, kart oturumuna istemle gider, K418, K736); intake I075 (`gate_open`, `work: T100`). T101 (Tier 2 devops, I050; `work: T101`): 8 test dosyasında 10 zamanlama bloğu, ortak `tests/timing_lib.py`. Lead prototipleri: T100 eski kod 46 ✔ / 1 ✘, yeni 47 ✔ (3.9.6, 3.13, master), dört mutasyon (K732); T101 boşta 8/8, yük altında eski kod 11 ✘ (I050 yeniden üretildi), yeni 8/8, karesel regex mutasyonu kırmızı (K733, K734, K735, K737). Kapı 1 bekliyor | ◐ |
 | 32.10 | `/delixcrew:close` | ◻ |
 
 **Ne değişecek:** terminal ve IDE'de lead, sohbetteki evet'ten sonra Tier 1–2 kartı yeni bir başlatıcıyla arka planda
@@ -1841,14 +1841,22 @@ yapar · K725 (kullanıcı) iki takip kartı açılır: K723 düzeltmesi ve I050
 yalnız eskiyen cümleler değişti: Tier 1–2 yolu `run_card.py`, bütçe cümlesine K694; `--worktree` ve "lock temizlenmez"
 çıktı · K727 (lead, geri alınır) M2/M3 lead'leri `--safe-mode` ile koştu: uyanma ve süreç temizliği Claude Code'un
 çekirdeği, plugin ve hook'lar ölçülen davranışa girmez, bağlam küçük kalır · K728 (lead, geri alınır) M4'ün yan bulgusu
-kart değil intake maddesi (I074, tablo `defer`): gerçek kart koşusunda görülmedi, fail closed.
+kart değil intake maddesi (I074, tablo `defer`): gerçek kart koşusunda görülmedi, fail closed. · K729 (kullanıcı) T100 isteği: Size S, Tier 2 · K730 (kullanıcı) T101 isteği (I050): Size S,
+Tier 2 · K731 (kullanıcı) I050 yöntemi taban çarpanı: sabit saniye yerine aynı koşuda ölçülen tabanın katı, oran denetimleri
+kalır, başarısız ölçüm yinelenir · K732 (lead, geri alınır) T100'ün test tasarımında lead prototipinden gelen bir düzeltme (ayrıntı depo dışı
+notta, K418) · K733 (lead, kapı 1'de) T101'de yeni sınır `max(bugünkü sınır, kat ×
+taban)`: hiçbir denetim hızlı makinede (CI) bugünden sıkı olmaz · K734 (lead, kapı 1'de) toplam en fazla 3 deneme · K735
+(lead, geri alınır) sanitize ve site testlerinin sabit sınırları değişmez: hook kapısı değil, süreç içi, yükte kırmızı kaydı
+yok · K736 (lead) T100'ün kartı ve commit'leri bulguyu yalnız sınıfıyla anar; gereksinim ve test tasarımı depo dışı blokta
+(K418) · K737 (lead, geri alınır) T101 yardımcıyı içe aktaran bloklar `sys.dont_write_bytecode` ayarlar: `.gitignore`'da
+`__pycache__` yok, Python 3.13 `tests/__pycache__/` yazıyordu.
 
 Açık riskler: [Orta] IDE eklentisinde bitişte uyanma ölçülmedi (M1, bakımcıda). [Düşük] Kart oturumunun
 `run_in_background` görevi terminal koşusunu görev bitene dek açık tutar (I074; fail closed). [Orta] Makine yükü (44 Claude süreci, bir VM, başka projenin Stop kapısı) zamanlama
 testlerini kırmızıya çeviriyor; kapılar yeniden kırmızı olursa CI kanıtıyla devam etmek bakımcının kararı (I050).
 [Düşük] T097'nin kabul edilen security Low'u açık (depo dışı notta, K723); düzeltme kartı dalga 59'dan sonra.
 
-Sıradaki K numarası K729. Son güncelleme (32): 2026-12-19, main `dc8afbc` üstünde.
+Sıradaki K numarası K738. Son güncelleme (32): 2026-12-19, main `669bdd6` üstünde.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.

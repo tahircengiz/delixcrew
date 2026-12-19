@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/J-terminal-card-launch.md",
   "size": "M",
-  "updated": "2026-12-18T19:59:01Z",
+  "updated": "2026-12-19T10:03:48Z",
   "env_owner": null,
   "waves": [
     {
@@ -376,6 +376,14 @@
         "T099"
       ],
       "note": "Spec J (rev 3): T097 Tier 2 backend, the card launcher scripts/run_card.py and its test (K710 hardening by the maintainer); T098 Tier 2 docs, the terminal branch of dispatch and review, READMEs and site. No spec, size S: T099 \ud83d\udd10 Tier 3 docs, delix-board 0.2.2 for T096 (K680, K685). Cards by architect job B; job C SAFE_PARALLEL; lead prototypes in the cards. Merge T097 before T098 (K713). Gate 1 and the \ud83d\udd10 yes for T099 by the maintainer in chat, 2026-12-18."
+    },
+    {
+      "wave": 60,
+      "cards": [
+        "T100",
+        "T101"
+      ],
+      "note": "Follow-ups after Spec J wave 59 (K725, K729-K731): T100 Tier 2 backend, T097's accepted security Low (DoS class, K723; details out of repo, K418); T101 Tier 2 devops, intake I050, timing checks against a same-run baseline (K731), never below today's limit (K733), at most 3 attempts (K734). Cards by architect job B; job C SAFE_PARALLEL; lead prototypes before dispatch."
     }
   ],
   "cards": {
@@ -3760,6 +3768,30 @@
         "at": "2026-12-18T18:07:36Z"
       },
       "archived_at": "2026-12-18T19:59:01Z"
+    },
+    "T100": {
+      "file": "docs/delix/tasks/T100-run-card-read-back.md",
+      "role": "backend",
+      "tier": 2,
+      "status": "open",
+      "pr": null,
+      "rounds": 0,
+      "cost_usd": null,
+      "spec": "docs/delix/specs/J-terminal-card-launch.md",
+      "agents": [],
+      "session_id": null
+    },
+    "T101": {
+      "file": "docs/delix/tasks/T101-timing-baseline.md",
+      "role": "devops",
+      "tier": 2,
+      "status": "open",
+      "pr": null,
+      "rounds": 0,
+      "cost_usd": null,
+      "spec": null,
+      "agents": [],
+      "session_id": null
     }
   },
   "status_values": [

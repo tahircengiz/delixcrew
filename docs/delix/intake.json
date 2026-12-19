@@ -1073,7 +1073,7 @@
         "events": 3,
         "at": "2026-12-18T15:15:26Z"
       },
-      "work": null
+      "work": "T101"
     },
     {
       "id": "I051",
@@ -1601,6 +1601,31 @@
       "reason": "Seen once, in a measurement rather than a real card run; the run fails closed, holding the lock while the task runs, and ends when the task ends.",
       "consent": null,
       "work": null
+    },
+    {
+      "id": "I075",
+      "title": "A gap in the card launcher's result read-back; the details stay private until the fix ships",
+      "refs": [
+        "T097.R3"
+      ],
+      "evidence": {
+        "gate_open": true,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@669bdd6",
+        "covered_by": null
+      },
+      "decision": "accept",
+      "basis": "table",
+      "reason": "Accepted at the round cap of T097 (K723); the maintainer opens the fix as one Tier 2 card, T100 (K725, K729); the details stay private until it ships (K418).",
+      "consent": {
+        "decision": "accept",
+        "table": "accept",
+        "events": 1,
+        "at": "2026-12-19T08:12:05Z"
+      },
+      "work": "T100"
     }
   ]
 }
