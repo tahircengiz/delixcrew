@@ -383,3 +383,12 @@ Do not write STATE.json.
     line for `best` and Review Focus lines 316-317. Lead prototype on `9c2b1b4`: sha256 `824f9e1defc4` (36 lines),
     the 8 files exit 0 idle with the base line counts, 4 files with Python 3.13, no `__pycache__`; the stub repro
     exits 1 with `TimeoutExpired`; the quadratic mutation still fails (`TimeoutExpired`, `FAILED`).
+- Round 2 (`280940e`, PR #130): only `tests/timing_lib.py` changed (+3/-5), byte for byte the lead prototype
+  (`824f9e1defc4`). Stop gate `[exit 0]`, CI green. Lead, from `git archive`: the 8 files exit 0 idle with the base
+  line counts; the stub repro exits 1 with `TimeoutExpired`; the quadratic mutation fails. qa ACCEPT_WITH_NOTES,
+  security CLEAN.
+  - P2 (qa, no fix): a probe that hits its run limit now ends in a traceback without its `\u2718 <name>` line; the
+    check is still red. Intake item after the merge (K415).
+  - Security notes, not findings: with idle `ls` baselines of 0.058-0.077 s the multiples give looser absolute caps
+    than the card's 0.05 s assumption (accepted with K731 and K733; the growth ratio checks stay); the full suite
+    takes 428-477 s against the Stop gate's 540 s (K743).
