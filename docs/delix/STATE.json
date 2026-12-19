@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/J-terminal-card-launch.md",
   "size": "M",
-  "updated": "2026-12-19T14:35:00Z",
+  "updated": "2026-12-19T14:36:09Z",
   "env_owner": null,
   "waves": [
     {
@@ -3886,7 +3886,7 @@
       "file": "docs/delix/tasks/T102-site-implementer-session-desktop.md",
       "role": "docs",
       "tier": 2,
-      "status": "in_review",
+      "status": "accepted",
       "pr": 131,
       "rounds": 1,
       "cost_usd": null,
@@ -3919,7 +3919,13 @@
           "at": "2026-12-19T14:35:00Z"
         }
       ],
-      "session_id": "local_3a967161-1b62-4dd8-ab80-66e7d30357b6"
+      "session_id": "local_3a967161-1b62-4dd8-ab80-66e7d30357b6",
+      "merged": {
+        "sha": "cb5cf78dc9025d88c4fe6458cd6743682623c857",
+        "head": "116eec9683f9e15fb3ade88113028aed63a0c9a7",
+        "at": "2026-12-19T14:36:09Z"
+      },
+      "archived_at": "2026-12-19T14:36:45Z"
     }
   },
   "status_values": [

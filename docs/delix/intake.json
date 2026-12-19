@@ -1872,6 +1872,26 @@
       "reason": "Test hygiene only, from a review note; not yet tried on current main. Needed: a run killed during those two tests, then a check for leftover writers.",
       "consent": null,
       "work": null
+    },
+    {
+      "id": "I088",
+      "title": "The site says the lead opens the desktop card session but not that it does so only when the user asked in chat",
+      "refs": [
+        "T102.R1"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": true,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@cb5cf78",
+        "covered_by": null
+      },
+      "decision": null,
+      "basis": null,
+      "reason": null,
+      "consent": null,
+      "work": null
     }
   ]
 }
