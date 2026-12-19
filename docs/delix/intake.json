@@ -1626,6 +1626,26 @@
         "at": "2026-12-19T08:12:05Z"
       },
       "work": "T100"
+    },
+    {
+      "id": "I076",
+      "title": "A hook timing check that hits its run limit fails with a traceback and no named failure line",
+      "refs": [
+        "T101.R2.1"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@44b87e5",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "Diagnosis only: the check still fails at once and the run stops; only the named line is missing, so the failing case is read from the traceback.",
+      "consent": null,
+      "work": null
     }
   ]
 }
