@@ -1888,7 +1888,7 @@ koşmadı, lead tam takımı kendisi koştu (F087) · [Orta] TS harness (`claude
 `test_command`'da yok · [Düşük] itilmemiş STATE commit'i olan yerel main'den açılan yan worktree lead sayılır ·
 [Düşük] kurulu delixcrew kaydı 0.8.0, depo 0.9.1 (etkisi doğrulanmadı).
 
-**Açık işler (Spec K sonrası):** I092 (`accept` bakımcıdan 2026-12-19; iş `/delixcrew:start I092` ile); intake'te I089–I091, I093, I094 (`defer`); prj_HomeLab PR #512 (bakımcı).
+**Açık işler (Spec K sonrası):** I092 (`accept` bakımcıdan 2026-12-19; iş T106, dalga 65, Tier 1, kart onayı 2026-12-19); intake'te I089–I091, I093, I094 (`defer`); prj_HomeLab PR #512 (bakımcı).
 
 Commit'ler: c8baebd, cb57ca4, 59c28f9, 38217df, cc88e3a, 134d473, e711c8c, ee4d520, bef4e14, de11d58, 8e2c636.
 Son güncelleme (33): 2026-12-19, main `8e2c636` üstünde.

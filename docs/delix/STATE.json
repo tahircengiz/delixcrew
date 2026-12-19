@@ -412,6 +412,13 @@
         "T105"
       ],
       "note": "Spec K version card, size S, gate 1 = card approval. \ud83d\udd10 Tier 3: plugins/delix-board/.claude-plugin/plugin.json; Approved line after the user's yes, committed to main before the session. delix-board 0.2.2 -> 0.3.0 (K762). Lead prototyped A1-A4 on e711c8c."
+    },
+    {
+      "wave": 65,
+      "cards": [
+        "T106"
+      ],
+      "note": "Intake I092 (accept, maintainer), size S, Tier 1, gate 1 = card approval 2026-12-19. README command table only; lead prototyped the edit on 0b1055c (checks 0 1 1 1 1 6)."
     }
   ],
   "cards": {
@@ -4095,6 +4102,20 @@
         "head": "e4a8b6fbbaf601b00aa78415f9e986dc5ec2a514",
         "at": "2026-12-19T17:58:59Z"
       },
+      "archived_at": null
+    },
+    "T106": {
+      "file": "docs/delix/tasks/T106-board-readme-table.md",
+      "role": "docs",
+      "tier": 1,
+      "status": "open",
+      "pr": null,
+      "rounds": 0,
+      "cost_usd": null,
+      "spec": "docs/delix/specs/K-board-session-scope.md",
+      "session_id": null,
+      "qa": null,
+      "security": null,
       "archived_at": null
     }
   },
