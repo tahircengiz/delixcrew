@@ -81,4 +81,5 @@ Apostrophes are the ASCII `'`, as in the current lines. Add no invisible or non-
 `.delix/report.md` (at most 1K tokens): the status token (`DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED`), the Verification outputs, the evidence path, the `**PR:**` line and branch, assumptions, hook denials. Do not write STATE.json.
 
 ## Review findings (filled by the lead)
-- Round 1: …
+- Round 1 (116eec9): deterministic gates green (CI check + test pass, site_tests exit 0, line 338 of both files equals the card text, all other lines unchanged). qa ACCEPT (0 P0/P1), security CLEAN.
+  - [P2] security "unsure", confirmed by the lead: the Desktop clause does not say that the lead opens the session itself only when the user asked in chat (`skills/dispatch/SKILL.md:76`); otherwise it leaves a one-click card. Not a fix item (P2); the maintainer decides at gate 2.
