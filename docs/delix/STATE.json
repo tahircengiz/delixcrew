@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/K-board-session-scope.md",
   "size": "M",
-  "updated": "2026-12-19T16:52:53Z",
+  "updated": "2026-12-19T17:06:46Z",
   "env_owner": null,
   "waves": [
     {
@@ -405,6 +405,13 @@
         "T104"
       ],
       "note": "Spec K docs/delix/specs/K-board-session-scope.md (gate 1 2026-12-19, K749-K760). Single code card (K757), frontend, Tier 2. Lead steps before the merge question: screenshots of the three scopes with --plugin-dir (K756). Version card later (Tier 3, plugins/delix-board/.claude-plugin/**)."
+    },
+    {
+      "wave": 64,
+      "cards": [
+        "T105"
+      ],
+      "note": "Spec K version card, size S, gate 1 = card approval. \ud83d\udd10 Tier 3: plugins/delix-board/.claude-plugin/plugin.json; Approved line after the user's yes, committed to main before the session. delix-board 0.2.2 -> 0.3.0 (K762). Lead prototyped A1-A4 on e711c8c."
     }
   ],
   "cards": {
@@ -4042,6 +4049,17 @@
         "at": "2026-12-19T16:52:37Z"
       },
       "archived_at": null
+    },
+    "T105": {
+      "file": "docs/delix/tasks/T105-board-0-3-0.md",
+      "role": "docs",
+      "tier": 3,
+      "status": "open",
+      "pr": null,
+      "rounds": 0,
+      "cost_usd": null,
+      "spec": "docs/delix/specs/K-board-session-scope.md",
+      "session_id": null
     }
   },
   "status_values": [

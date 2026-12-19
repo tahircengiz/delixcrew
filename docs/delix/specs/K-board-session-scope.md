@@ -149,3 +149,6 @@ Korunan yol yok (Tier 2). Pane salt okur, komut çalıştırmaz; yeni bir dosya 
   `chooseRoot` ile daha yeni commit'li `lead-b`'yi seçiyor; lead-c'yi lead yapan `by` kaydı yalnız kendi STATE'inde,
   canlıda `side` (K749'un sonucu, ürün hatası değil). Bu üç teste de birer `tab-pano` basışı (K760 ile aynı); kart
   numstat beklentisi `6 0`.
+- **K762** (kullanıcı, 2026-12-19, geri alınır) Sürüm kartı T105 delix-board'u 0.2.2'den **0.3.0**'a taşır (minor):
+  T104 bir görünüm (Özet, `/delix-board ozet|özet`) ve yeni saklanan şekil (`snapshot-8`) ekledi; T099 D1 kuralı ve
+  Spec H'nin 0.2.0'ı. Kök delixcrew 0.9.1 kalır; etiket ve Release yok.
