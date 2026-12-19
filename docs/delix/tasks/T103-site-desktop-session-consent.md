@@ -82,4 +82,5 @@ Apostrophes are the ASCII `'`, as in the current lines. Do not add any invisible
 `.delix/report.md` (at most 1K tokens): the status token (`DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED`), the Verification outputs, the evidence path, the `**PR:**` line and branch, assumptions, hook denials. Do not write STATE.json.
 
 ## Review findings (filled by the lead)
-- Round 1: …
+- Round 1 (ac8e4e4): deterministic gates green (CI check + test pass, site_tests exit 0 from the branch SHA, line 338 of both files equals the card text, all other lines unchanged since cb5cf78). qa ACCEPT (0 P0/P1), security CLEAN.
+  - Note (qa and security "unsure"): the cell leaves out that a lead started by another session always leaves a card (`skills/dispatch/SKILL.md:77`). Left out on purpose; the maintainer approved the wording with that omission in chat (2026-12-19). No intake item.
