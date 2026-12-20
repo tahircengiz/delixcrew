@@ -101,5 +101,7 @@ has "$R" 'Run the fills that are read-only checks as the template defines them'
 has "$C" 'whose verdict right after the colon is `PROCEED`, `FILL GAPS` or `STOP`'
 has "$C" 'in three places: the spec\u0027s Decisions section, the `## Review findings` of the spec\u0027s cards and this spec\u0027s closing section of STATUS'
 lacks "$C" 'the spec\u0027s card files and STATUS'
+has "$B" 'Only the plain form counts: no option before the subcommand'
+has "$B" 'and for `grep` no option that names a command or a file to write'
 
 [ $FAIL -eq 0 ] && echo "ALL PASSED" || { echo "FAILED"; exit 1; }
