@@ -158,3 +158,7 @@ A different sha256 is not a failure by itself; the Verification outputs decide.
   SUCCESS, Verification outputs as the card, all 4 after sha256 equal the lead check); qa ACCEPT (P0 0 / P1 0);
   security FIX: one input-validation Medium in this card's own text, out-of-repo note (K418), lead reproduced it.
   Fix round 2 sent to the card session with the full text, 2 added checks and new expected counts.
+- Round 2 (2026-12-20, sha `01c2f7a`): gates green (CI check and test SUCCESS, 92/0, suite clean, sha256 as the
+  lead prototype); qa ACCEPT (P0 0 / P1 0); security FIX: one input-validation Medium and one Low, same class as
+  round 1, out-of-repo note (K418), lead reproduced the Medium. Fix round 3 (the last one): the rule becomes an
+  allowlist; lead prototype red 92/5, green 97/0.
