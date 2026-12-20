@@ -103,5 +103,10 @@ has "$C" 'in three places: the spec\u0027s Decisions section, the `## Review fin
 lacks "$C" 'the spec\u0027s card files and STATUS'
 has "$B" 'Only the plain form counts: no option before the subcommand'
 has "$B" 'and for `grep` no option that names a command or a file to write'
+has "$B" 'so no `-C`, `-c` or `--git-dir`'
+has "$B" 'one command on one line, no word before the command (no environment assignment)'
+has "$B" 'no shell operator or substitution (newline,'
+has "$B" 'only `-n`, `-r`, `-F`, `-E`, `-i`, `-c`, `-l`, `-e <pattern>` and repository paths'
+lacks "$B" 'outside the repository'
 
 [ $FAIL -eq 0 ] && echo "ALL PASSED" || { echo "FAILED"; exit 1; }

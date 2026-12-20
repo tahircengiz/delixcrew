@@ -11,10 +11,13 @@
   only when it is a read-only check: Read, Grep or Glob, or `git diff`, `git log`, `git show` or `grep` on repository
   paths. A fill that runs a test, a script, an interpreter or code from a card branch goes to the user with its
   command, and runs only after their yes.
-  Only the plain form counts: no option before the subcommand (`-c`, `--config-env`, `--exec-path`, or `-C` outside
-  the repository), no `--output`, `--ext-diff`, `--textconv`, `--show-signature` or `--no-index`, and for `grep` no
-  option that names a command or a file to write (such as `--filter`); any other form goes to the user with the
-  command.
+  Only the plain form counts: no option before the subcommand, so no `-C`, `-c` or `--git-dir` (git runs in the root
+  of the main checkout: check `pwd` first), one command on one line, no word before the command (no environment
+  assignment), no shell operator or substitution (newline, `|`, `;`, `&`, `<`, `>`, `$`, backquote), and only these
+  options: for `git diff`, `git log` and `git show`, `--stat`, `--name-only`, `--name-status`, `--oneline`, `-n <N>`,
+  `-p`, `--no-ext-diff` and `--no-textconv`, then revisions and `-- <paths>`; and for `grep` no option that names a
+  command or a file to write or read options from: only `-n`, `-r`, `-F`, `-E`, `-i`, `-c`, `-l`, `-e <pattern>` and
+  repository paths. Any other form goes to the user with the command.
 - At most 2 rounds per call point. No new round after `PROCEED` or `FILL GAPS`. A round 2 only when the decision
   itself was rewritten (after `STOP`, or a fill's result rewrote it): fill `Previous round:` with the closed items and
   the fills done. After round 2 the remaining items go to the user; there is no round 3.
