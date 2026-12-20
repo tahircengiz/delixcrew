@@ -261,4 +261,7 @@ kullanılıyor; açılıştaki `get_session` doğrulaması (REQ-7) bu yüzden zo
 - K796 (kullanıcı, geri alınır; T108): bir `Fill:` satırındaki komutu lead yalnız salt okunur kontrolse kendisi koşar
   (Read, Grep, Glob ya da depo yollarında `git diff`, `git log`, `git show`, `grep`); test, betik, yorumlayıcı ya da
   kart dalından kod koşan tamamlama komutuyla kullanıcıya gider, onun evetinden sonra koşar. Ayrı oturumda kullanıcı
-  plan onaylamaz. Neden: T107 review 1. turu (ayrıntı depo dışında, K418).
+  plan onaylamaz. Düz biçim bir izin listesidir: komut ana checkout kökünde, tek satırda tek komut; alt komuttan önce
+  seçenek yok (`-C`, `-c`, `--git-dir` dahil), komuttan önce kelime (ortam ataması) yok, kabuk operatörü ya da yerine
+  koyma yok, yalnız şablonda adı geçen seçenekler. Neden: T107 review 1. turu ve T108 review 1.–2. turları (ayrıntı
+  depo dışında, K418).

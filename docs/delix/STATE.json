@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/L-contrarian-review.md",
   "size": "M",
-  "updated": "2026-12-20T14:41:53Z",
+  "updated": "2026-12-20T14:53:33Z",
   "env_owner": null,
   "waves": [
     {
@@ -4208,7 +4208,7 @@
       "file": "docs/delix/tasks/T108-jobe-fixes.md",
       "role": "docs",
       "tier": 2,
-      "status": "in_review",
+      "status": "accepted",
       "pr": 137,
       "rounds": 3,
       "cost_usd": null,
@@ -4276,7 +4276,12 @@
           "verdict": "CLEAN",
           "at": "2026-12-20T14:41:53Z"
         }
-      ]
+      ],
+      "merged": {
+        "sha": "4af7727439f828cb0a4763cc99c03ebba5d280c9",
+        "head": "9c5e60e8f836a3f206f715f37f6cb7a0c4608033",
+        "at": "2026-12-20T14:53:33Z"
+      }
     }
   },
   "status_values": [
