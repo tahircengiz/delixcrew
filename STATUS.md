@@ -1911,7 +1911,8 @@ katmanı (`~/.claude` mihenk ajanı ve skill'i) ayrı oturumda Mac'e kuruldu; pl
 | 34.8 | Bakımcı "uysun" dedi: spec rev 4 (job E premortem; `PROCEED` / `FILL GAPS` / `STOP`, brief'e `Goal:` ve `Previous round:`, nokta başına en fazla 2 tur; K779–K784); mihenk 2. tur TAMAMLA: 1, 2 (2/2 uygulandı); kapı 1 yeniden onaylandı; T107 rev 4'e göre yeniden yazıldı, prototip kırmızı 17/65, yeşil 82/0, rev 3 uygulamasında 28 FAIL | ✔ 2026-12-20 |
 | 34.9 | T107 implementer oturumu `local_8bd201a0…`: PR #136, dal `claude/magical-liskov-8019ab` @ `3f9795b`, CI yeşil; review 1. tur qa ACCEPT, security CLEAN (bir Low, depo dışı notta, K418); kapı 2: merge `f8f48ad` (head = qa sha), `accepted`, kart oturumu arşivlendi; geri bildirim taslağı F088 | ✔ 2026-12-20 |
 | 34.10 | REQ-7 gerçek kanal denemesi (DoD son madde): `start_session` (`user_asked`, `fresh`, `use_worktree: false`, `permission_mode: plan`) kabul edildi, oturum `local_109eb0d0…` ("delix \| mihenk Spec L kapanış premortem"); `get_session` → `permissionMode: plan`, `state: working`; brief = şablon + job E kuralı, merged main `fbcb094`'ten; karar "Spec L close'a hazır"; hüküm `FILL GAPS: 1, 2`: (1) close sayımı bütün dosyada `Contrarian (job E):` satırlarını sayarsa kart ve spec'teki örnek satırlar (9 + 5) gerçek çağrı sayılır; tamamlama grep'i koşuldu, hükümlü satır 0/0/0, Spec L metriği yalnız close'un kendi çağrısını sayar; (2) sayım kaynağı "STATUS" bölüm adlandırmıyor ve sayımı test etmiyor; düzeltme bakımcı kararında | ✔ 2026-12-20 |
-| 34.11 | Intake: `skills/intake/SKILL.md:43` atfı (architect `:55-58`, doğrusu `:60-63`, eski sorun); usage sayfalarında kart kenarı ve boşluk bulguları (PR öncesinden); security Low için bakımcı kararı (K409) | ◻ |
+| 34.11 | T108 düzeltme kartı (bakımcı: "Evet, T108'i aç"): kapanış sayımı üç yerle ve hükümlü satırla sınırlı (K795), tamamlama komutu kuralı ve ayrı oturumda plan onaylanmaz notu (K796); spec notu; Tier 2 docs, dalga 67; lead prototipi `566437d`'de 5 düzenleme tek, kırmızı 82/8, yeşil 90/0 | ◐ |
+| 34.11b | Intake: `skills/intake/SKILL.md:43` atfı (architect `:55-58`, doğrusu `:60-63`, eski sorun); usage sayfalarında kart kenarı ve boşluk bulguları (PR öncesinden); security Low T108 ile kapanınca generic başlıkla kayda (K418) | ◻ |
 | 34.12 | `/delixcrew:close` | ◻ |
 | 34.13 | Sürüm kartı (Tier 3) | ◻ |
 
@@ -1921,7 +1922,9 @@ K772 plugin oturumu kendiliğinden açmaz · K773 kapı değil · K774 hüküm k
 sınırı `escalated` · K777 plan modu + `use_worktree: false` + `get_session` kontrolü · K778 EN contrarian look / TR
 mihenk) · K791 (lead, geri alınır) kapı 1'den geçmiş spec'e dokunulmadı; job B'nin iki tanım bulgusunu kart ve
 dispatch metni karşılar (K432 emsali) · K779–K784 spec rev 4'te · K792 (lead, geri alınır) T107 oturum kartı karar
-beklerken geri çekildi. Sıradaki K numarası K793 (K765 boş; K785–K789 ayrıldı, kullanılmadı).
+beklerken geri çekildi · K793 (lead) REQ-7 denemesi gerçek bir kararla ("Spec L close'a hazır") yapıldı · K794 (lead)
+ayrı oturum sonucu kayıt satırı almaz, şablon kuralı · K795 (kullanıcı) close sayım kapsamı · K796 (kullanıcı) tamamlama
+komutu kuralı ve plan onayı notu. Sıradaki K numarası K797 (K765 boş; K785–K789 ayrıldı, kullanılmadı).
 
 **Açık riskler:** [Orta] ayrı oturumun salt okunurluğu yalnız plan moduna dayanır, hook kapısına değil (spec §6) ·
 [Düşük, giderildi 2026-12-20] `permission_mode` ilk kullanım: gerçek kanalda `plan` olarak açıldı (34.10). · [Düşük] eski lead oturumu

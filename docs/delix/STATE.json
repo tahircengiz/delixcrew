@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/L-contrarian-review.md",
   "size": "M",
-  "updated": "2026-12-20T13:14:05Z",
+  "updated": "2026-12-20T13:29:53Z",
   "env_owner": null,
   "waves": [
     {
@@ -426,6 +426,13 @@
         "T107"
       ],
       "note": "Spec L docs/delix/specs/L-contrarian-review.md (gate 1 2026-12-20, rev 4 re-approved the same day: job E is a premortem, PROCEED / FILL GAPS / STOP, K779-K784). Single docs card, Tier 2 (no protected path): architect job E, templates/contrarian-brief.md, spec/review/close calls, README/site/CHANGELOG, new tests/contrarian_tests.sh. Architect job B: one card (the spec's one test checks plugin text and docs); 4 P2 fix, no add. Lead prototype on 1bee5d9 (rev 4 card): 34 edits unique, red 17 ok/65 FAIL, green 82/0, 28 FAIL on a rev 3 build, 11 after sha256 in the card. Lead steps after merge: REQ-7 real-channel check (separate session in plan mode; use the merged repo copy or update the installed plugin first, CLAUDE.md:33), then intake item for skills/intake/SKILL.md:43 citing agents/architect.md:55-58 (now :60-63, pre-existing), then /delixcrew:close."
+    },
+    {
+      "wave": 67,
+      "cards": [
+        "T108"
+      ],
+      "note": "Spec L fix card after T107 (user 2026-12-20: open T108). Tier 2 docs, no protected path: template rule for fill commands (read-only checks only; K796), plan approval note for the separate session, close count limited to three places and to lines with a real verdict (K795); 8 checks appended to tests/contrarian_tests.sh. Sources: REQ-7 separate-session premortem FILL GAPS: 1, 2 and T107 review round 1. Lead prototype on 566437d: 5 edits unique, red 82 ok/8 FAIL, green 90/0, 4 after sha256 in the card."
     }
   ],
   "cards": {
@@ -4196,6 +4203,21 @@
         "head": "3f9795b9032146a93991737f840e22c02f1ae3d1",
         "at": "2026-12-20T13:12:19Z"
       }
+    },
+    "T108": {
+      "file": "docs/delix/tasks/T108-jobe-fixes.md",
+      "role": "docs",
+      "tier": 2,
+      "status": "open",
+      "pr": null,
+      "rounds": 0,
+      "cost_usd": null,
+      "spec": "docs/delix/specs/L-contrarian-review.md",
+      "session_id": null,
+      "qa": null,
+      "security": null,
+      "archived_at": null,
+      "agents": []
     }
   },
   "status_values": [

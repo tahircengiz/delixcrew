@@ -1,6 +1,8 @@
 # SPEC — Spec L: mihenk (architect job E, contrarian look)
 
 > Size: **M** · Tier: 2 · Date: 2026-12-20 · Status: **approved (gate 1, 2026-12-20, rev 4)** (rev 3 de 2026-12-20'de onaylanmıştı)
+> · T108 düzeltmesi (kullanıcı 2026-12-20: "Evet, T108'i aç"; REQ-7 ayrı oturum premortem'i `FILL GAPS: 1, 2` ve T107
+> review 1. turu): K795 sayım kapsamı, K796 tamamlama komutu kuralı; REQ-4, REQ-6 ve REQ-7'de birer cümle
 > · rev 4 (kullanıcı 2026-12-20: job E genel katmandaki gibi premortem olur; K779–K784, K774'ün yerini K779 alır; lead
 > adımı: T107 kartı rev 4'e göre yeniden yazılır ve prototipi yeniden koşulur, kart `CHECK FIRST`, `decision changed` ya
 > da `no objection` taşıdığı sürece dispatch edilmez) · rev 3
@@ -89,7 +91,8 @@ package` ve değişmeden `Do you approve the spec?`.
 The system SHALL `/delixcrew:review`'de kart tur sınırını aşıp `escalated` olduğunda (`skills/review/SKILL.md:93-94`)
 job E'yi çağırmak. `Goal`: kartın Goal'ü; `Decision`: "the card's approach can reach its Goal"; `Evidence`: kart yolu,
 son turun bulguları, PR diff'i. Çıktı escalated özetinde seçeneklerden (stronger model / narrow the scope / accept) önce
-olduğu gibi gösterilir; lead salt okunur kontrol olan tamamlamaları koşup sonucunu gösterir, öteki tamamlamalar seçeneklerin
+olduğu gibi gösterilir; lead salt okunur kontrol olan tamamlamaları (Read, Grep, Glob ya da depo yollarında `git diff`, `git log`,
+`git show`, `grep`; K796) koşup sonucunu gösterir, öteki tamamlamalar seçeneklerin
 parçası olarak kullanıcıya gider. Merge sonrası head farkıyla (K297) gelen `escalated` job E çağırmaz (K776). Ekleme yalnız `:93-94` maddesinin
 içine yapılır; `:113-114` satırları değişmez (`tests/ledger_tests.sh:32-33` onları satır satır `grep -qF` ile arar).
 İğneler: `skills/review/SKILL.md`'de `job E` ve `not for the K297 escalation`.
@@ -122,8 +125,9 @@ geri okunmaz (K772). Close kendi job E çağrısını da
 sayar: §2'de (`skills/close/SKILL.md:34`) `metrics.md`'ye eklenen satıra, §4'te job E sonucundan ve kullanıcının ders
 cevabından sonra ayrı bir düzenlemeyle
 `contrarian: <n> calls, PROCEED <a> · FILL GAPS <b> · STOP <c>, filled <k>/<m>` eklenir (`<m>` bütün çağrılardaki madde,
-`<k>` tamamlanan madde toplamı); çağrı yoksa `contrarian: 0` (K770). Sayımın kaynağı: spec'in Decisions bölümü, spec'in
-kart dosyaları ve STATUS'taki `Contrarian (job E):` satırları. İğneler: `skills/close/SKILL.md`'de
+`<k>` tamamlanan madde toplamı); çağrı yoksa `contrarian: 0` (K770). Sayımın kaynağı üç yerdir: spec'in Decisions bölümü,
+kartların `## Review findings` bölümü ve STATUS'ta bu spec'in kapanış bölümü; yalnız `Contrarian (job E): `'den hemen
+sonra hüküm (`PROCEED`, `FILL GAPS`, `STOP`) taşıyan satır sayılır, yer tutucu ve alıntı sayılmaz (K795). İğneler: `skills/close/SKILL.md`'de
 tam metrik satırı `contrarian: <n> calls, PROCEED <a> · FILL GAPS <b> · STOP <c>, filled <k>/<m>` ve `contrarian: 0`;
 şablonda tam kayıt satırı.
 #### Scenario: Sayım
@@ -136,7 +140,8 @@ The system SHALL kullanıcı sohbette mihenk ya da contrarian look istediğinde 
 kullanıcı ayrı oturum isterse Desktop'ta `start_session` `initiation: user_asked` (kullanıcı istedi; oturum hemen açılır
 ve kimliğini döndürür), `context: fresh`, `use_worktree: false` (spec taslağı gibi commit edilmemiş ürünü de görsün),
 `permission_mode: plan`, prompt = doldurulmuş şablon ve job E'nin yöntem ve çıktı kuralı; asla `fork` (K767, K777);
-2 tur sınırı (K781) orada da geçerlidir. Açılıştan sonra
+2 tur sınırı (K781) orada da geçerlidir. Oturumun salt okunurluğu yalnız plan moduna dayanır: lead kullanıcıya o
+oturumda plan onaylamamasını söyler, çünkü onaylanan plan plan modundan çıkarır (K796). Açılıştan sonra
 lead `get_session(<id>)` ile `permissionMode: plan` olduğunu doğrular; değilse `stop_session` ile oturumun turunu keser
 (oturum açık ve boşta kalır) ve kullanıcıya söyler. `start_session` yoksa ya da `permission_mode`'u reddederse lead bunu
 söyler ve alt ajanla devam eder. Kaynak: Desktop araç şemaları (2026-12-20, lead oturumunda okundu): `start_session`'da
@@ -249,3 +254,11 @@ kullanılıyor; açılıştaki `get_session` doğrulaması (REQ-7) bu yüzden zo
   rev 4'e göre yeniden yazıldı (eski kelime yalnız `lacks` satırlarında), başlığa dispatch koşulu eklendi; madde 2:
   REQ-1/2/3/6 iğneleri tam satırlara ve eski kelimeler için `lacks`'a genişletildi, kartın testi rev 3 uygulamasında
   kırmızı.
+- K795 (kullanıcı, geri alınır; T108): close sayımı yalnız üç yeri okur (spec'in Decisions bölümü, kartların
+  `## Review findings` bölümü, STATUS'ta bu spec'in kapanış bölümü) ve yalnız `Contrarian (job E): `'den hemen sonra
+  hüküm taşıyan satırı sayar. Neden: REQ-7 ayrı oturum premortem'i kartta 9, spec'te 5 alıntı satırı buldu; bütün
+  dosyayı saymak hiç olmamış çağrıları metriğe yazardı, STATUS'un eski kapanışları her spec'te yeniden sayılırdı.
+- K796 (kullanıcı, geri alınır; T108): bir `Fill:` satırındaki komutu lead yalnız salt okunur kontrolse kendisi koşar
+  (Read, Grep, Glob ya da depo yollarında `git diff`, `git log`, `git show`, `grep`); test, betik, yorumlayıcı ya da
+  kart dalından kod koşan tamamlama komutuyla kullanıcıya gider, onun evetinden sonra koşar. Ayrı oturumda kullanıcı
+  plan onaylamaz. Neden: T107 review 1. turu (ayrıntı depo dışında, K418).
