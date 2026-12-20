@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/L-contrarian-review.md",
   "size": "M",
-  "updated": "2026-12-20T13:05:11Z",
+  "updated": "2026-12-20T13:12:19Z",
   "env_owner": null,
   "waves": [
     {
@@ -4154,7 +4154,7 @@
       "file": "docs/delix/tasks/T107-contrarian-look.md",
       "role": "docs",
       "tier": 2,
-      "status": "in_review",
+      "status": "accepted",
       "pr": 136,
       "rounds": 1,
       "cost_usd": null,
@@ -4190,7 +4190,12 @@
           "verdict": "CLEAN",
           "at": "2026-12-20T13:05:11Z"
         }
-      ]
+      ],
+      "merged": {
+        "sha": "f8f48adb3c4d12e7ef8e9f7846075197a72d4311",
+        "head": "3f9795b9032146a93991737f840e22c02f1ae3d1",
+        "at": "2026-12-20T13:12:19Z"
+      }
     }
   },
   "status_values": [
