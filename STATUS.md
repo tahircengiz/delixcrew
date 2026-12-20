@@ -1881,7 +1881,7 @@ pano, kartsız yan oturum Özet (kısa sayılar + kendi dalının verify kaydı)
 
 **Kararlar:** K749–K762 spec §Kararlar'da · K763 (lead, geri alınır) CHANGELOG maddesi `## Unreleased` altında 0.2.2
 maddesinin altına · K764 (lead, geri alınır) güvenlik onay kapısı tablosuna satır yok (T099 emsali: yalnız sürüm
-satırı, risk yok). Sıradaki K numarası K765.
+satırı, risk yok). Sıradaki K numarası K790 (K765 boş kaldı; K766–K789 Spec L'nin, kapı 1 2026-12-20).
 
 **Açık riskler:** [Orta] Stop kapısı rapor ilk 600 karakterde NEEDS_CONTEXT geçince atlıyor; devam koşusunda kapı
 koşmadı, lead tam takımı kendisi koştu (F087) · [Orta] TS harness (`claude plugin test plugins/delix-board`)
