@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/L-contrarian-review.md",
   "size": "M",
-  "updated": "2026-12-20T12:34:09Z",
+  "updated": "2026-12-20T12:42:22Z",
   "env_owner": null,
   "waves": [
     {
@@ -4154,16 +4154,27 @@
       "file": "docs/delix/tasks/T107-contrarian-look.md",
       "role": "docs",
       "tier": 2,
-      "status": "open",
+      "status": "in_progress",
       "pr": null,
       "rounds": 0,
       "cost_usd": null,
       "spec": "docs/delix/specs/L-contrarian-review.md",
-      "session_id": null,
+      "session_id": "local_8bd201a0-3205-4172-9d10-1eeded412525",
       "qa": null,
       "security": null,
       "archived_at": null,
-      "agents": []
+      "agents": [
+        {
+          "role": "implementer",
+          "by": "main",
+          "round": 0,
+          "sha": null,
+          "verdict": null,
+          "at": "2026-12-20T12:42:22Z",
+          "branch": null,
+          "session": "delix | T107 mihenk architect job E"
+        }
+      ]
     }
   },
   "status_values": [
