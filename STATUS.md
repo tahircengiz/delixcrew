@@ -1881,7 +1881,7 @@ pano, kartsız yan oturum Özet (kısa sayılar + kendi dalının verify kaydı)
 
 **Kararlar:** K749–K762 spec §Kararlar'da · K763 (lead, geri alınır) CHANGELOG maddesi `## Unreleased` altında 0.2.2
 maddesinin altına · K764 (lead, geri alınır) güvenlik onay kapısı tablosuna satır yok (T099 emsali: yalnız sürüm
-satırı, risk yok). Sıradaki K numarası K790 (K765 boş kaldı; K766–K789 Spec L'nin, kapı 1 2026-12-20).
+satırı, risk yok). Sıradaki K numarası §34'te.
 
 **Açık riskler:** [Orta] Stop kapısı rapor ilk 600 karakterde NEEDS_CONTEXT geçince atlıyor; devam koşusunda kapı
 koşmadı, lead tam takımı kendisi koştu (F087) · [Orta] TS harness (`claude plugin test plugins/delix-board`)
@@ -1892,6 +1892,42 @@ koşmadı, lead tam takımı kendisi koştu (F087) · [Orta] TS harness (`claude
 
 Commit'ler: c8baebd, cb57ca4, 59c28f9, 38217df, cc88e3a, 134d473, e711c8c, ee4d520, bef4e14, de11d58, 8e2c636.
 Son güncelleme (33): 2026-12-19, main `8e2c636` üstünde.
+
+## 34. Spec L: mihenk, architect job E (contrarian look) (2026-12-20)
+
+**Hedef:** delixcrew lead'ine sıfır bağlamlı, salt okunur bir itiraz incelemesi eklemek: architect job E, yalnız
+ürünü (karar cümlesi, kanıt) okur, en fazla 3 madde ve tavsiye niteliğinde bir hüküm verir. Bakımcının kişisel genel
+katmanı (`~/.claude` mihenk ajanı ve skill'i) ayrı oturumda Mac'e kuruldu; plugin ona dayanmaz.
+
+| # | Adım | Durum |
+|---|---|---|
+| 34.1 | Tartışma ve yer kararı: iki katman, varsayılan alt ajan, ayrı oturum yalnız istekle ve `fresh` | ✔ 2026-12-20 |
+| 34.2 | Genel katman (yan oturum, `/mac-change`): mihenk ajanı, skill, `~/.claude/CLAUDE.md:55`, defter; prj_HomeLab PR #557 birleşti (`df67b530`), Mac checkout ff | ✔ 2026-12-20 |
+| 34.3 | Start (M · Tier 2), grill K766–K770 | ✔ 2026-12-20 |
+| 34.4 | Spec [`L-contrarian-review.md`](docs/delix/specs/L-contrarian-review.md) rev 1→3: architect job A FIX (P1×5, P2×2), mihenk ÖNCE KONTROL ET (karar değişti); kapı 1 onaylı, `1bee5d9` | ✔ 2026-12-20 |
+| 34.5 | Lead devri: `local_27dad5e7…` ("delix \| Lead • Spec L mihenk", sabit); eski lead `local_fe710a74…` bakımcı arşivleyecek | ✔ 2026-12-20 |
+| 34.6 | Dispatch: tek kart [T107](docs/delix/tasks/T107-contrarian-look.md) (Tier 2 docs, dalga 66; 11 dosya, yeni `tests/contrarian_tests.sh`); architect job B 4 P2 `fix`, `add` yok; lead prototipi `1bee5d9`'da 34 düzenleme tek, kırmızı 5/48, yeşil 53/0, tam takım yeşil (371 sn); kayıtlar `3421677` | ✔ 2026-12-20 |
+| 34.7 | Genel katman premortem'e geçti (yan oturum, 2026-12-20): hüküm DEVAM · TAMAMLA · DUR, brief'e **Hedef**, en fazla 2 tur, T6; ledger prj_HomeLab PR #563 açık (kontroller yeşil) | ✔ (PR #563 bakımcıda) |
+| 34.8 | Karar bekliyor: plugin job E premortem biçimine uysun mu (EN `FILL GAPS`), yoksa K774'teki `CHECK FIRST` ile mi kalsın; T107 oturumu bu karara kadar açılmaz | ◻ |
+| 34.9 | T107 implementer oturumu, review (qa, Tier 2), kapı 2 | ◻ |
+| 34.10 | Merge sonrası lead adımları: REQ-7 gerçek kanal denemesi (ayrı oturum plan modunda, `get_session` → `permissionMode: plan`; önce merged repo kopyası ya da kurulu eklenti güncellemesi, CLAUDE.md:33); intake maddesi `skills/intake/SKILL.md:43` (architect `:55-58` atfı, doğrusu `:60-63`, eski sorun); `/delixcrew:close`; sürüm kartı (Tier 3) | ◻ |
+
+**Kararlar:** K766–K778 spec §9'da (K766 iki katman · K767 alt ajan varsayılan, ayrı oturum istekle ve `fresh` ·
+K768 architect job E, yeni rol yok · K769 tetikler · K770 kayıt metinde, close sayar · K771 brief yalnız ürün ·
+K772 plugin oturumu kendiliğinden açmaz · K773 kapı değil · K774 hüküm kelimeleri · K775 tek şablon · K776 yalnız tur
+sınırı `escalated` · K777 plan modu + `use_worktree: false` + `get_session` kontrolü · K778 EN contrarian look / TR
+mihenk) · K791 (lead, geri alınır) kapı 1'den geçmiş spec'e dokunulmadı; job B'nin iki tanım bulgusunu kart ve
+dispatch metni karşılar (K432 emsali). Sıradaki K numarası K792 (K765 boş; K779–K789 ayrıldı, kullanılmadı).
+
+**Açık riskler:** [Orta] ayrı oturumun salt okunurluğu yalnız plan moduna dayanır, hook kapısına değil (spec §6) ·
+[Orta] TR adı "mihenk" iki katmanda farklı yöntemi anlatabilir (genel katman premortem, plugin en güçlü itiraz); 34.8
+kararına bağlı · [Düşük] `permission_mode` bu depoda ilk kez kullanılıyor, gerçek kanal denemesi merge sonrası.
+
+**Kayıt yolları:** spec ve kart yukarıda · `~/Backups/mihenk/defter.md` · genel katman geri alma
+`~/Backups/mac-changes/20261220-142309-ters-bakis/ROLLBACK.sh`, premortem geri alma
+`~/Backups/mac-changes/20261220-150319-mihenk-premortem/ROLLBACK.sh`.
+
+Commit'ler: 1bee5d9, 3421677. Son güncelleme (34): 2026-12-20, main `3421677` üstünde.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
