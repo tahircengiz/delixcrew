@@ -53,8 +53,10 @@ spec. Size L with EGM: `egm-drift-report`. Findings go to STATUS "Open work". Wh
 - After the job E result and the user's answer on the lessons, add to the line that §2 appended to
   `docs/delix/metrics.md`, in a separate edit,
   `contrarian: <n> calls, PROCEED <a> · FILL GAPS <b> · STOP <c>, filled <k>/<m>`, or `contrarian: 0` when there was
-  no call (`<m>`: the items of all calls, `<k>`: the items filled). Count the `Contrarian (job E):` lines in the spec's
-  Decisions section, the spec's card files and STATUS, this closing's line included.
+  no call (`<m>`: the items of all calls, `<k>`: the items filled). Count only the `Contrarian (job E):` lines whose
+  verdict right after the colon is `PROCEED`, `FILL GAPS` or `STOP` (a placeholder such as
+  `<PROCEED|FILL GAPS|STOP>` or a quoted example is no call), in three places: the spec's Decisions section, the
+  `## Review findings` of the spec's cards and this spec's closing section of STATUS, this closing's line included.
 
 ## 5. Cleanup
 Run `/delixcrew:status` and show its Git actions (`remove_worktree`, `delete_branch`); its step 3 asks the user which
