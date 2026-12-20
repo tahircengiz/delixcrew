@@ -67,6 +67,14 @@ if missing, propose them yourself with the `/delixcrew:start` logic).
   directly (intake).
 
 ## 4. Gate 1
+**Contrarian look (job E), size M and L.** After the job A findings are handled and the approval package is decided,
+and before the gate 1 question, fill `${CLAUDE_PLUGIN_ROOT}/templates/contrarian-brief.md` (`Goal:` the success
+criterion in the spec's Goal; `Decision:` "this spec, as written, is ready for gate 1"; `Evidence:` the spec path) and
+call `delixcrew:architect` with job E. Show its output and your line per item right before the gate 1 question, work
+the fills into the spec, and write its `Contrarian (job E):` line into the spec's Decisions section. A fill that adds a
+behaviour the spec does not state is an `add`: ask it in the approval package (§3) first. A `STOP` does not stop
+gate 1: ask it as always; the decision is the user's. Size S and `Mode: direct` do not call job E.
+
 Ask for approval with AskUserQuestion: `Do you approve the spec?` · 1) approve 2) request changes. On approval, write
 `**approved (gate 1, <date>)**` in the SPEC header, fill `STATE.json.spec` and move on to `/delixcrew:dispatch`. No progress
 without approval.
