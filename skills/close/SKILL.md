@@ -42,8 +42,19 @@ spec. Size L with EGM: `egm-drift-report`. Findings go to STATUS "Open work". Wh
 
 ## 4. Docs and memory
 - Update `STATUS.md` (phase, steps, decisions), `CHANGELOG.md`; the affected README section.
+- **Contrarian look (job E)**, after STATUS and CHANGELOG are written to the working tree and before you propose
+  lessons: fill `${CLAUDE_PLUGIN_ROOT}/templates/contrarian-brief.md` (`Goal:` the success criterion in the spec's
+  Goal; `Decision:` the closing's claims in one sentence: the REQs called done, the metrics line, the lessons you will
+  propose; `Evidence:` the output of `git diff -- STATUS.md CHANGELOG.md docs/delix/metrics.md` and the drift
+  findings) and call `delixcrew:architect` with job E. Show its output and your line per item before the lessons
+  question, work the fills into the draft, and write its `Contrarian (job E):` line into the closing section of STATUS.
 - **Propose** lessons learned (traps, patterns); write to `CLAUDE.md`, `.claude/agent-memory` or the memory directory only
   if the user says "yes" (an agent never writes its own output into shared memory automatically).
+- After the job E result and the user's answer on the lessons, add to the line that §2 appended to
+  `docs/delix/metrics.md`, in a separate edit,
+  `contrarian: <n> calls, PROCEED <a> · FILL GAPS <b> · STOP <c>, filled <k>/<m>`, or `contrarian: 0` when there was
+  no call (`<m>`: the items of all calls, `<k>`: the items filled). Count the `Contrarian (job E):` lines in the spec's
+  Decisions section, the spec's card files and STATUS, this closing's line included.
 
 ## 5. Cleanup
 Run `/delixcrew:status` and show its Git actions (`remove_worktree`, `delete_branch`); its step 3 asks the user which

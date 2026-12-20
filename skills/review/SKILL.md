@@ -92,6 +92,12 @@ that the reviewers' diff was made from; never 7 characters, never re-read after 
   After the fix, a **comprehensive** re-review (looking only at the findings is not enough).
 - Round cap `delix.json.max_review_rounds` (3): when exceeded, `escalated` → summary and options to the user (retry with
   a stronger model / narrow the scope / accept).
+  Before the options call `delixcrew:architect` with job E: fill `${CLAUDE_PLUGIN_ROOT}/templates/contrarian-brief.md`
+  (`Goal:` the card's Goal; `Decision:` "the card's approach can reach its Goal"; `Evidence:` the card path, the last
+  round's findings, the PR diff path `.delix/diff.patch` from step 1) and show its output as it is after the summary,
+  before the options. Run the fills that are read-only checks and show their results; every other fill goes to the
+  user as part of the options. Write its `Contrarian (job E):` line into the card's `## Review findings`. Only for
+  this round-cap escalation, not for the K297 escalation after a merge (§4).
 
 ## 4. Gate 2
 When all reviewers say ACCEPT/CLEAN, first commit `STATE.json` with this round's records,

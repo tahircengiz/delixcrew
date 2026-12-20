@@ -21,6 +21,14 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
   fixing cards and of cards waiting at a gate, and this branch's last verify record. All five tabs stay open
   (key `5`, or `/delix-board ozet` or `özet`), and `/delix-board` without an argument returns to the checkout's
   default view; a refresh never changes the view you picked.
+- **Contrarian look: architect job E** (Spec L, T107): the read-only `architect` gets a job E, a premortem. From a
+  brief holding only the goal, the decision and its evidence (`templates/contrarian-brief.md`), never the lead's
+  reasons from the chat, it assumes the decision was carried out and failed, and names at most three likely causes,
+  each with one concrete fill. The lead calls it before gate 1 at size M and L, when a card exceeds the review round
+  cap, on the closing draft before lessons are proposed, and when you ask for it in chat; the lead does the fills,
+  with at most two rounds per point. The verdict (`PROCEED`, `FILL GAPS: <item numbers>` or `STOP`) is advice and
+  stops no gate. Each round leaves one `Contrarian (job E):` line in its document, and close counts the calls and
+  fills in `docs/delix/metrics.md`. A separate session opens only when you ask for one, in plan mode.
 
 ## 0.9.1 — 2026-12-16
 

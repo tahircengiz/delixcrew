@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# T107, Spec L: architect job E (contrarian look, a premortem), templates/contrarian-brief.md, the job E calls in the
+# spec, review and close skills, the record and metrics lines, and the docs (both READMEs, both usage pages, CHANGELOG).
+# Run: bash tests/contrarian_tests.sh
+# has() matches whitespace-normalised (every run of spaces and newlines counts as one space), so wrapping does not
+# matter. Needles are ASCII; a non-ASCII character is written \uXXXX and decoded by Python.
+set -u
+ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"; FAIL=0
+ok(){ echo "ok   $1"; }; bad(){ echo "FAIL $1"; FAIL=1; }
+# count FILE NEEDLE: prints how often NEEDLE occurs in FILE (repo-relative), both whitespace-normalised.
+count(){ python3 -c 'import re, sys
+norm = lambda s: re.sub(r"\s+", " ", s)
+with open(sys.argv[1], encoding="utf-8") as f:
+    text = norm(f.read())
+print(text.count(norm(sys.argv[2].encode("ascii").decode("unicode_escape"))))' "$ROOT/$1" "$2"; }
+# has FILE NEEDLE [MIN]: NEEDLE occurs at least MIN (default 1) times; lacks FILE NEEDLE: it does not occur.
+has(){ n=$(count "$1" "$2"); [ "${n:-0}" -ge "${3:-1}" ] 2>/dev/null && ok "$1 has ${3:-1}+: $2" \
+  || bad "$1 has ${n:-?} (want ${3:-1}+): $2"; }
+lacks(){ n=$(count "$1" "$2"); [ "${n:--1}" -eq 0 ] 2>/dev/null && ok "$1 lacks: $2" || bad "$1 has ${n:-?}: $2"; }
+# first FILE WORD NEEDLE: the first occurrence of WORD in FILE is where NEEDLE starts (both normalised).
+first(){ if python3 -c 'import re, sys
+norm = lambda s: re.sub(r"\s+", " ", s)
+with open(sys.argv[1], encoding="utf-8") as f:
+    text = norm(f.read())
+word, needle = (norm(a.encode("ascii").decode("unicode_escape")) for a in sys.argv[2:4])
+sys.exit(0 if word in text and text.find(word) == text.find(needle) else 1)' "$ROOT/$1" "$2" "$3" 2>/dev/null
+  then ok "$1 first $2 is: $3"; else bad "$1 first $2 is not: $3"; fi; }
+
+A=agents/architect.md
+has "$A" 'tools: Read, Grep, Glob'
+has "$A" 'D: triage \u00b7 E: contrarian look)'
+has "$A" 'runs a premortem (job E, contrarian look)'
+has "$A" 'job E from `/delixcrew:spec`, `/delixcrew:review` and `/delixcrew:close`, and when the user asks for a contrarian look'
+has "$A" '## E) Contrarian look'
+has "$A" 'Assume the decision was carried out and the Goal was not met'
+has "$A" '`<n>. [risk|assumption|gap] <cause> \u00b7 <path:line | command>`'
+has "$A" '`Fill: <one step>`'
+has "$A" '`PROCEED`, `FILL GAPS: <item numbers>` or `STOP`'
+has "$A" '`No notable gap.`'
+has "$A" 'an item may cite a command instead, and `No notable gap.` cites nothing'
+has "$A" 'do not reopen its closed items'
+lacks "$A" 'mihenk'
+
+B=templates/contrarian-brief.md
+has "$B" 'Job E: contrarian look (premortem).'
+for F in 'Goal: <' 'Decision: <' 'Evidence: <' 'Previous round: <'; do has "$B" "$F"; done
+lacks "$B" 'Rationale'
+lacks "$B" 'Preferred'
+has "$B" 'your reasons from the chat, the option you lean to, your weighing of the options, the risks you already see or a summary of the chat'
+has "$B" '`apply`, `already there (<where>)` or `reject (<why>)`'
+has "$B" 'At most 2 rounds per call point'
+has "$B" 'there is no round 3'
+has "$B" '`Contrarian (job E): <PROCEED|FILL GAPS|STOP> \u00b7 round <1|2> \u00b7 filled <k>/<n> \u00b7 <one clause>`'
+for N in '`initiation: user_asked`' '`context: fresh`' '`use_worktree: false`' '`permission_mode: plan`' 'never `fork`' '`permissionMode: plan`'; do
+  has "$B" "$N"
+done
+
+for K in "$A" "$B" skills/spec/SKILL.md skills/review/SKILL.md skills/close/SKILL.md; do
+  for W in 'CHECK FIRST' 'decision changed' 'no objection'; do lacks "$K" "$W"; done
+done
+for K in skills/spec/SKILL.md skills/review/SKILL.md skills/close/SKILL.md; do
+  has "$K" 'job E'
+  has "$K" '`${CLAUDE_PLUGIN_ROOT}/templates/contrarian-brief.md`'
+  has "$K" '`Contrarian (job E):`'
+done
+S=skills/spec/SKILL.md
+has "$S" 'Size S and `Mode: direct` do not call job E'
+has "$S" 'A `STOP` does not stop gate 1'
+has "$S" 'is an `add`: ask it in the approval package (\u00a73) first'
+has "$S" 'Ask for approval with AskUserQuestion: `Do you approve the spec?` \u00b7 1) approve 2) request changes.'
+R=skills/review/SKILL.md
+has "$R" 'not for the K297 escalation'
+has "$R" 'after the summary, before the options'
+has "$R" 'Run the fills that are read-only checks'
+C=skills/close/SKILL.md
+has "$C" 'after STATUS and CHANGELOG are written to the working tree'
+has "$C" '`contrarian: <n> calls, PROCEED <a> \u00b7 FILL GAPS <b> \u00b7 STOP <c>, filled <k>/<m>`'
+has "$C" '`contrarian: 0`'
+
+for D in README.md README.tr.md; do has "$D" 'job E' 3; done
+for U in site/usage.html site/tr/usage.html; do
+  has "$U" 'job E' 6
+  has "$U" '\u00b7 agents/architect.md</p>' 2
+done
+for T in README.tr.md site/tr/usage.html; do
+  has "$T" 'mihenk'
+  first "$T" 'mihenk' 'mihenk (contrarian look'
+done
+for E in README.md site/usage.html; do lacks "$E" 'mihenk'; done
+has README.md 'a premortem of the spec'
+has site/usage.html 'a premortem of the spec'
+has CHANGELOG.md 'job E'
+has CHANGELOG.md '`templates/contrarian-brief.md`'
+has CHANGELOG.md '`FILL GAPS: <item numbers>`'
+
+[ $FAIL -eq 0 ] && echo "ALL PASSED" || { echo "FAILED"; exit 1; }
