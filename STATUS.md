@@ -1908,7 +1908,7 @@ katmanı (`~/.claude` mihenk ajanı ve skill'i) ayrı oturumda Mac'e kuruldu; pl
 | 34.5 | Lead devri: `local_27dad5e7…` ("delix \| Lead • Spec L mihenk", sabit); eski lead `local_fe710a74…` bakımcı arşivleyecek | ✔ 2026-12-20 |
 | 34.6 | Dispatch: tek kart [T107](docs/delix/tasks/T107-contrarian-look.md) (Tier 2 docs, dalga 66; 11 dosya, yeni `tests/contrarian_tests.sh`); architect job B 4 P2 `fix`, `add` yok; lead prototipi `1bee5d9`'da 34 düzenleme tek, kırmızı 5/48, yeşil 53/0, tam takım yeşil (371 sn); kayıtlar `3421677` | ✔ 2026-12-20 |
 | 34.7 | Genel katman premortem'e geçti (yan oturum, 2026-12-20): hüküm DEVAM · TAMAMLA · DUR, brief'e **Hedef**, en fazla 2 tur, T6; ledger prj_HomeLab PR #563 açık (kontroller yeşil) | ✔ (PR #563 bakımcıda) |
-| 34.8 | Karar bekliyor: plugin job E premortem biçimine uysun mu (EN `FILL GAPS`), yoksa K774'teki `CHECK FIRST` ile mi kalsın; T107 oturumu bu karara kadar açılmaz | ◻ |
+| 34.8 | Bakımcı "uysun" dedi: spec rev 4 (job E premortem; `PROCEED` / `FILL GAPS` / `STOP`, brief'e `Goal:` ve `Previous round:`, nokta başına en fazla 2 tur; K779–K784); mihenk 2. tur TAMAMLA: 1, 2 (2/2 uygulandı); kapı 1 yeniden onaylandı; T107 rev 4'e göre yeniden yazıldı, prototip kırmızı 17/65, yeşil 82/0, rev 3 uygulamasında 28 FAIL | ✔ 2026-12-20 |
 | 34.9 | T107 implementer oturumu, review (qa, Tier 2), kapı 2 | ◻ |
 | 34.10 | Merge sonrası lead adımları: REQ-7 gerçek kanal denemesi (ayrı oturum plan modunda, `get_session` → `permissionMode: plan`; önce merged repo kopyası ya da kurulu eklenti güncellemesi, CLAUDE.md:33); intake maddesi `skills/intake/SKILL.md:43` (architect `:55-58` atfı, doğrusu `:60-63`, eski sorun); `/delixcrew:close`; sürüm kartı (Tier 3) | ◻ |
 
@@ -1917,11 +1917,11 @@ K768 architect job E, yeni rol yok · K769 tetikler · K770 kayıt metinde, clos
 K772 plugin oturumu kendiliğinden açmaz · K773 kapı değil · K774 hüküm kelimeleri · K775 tek şablon · K776 yalnız tur
 sınırı `escalated` · K777 plan modu + `use_worktree: false` + `get_session` kontrolü · K778 EN contrarian look / TR
 mihenk) · K791 (lead, geri alınır) kapı 1'den geçmiş spec'e dokunulmadı; job B'nin iki tanım bulgusunu kart ve
-dispatch metni karşılar (K432 emsali). Sıradaki K numarası K792 (K765 boş; K779–K789 ayrıldı, kullanılmadı).
+dispatch metni karşılar (K432 emsali) · K779–K784 spec rev 4'te · K792 (lead, geri alınır) T107 oturum kartı karar
+beklerken geri çekildi. Sıradaki K numarası K793 (K765 boş; K785–K789 ayrıldı, kullanılmadı).
 
 **Açık riskler:** [Orta] ayrı oturumun salt okunurluğu yalnız plan moduna dayanır, hook kapısına değil (spec §6) ·
-[Orta] TR adı "mihenk" iki katmanda farklı yöntemi anlatabilir (genel katman premortem, plugin en güçlü itiraz); 34.8
-kararına bağlı · [Düşük] `permission_mode` bu depoda ilk kez kullanılıyor, gerçek kanal denemesi merge sonrası.
+[Düşük] `permission_mode` bu depoda ilk kez kullanılıyor, gerçek kanal denemesi merge sonrası.
 
 **Kayıt yolları:** spec ve kart yukarıda · `~/Backups/mihenk/defter.md` · genel katman geri alma
 `~/Backups/mac-changes/20261220-142309-ters-bakis/ROLLBACK.sh`, premortem geri alma

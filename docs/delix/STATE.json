@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/L-contrarian-review.md",
   "size": "M",
-  "updated": "2026-12-20T12:14:59Z",
+  "updated": "2026-12-20T12:34:09Z",
   "env_owner": null,
   "waves": [
     {
@@ -425,7 +425,7 @@
       "cards": [
         "T107"
       ],
-      "note": "Spec L docs/delix/specs/L-contrarian-review.md (gate 1 2026-12-20, K766-K778). Single docs card, Tier 2 (no protected path): architect job E, templates/contrarian-brief.md, spec/review/close calls, README/site/CHANGELOG, new tests/contrarian_tests.sh. Architect job B: one card (the spec's one test checks plugin text and docs); 4 P2 fix, no add. Lead prototype on 1bee5d9: 34 edits unique, red 5 ok/48 FAIL, green 53/0, full suite green, 11 after sha256 in the card. Lead steps after merge: REQ-7 real-channel check (separate session in plan mode; use the merged repo copy or update the installed plugin first, CLAUDE.md:33), then intake item for skills/intake/SKILL.md:43 citing agents/architect.md:55-58 (now :60-63, pre-existing), then /delixcrew:close."
+      "note": "Spec L docs/delix/specs/L-contrarian-review.md (gate 1 2026-12-20, rev 4 re-approved the same day: job E is a premortem, PROCEED / FILL GAPS / STOP, K779-K784). Single docs card, Tier 2 (no protected path): architect job E, templates/contrarian-brief.md, spec/review/close calls, README/site/CHANGELOG, new tests/contrarian_tests.sh. Architect job B: one card (the spec's one test checks plugin text and docs); 4 P2 fix, no add. Lead prototype on 1bee5d9 (rev 4 card): 34 edits unique, red 17 ok/65 FAIL, green 82/0, 28 FAIL on a rev 3 build, 11 after sha256 in the card. Lead steps after merge: REQ-7 real-channel check (separate session in plan mode; use the merged repo copy or update the installed plugin first, CLAUDE.md:33), then intake item for skills/intake/SKILL.md:43 citing agents/architect.md:55-58 (now :60-63, pre-existing), then /delixcrew:close."
     }
   ],
   "cards": {
