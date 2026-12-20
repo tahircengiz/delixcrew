@@ -358,4 +358,6 @@ The test file's `<<COPY>>` lines are `tests/lead_skill_tests.sh` lines 9-19 join
 one newline. A different sha256 is not a failure by itself; the Verification outputs decide.
 
 ## Review findings (filled by the lead)
-- Round 1: …
+- Round 1 (2026-12-20, sha `3f9795b`): deterministic gates green (Stop gate exit 0, CI check and test
+  SUCCESS, Verification outputs as the card, all 11 after sha256 equal the lead check); qa ACCEPT (P0 0 / P1 0 / P2 0);
+  security CLEAN with one Low, out-of-repo note (K418), lead reproduced on the branch tree, not on main.
