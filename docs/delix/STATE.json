@@ -1,12 +1,12 @@
 {
   "lead": {
-    "session": "local_fe710a74-1c10-41d9-bdf8-3974ef336258",
-    "title": "delix | Lead \u2022 I079 site headless ifadesi",
-    "since": "2026-12-19T14:22:16Z"
+    "session": "local_27dad5e7-aac1-4287-aad5-ccea96989935",
+    "title": "delix | Lead \u2022 Spec L mihenk",
+    "since": "2026-12-20T11:53:18Z"
   },
   "spec": "docs/delix/specs/L-contrarian-review.md",
   "size": "M",
-  "updated": "2026-12-20T11:51:44Z",
+  "updated": "2026-12-20T12:14:59Z",
   "env_owner": null,
   "waves": [
     {
@@ -419,6 +419,13 @@
         "T106"
       ],
       "note": "Intake I092 (accept, maintainer), size S, Tier 1, gate 1 = card approval 2026-12-19. README command table only; lead prototyped the edit on 0b1055c (checks 0 1 1 1 1 6)."
+    },
+    {
+      "wave": 66,
+      "cards": [
+        "T107"
+      ],
+      "note": "Spec L docs/delix/specs/L-contrarian-review.md (gate 1 2026-12-20, K766-K778). Single docs card, Tier 2 (no protected path): architect job E, templates/contrarian-brief.md, spec/review/close calls, README/site/CHANGELOG, new tests/contrarian_tests.sh. Architect job B: one card (the spec's one test checks plugin text and docs); 4 P2 fix, no add. Lead prototype on 1bee5d9: 34 edits unique, red 5 ok/48 FAIL, green 53/0, full suite green, 11 after sha256 in the card. Lead steps after merge: REQ-7 real-channel check (separate session in plan mode; use the merged repo copy or update the installed plugin first, CLAUDE.md:33), then intake item for skills/intake/SKILL.md:43 citing agents/architect.md:55-58 (now :60-63, pre-existing), then /delixcrew:close."
     }
   ],
   "cards": {
@@ -4142,6 +4149,21 @@
         "head": "a0364dd31db6f30833fc03050df9ee20cc955460",
         "at": "2026-12-19T18:51:57Z"
       }
+    },
+    "T107": {
+      "file": "docs/delix/tasks/T107-contrarian-look.md",
+      "role": "docs",
+      "tier": 2,
+      "status": "open",
+      "pr": null,
+      "rounds": 0,
+      "cost_usd": null,
+      "spec": "docs/delix/specs/L-contrarian-review.md",
+      "session_id": null,
+      "qa": null,
+      "security": null,
+      "archived_at": null,
+      "agents": []
     }
   },
   "status_values": [
