@@ -162,3 +162,6 @@ A different sha256 is not a failure by itself; the Verification outputs decide.
   lead prototype); qa ACCEPT (P0 0 / P1 0); security FIX: one input-validation Medium and one Low, same class as
   round 1, out-of-repo note (K418), lead reproduced the Medium. Fix round 3 (the last one): the rule becomes an
   allowlist; lead prototype red 92/5, green 97/0.
+- Round 3 (2026-12-20, sha `9c5e60e`): gates green (CI check and test SUCCESS, 97/0, suite clean, sha256 as the
+  lead prototype); qa ACCEPT (P0 0 / P1 0 / P2 0); security CLEAN, rounds 1-2 closed, one input-validation Low left
+  for a follow-up, out-of-repo note (K418), lead reproduced it.
