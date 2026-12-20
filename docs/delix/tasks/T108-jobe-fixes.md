@@ -154,4 +154,7 @@ green (no RED, 411 s). Deleted lines against `566437d`: close 2, review 3, templ
 A different sha256 is not a failure by itself; the Verification outputs decide.
 
 ## Review findings (filled by the lead)
-- Round 1: …
+- Round 1 (2026-12-20, sha `c4179c4`): deterministic gates green (Stop gate exit 0, CI check and test
+  SUCCESS, Verification outputs as the card, all 4 after sha256 equal the lead check); qa ACCEPT (P0 0 / P1 0);
+  security FIX: one input-validation Medium in this card's own text, out-of-repo note (K418), lead reproduced it.
+  Fix round 2 sent to the card session with the full text, 2 added checks and new expected counts.
