@@ -14,7 +14,7 @@
 <body>
 <a class="skip" href="#main">İçeriğe geç</a>
 <header class="topbar">
-  <div class="wrap">
+  <div class="wrap wide">
     <a class="brand" href="index.html">delix<span>Crew</span></a>
     <nav class="pages" aria-label="Sayfalar">
       <a href="index.html" aria-current="page">Nedir</a>
@@ -24,38 +24,48 @@
     <a class="lang" href="../index.html" hreflang="en" lang="en" title="English">EN</a>
   </div>
 </header>
-<main id="main" class="wrap">
-<header class="hero">
-  <div class="kicker"><span class="ver" data-version="0.9.1">delixcrew 0.9.1</span><span>Claude Code plugin · MIT</span></div>
-  <h1>delix<span>Crew</span></h1>
-  <p class="thesis">Önce spec yazılır. Kodu ajanlar yazar. <em>Son kararı insan verir.</em></p>
-  <p class="lede">İşi yöneten ana oturuma <strong>ekip lideri</strong> (lead) denir. Ekip lideri sana tek tek soru sorar (bu soru turuna grill denir) ve cevaplardan bir tech spec yazar. Sonra işi <strong>kartlara</strong>, yani küçük ve birbirinden ayrı iş birimlerine böler. Her kart, kendi worktree'sinde çalışan ayrı bir uygulayıcı oturumuna gider. Sonucu, dosya değiştiremeyen inceleme ajanları kontrol eder.</p>
-  <p class="lede">İş iki noktada durur ve insan onayı bekler. Bu noktalara <strong>kapı</strong> denir: Kapı 1'de spec onaylanır, Kapı 2'de PR merge edilir. Kurallar ajanın iyi niyetine bırakılmaz, onları Claude Code'un kendisi uygular: hook'lar yasak işlemi engeller, araç listeleri ajanın ne yapabileceğini sınırlar. Sayfada bu kontrol katmanına <strong>harness</strong> deniyor.</p>
-  <ol class="rail" aria-label="Ana akış">
-    <li>start</li><li class="sep" aria-hidden="true">›</li>
-    <li>spec</li><li class="sep" aria-hidden="true">›</li>
-    <li class="gate"><svg class="ico"><use href="../assets/icons.svg#i-lock"/></svg>Kapı 1 · spec onayı</li><li class="sep" aria-hidden="true">›</li>
-    <li>dispatch</li><li class="sep" aria-hidden="true">›</li>
-    <li>implement</li><li class="sep" aria-hidden="true">›</li>
-    <li>review</li><li class="sep" aria-hidden="true">›</li>
-    <li class="gate"><svg class="ico"><use href="../assets/icons.svg#i-lock"/></svg>Kapı 2 · merge</li><li class="sep" aria-hidden="true">›</li>
-    <li>close</li>
-  </ol>
-  <div class="cta">
-    <a class="btn primary" href="usage.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons.svg#i-term"/></svg>Kurulum ve kullanım</a>
-    <a class="btn" href="https://github.com/tahircengiz/delixcrew"><svg class="ico" aria-hidden="true"><use href="../assets/icons.svg#i-code"/></svg>Kaynak kod</a>
+<main id="main" class="wrap wide">
+<header class="hero home">
+  <div class="hero-copy">
+    <h1>Önce spec yazılır. Kodu ajanlar yazar. <em>Son kararı insan verir.</em></h1>
+    <p class="lede">delixCrew, Claude Code için bir ekip iş akışı plugin'i. Ekip lideri oturumu spec'i seninle yazar, uygulayıcı oturumları her kartı kendi worktree'sinde kurar, dosya değiştiremeyen inceleme ajanları sonucu kontrol eder ve iş iki kapıda senin onayını bekler.</p>
+    <div class="install" role="group" aria-label="Kurulum">
+      <pre><code><span class="cmd">claude plugin marketplace add tahircengiz/delixcrew</span><span class="cmd">claude plugin install delixcrew@delixcrew</span></code></pre>
+    </div>
+    <div class="cta">
+      <a class="btn primary" href="usage.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons.svg#i-term"/></svg>Kurulum ve kullanım</a>
+      <a class="btn" href="https://github.com/tahircengiz/delixcrew"><svg class="ico" aria-hidden="true"><use href="../assets/icons.svg#i-code"/></svg>Kaynak kod</a>
+    </div>
+    <p class="meta"><span class="ver" data-version="0.9.1">delixcrew 0.9.1</span><span>Claude Code plugin · MIT</span></p>
   </div>
+  <figure class="flowcard">
+    <figcaption><strong>Altı komut, iki kapı</strong><span>istekten kapanışa</span></figcaption>
+    <ol class="track" aria-label="Ana akış">
+      <li><code>start</code><span>Boy ve kademe önerir</span><span class="who">Ekip lideri</span></li>
+      <li><code>spec</code><span>Grill soru turu, sonra tech spec</span><span class="who">Ekip lideri</span></li>
+      <li class="gate"><svg class="ico" aria-hidden="true"><use href="../assets/icons.svg#i-lock"/></svg><strong>Kapı 1 · spec onayı</strong><span class="who">seni bekler</span></li>
+      <li><code>dispatch</code><span>Kartlar ve wave planı</span><span class="who">Ekip lideri</span></li>
+      <li><code>implement</code><span>Kendi worktree'si, önce kırmızı test</span><span class="who">Uygulayıcı</span></li>
+      <li><code>review</code><span>qa, Kademe 2 ve üstünde security</span><span class="who">İnceleyiciler</span></li>
+      <li class="gate"><svg class="ico" aria-hidden="true"><use href="../assets/icons.svg#i-lock"/></svg><strong>Kapı 2 · merge</strong><span class="who">seni bekler</span></li>
+      <li><code>close</code><span>Metrikler, spec-kod farkı, retro</span><span class="who">Ekip lideri</span></li>
+      <li class="token" aria-hidden="true"></li>
+    </ol>
+  </figure>
 </header>
 
+<div class="page">
 <nav class="nav" aria-label="Bölümler">
   <a href="#fikir">Ana fikir</a><a href="#topology">Topology</a><a href="#akis">Ana akış</a><a href="#kademe">Kademe ve kapılar</a><a href="#hooks">Hook'lar</a><a href="#oz-besleme">Öz-besleme</a><a href="#kart">Kartın yaşamı</a><a href="#sozluk">Sözlük</a>
 </nav>
+<div class="content">
 
 <section id="fikir">
   <div class="sec-head">
-    <div class="eyebrow"><svg class="ico"><use href="../assets/icons.svg#i-doc"/></svg>Ana fikir</div>
     <h2>Tek oturumluk döngü yerine bir yazılım ekibinin iş bölümü</h2>
     <p>"Aç, klasör seç, geçmişi oku, devam et" döngüsünün yerini roller alır. Her rolün yapabilecekleri, araç listesi ve hook'larla sınırlanır.</p>
+    <p>İşi yöneten ana oturuma <strong>ekip lideri</strong> (lead) denir. Ekip lideri sana tek tek soru sorar (bu soru turuna grill denir) ve cevaplardan bir tech spec yazar. Sonra işi <strong>kartlara</strong>, yani küçük ve birbirinden ayrı iş birimlerine böler. Her kart, kendi worktree'sinde çalışan ayrı bir uygulayıcı oturumuna gider. Sonucu, dosya değiştiremeyen inceleme ajanları kontrol eder.</p>
+    <p>İş iki noktada durur ve insan onayı bekler. Bu noktalara <strong>kapı</strong> denir: Kapı 1'de spec onaylanır, Kapı 2'de PR merge edilir. Kurallar ajanın iyi niyetine bırakılmaz, onları Claude Code'un kendisi uygular: hook'lar yasak işlemi engeller, araç listeleri ajanın ne yapabileceğini sınırlar. Sayfada bu kontrol katmanına <strong>harness</strong> deniyor.</p>
   </div>
   <div class="principles">
     <article class="pr agent"><h3><svg class="ico"><use href="../assets/icons.svg#i-doc"/></svg>Spec önce</h3><p>Grill her seferinde tek soru sorar, her soruya bir öneri ekler. Gereksinimler, <code>SHALL</code> ve <code>WHEN/THEN</code> biçiminde, test edilebilecek şekilde yazılır. Kapsam dışı açıkça belirtilir.</p></article>
@@ -68,7 +78,6 @@
 
 <section id="topology">
   <div class="sec-head">
-    <div class="eyebrow"><svg class="ico"><use href="../assets/icons.svg#i-topo"/></svg>Topology</div>
     <h2>Kim nerede çalışır, neyi okur, neye yazar</h2>
     <p>Ekip lideri ana checkout'ta durur ve kod yazmaz; tek istisna, çok küçük bir değişiklikte onayladığın düzenlemelerdir (<code>Mode: direct</code>). Uygulayıcılar ayrı oturumlarda çalışır. Reviewer'lar ise ekip liderinin çağırdığı alt ajanlardır. Ajanların ortak hafızasını sohbet değil, <code>docs/delix/</code> altındaki dosyalar oluşturur. Claude Desktop'ta <code>docs/delix/STATE.json</code> projede tek bir lead oturumu kaydeder; <code>/delixcrew:lead takeover</code> onu başka oturuma taşır.</p>
   </div>
@@ -178,7 +187,7 @@
     <figcaption><strong>Okuma ve yazma ayrıdır.</strong> Ekip lideri spec'i, kartları ve <code>STATE.json</code>'u yazar. Alt ajanlara yalnız dosya yollarını iletir; kendi görüşünü aktarmaz. Uygulayıcı kartın dal kopyasını okur, kodu ve <code>.delix/</code> dosyalarını kendi worktree'sine yazar. Kart dosyası ve <code>docs/delix/**</code> uygulayıcıya hook'la kapalıdır. Feedback kuyruğu proje reposunda değil, kullanıcının ev dizinindedir.</figcaption>
   </figure>
 
-  <div class="tbl" style="margin-top:18px">
+  <div class="tbl mt">
     <table class="mx">
       <thead><tr><th>Bileşen</th><th>Okur</th><th>Yazar</th><th>Sınırı koyan</th></tr></thead>
       <tbody>
@@ -196,7 +205,6 @@
 
 <section id="akis">
   <div class="sec-head">
-    <div class="eyebrow"><svg class="ico"><use href="../assets/icons.svg#i-flow"/></svg>Ana akış</div>
     <h2>İstekten kapanışa: altı komut, iki kapı</h2>
     <p><code>/delixcrew:start</code> iki şey önerir. <strong>Boy</strong>, işin ne kadar süreç gerektirdiğini gösterir: S, M ya da L. <strong>Kademe</strong> (tier) riski gösterir: 1, 2 ya da 3. Kademe yükseldikçe daha çok inceleme ve onay gerekir. İyi tarif edilmiş küçük bir iş için tam akış yerine tek oturum ve <code>/delixcrew:verify</code> önerilir. Kesin satırları tek mesaja sığacak kadar küçük bir değişikliği (boy S, Tier 1) ekip lideri kendisi yapar; önce düzenlemeleri gösterir ve senin evet'ini bekler (<code>Mode: direct</code>).</p>
   </div>
@@ -323,7 +331,6 @@
 
 <section id="kademe">
   <div class="sec-head">
-    <div class="eyebrow"><svg class="ico"><use href="../assets/icons.svg#i-grid"/></svg>Kademe ve kapı matrisi</div>
     <h2>Riski satır sayısı değil, yol ve eylem belirler</h2>
     <p>Kademe dosya yoluna, eyleme ve dış içeriğe bakar. Keycloak'ta 3 satırlık bir değişiklik boy S, kademe 3'tür. Review sırasında korumalı bir yola dokunulduğu görülürse kartın kademesi 3'e çıkar ve güvenlik onayı gerekir.</p>
   </div>
@@ -340,7 +347,7 @@
       </tbody>
     </table>
   </div>
-  <div class="tbl" style="margin-top:14px">
+  <div class="tbl mt">
     <table class="mx">
       <thead><tr><th>Boy</th><th>Tanım</th><th>Yol</th></tr></thead>
       <tbody>
@@ -355,7 +362,6 @@
 
 <section id="hooks">
   <div class="sec-head">
-    <div class="eyebrow"><svg class="ico"><use href="../assets/icons.svg#i-shield"/></svg>Hook'lar</div>
     <h2>Üç hook, hangi aracı nerede durdurur</h2>
     <p><code>hooks/hooks.json</code> üç kayıt tanımlar ve hepsi Python betiğidir. <code>python3</code> PATH'te yoksa Write, Edit ve Bash engellenir; hook hata verirse işlem de engellenir (fail-closed). Uygulayıcı kuralları yalnız worktree kökünde yerel bir <code>.delix/card</code> dosyası varken devreye girer; bu dosya git'te izlenmez. İnceleme ajanı kuralları, ajan türü (<code>agent_type</code>) <code>delixcrew:*</code> olduğunda devreye girer.</p>
   </div>
@@ -491,7 +497,6 @@
 
 <section id="oz-besleme">
   <div class="sec-head">
-    <div class="eyebrow"><svg class="ico"><use href="../assets/icons.svg#i-loop"/></svg>Öz-besleme · 0.5.0 ve 0.6.0</div>
     <h2>Plugin kendi hatasını bildirir, gönderen yine insandır</h2>
     <p>delixcrew bir projede kendi kusurunu görünce bunu yerel bir taslağa yazar. Taslak temizlenir, kullanıcı tam metni görür ve gönderimi kendi terminalinde yapar. Bulgu GitHub Issue'a dönüşür, triage'dan geçer ve kabul edilirse <code>/delixcrew:start #&lt;n&gt;</code> ile yeniden iş akışına girer.</p>
   </div>
@@ -587,7 +592,6 @@
 
 <section id="kart">
   <div class="sec-head">
-    <div class="eyebrow"><svg class="ico"><use href="../assets/icons.svg#i-card"/></svg>Kartın yaşam döngüsü</div>
     <h2>Bir kart yedi durumdan birindedir</h2>
     <p>Durum değerleri <code>STATE.json.status_values</code>'tan alındı: <code>open</code>, <code>in_progress</code>, <code>in_review</code>, <code>fixing</code>, <code>accepted</code>, <code>rejected</code>, <code>escalated</code>. Geçişleri dispatch, implement ve review skill'leri yazar.</p>
   </div>
@@ -638,7 +642,7 @@
     <figcaption><strong>Durum makinesi.</strong> Uygulayıcı raporu ayrı bir sözleşme taşır: <code>DONE</code>, <code>DONE_WITH_CONCERNS</code>, <code>NEEDS_CONTEXT</code> ya da <code>BLOCKED</code>. Son ikisinde review açılmaz; ekip lideri cevap verir ya da kullanıcıya götürür. qa'nın <code>REJECT</code> kararı bir review sonucudur; kartı <code>rejected</code> durumuna taşıyan bir adım skill metinlerinde yok.</figcaption>
   </figure>
 
-  <div class="split" style="margin-top:18px">
+  <div class="split mt">
     <div class="tbl">
       <table>
         <thead><tr><th>Kart</th><th>Rol</th><th>Tier</th><th>PR</th><th>Tur</th></tr></thead>
@@ -675,7 +679,6 @@
 
 <section id="sozluk">
   <div class="sec-head">
-    <div class="eyebrow"><svg class="ico"><use href="../assets/icons.svg#i-book"/></svg>Sözlük</div>
     <h2>Kısa sözlük</h2>
   </div>
   <dl class="gloss">
@@ -690,6 +693,9 @@
   </dl>
   <p class="src"><b>Kaynak:</b> templates/task-card.md · skills/dispatch/SKILL.md §2 · skills/start/SKILL.md §2 · skills/close/SKILL.md §3 · skills/review/SKILL.md §1, §3 · skills/spec/SKILL.md (Rules)</p>
 </section>
+
+</div>
+</div>
 
 <footer>
   <p><span data-version="0.9.1">delixcrew 0.9.1</span> · durum 2026-12-16. İçerik repo dosyalarından derlendi; her bölümün altında kaynağı yazar.</p>

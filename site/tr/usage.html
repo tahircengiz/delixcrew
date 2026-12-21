@@ -14,7 +14,7 @@
 <body>
 <a class="skip" href="#main">İçeriğe geç</a>
 <header class="topbar">
-  <div class="wrap">
+  <div class="wrap wide">
     <a class="brand" href="index.html">delix<span>Crew</span></a>
     <nav class="pages" aria-label="Sayfalar">
       <a href="index.html">Nedir</a>
@@ -24,20 +24,21 @@
     <a class="lang" href="../usage.html" hreflang="en" lang="en" title="English">EN</a>
   </div>
 </header>
-<main id="main" class="wrap">
+<main id="main" class="wrap wide">
 <header class="hero sm">
-  <div class="kicker"><span class="ver" data-version="0.9.1">delixcrew 0.9.1</span><span>Kurulum ve günlük kullanım</span></div>
   <h1>Nasıl kullanılır</h1>
   <p class="lede">delixCrew bir Claude Code plugin'idir. Kurduktan sonra işi tek bir istekle başlatırsın. Ekip lideri sonraki adımı her seferinde önerir ve iki kapıda senin kararını bekler. Bu sayfa kurulumu, ilk işi, komutları, projede oluşan dosyaları ve bilinen sınırları anlatır. Sistemin nasıl çalıştığı <a href="index.html">Nedir</a> sayfasında.</p>
+  <p class="meta"><span class="ver" data-version="0.9.1">delixcrew 0.9.1</span><span>Kurulum ve günlük kullanım</span></p>
 </header>
 
+<div class="page">
 <nav class="nav" aria-label="Bölümler">
   <a href="#gereksinimler">Gereksinimler</a><a href="#kurulum">Kurulum</a><a href="#ilk-is">İlk iş</a><a href="#komutlar">Komutlar</a><a href="#dosyalar">Proje dosyaları</a><a href="#feedback">Feedback</a><a href="#board">delix-board</a><a href="#sinirlar">Sınırlar</a>
 </nav>
+<div class="content">
 
 <section id="gereksinimler">
   <div class="sec-head">
-    <div class="eyebrow"><svg class="ico"><use href="../assets/icons.svg#i-grid"/></svg>Gereksinimler</div>
     <h2>Üç zorunlu araç, iki isteğe bağlı</h2>
   </div>
   <div class="tbl">
@@ -57,7 +58,6 @@
 
 <section id="kurulum">
   <div class="sec-head">
-    <div class="eyebrow"><svg class="ico"><use href="../assets/icons.svg#i-down"/></svg>Kurulum</div>
     <h2>İki komutla kur, iki komutla güncelle</h2>
     <p>Kurulum hem masaüstü uygulamasında hem terminalde çalışır; <code>--plugin-dir</code> gerekmez. GitHub SSH anahtarı da gerekmez: <code>marketplace add</code> önce SSH dener, olmazsa HTTPS'e geçer.</p>
   </div>
@@ -84,7 +84,6 @@ claude plugin update delixcrew@delixcrew</code></pre>
 
 <section id="ilk-is">
   <div class="sec-head">
-    <div class="eyebrow"><svg class="ico"><use href="../assets/icons.svg#i-flow"/></svg>İlk iş</div>
     <h2>Bir istekten merge'e: adım adım</h2>
     <p>Komutları projenin ana checkout'unda, ekip lideri oturumunda yazarsın. Ekip lideri her adımın sonunda bir sonrakini önerir; sıra aşağıdaki gibidir. Kehribar renkli adımlar senin kararındır.</p>
   </div>
@@ -98,7 +97,7 @@ claude plugin update delixcrew@delixcrew</code></pre>
     <li class="gate"><h3>Kapı 2 · merge</h3><p>Merge kararı senin: ekip lideri tek bir soru sorar ve <code>gh pr merge</code>'ü yalnız sen seçince çalıştırır (başsız çalışmada komutu sana verir). Kart <code>accepted</code> olur ve sıradaki wave açılır. Claude Desktop'ta ekip lideri ardından kartın oturumunu arşivler; kapı 2 ekranı onu adıyla anar. Merge edilen uç inceleyicilerin gördüğü commit değilse kart bunun yerine <code>escalated</code> olur ve seni bekler.</p></li>
     <li><h3><code>/delixcrew:close</code></h3><p>Bütün kartlar merge edilince: STATUS ve CHANGELOG, kart başına maliyet ve tur metrikleri, spec ile kod arasındaki sapma kontrolü, kapanış taslağına mihenk (job E), worktree temizliği. Çıkan dersler CLAUDE.md'ye ya da hafızaya yalnız senin onayınla yazılır.</p></li>
   </ol>
-  <div class="callout ag" style="margin-top:18px">
+  <div class="callout ag mt">
     <p><strong>Kısa yol: <code>/delixcrew:verify &lt;dal|commit|dizin&gt;</code>.</strong> Kartsız yapılmış bir işi yalnız doğrular. Sırasıyla gitleaks, yerel testler, uzak ve izole bir unit test (<code>delix.json</code>'da <code>verify</code> bloğu varsa), istenirse <code>--full</code> ile tam suite koşar. Sonra qa (Tier 2 ve üstünde security de) tek geçişte inceler; düzeltme turu yoktur. Sonuç <code>docs/delix/verifications/&lt;tarih&gt;-&lt;ad&gt;.md</code> raporuna ACCEPT ya da FIX olarak yazılır. İş için <code>/delixcrew:start</code> brief yazdıysa onu <code>--request &lt;dosya&gt;</code> ile ver: reviewer'lar kabul ölçütlerini ondan alır.</p>
   </div>
   <p class="src"><b>Kaynak:</b> README.md (Flow) · skills/start, spec, dispatch, implement, review, close, verify, intake (SKILL.md) · scripts/trust.py · scripts/intake.py · scripts/common.py · templates/single-session.md · scripts/run_card.py · agents/architect.md</p>
@@ -106,7 +105,6 @@ claude plugin update delixcrew@delixcrew</code></pre>
 
 <section id="komutlar">
   <div class="sec-head">
-    <div class="eyebrow"><svg class="ico"><use href="../assets/icons.svg#i-term"/></svg>Komutlar</div>
     <h2>Bütün komutlar tek tabloda</h2>
     <p>Skill'ler kullanıcının dilinde cevap verir. Etiketler, durum değerleri ve karar sözcükleri (<code>ACCEPT</code>, <code>FIX</code>, <code>accepted</code>…) İngilizce kalır.</p>
   </div>
@@ -134,7 +132,6 @@ claude plugin update delixcrew@delixcrew</code></pre>
 
 <section id="dosyalar">
   <div class="sec-head">
-    <div class="eyebrow"><svg class="ico"><use href="../assets/icons.svg#i-doc"/></svg>Proje dosyaları</div>
     <h2>delixCrew projende neyi oluşturur</h2>
     <p>Ortak hafıza dosyalardadır. Ana dalda <code>docs/delix/</code>, her uygulayıcı worktree'sinde <code>.delix/</code> bulunur.</p>
   </div>
@@ -162,7 +159,7 @@ claude plugin update delixcrew@delixcrew</code></pre>
       </ul>
     </div>
   </div>
-  <figure class="dgm" style="margin-top:18px">
+  <figure class="dgm mt">
     <pre><code>{
   "test_command": "pytest -q",
   "extra_checks": ["ruff check .", "mypy ."],
@@ -179,7 +176,6 @@ claude plugin update delixcrew@delixcrew</code></pre>
 
 <section id="feedback">
   <div class="sec-head">
-    <div class="eyebrow"><svg class="ico"><use href="../assets/icons.svg#i-loop"/></svg>Feedback</div>
     <h2>Plugin'in hatasını bildirmek: varsayılan kapalı, gönderen sen</h2>
     <p>delixCrew bir hook doğru işi reddettiğinde, bir skill adımı yazıldığı gibi uygulanamadığında ya da bir sınırı elle aştığında bunun taslağını tutabilir. Kendi başına hiçbir şey göndermez. Taslaklar <code>~/.claude/delixcrew/feedback/</code>'de durur, proje reposunda değil.</p>
   </div>
@@ -190,7 +186,7 @@ claude plugin update delixcrew@delixcrew</code></pre>
     <li class="gate"><h3>Sohbette id ile onayla</h3><p>Göndermek istediğin taslağın id'sini yaz: <code>yes F003</code> (ya da <code>evet F003</code>). Çıplak "evet", "hepsini gönder" ya da bir dosyadaki "approved" onay sayılmaz. Claude sana tek satırlık komutu verir.</p></li>
     <li class="gate"><h3>Kendi terminalinde gönder</h3><pre><code>python3 &lt;plugin dizini&gt;/scripts/feedback.py send F003 --confirm &lt;hash&gt;</code></pre><p>Komut metni bir kez daha basar ve <code>SEND &lt;hash&gt;</code> yazmanı bekler. Metin preview'dan sonra değiştiyse durur.</p></li>
   </ol>
-  <div class="grid2" style="margin-top:18px">
+  <div class="grid2 mt">
     <div class="callout hk">
       <p><strong>Issue public'tir ve senin GitHub hesabınla açılır.</strong> Gönderim için <code>gitleaks</code> ve giriş yapılmış <code>gh</code> gerekir. Sır içeren taslak temizlenip gönderilmez, engellenir. GitHub, yazarın issue'yu silmesine izin vermez; kaldırma talebi için <a href="https://github.com/tahircengiz/delixcrew/security/advisories/new">özel bildirim</a> kullanılır. Neyin temizlendiği <a href="index.html#oz-besleme">Nedir sayfasında</a>.</p>
     </div>
@@ -205,7 +201,6 @@ claude plugin update delixcrew@delixcrew</code></pre>
 
 <section id="board">
   <div class="sec-head">
-    <div class="eyebrow"><svg class="ico"><use href="../assets/icons.svg#i-card"/></svg>delix-board</div>
     <h2>İsteğe bağlı canlı pano</h2>
     <p><code>delix-board</code> aynı marketplace'te ayrı ve salt-okunur bir moddur. Panoyu, uzun koşuları, kart ayrıntılarını ve metrikleri canlı gösterir; prompt'un üstüne bir bant koyar ve bir koşu bitince bildirim verir. delixCrew çalışmak için ona ihtiyaç duymaz; headless oturumlarda bir şey çizmez.</p>
   </div>
@@ -215,7 +210,6 @@ claude plugin update delixcrew@delixcrew</code></pre>
 
 <section id="sinirlar">
   <div class="sec-head">
-    <div class="eyebrow"><svg class="ico"><use href="../assets/icons.svg#i-alert"/></svg>Sınırlar ve sorun giderme</div>
     <h2>Bilmen gerekenler</h2>
   </div>
   <div class="grid2">
@@ -248,6 +242,9 @@ claude plugin update delixcrew@delixcrew</code></pre>
   </div>
   <p class="src"><b>Kaynak:</b> README.md (Known limits, Requirements) · hooks/hooks.json · scripts/trust.py · README.md (What this plugin does on your machine) · scripts/write_gate.py · scripts/common.py · skills/dispatch/SKILL.md · skills/implement/SKILL.md · skills/lead/SKILL.md · scripts/run_card.py</p>
 </section>
+
+</div>
+</div>
 
 <footer>
   <p><span data-version="0.9.1">delixcrew 0.9.1</span> · durum 2026-12-16. Bu sayfa README'den ve skill dosyalarından derlendi. MIT lisansı.</p>
