@@ -1,4 +1,4 @@
-# delix — Claude Code için ekip düzeni
+# delixCrew — Claude Code için ekip düzeni
 
 **Web sitesi:** [tahircengiz.github.io/delixcrew/tr](https://tahircengiz.github.io/delixcrew/tr/) (Türkçe) · [English](https://tahircengiz.github.io/delixcrew/)
 

@@ -1,4 +1,4 @@
-# delix — a team workflow for Claude Code
+# delixCrew — a team workflow for Claude Code
 
 **Website:** [tahircengiz.github.io/delixcrew](https://tahircengiz.github.io/delixcrew/) (English) · [Türkçe](https://tahircengiz.github.io/delixcrew/tr/)
 
