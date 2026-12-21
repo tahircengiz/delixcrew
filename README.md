@@ -19,6 +19,8 @@ The skills reply in the user's language; labels, status values and verdict token
 ## Requirements
 
 - **Claude Code** with plugin marketplaces; tested with 2.1.309, older versions not tested.
+  The roles name the model aliases `opus`, `sonnet` and `haiku`, and your Claude Code version decides which model an
+  alias gives: Opus 5.6 and Sonnet 5.6 need 2.1.354 or later (measured on 2026-12-21: 2.1.352 gave 5.5).
 - **`python3`** on `PATH` (tested with 3.9). The hooks are Python scripts and block on failure, so without it every
   Write, Edit and Bash call is blocked, in every session, with the line `delixcrew: python3 not found on PATH …`.
 - **`git`**: implementer sessions work in worktrees on card branches.

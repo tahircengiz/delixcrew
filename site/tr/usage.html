@@ -47,7 +47,7 @@
     <table>
       <thead><tr><th>Araç</th><th>Gerekli mi</th><th>Neden</th></tr></thead>
       <tbody>
-        <tr><th>Claude Code</th><td><span class="pill ag">zorunlu</span></td><td>Plugin marketplace desteği olan bir sürüm. 2.1.309 ile test edildi; daha eski sürümler test edilmedi.</td></tr>
+        <tr><th>Claude Code</th><td><span class="pill ag">zorunlu</span></td><td>Plugin marketplace desteği olan bir sürüm. 2.1.309 ile test edildi; daha eski sürümler test edilmedi. Roller <code>opus</code>, <code>sonnet</code> ve <code>haiku</code> model alias'larını kullanır; Opus 5.6 ve Sonnet 5.6 için 2.1.354 ya da sonrası gerekir, daha eski sürüm daha eski modeli verir.</td></tr>
         <tr><th><code>python3</code></th><td><span class="pill ag">zorunlu</span></td><td>Hook'lar Python betiğidir (3.9 ile test edildi) ve hata verince işlemi engeller. <code>python3</code> PATH'te yoksa her oturumda Write, Edit ve Bash engellenir.</td></tr>
         <tr><th><code>git</code></th><td><span class="pill ag">zorunlu</span></td><td>Uygulayıcı oturumları kart dallarında, ayrı worktree'lerde çalışır.</td></tr>
         <tr><th><code>gh</code></th><td><span class="pill">isteğe bağlı</span></td><td>Giriş yapılmış GitHub CLI; PR açmak ve okumak için. Yoksa commit'ler kart dalında kalır ve rapor <code>**PR:** none</code> der.</td></tr>
