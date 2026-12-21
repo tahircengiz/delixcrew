@@ -14,7 +14,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
-  <div class="wrap">
+  <div class="wrap wide">
     <a class="brand" href="index.html">delix<span>Crew</span></a>
     <nav class="pages" aria-label="Pages">
       <a href="index.html" aria-current="page">What it is</a>
@@ -24,38 +24,48 @@
     <a class="lang" href="tr/index.html" hreflang="tr" lang="tr" title="Türkçe">TR</a>
   </div>
 </header>
-<main id="main" class="wrap">
-<header class="hero">
-  <div class="kicker"><span class="ver" data-version="0.9.1">delixcrew 0.9.1</span><span>Claude Code plugin · MIT</span></div>
-  <h1>delix<span>Crew</span></h1>
-  <p class="thesis">Spec first. Agents write the code. <em>A human makes the final call.</em></p>
-  <p class="lede">The main session that runs the work is the <strong>lead</strong>. The lead asks you one question at a time (this interview is called the grill) and writes a tech spec from your answers. It then splits the work into <strong>cards</strong>: small, independent units of work. Each card goes to a separate implementer session working in its own worktree. Review agents that cannot change files check the result.</p>
-  <p class="lede">The work stops at two points and waits for a human. These points are <strong>gates</strong>: at Gate 1 the spec is approved, at Gate 2 the PR is merged. The rules are not left to the agent's good intentions; Claude Code itself enforces them: hooks block forbidden actions and tool lists limit what each agent can do. This page calls that control layer the <strong>harness</strong>.</p>
-  <ol class="rail" aria-label="Main flow">
-    <li>start</li><li class="sep" aria-hidden="true">›</li>
-    <li>spec</li><li class="sep" aria-hidden="true">›</li>
-    <li class="gate"><svg class="ico"><use href="assets/icons.svg#i-lock"/></svg>Gate 1 · spec approval</li><li class="sep" aria-hidden="true">›</li>
-    <li>dispatch</li><li class="sep" aria-hidden="true">›</li>
-    <li>implement</li><li class="sep" aria-hidden="true">›</li>
-    <li>review</li><li class="sep" aria-hidden="true">›</li>
-    <li class="gate"><svg class="ico"><use href="assets/icons.svg#i-lock"/></svg>Gate 2 · merge</li><li class="sep" aria-hidden="true">›</li>
-    <li>close</li>
-  </ol>
-  <div class="cta">
-    <a class="btn primary" href="usage.html"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#i-term"/></svg>Install and use</a>
-    <a class="btn" href="https://github.com/tahircengiz/delixcrew"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#i-code"/></svg>Source code</a>
+<main id="main" class="wrap wide">
+<header class="hero home">
+  <div class="hero-copy">
+    <h1>Spec first. Agents write the code. <em>A human makes the final call.</em></h1>
+    <p class="lede">delixCrew is a team workflow plugin for Claude Code. A lead session writes the spec with you, implementer sessions build each card in its own worktree, reviewers that cannot change files check the result, and the work waits for you at two gates.</p>
+    <div class="install" role="group" aria-label="Install">
+      <pre><code><span class="cmd">claude plugin marketplace add tahircengiz/delixcrew</span><span class="cmd">claude plugin install delixcrew@delixcrew</span></code></pre>
+    </div>
+    <div class="cta">
+      <a class="btn primary" href="usage.html"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#i-term"/></svg>Install and use</a>
+      <a class="btn" href="https://github.com/tahircengiz/delixcrew"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#i-code"/></svg>Source code</a>
+    </div>
+    <p class="meta"><span class="ver" data-version="0.9.1">delixcrew 0.9.1</span><span>Claude Code plugin · MIT</span></p>
   </div>
+  <figure class="flowcard">
+    <figcaption><strong>Six commands, two gates</strong><span>from request to close</span></figcaption>
+    <ol class="track" aria-label="Main flow">
+      <li><code>start</code><span>Proposes the size and the tier</span><span class="who">Lead</span></li>
+      <li><code>spec</code><span>Grill interview, then the tech spec</span><span class="who">Lead</span></li>
+      <li class="gate"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#i-lock"/></svg><strong>Gate 1 · spec approval</strong><span class="who">waits for you</span></li>
+      <li><code>dispatch</code><span>Cards and the wave plan</span><span class="who">Lead</span></li>
+      <li><code>implement</code><span>Own worktree, failing test first</span><span class="who">Implementer</span></li>
+      <li><code>review</code><span>qa, plus security at Tier 2 and up</span><span class="who">Reviewers</span></li>
+      <li class="gate"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#i-lock"/></svg><strong>Gate 2 · merge</strong><span class="who">waits for you</span></li>
+      <li><code>close</code><span>Metrics, spec-code drift, retro</span><span class="who">Lead</span></li>
+      <li class="token" aria-hidden="true"></li>
+    </ol>
+  </figure>
 </header>
 
+<div class="page">
 <nav class="nav" aria-label="Sections">
   <a href="#idea">Core idea</a><a href="#topology">Topology</a><a href="#flow">Main flow</a><a href="#tiers">Tiers and gates</a><a href="#hooks">Hooks</a><a href="#self-feeding">Self-feeding</a><a href="#card">Card lifecycle</a><a href="#glossary">Glossary</a>
 </nav>
+<div class="content">
 
 <section id="idea">
   <div class="sec-head">
-    <div class="eyebrow"><svg class="ico"><use href="assets/icons.svg#i-doc"/></svg>Core idea</div>
     <h2>A software team's division of labour instead of a single-session loop</h2>
     <p>Roles replace the loop of "open, pick a folder, read the history, continue". What each role can do is limited by its tool list and by hooks.</p>
+    <p>The main session that runs the work is the <strong>lead</strong>. The lead asks you one question at a time (this interview is called the grill) and writes a tech spec from your answers. It then splits the work into <strong>cards</strong>: small, independent units of work. Each card goes to a separate implementer session working in its own worktree. Review agents that cannot change files check the result.</p>
+    <p>The work stops at two points and waits for a human. These points are <strong>gates</strong>: at Gate 1 the spec is approved, at Gate 2 the PR is merged. The rules are not left to the agent's good intentions; Claude Code itself enforces them: hooks block forbidden actions and tool lists limit what each agent can do. This page calls that control layer the <strong>harness</strong>.</p>
   </div>
   <div class="principles">
     <article class="pr agent"><h3><svg class="ico"><use href="assets/icons.svg#i-doc"/></svg>Spec first</h3><p>The grill asks one question at a time and adds a recommendation to each. Requirements are written to be testable, in <code>SHALL</code> and <code>WHEN/THEN</code> form. What is out of scope is stated explicitly.</p></article>
@@ -68,7 +78,6 @@
 
 <section id="topology">
   <div class="sec-head">
-    <div class="eyebrow"><svg class="ico"><use href="assets/icons.svg#i-topo"/></svg>Topology</div>
     <h2>Who runs where, what it reads, what it writes</h2>
     <p>The lead stays in the main checkout and writes no code, except the exact edits you approve for a very small change (<code>Mode: direct</code>). Implementers run in separate sessions. Reviewers are subagents the lead calls. The agents' shared memory is not the chat but the files under <code>docs/delix/</code>. In Claude Desktop, <code>docs/delix/STATE.json</code> records one lead session per project; <code>/delixcrew:lead takeover</code> moves it.</p>
   </div>
@@ -196,7 +205,6 @@
 
 <section id="flow">
   <div class="sec-head">
-    <div class="eyebrow"><svg class="ico"><use href="assets/icons.svg#i-flow"/></svg>Main flow</div>
     <h2>From request to close: six commands, two gates</h2>
     <p><code>/delixcrew:start</code> proposes two things. <strong>Size</strong> shows how much process the work needs: S, M or L. <strong>Tier</strong> shows the risk: 1, 2 or 3. The higher the tier, the more review and approval it takes. For a small, well-described job, a single session plus <code>/delixcrew:verify</code> is proposed instead of the full flow. A change so small that its exact lines fit in one message (size S, Tier 1) is made by the lead itself, after it shows you the edits and you say yes (<code>Mode: direct</code>).</p>
   </div>
@@ -323,7 +331,6 @@
 
 <section id="tiers">
   <div class="sec-head">
-    <div class="eyebrow"><svg class="ico"><use href="assets/icons.svg#i-grid"/></svg>Tier and gate matrix</div>
     <h2>Risk is set by path and action, not by line count</h2>
     <p>The tier looks at the file path, the action and external content. A 3-line change in Keycloak is size S, tier 3. If review finds that a protected path was touched, the card moves to tier 3 and needs a security approval.</p>
   </div>
@@ -355,7 +362,6 @@
 
 <section id="hooks">
   <div class="sec-head">
-    <div class="eyebrow"><svg class="ico"><use href="assets/icons.svg#i-shield"/></svg>Hooks</div>
     <h2>Three hooks: which tool they stop, and where</h2>
     <p><code>hooks/hooks.json</code> defines three entries, all Python scripts. Without <code>python3</code> on PATH, Write, Edit and Bash are blocked; if a hook fails, the action is blocked too (fail-closed). The implementer rules apply only while a local <code>.delix/card</code> file exists at the worktree root; git does not track this file. The reviewer rules apply when the agent type (<code>agent_type</code>) is <code>delixcrew:*</code>.</p>
   </div>
@@ -491,7 +497,6 @@
 
 <section id="self-feeding">
   <div class="sec-head">
-    <div class="eyebrow"><svg class="ico"><use href="assets/icons.svg#i-loop"/></svg>Self-feeding · 0.5.0 and 0.6.0</div>
     <h2>The plugin reports its own faults; a human still sends them</h2>
     <p>When delixcrew sees a fault of its own in a project, it writes it to a local draft. The draft is redacted, the user sees the full text and sends it from their own terminal. The finding becomes a GitHub issue, goes through triage and, if accepted, re-enters the workflow through <code>/delixcrew:start #&lt;n&gt;</code>.</p>
   </div>
@@ -587,7 +592,6 @@
 
 <section id="card">
   <div class="sec-head">
-    <div class="eyebrow"><svg class="ico"><use href="assets/icons.svg#i-card"/></svg>Card lifecycle</div>
     <h2>A card is in one of seven states</h2>
     <p>The status values come from <code>STATE.json.status_values</code>: <code>open</code>, <code>in_progress</code>, <code>in_review</code>, <code>fixing</code>, <code>accepted</code>, <code>rejected</code>, <code>escalated</code>. The dispatch, implement and review skills write the transitions.</p>
   </div>
@@ -675,7 +679,6 @@
 
 <section id="glossary">
   <div class="sec-head">
-    <div class="eyebrow"><svg class="ico"><use href="assets/icons.svg#i-book"/></svg>Glossary</div>
     <h2>Short glossary</h2>
   </div>
   <dl class="gloss">
@@ -690,6 +693,9 @@
   </dl>
   <p class="src"><b>Source:</b> templates/task-card.md · skills/dispatch/SKILL.md §2 · skills/start/SKILL.md §2 · skills/close/SKILL.md §3 · skills/review/SKILL.md §1, §3 · skills/spec/SKILL.md (Rules)</p>
 </section>
+
+</div>
+</div>
 
 <footer>
   <p><span data-version="0.9.1">delixcrew 0.9.1</span> · as of 2026-12-16. Compiled from the repository files; each section lists its sources.</p>
