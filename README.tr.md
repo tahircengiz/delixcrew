@@ -1,5 +1,7 @@
 # delix — Claude Code için ekip düzeni
 
+**Web sitesi:** [tahircengiz.github.io/delixcrew/tr](https://tahircengiz.github.io/delixcrew/tr/) (Türkçe) · [English](https://tahircengiz.github.io/delixcrew/)
+
 **Spec first. Agents build. You hold the gates.**
 
 `delix`, tek oturumda "aç, klasör seç, geçmişi oku, devam et" döngüsünü gerçek bir yazılım ekibinin iş bölümüne
