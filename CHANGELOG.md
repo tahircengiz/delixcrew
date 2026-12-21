@@ -29,6 +29,9 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
   with at most two rounds per point. The verdict (`PROCEED`, `FILL GAPS: <item numbers>` or `STOP`) is advice and
   stops no gate. Each round leaves one `Contrarian (job E):` line in its document, and close counts the calls and
   fills in `docs/delix/metrics.md`. A separate session opens only when you ask for one, in plan mode.
+- **The requirements say which Claude Code version gives Opus 5.6 and Sonnet 5.6**: the roles name model aliases, and
+  the aliases give the 5.6 models from Claude Code 2.1.354. README, README.tr and the site say so. The role prompts are
+  unchanged.
 
 ## 0.9.1 — 2026-12-16
 

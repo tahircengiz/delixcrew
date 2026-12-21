@@ -18,6 +18,8 @@ Skill'ler kullanıcının dilinde cevap verir; etiketler, durum değerleri ve ka
 ## Gereksinimler
 
 - **Claude Code** (plugin marketplace desteğiyle); 2.1.309 ile denendi, eski sürümler denenmedi.
+  Roller `opus`, `sonnet` ve `haiku` model alias'larını kullanır; alias'ın hangi modeli verdiğini Claude Code sürümün
+  belirler: Opus 5.6 ve Sonnet 5.6 için 2.1.354 ya da sonrası gerekir (2026-12-21 ölçümü: 2.1.352, 5.5 verdi).
 - `PATH`'te **`python3`** (3.9 ile denendi). Hook'lar Python betiğidir ve hata olunca engeller; python3 yoksa her
   oturumda her Write, Edit ve Bash çağrısı `delixcrew: python3 not found on PATH …` satırıyla engellenir.
 - **`git`**: uygulayıcı oturumlar kart dallarında, worktree'lerde çalışır.

@@ -47,7 +47,7 @@
     <table>
       <thead><tr><th>Tool</th><th>Needed</th><th>Why</th></tr></thead>
       <tbody>
-        <tr><th>Claude Code</th><td><span class="pill ag">required</span></td><td>A version with plugin marketplaces. Tested with 2.1.309; older versions are not tested.</td></tr>
+        <tr><th>Claude Code</th><td><span class="pill ag">required</span></td><td>A version with plugin marketplaces. Tested with 2.1.309; older versions are not tested. The roles use the model aliases <code>opus</code>, <code>sonnet</code> and <code>haiku</code>; Opus 5.6 and Sonnet 5.6 need 2.1.354 or later, an earlier version gives an earlier model.</td></tr>
         <tr><th><code>python3</code></th><td><span class="pill ag">required</span></td><td>The hooks are Python scripts (tested with 3.9) and block on failure. Without <code>python3</code> on PATH, Write, Edit and Bash are blocked in every session.</td></tr>
         <tr><th><code>git</code></th><td><span class="pill ag">required</span></td><td>Implementer sessions work on card branches in separate worktrees.</td></tr>
         <tr><th><code>gh</code></th><td><span class="pill">optional</span></td><td>The GitHub CLI, signed in, to open and read PRs. Without it the commits stay on the card branch and the report says <code>**PR:** none</code>.</td></tr>
