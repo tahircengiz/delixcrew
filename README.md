@@ -1,5 +1,7 @@
 # delix — a team workflow for Claude Code
 
+**Website:** [tahircengiz.github.io/delixcrew](https://tahircengiz.github.io/delixcrew/) (English) · [Türkçe](https://tahircengiz.github.io/delixcrew/tr/)
+
 **Spec first. Agents build. You hold the gates.**
 
 `delix` turns the single-session loop of "open, pick a folder, read the history, continue" into the division of labour
