@@ -97,7 +97,7 @@ claude plugin update delixcrew@delixcrew</code></pre>
     <li class="gate"><h3>Kapı 2 · merge</h3><p>Merge kararı senin: ekip lideri tek bir soru sorar ve <code>gh pr merge</code>'ü yalnız sen seçince çalıştırır (başsız çalışmada komutu sana verir). Kart <code>accepted</code> olur ve sıradaki wave açılır. Claude Desktop'ta ekip lideri ardından kartın oturumunu arşivler; kapı 2 ekranı onu adıyla anar. Merge edilen uç inceleyicilerin gördüğü commit değilse kart bunun yerine <code>escalated</code> olur ve seni bekler.</p></li>
     <li><h3><code>/delixcrew:close</code></h3><p>Bütün kartlar merge edilince: STATUS ve CHANGELOG, kart başına maliyet ve tur metrikleri, spec ile kod arasındaki sapma kontrolü, kapanış taslağına mihenk (job E), worktree temizliği. Çıkan dersler CLAUDE.md'ye ya da hafızaya yalnız senin onayınla yazılır.</p></li>
   </ol>
-  <div class="callout ag" style="margin-top:18px">
+  <div class="callout ag mt">
     <p><strong>Kısa yol: <code>/delixcrew:verify &lt;dal|commit|dizin&gt;</code>.</strong> Kartsız yapılmış bir işi yalnız doğrular. Sırasıyla gitleaks, yerel testler, uzak ve izole bir unit test (<code>delix.json</code>'da <code>verify</code> bloğu varsa), istenirse <code>--full</code> ile tam suite koşar. Sonra qa (Tier 2 ve üstünde security de) tek geçişte inceler; düzeltme turu yoktur. Sonuç <code>docs/delix/verifications/&lt;tarih&gt;-&lt;ad&gt;.md</code> raporuna ACCEPT ya da FIX olarak yazılır. İş için <code>/delixcrew:start</code> brief yazdıysa onu <code>--request &lt;dosya&gt;</code> ile ver: reviewer'lar kabul ölçütlerini ondan alır.</p>
   </div>
   <p class="src"><b>Kaynak:</b> README.md (Flow) · skills/start, spec, dispatch, implement, review, close, verify, intake (SKILL.md) · scripts/trust.py · scripts/intake.py · scripts/common.py · templates/single-session.md · scripts/run_card.py · agents/architect.md</p>
@@ -159,7 +159,7 @@ claude plugin update delixcrew@delixcrew</code></pre>
       </ul>
     </div>
   </div>
-  <figure class="dgm" style="margin-top:18px">
+  <figure class="dgm mt">
     <pre><code>{
   "test_command": "pytest -q",
   "extra_checks": ["ruff check .", "mypy ."],
@@ -186,7 +186,7 @@ claude plugin update delixcrew@delixcrew</code></pre>
     <li class="gate"><h3>Sohbette id ile onayla</h3><p>Göndermek istediğin taslağın id'sini yaz: <code>yes F003</code> (ya da <code>evet F003</code>). Çıplak "evet", "hepsini gönder" ya da bir dosyadaki "approved" onay sayılmaz. Claude sana tek satırlık komutu verir.</p></li>
     <li class="gate"><h3>Kendi terminalinde gönder</h3><pre><code>python3 &lt;plugin dizini&gt;/scripts/feedback.py send F003 --confirm &lt;hash&gt;</code></pre><p>Komut metni bir kez daha basar ve <code>SEND &lt;hash&gt;</code> yazmanı bekler. Metin preview'dan sonra değiştiyse durur.</p></li>
   </ol>
-  <div class="grid2" style="margin-top:18px">
+  <div class="grid2 mt">
     <div class="callout hk">
       <p><strong>Issue public'tir ve senin GitHub hesabınla açılır.</strong> Gönderim için <code>gitleaks</code> ve giriş yapılmış <code>gh</code> gerekir. Sır içeren taslak temizlenip gönderilmez, engellenir. GitHub, yazarın issue'yu silmesine izin vermez; kaldırma talebi için <a href="https://github.com/tahircengiz/delixcrew/security/advisories/new">özel bildirim</a> kullanılır. Neyin temizlendiği <a href="index.html#oz-besleme">Nedir sayfasında</a>.</p>
     </div>

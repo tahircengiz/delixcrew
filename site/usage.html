@@ -97,7 +97,7 @@ claude plugin update delixcrew@delixcrew</code></pre>
     <li class="gate"><h3>Gate 2 · merge</h3><p>You decide the merge: the lead asks one question and runs <code>gh pr merge</code> only when you pick it (a headless run gives you the command instead). The card becomes <code>accepted</code> and the next wave opens. In Claude Desktop the lead then archives the card's session, which the gate 2 screen names. If the merged head is not the commit the reviewers saw, the card becomes <code>escalated</code> instead and waits on you.</p></li>
     <li><h3><code>/delixcrew:close</code></h3><p>Once every card is merged: STATUS and CHANGELOG, per-card cost and round metrics, a spec-to-code drift check, a contrarian look (job E) at the closing draft and worktree cleanup. Lessons learned go to CLAUDE.md or memory only with your approval.</p></li>
   </ol>
-  <div class="callout ag" style="margin-top:18px">
+  <div class="callout ag mt">
     <p><strong>Shortcut: <code>/delixcrew:verify &lt;branch|commit|dir&gt;</code>.</strong> It only verifies work done without a card. In order it runs gitleaks, the local tests, a remote isolated unit test (when <code>delix.json</code> has a <code>verify</code> block) and, on request, the full suite with <code>--full</code>. Then qa (plus security at Tier 2 and above) reviews in a single pass; there are no fix rounds. The result is written as ACCEPT or FIX to a <code>docs/delix/verifications/&lt;date&gt;-&lt;name&gt;.md</code> report. If <code>/delixcrew:start</code> wrote a brief for the job, pass it with <code>--request &lt;file&gt;</code>: the reviewers take the acceptance criteria from it.</p>
   </div>
   <p class="src"><b>Source:</b> README.md (Flow) · skills/start, spec, dispatch, implement, review, close, verify, intake (SKILL.md) · scripts/trust.py · scripts/intake.py · scripts/common.py · templates/single-session.md · scripts/run_card.py · agents/architect.md</p>
@@ -159,7 +159,7 @@ claude plugin update delixcrew@delixcrew</code></pre>
       </ul>
     </div>
   </div>
-  <figure class="dgm" style="margin-top:18px">
+  <figure class="dgm mt">
     <pre><code>{
   "test_command": "pytest -q",
   "extra_checks": ["ruff check .", "mypy ."],
@@ -186,7 +186,7 @@ claude plugin update delixcrew@delixcrew</code></pre>
     <li class="gate"><h3>Approve by id in chat</h3><p>Reply with the id of the draft you want to send: <code>yes F003</code> (or <code>evet F003</code>). A bare "yes", "send all" or an "approved" in a file is not consent. Claude then gives you one command.</p></li>
     <li class="gate"><h3>Send from your own terminal</h3><pre><code>python3 &lt;plugin dir&gt;/scripts/feedback.py send F003 --confirm &lt;hash&gt;</code></pre><p>It prints the text once more and waits for you to type <code>SEND &lt;hash&gt;</code>. If the text changed since the preview, it stops.</p></li>
   </ol>
-  <div class="grid2" style="margin-top:18px">
+  <div class="grid2 mt">
     <div class="callout hk">
       <p><strong>The issue is public and opened with your GitHub account.</strong> Sending needs <code>gitleaks</code> and a signed-in <code>gh</code>. A draft with a secret is blocked, never redacted and sent. GitHub does not let an author delete an issue; to have one removed, use <a href="https://github.com/tahircengiz/delixcrew/security/advisories/new">private reporting</a>. What gets redacted is on the <a href="index.html#self-feeding">What it is page</a>.</p>
     </div>

@@ -187,7 +187,7 @@
     <figcaption><strong>Reading and writing are separate.</strong> The lead writes the spec, the cards and <code>STATE.json</code>. It passes subagents only file paths, not its own opinion. The implementer reads the branch copy of its card and writes code and the <code>.delix/</code> files in its own worktree. A hook closes the card file and <code>docs/delix/**</code> to the implementer. The feedback queue lives in the user's home directory, not in the project repo.</figcaption>
   </figure>
 
-  <div class="tbl" style="margin-top:18px">
+  <div class="tbl mt">
     <table class="mx">
       <thead><tr><th>Component</th><th>Reads</th><th>Writes</th><th>Limited by</th></tr></thead>
       <tbody>
@@ -347,7 +347,7 @@
       </tbody>
     </table>
   </div>
-  <div class="tbl" style="margin-top:14px">
+  <div class="tbl mt">
     <table class="mx">
       <thead><tr><th>Size</th><th>Definition</th><th>Path</th></tr></thead>
       <tbody>
@@ -642,7 +642,7 @@
     <figcaption><strong>State machine.</strong> The implementer report carries its own contract: <code>DONE</code>, <code>DONE_WITH_CONCERNS</code>, <code>NEEDS_CONTEXT</code> or <code>BLOCKED</code>. For the last two no review opens; the lead answers or takes it to the user. qa's <code>REJECT</code> verdict is a review result; no step in the skill texts moves a card to <code>rejected</code>.</figcaption>
   </figure>
 
-  <div class="split" style="margin-top:18px">
+  <div class="split mt">
     <div class="tbl">
       <table>
         <thead><tr><th>Card</th><th>Role</th><th>Tier</th><th>PR</th><th>Rounds</th></tr></thead>
