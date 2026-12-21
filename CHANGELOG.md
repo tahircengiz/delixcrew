@@ -32,6 +32,8 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
 - **The requirements say which Claude Code version gives Opus 5.6 and Sonnet 5.6**: the roles name model aliases, and
   the aliases give the 5.6 models from Claude Code 2.1.354. README, README.tr and the site say so. The role prompts are
   unchanged.
+- **README and the site no longer give the implementer the model `sonnet`**: delixcrew never set a model for the
+  implementer session, so it runs on the session's default model. Only the text changed.
 
 ## 0.9.1 — 2026-12-16
 

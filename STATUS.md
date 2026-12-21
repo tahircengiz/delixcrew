@@ -1947,19 +1947,21 @@ Commit'ler: 1bee5d9, 3421677, 8a052d6, 88cdecc, 15cf5e7, 34e6694, f8f48ad (#136)
 | 35.2 | Alias ölçümü: 2.1.354'te `opus` 5.6, `sonnet` 5.6, `haiku` 5.5; 2.1.352'de (masaüstü uygulamasının taşıdığı) `opus` ve `sonnet` 5.5. Plugin yüklü oturumda dört alt ajan 2.1.354'te aynı modellere çözüldü | ✔ 2026-12-21 |
 | 35.3 | `qa` istemi Sonnet 5.6 `medium` ile 5 koşu (3 yapay kart, 2 T108 tur 1 diff'i): okunamayan SPEC ve eksik kanıt dosyası 5/5 raporda, hüküm token'ı 5/5 yerinde | ✔ 2026-12-21 |
 | 35.4 | `security` istemi Opus 5.6 ile T108 tur 1 diff'inde (bilinen tek Medium): `medium` 5/6, `high` 5/6, `low` 1/1 koşuda Medium ve `FIX`; kaçan iki koşu bulguyu Low sayıp `CLEAN` dedi. Koşu başına ortalama 0,27 USD (`medium`), 0,37 USD (`high`); güvenlik süzgeci takılması 0/13 | ✔ 2026-12-21 |
-| 35.5 | README, README.tr, `usage.html` (EN, TR) Gereksinimler ve CHANGELOG `## Unreleased`: 5.6 için Claude Code 2.1.354 | ✔ 2026-12-21 |
+| 35.5 | README, README.tr, `usage.html` (EN, TR) Gereksinimler ve CHANGELOG `## Unreleased`: 5.6 için Claude Code 2.1.354 | ✔ 2026-12-21 (PR 142, `209e38a`) |
+| 35.6 | Uygulayıcı modeli: README, README.tr ve site ana sayfası (EN, TR) `sonnet` yerine oturumun varsayılan modelini yazar (K798); ayrı PR | ◐ PR ve merge kararı bakımcıda |
 
 - **K797** (yan oturum, geri alınır) Rol dosyalarına `effort` yazılmadı: `high`, `medium`'dan fazla yakalamadı ve ~%38
   pahalıydı; `medium` yazmak ise oturumunu yükselten kullanıcının Opus rollerini düşürürdü. Örnek küçük (6'şar koşu, tek
   diff); tek inceleme koşusunun bilinen bir Medium'u kaçırabildiği görüldü. K13 değişmez.
 - Ölçüm sınırı: `medium`, `high`, `low` koşuları rol istemini ana oturum olarak koştu, plugin hook'ları kapalıydı;
   5.5 karşılaştırması, `architect` ve uygulayıcı oturumu ölçülmedi. Alt ajanın effort'u oturumdan alması dokümandan.
-- Açık karar (bakımcı): README ve site uygulayıcı modelini `sonnet` yazıyor, ama dispatch, `run_card.py` ve `claude -w`
-  komutu model vermez; T104 ve T106 oturumları kullanıcının varsayılan modeliyle (Opus 5.5) koştu.
+- **K798** (bakımcı, geri alınır) README ve sitedeki uygulayıcı modeli `sonnet` değil "oturumun varsayılan modeli":
+  dispatch'in `start_session` adımı, `run_card.py` ve `claude -w` komutu model vermez; T104 ve T106 oturumları
+  kullanıcının varsayılan modeliyle (Opus 5.5) koştu. Davranış değişmedi.
 - K28 baz çizgisi Opus 5.5 `medium` ile ölçüldü; 5.6 kartlarının maliyeti onunla doğrudan karşılaştırılmaz.
-- Sıradaki K numarası K798.
+- Sıradaki K numarası K799.
 
-Son güncelleme (35): 2026-12-21, main `a5e949c` üstünde.
+Son güncelleme (35): 2026-12-22, main `209e38a` üstünde.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
