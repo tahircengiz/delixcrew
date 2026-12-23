@@ -8,6 +8,17 @@ This folder is the plugin: an install copies it and nothing else from the reposi
 [repository README](https://github.com/tahircengiz/delixcrew#readme) and the
 [website](https://tahircengiz.github.io/delixcrew/).
 
+## Install
+
+In Claude Code 2.1.275 or later:
+
+```text
+/plugin install delixcrew --marketplace tahircengiz/delixcrew
+```
+
+Older versions and other ways to install:
+[Installation](https://github.com/tahircengiz/delixcrew#installation).
+
 ## Start
 
 ```text

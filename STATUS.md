@@ -1971,7 +1971,7 @@ Kaynak GitHub'da kalır; kullanıcı plugin'i claude.ai'dan ekler, Claude Code'a
 | # | Adım | Durum |
 |---|---|---|
 | 36.1 | Plugin dosyaları `plugins/delixcrew/` altında (K799); testler, CI, `delix.json`, gitleaks, README'ler, site | ✔ PR #144, `8910316` (2026-12-23); PR ve main CI'ı yeşil, site yayında |
-| 36.2 | Logo ve liste ikonu (K800): yazı `site/assets/logo-light.svg` ve `logo-dark.svg`, dizin ikonu `plugins/delixcrew/.claude-plugin/icon.png` (1024 px); README'ler ve site. Görsel arama ve resmî marka sicili sorgusu yapılmadı; ikon ilk başvurudan sonra değişmez | ◐ PR bekliyor |
+| 36.2 | Logo ve liste ikonu (K800): yazı `site/assets/logo-light.svg` ve `logo-dark.svg`, dizin ikonu `plugins/delixcrew/.claude-plugin/icon.png` (1024 px); README'ler ve site. Görsel arama ve resmî marka sicili sorgusu yapılmadı; ikon ilk başvurudan sonra değişmez | ✔ PR #145, `c1690d7` (2026-12-23); main CI'ı yeşil, site yayında |
 | 36.3 | Portaldan başvuru: delixcrew ve delix-board ayrı ayrı; hesabın sahibi yapar | ◻ |
 
 - **K799** (bakımcı onayı 2026-12-23) Plugin repo kökünden `plugins/delixcrew/` klasörüne taşındı: dizin başvurusunda
@@ -1988,9 +1988,12 @@ Kaynak GitHub'da kalır; kullanıcı plugin'i claude.ai'dan ekler, Claude Code'a
   insan incelemesine kalabilir. Ana checkout'ta eski `evals/results/` (15 dosya) ve `scripts/__pycache__/` duruyor.
 - **K800** (bakımcı seçimi 2026-12-23) Logo yalnız yazı: "delixCrew", x'in sağ üst kolu yeşil (`#00B37A`, koyu temada
   `#2FE0A0`); ikon aynı x. Mercan seçilmişti, bırakıldı: CrewAI aynı alanda ve logosu siyah, beyaz, mercan.
-- Sıradaki K numarası K801.
+- **K801** Sitenin diğer renkleri değişmedi: petrol ajanı, amber insanı anlatır; yeşil yalnız logoda.
+- Plugin README'sinde tek adımlı kurulum satırı var; `claude plugin validate plugins/delixcrew` onun eksikliğini
+  uyarıyordu.
+- Sıradaki K numarası K802.
 
-Son güncelleme (36): 2026-12-23, main `8910316` üstünde.
+Son güncelleme (36): 2026-12-23, main `c1690d7` üstünde.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
