@@ -1970,8 +1970,8 @@ Kaynak GitHub'da kalır; kullanıcı plugin'i claude.ai'dan ekler, Claude Code'a
 
 | # | Adım | Durum |
 |---|---|---|
-| 36.1 | Plugin dosyaları `plugins/delixcrew/` altında (K799); testler, CI, `delix.json`, gitleaks, README'ler, site | ◐ PR ve merge kararı bakımcıda |
-| 36.2 | Liste ikonu (PNG, 512–2048 px): ilk başvuruda alınır, sonra değişmez; logo kararı bakımcıda | ◻ |
+| 36.1 | Plugin dosyaları `plugins/delixcrew/` altında (K799); testler, CI, `delix.json`, gitleaks, README'ler, site | ✔ PR #144, `8910316` (2026-12-23); PR ve main CI'ı yeşil, site yayında |
+| 36.2 | Logo ve liste ikonu (K800): yazı `site/assets/logo-light.svg` ve `logo-dark.svg`, dizin ikonu `plugins/delixcrew/.claude-plugin/icon.png` (1024 px); README'ler ve site. Görsel arama ve resmî marka sicili sorgusu yapılmadı; ikon ilk başvurudan sonra değişmez | ◐ PR bekliyor |
 | 36.3 | Portaldan başvuru: delixcrew ve delix-board ayrı ayrı; hesabın sahibi yapar | ◻ |
 
 - **K799** (bakımcı onayı 2026-12-23) Plugin repo kökünden `plugins/delixcrew/` klasörüne taşındı: dizin başvurusunda
@@ -1982,9 +1982,15 @@ Kaynak GitHub'da kalır; kullanıcı plugin'i claude.ai'dan ekler, Claude Code'a
   delixcrew'un skill ve ajan dosyalarını denetlemez; onu CI'daki `claude plugin validate plugins/delixcrew` yapar.
 - Bu Mac'teki kurulum yerel klasörden okur: main güncellenince açık oturumlarda `/reload-plugins` gerekir, yoksa eski
   hook yolları her Write, Edit ve Bash çağrısını engeller. Yeniden kurulum gerekmez (yalıtılmış ayarla denendi, 2.1.354).
-- Sıradaki K numarası K800.
+  2026-12-23'te ana checkout güncellendi: engel açık oturumlarda görüldü, `/reload-plugins` iki oturumda kaldırdı.
+- GitHub'daki daldan sıfırdan kurulum yalıtılmış ayarla denendi: iki plugin de kuruldu, delixcrew kopyası 71 dosya.
+- Açık: portalın kendi doğrulaması ve davranış eval'leri koşulmadı; Python çalıştıran hook'lar yüzünden dizin sürümleri
+  insan incelemesine kalabilir. Ana checkout'ta eski `evals/results/` (15 dosya) ve `scripts/__pycache__/` duruyor.
+- **K800** (bakımcı seçimi 2026-12-23) Logo yalnız yazı: "delixCrew", x'in sağ üst kolu yeşil (`#00B37A`, koyu temada
+  `#2FE0A0`); ikon aynı x. Mercan seçilmişti, bırakıldı: CrewAI aynı alanda ve logosu siyah, beyaz, mercan.
+- Sıradaki K numarası K801.
 
-Son güncelleme (36): 2026-12-23, main `6595088` üstünde.
+Son güncelleme (36): 2026-12-23, main `8910316` üstünde.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.

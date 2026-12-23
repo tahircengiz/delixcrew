@@ -4,6 +4,9 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
 
 ## Unreleased
 
+- **New logo and plugin icon** (K800): the word "delixCrew" with one arm of the x in green; the icon is the same x. The
+  READMEs and the site show it in light and dark, and the plugin ships `.claude-plugin/icon.png` for the Claude
+  plugin directory listing.
 - **delix-board 0.2.2 logs each pane open and says when the pane is not drawn** (I072, T096; #125): every open
   writes one line to Claude Code's debug log: `delix-board: pane open isPlaced <true|false>` (with the host's
   reason when false) and the pane's shown, focused and placed state, or `delix-board: pane open rejected: <error>`.
