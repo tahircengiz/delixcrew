@@ -6,7 +6,7 @@
 # chr() in the Python block).
 # Run: bash tests/parse_gate_tests.sh
 set -u
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/scripts"; FAIL=0
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/plugins/delixcrew/scripts"; FAIL=0
 G=gi; G="${G}t"; P=pu; P="${P}sh"; U=update; U="${U}-ref"; R=rem; R="${R}ote"; UR=set; UR="${UR}-url"
 NL=$'\n'; TAB=$'\t'; OK=$'\342\234\224'; NO=$'\342\234\230'
 Q="-c 'user.name=A B'"; QQ="-c \"user.name=A B\""
@@ -130,7 +130,7 @@ allow "64 no card: 3000 nested substitutions"        "$L" "$DEEP"
 python3 - "$S/bash_gate.py" "$W" "$G" <<'PYT' || FAIL=1
 import json, os, sys
 hook, w, g = sys.argv[1:4]
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(hook))), "tests"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(hook)), "..", "..", "..", "tests"))
 sys.dont_write_bytecode = True
 from timing_lib import attempts, best, run_hook
 cases = [("heredocs with a substitution", lambda k: ("cat <<EOF\nit's $(echo x)\nEOF\n" * k) + g + " status"),

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Deterministic tests for the delix hook scripts. Run: bash tests/hook_tests.sh
 set -u
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/scripts"; FAIL=0
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/plugins/delixcrew/scripts"; FAIL=0
 T="$(mktemp -d)"; git -C "$T" init -q; mkdir -p "$T/.delix" "$T/docs/delix" "$T/tests" "$T/auth"
 echo "docs/delix/tasks/T001-x.md" > "$T/.delix/card"
 python3 - "$T/docs/delix/delix.json" <<'PY'
@@ -110,7 +110,7 @@ echo "NEEDS_CONTEXT: card unclear" > "$T/.delix/report.md"
 printf '{"cwd":"%s","stop_hook_active":false}' "$T" | python3 "$S/stop_gate.py" 2>/dev/null; [ $? -eq 0 ] && echo "✔ stop: NEEDS_CONTEXT report → stops" || { echo "✘ NEEDS_CONTEXT"; FAIL=1; }
 # No python3 on PATH: each PreToolUse hook still blocks (exit 2) and says why in one line
 mkdir -p "$T/empty-path"
-python3 -c 'import json,sys; [print(h["command"]) for e in json.load(open(sys.argv[1]))["hooks"]["PreToolUse"] for h in e["hooks"]]' "$ROOT/hooks/hooks.json" |
+python3 -c 'import json,sys; [print(h["command"]) for e in json.load(open(sys.argv[1]))["hooks"]["PreToolUse"] for h in e["hooks"]]' "$ROOT/plugins/delixcrew/hooks/hooks.json" |
 while IFS= read -r cmd; do
   err=$(env -i PATH="$T/empty-path" CLAUDE_PLUGIN_ROOT="$ROOT" /bin/sh -c "$cmd" </dev/null 2>&1); rc=$?
   if [ $rc -eq 2 ] && [ "$(printf '%s\n' "$err" | wc -l)" -eq 1 ] && echo "$err" | grep -q '^delixcrew: python3 not found'; then echo "✔ no python3: blocks with message (${cmd##*/})"
@@ -170,7 +170,7 @@ timed(){ # name, json; I050 (K731, K733): bash_gate.py answers in < max(1 s, 40 
   python3 - "$S/bash_gate.py" "$2" "$(bashjson "$N" ls)" "$1" <<'PYT' || FAIL=1
 import os, sys
 hook, data, ls, name = sys.argv[1:5]
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(hook))), "tests"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(hook)), "..", "..", "..", "tests"))
 sys.dont_write_bytecode = True
 from timing_lib import attempts, best, run_hook
 def check():
@@ -270,7 +270,7 @@ rtime(){ # name, probe json file; I050 (K731, K733): probe - ls < max(0.1 s, 4 x
   python3 - "$S/bash_gate.py" "$(bashjson "$N" ls)" "$2" "$1" <<'PYT' || FAIL=1
 import os, sys
 hook, ls, probe, name = sys.argv[1:5]
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(hook))), "tests"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(hook)), "..", "..", "..", "tests"))
 sys.dont_write_bytecode = True
 from timing_lib import attempts, best, run_hook
 data = open(probe).read()

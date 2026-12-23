@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Deterministic tests for board.py. Run: bash tests/board_tests.sh
 set -u
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/scripts"; FAIL=0
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/plugins/delixcrew/scripts"; FAIL=0
 ok(){ echo "✔ $1"; }; bad(){ echo "✘ $1"; FAIL=1; }
 T="$(mktemp -d)"; cd "$T" || exit 1
 

@@ -3,7 +3,7 @@
 # preview and apply stop with a BLOCKED reason instead of building the comment without the user's extra_terms; a
 # missing config.json still means no extra terms. No network: gh (one read-only issue) and gitleaks are stubs on PATH.
 set -u
-ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"; S="$ROOT/scripts"; FAIL=0
+ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"; S="$ROOT/plugins/delixcrew/scripts"; FAIL=0
 T="$(cd "$(mktemp -d)" && pwd -P)"
 unset DELIXCREW_FEEDBACK_DIR
 export DELIXCREW_TRIAGE_DIR="$T/tri" HOME="$T/home" USER="alice-test" TRT="$T"

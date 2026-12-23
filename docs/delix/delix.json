@@ -6,12 +6,11 @@
   ],
   "protected_paths": [
     ".github/**",
-    "hooks/hooks.json",
-    "scripts/write_gate.py",
-    "scripts/bash_gate.py",
-    "scripts/stop_gate.py",
-    "scripts/common.py",
-    "scripts/trust.py",
+    "plugins/delixcrew/scripts/write_gate.py",
+    "plugins/delixcrew/scripts/bash_gate.py",
+    "plugins/delixcrew/scripts/stop_gate.py",
+    "plugins/delixcrew/scripts/common.py",
+    "plugins/delixcrew/scripts/trust.py",
     ".gitleaks.toml",
     ".claude-plugin/**",
     "plugins/*/.claude-plugin/**",
@@ -20,7 +19,7 @@
   ],
   "test_paths": [
     "tests/**",
-    "evals/**"
+    "plugins/delixcrew/evals/**"
   ],
   "max_parallel": 3,
   "max_review_rounds": 3,

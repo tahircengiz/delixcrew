@@ -3,7 +3,7 @@
 # Run: bash tests/write_gate_case_tests.sh
 set -u
 unset DELIXCREW_FEEDBACK_DIR DELIXCREW_TRIAGE_DIR
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/scripts"; FAIL=0
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/plugins/delixcrew/scripts"; FAIL=0
 T="$(mktemp -d)"; N="$T/nocard"; mkdir -p "$N" "$T/home"
 FBMSG="delixcrew: feedback is sent only by the user from their own terminal"
 TQMSG="delixcrew: triage decisions are applied only by the user from their own terminal"

@@ -3,7 +3,7 @@
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; FAIL=0
 ok(){ echo "✔ $1"; }; bad(){ echo "✘ $1"; FAIL=1; }
-IMPL="$ROOT/skills/implement/SKILL.md"; REVIEW="$ROOT/skills/review/SKILL.md"; QA="$ROOT/agents/qa.md"
+IMPL="$ROOT/plugins/delixcrew/skills/implement/SKILL.md"; REVIEW="$ROOT/plugins/delixcrew/skills/review/SKILL.md"; QA="$ROOT/plugins/delixcrew/agents/qa.md"
 grep -qF 'Write the Verification command output to `.delix/evidence/verification.txt`' "$IMPL" && ok "implement: verification output to evidence file" || bad "implement: evidence file line missing"
 grep -qF 'Never put it in `.delix/test-result.txt`' "$IMPL" && ok "implement: never in test-result.txt" || bad "implement: never-in-test-result line missing"
 ! grep -qF 'Write the outputs to `.delix/test-result.txt`' "$IMPL" && ok "implement: old test-result.txt instruction gone" || bad "implement: still writes outputs to test-result.txt"

@@ -2,7 +2,7 @@
 # Deterministic tests for scripts/triage.py (issue triage CLI). Run: bash tests/triage_tests.sh
 # No network, no real gh: gh (stateful, $TRT/state.json) and gitleaks are stubs on PATH.
 set -u
-ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"; S="$ROOT/scripts"; FAIL=0
+ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"; S="$ROOT/plugins/delixcrew/scripts"; FAIL=0
 T="$(cd "$(mktemp -d)" && pwd -P)"
 export DELIXCREW_TRIAGE_DIR="$T/tri" HOME="$T/home" USER="alice-test" TRT="$T" FBT="$T"
 export GH_HOST="evil.example.com" GH_REPO="evil/fork" GH_ENTERPRISE_TOKEN="x" GITHUB_ENTERPRISE_TOKEN="x"

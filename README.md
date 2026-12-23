@@ -50,10 +50,13 @@ Claude's plugin cache, one folder per version, so an install updates only when t
 `claude plugin update delixcrew@delixcrew`, and restart Claude. With a GitHub install, a change without a version bump
 does not reach the installed copy. A local-folder install gets that copy too, but its hooks ran from the folder itself
 in a 2026-11-20 measurement (Claude Code 2.1.328, K371), so a change or a `git pull` there reaches the hooks at once. To
-try a change without installing, `claude --plugin-dir /path/to/delix` reads the folder in place.
+try a change without installing, `claude --plugin-dir /path/to/delix/plugins/delixcrew` reads the folder in place.
+The plugin is the folder [`plugins/delixcrew/`](plugins/delixcrew/README.md): paths such as `scripts/…`, `skills/…`, `hooks/…` and
+`templates/…` in this README count from there, and an install copies only that folder.
 Installed before 0.4.0 as plugin `delix` (or under the marketplace name `delix-local`): see the [CHANGELOG](CHANGELOG.md#040--2026-11-03).
-Checks (also run by CI on every push and PR): `claude plugin validate .`; hook tests: `bash tests/hook_tests.sh`; board tests:
-`bash tests/board_tests.sh`; behaviour evals: `claude plugin eval . --trust-plugin --no-publish` (calls the model, costs money).
+Checks (also run by CI on every push and PR): `claude plugin validate .` and
+`claude plugin validate plugins/delixcrew`; hook tests: `bash tests/hook_tests.sh`; board tests:
+`bash tests/board_tests.sh`; behaviour evals: `claude plugin eval plugins/delixcrew --trust-plugin --no-publish` (calls the model, costs money).
 
 ### Companion: delix-board
 
@@ -113,14 +116,14 @@ What runs locally, what it writes and when it uses the network. What a feedback 
 [Data & privacy](#data--privacy); where the hooks stop is in [Known limits](#known-limits). Security reports:
 [SECURITY.md](SECURITY.md).
 
-**Hooks** ([`hooks/hooks.json`](hooks/hooks.json)) load in every session where the plugin is enabled:
-- `PreToolUse` on `Write|Edit|MultiEdit|NotebookEdit` runs [`scripts/write_gate.py`](scripts/write_gate.py). In every
+**Hooks** ([`hooks/hooks.json`](plugins/delixcrew/hooks/hooks.json)) load in every session where the plugin is enabled:
+- `PreToolUse` on `Write|Edit|MultiEdit|NotebookEdit` runs [`scripts/write_gate.py`](plugins/delixcrew/scripts/write_gate.py). In every
   session it denies writes into the feedback and triage directories below and to the Stop gate record
   `~/.claude/delixcrew/trust.json`; for the reviewer agents it denies every write. In an implementer worktree it
   also denies writes outside the worktree, to the card, to `docs/delix/**`, to the worktree's own `.git` file or
   directory and anything under it (the hooks find the card through it; T059), to a protected path without an
   approved card, and to an existing test file.
-- `PreToolUse` on `Bash` runs [`scripts/bash_gate.py`](scripts/bash_gate.py). In every session it denies the known send
+- `PreToolUse` on `Bash` runs [`scripts/bash_gate.py`](plugins/delixcrew/scripts/bash_gate.py). In every session it denies the known send
   and apply paths (`feedback.py send`, `triage.py apply`, terminal wrappers such as `script`, and writing `gh issue`,
   `gh label` or `gh api` calls aimed at this repository). A `gh api` write to this repository's settings, rulesets or
   security gets its own message:
@@ -173,7 +176,7 @@ What runs locally, what it writes and when it uses the network. What a feedback 
   without decoding escapes such as `\x67`; an alias value is split the way git splits it. A command nested too deep for
   the hook to read is denied with a message (T048). A command that holds a `#`, a `(` or a backtick is read by the bash
   view as well (T049).
-- `Stop` runs [`scripts/stop_gate.py`](scripts/stop_gate.py), only in an implementer worktree: it runs `test_command`
+- `Stop` runs [`scripts/stop_gate.py`](plugins/delixcrew/scripts/stop_gate.py), only in an implementer worktree: it runs `test_command`
   and `extra_checks` from the project's `docs/delix/delix.json` through the shell, and the turn does not end until they
   pass or `.delix/report.md` says `NEEDS_CONTEXT` or `BLOCKED`. It runs them again at every stop of the turn. After the
   third red run of a turn it asks the implementer to write `BLOCKED`, and the next stop passes without a run. When a
@@ -190,14 +193,14 @@ What runs locally, what it writes and when it uses the network. What a feedback 
   real `.git` directory, or a `.git` file whose worktree entry points back), never through a symlink, and git runs
   without `GIT_*` variables. After an update from an earlier version, the first Stop gate in each repository stops
   this way until you run `trust.py allow` once in its main checkout.
-- `trust.py allow` ([`scripts/trust.py`](scripts/trust.py)) shows the commands one per line, warns when
+- `trust.py allow` ([`scripts/trust.py`](plugins/delixcrew/scripts/trust.py)) shows the commands one per line, warns when
   `docs/delix/delix.json` differs from `HEAD`, and asks
   `Type TRUST <hash> to approve these commands for "<git_common_dir>" (the word TRUST, a space, then the hash): `.
   It exits 0 when approved or already approved, 6 when not confirmed (no terminal, wrong text) and 7 on a precondition
   (not at the root of a git checkout or worktree, `.git` a symlink, a command that is not a string, the record not
   writable). Nothing is approved on 6 or 7.
 - An implementer worktree is one with a local, untracked `.delix/card` at the work-tree root
-  ([`scripts/common.py`](scripts/common.py)) whose card is not finished. The card is finished when the STATE at
+  ([`scripts/common.py`](plugins/delixcrew/scripts/common.py)) whose card is not finished. The card is finished when the STATE at
   `refs/remotes/origin/HEAD` (read with `--no-lazy-fetch --no-replace-objects`, at most 1 MiB, never the
   worktree's copy), or an archive STATE it lists, holds the card (same id, same `file`) as `accepted` or with a
   `merged` record; then the three hooks stay inactive and print one line on stderr (T056). Any read error

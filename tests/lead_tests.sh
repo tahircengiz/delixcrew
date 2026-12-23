@@ -4,7 +4,7 @@
 # archived_at as null. T081, T082, T083 are fixture ids. The file stays ASCII: non-ASCII text is \uXXXX in python.
 # Run: bash tests/lead_tests.sh
 set -u
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/scripts"; FAIL=0
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/plugins/delixcrew/scripts"; FAIL=0
 OK="$(python3 -c 'print("\u2714")')"; NO="$(python3 -c 'print("\u2718")')"
 ok(){ echo "$OK $1"; }; bad(){ echo "$NO $1"; FAIL=1; }
 T="$(mktemp -d)"; R="$T/r"
@@ -25,7 +25,7 @@ $GC -C "$R" worktree add -q -b wt "$T/wt" || exit 1
 [ -f "$T/wt/docs/delix/STATE.json" ] && ok "setup: main checkout, worktree and plain directory" \
   || bad "setup: the worktree has no STATE.json"
 
-LEAD="$S/lead.py" R="$R" T="$T" TPL="$ROOT/templates/STATE.json" python3 - <<'PY' || FAIL=1
+LEAD="$S/lead.py" R="$R" T="$T" TPL="$ROOT/plugins/delixcrew/templates/STATE.json" python3 - <<'PY' || FAIL=1
 import json, os, re, subprocess, sys
 LEAD = os.environ["LEAD"]; R = os.environ["R"]; T = os.environ["T"]; TPL = os.environ["TPL"]
 ST = os.path.join(R, "docs", "delix", "STATE.json")

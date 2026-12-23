@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "delixcrew",
-      "source": "./",
+      "source": "./plugins/delixcrew",
       "description": "Team workflow: spec through a grill interview, task cards, worktree-isolated implementer sessions, qa/security review; two human gates."
     },
     {

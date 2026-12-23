@@ -18,7 +18,7 @@ import sys
 import tempfile
 
 ROOT = sys.argv[1]
-S = ROOT + "/scripts"
+S = ROOT + "/plugins/delixcrew/scripts"
 T = os.path.realpath(tempfile.mkdtemp())
 G, PU, CO = "gi" + "t", "pu" + "sh", "com" + "mit"
 ENV = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "GITLEAKS_"))}
@@ -321,11 +321,11 @@ def has(path, text):
     report(" ".join(text.split()) in " ".join(read(ROOT + "/" + path).split()), "%s: %s" % (path, text[:70]), "missing")
 
 
-has("skills/review/SKILL.md", "after every gate-2 STATE write that sets `accepted`, whatever the archive result, apply the next-card rule")
-has("skills/review/SKILL.md", "`escalated` opens no card")
-has("skills/dispatch/SKILL.md", "After every gate-2 STATE write that sets `accepted` (`/delixcrew:review` \u00a74; never after `escalated`), whatever the archive result")
-has("skills/start/SKILL.md", "run `gitleaks protect --staged --redact -v` and `git diff --staged --numstat`, commit what is staged")
-has("skills/start/SKILL.md", "unstage the shown files. An `ERR` line or numstat `-` means failure.")
+has("plugins/delixcrew/skills/review/SKILL.md", "after every gate-2 STATE write that sets `accepted`, whatever the archive result, apply the next-card rule")
+has("plugins/delixcrew/skills/review/SKILL.md", "`escalated` opens no card")
+has("plugins/delixcrew/skills/dispatch/SKILL.md", "After every gate-2 STATE write that sets `accepted` (`/delixcrew:review` \u00a74; never after `escalated`), whatever the archive result")
+has("plugins/delixcrew/skills/start/SKILL.md", "run `gitleaks protect --staged --redact -v` and `git diff --staged --numstat`, commit what is staged")
+has("plugins/delixcrew/skills/start/SKILL.md", "unstage the shown files. An `ERR` line or numstat `-` means failure.")
 print("ALL PASSED" if not fail else "FAILED")
 sys.exit(fail)
 PY

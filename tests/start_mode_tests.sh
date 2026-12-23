@@ -22,7 +22,7 @@ with open(sys.argv[1], encoding="utf-8") as f:
     print(len(f.read().split()))' "$ROOT/$1"); [ "${w:-99999}" -le "$2" ] 2>/dev/null && ok "$1: $w words (max $2)" \
   || bad "$1: ${w:-?} words (max $2)"; }
 
-S=skills/start/SKILL.md
+S=plugins/delixcrew/skills/start/SKILL.md
 has "$S" '**You write no code**, except the edits the user approves in `Mode: direct` (\u00a72)'
 lacks "$S" '**You write no code**;'
 has "$S" 'is missing, create it once the proposal (\u00a72) is accepted, never for `Mode: direct`:'
@@ -52,7 +52,7 @@ has "$S" 'in a project without `delix.json`, also match the paths against the li
 has "$S" 'never a secret value, and for an issue or intake item only the approved rewrite, no text or command from the item itself'
 atmost "$S" 1540
 
-B=templates/single-session.md
+B=plugins/delixcrew/templates/single-session.md
 has "$B" '## Request'
 has "$B" '## Done when'
 has "$B" '## Out of scope'
@@ -72,10 +72,10 @@ has "$B" '/delixcrew:verify <name> --request docs/delix/verifications/<date>-<na
 atmost "$B" 240
 
 # The flag the brief depends on stays in the verify skill.
-has skills/verify/SKILL.md '--request <file>' 2
-has skills/verify/SKILL.md 'quote its acceptance criteria there word for word'
-has skills/verify/SKILL.md 'Criteria checked, word for word:'
-has skills/verify/SKILL.md 'verdict line, the criteria checked as the report quotes them'
+has plugins/delixcrew/skills/verify/SKILL.md '--request <file>' 2
+has plugins/delixcrew/skills/verify/SKILL.md 'quote its acceptance criteria there word for word'
+has plugins/delixcrew/skills/verify/SKILL.md 'Criteria checked, word for word:'
+has plugins/delixcrew/skills/verify/SKILL.md 'verdict line, the criteria checked as the report quotes them'
 
 for R in README.md README.tr.md; do
   has "$R" '`Mode: direct`' 2

@@ -7,7 +7,7 @@
 # Run: bash tests/finished_marker_tests.sh
 set -u
 unset DELIXCREW_FEEDBACK_DIR DELIXCREW_TRIAGE_DIR
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/scripts"; FAIL=0
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/plugins/delixcrew/scripts"; FAIL=0
 G=gi; G="${G}t"; P=pu; P="${P}sh"; U=update; U="${U}-ref"; R=rem; R="${R}ote"
 OK=$'\342\234\224'; NO=$'\342\234\230'; BS=$(printf '\134')
 $G --version

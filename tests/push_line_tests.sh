@@ -5,7 +5,7 @@
 # file holds none of them. ASCII only.
 # Run: bash tests/push_line_tests.sh
 set -u
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/scripts"; FAIL=0
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/plugins/delixcrew/scripts"; FAIL=0
 G=gi; G="${G}t"; P=pu; P="${P}sh"
 OK="$(printf '\342\234\224')"; NO="$(printf '\342\234\230')"; NL="$(printf '\nx')"; NL="${NL%x}"
 T="$(mktemp -d)"; W="$T/w"; L="$T/l"

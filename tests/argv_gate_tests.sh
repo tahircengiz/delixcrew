@@ -6,7 +6,7 @@
 # check marks are octal escapes here and chr() in the Python block).
 # Run: bash tests/argv_gate_tests.sh
 set -u
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/scripts"; FAIL=0
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/plugins/delixcrew/scripts"; FAIL=0
 G=gi; G="${G}t"; P=pu; P="${P}sh"; U=update; U="${U}-ref"; R=rem; R="${R}ote"; UR=set; UR="${UR}-url"
 NL=$'\n'; OK=$'\342\234\224'; NO=$'\342\234\230'
 VT=$'\v'; FF=$'\f'; CR=$'\r'; NB=$'\302\240'
@@ -170,7 +170,7 @@ allow "100 backticks and a quote in a comment, then status" "$W" "# run \`make\`
 python3 - "$S/bash_gate.py" "$W" "$G" <<'PYT' || FAIL=1
 import json, os, sys
 hook, w, g = sys.argv[1:4]
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(hook))), "tests"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(hook)), "..", "..", "..", "tests"))
 sys.dont_write_bytecode = True
 from timing_lib import attempts, best, run_hook
 cases = [("comma values", lambda k: (g + " -c a,b status; ") * k),

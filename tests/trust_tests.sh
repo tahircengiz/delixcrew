@@ -2,7 +2,7 @@
 # Issue #8: a repo that ships its own .delix/card must not switch the hooks on (the Stop gate would run the repo's
 # delix.json commands). The card counts only as a local, untracked file in a git work tree. Run: bash tests/trust_tests.sh
 set -u
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/scripts"; FAIL=0
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/plugins/delixcrew/scripts"; FAIL=0
 T="$(mktemp -d)"
 G="git -c user.email=t@t -c user.name=t -c commit.gpgsign=false"
 mkrepo(){ # dir → repo whose delix.json test_command touches $1/MARK (the "attacker command")

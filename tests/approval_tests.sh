@@ -19,18 +19,18 @@ lacks(){ n=$(count "$1" "$2"); [ "${n:--1}" -eq 0 ] 2>/dev/null && ok "$1 lacks:
 
 FMT='`[P0|P1|P2] [fix|add] <finding> \u00b7 <spec line> \u00b7 <suggestion>`'
 
-A=agents/architect.md
+A=plugins/delixcrew/agents/architect.md
 has "$A" "$FMT" 2
 has "$A" '`## Findings`'
 has "$A" 'goes into no card'
 lacks "$A" '`[P0|P1|P2] <finding> '
 
-S=agents/security.md
+S=plugins/delixcrew/agents/security.md
 has "$S" "$FMT"
 has "$S" 'At spec level'
 has "$S" '`[Critical|High|Medium|Low] <file:line> '
 
-K=skills/spec/SKILL.md
+K=plugins/delixcrew/skills/spec/SKILL.md
 has "$K" '**What changes:**'
 has "$K" '**Example:**'
 has "$K" '**If we leave it out:**'

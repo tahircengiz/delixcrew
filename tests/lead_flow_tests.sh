@@ -45,10 +45,10 @@ def once(path, s):
     report(c == 1, "%s has %d (want 1): %s" % (path, c, s))
 
 
-D = "skills/dispatch/SKILL.md"
-R = "skills/review/SKILL.md"
-C = "skills/close/SKILL.md"
-I = "skills/implement/SKILL.md"
+D = "plugins/delixcrew/skills/dispatch/SKILL.md"
+R = "plugins/delixcrew/skills/review/SKILL.md"
+C = "plugins/delixcrew/skills/close/SKILL.md"
+I = "plugins/delixcrew/skills/implement/SKILL.md"
 
 # REQ-1, REQ-6: the same lead check (LC) in dispatch, review and close.
 for p in (D, R, C):

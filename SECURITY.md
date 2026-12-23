@@ -18,7 +18,7 @@ time.
 
 ## How fixes ship
 
-A fix ships as a new version in `.claude-plugin/plugin.json`. An installed plugin updates only when that version changes
+A fix ships as a new version in `plugins/delixcrew/.claude-plugin/plugin.json`. An installed plugin updates only when that version changes
 (see [Installation](README.md#installation)), so a fix without a version bump does not reach users. Each fix is
 described in the [CHANGELOG](CHANGELOG.md) and, for a vulnerability, in a GitHub Security Advisory on this repository.
 
