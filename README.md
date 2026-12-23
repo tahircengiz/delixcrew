@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/assets/logo-dark.svg">
+  <img src="site/assets/logo-light.svg" alt="delixCrew" width="340">
+</picture>
+
 # delixCrew — a team workflow for Claude Code
 
 **Website:** [tahircengiz.github.io/delixcrew](https://tahircengiz.github.io/delixcrew/) (English) · [Türkçe](https://tahircengiz.github.io/delixcrew/tr/)

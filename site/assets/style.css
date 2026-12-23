@@ -8,6 +8,7 @@
   --hook: #B12E24; --hook-bg: #FAE6E3;
   --ok: #2C7A47; --ok-bg: #E1F1E6;
   --plan: #66727F;
+  --logo: #00B37A;
   --term-bg: #0E1A24; --term-ink: #F1F4F6; --term-line: #0E1A24; --term-dim: #8494A3;
   --shadow: 0 1px 2px rgb(14 26 36 / .05), 0 14px 36px -12px rgb(14 26 36 / .16);
   --f-display: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
@@ -25,6 +26,7 @@
     --hook: #EF7569; --hook-bg: #3B1B19;
     --ok: #6AC38A; --ok-bg: #133221;
     --plan: #8B99A6;
+    --logo: #2FE0A0;
     --term-bg: #05090D; --term-ink: #E4EAF0; --term-line: #25313C; --term-dim: #6F7E8C;
     --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 18px 40px -14px rgb(0 0 0 / .7);
     color-scheme: dark;
@@ -38,6 +40,7 @@
   --hook: #EF7569; --hook-bg: #3B1B19;
   --ok: #6AC38A; --ok-bg: #133221;
   --plan: #8B99A6;
+  --logo: #2FE0A0;
   --term-bg: #05090D; --term-ink: #E4EAF0; --term-line: #25313C; --term-dim: #6F7E8C;
   --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 18px 40px -14px rgb(0 0 0 / .7);
   color-scheme: dark;
@@ -287,8 +290,8 @@ footer p { max-width: 86ch; }
 .skip:focus { left: 16px; }
 .topbar { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .topbar .wrap { display: flex; align-items: center; gap: 8px 20px; min-height: 56px; flex-wrap: wrap; padding-block: 8px; }
-.brand { font-family: var(--f-display); font-weight: 600; font-size: 18px; color: var(--ink); text-decoration: none; }
-.brand span { color: var(--human); }
+.brand { display: inline-flex; color: var(--ink); }
+.brand svg { display: block; width: 148px; height: 26px; }
 .pages { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
 .pages a, .lang { font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; padding: 6px 12px; border-radius: var(--r-sm); display: inline-flex; align-items: center; gap: 8px; transition: background-color .15s var(--ease), color .15s var(--ease); }
 .pages a:hover, .lang:hover { background: var(--surface-2); color: var(--ink); }
