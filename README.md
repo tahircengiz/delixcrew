@@ -89,7 +89,7 @@ claude plugin install delix-board@delixcrew
 |---|---|---|---|
 | lead | main session | writes no code, except the edits you approve in `Mode: direct` | top |
 | `delixcrew:architect` | subagent | Read, Grep, Glob | opus |
-| implementer (backend / frontend / ui-ux / devops / docs role note) | separate session, worktree | everything; a protected path or an existing test file only when listed in the card's Files (a protected path additionally needs a 🔐 Approved line); the card and `docs/delix/**` blocked by hook | sonnet |
+| implementer (backend / frontend / ui-ux / devops / docs role note) | separate session, worktree | everything; a protected path or an existing test file only when listed in the card's Files (a protected path additionally needs a 🔐 Approved line); the card and `docs/delix/**` blocked by hook | the session's default model (delixcrew sets none) |
 | `delixcrew:qa` | subagent | Read, Grep, Glob | sonnet |
 | `delixcrew:security` | subagent | Read, Grep, Glob + read-only scanner Bash | opus |
 | `delixcrew:scout` | subagent | Read, Grep, Glob | haiku |

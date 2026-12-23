@@ -89,7 +89,7 @@ claude plugin install delix-board@delixcrew
 |---|---|---|---|
 | ekip lideri | ana oturum | kod yazmaz; tek istisna `Mode: direct`'te onayladığın düzenlemeler | üst |
 | `delixcrew:architect` | subagent | Read, Grep, Glob | opus |
-| uygulayıcı (backend / frontend / ui-ux / devops / docs rol notu) | ayrı oturum, worktree | tümü; korunan yol ve var olan test dosyası yalnız kartın Files listesinde (korunan yol ek olarak 🔐 Approved satırıyla) açık, kart ve `docs/delix/**` hook'la engelli | sonnet |
+| uygulayıcı (backend / frontend / ui-ux / devops / docs rol notu) | ayrı oturum, worktree | tümü; korunan yol ve var olan test dosyası yalnız kartın Files listesinde (korunan yol ek olarak 🔐 Approved satırıyla) açık, kart ve `docs/delix/**` hook'la engelli | oturumun varsayılan modeli (delixcrew model vermez) |
 | `delixcrew:qa` | subagent | Read, Grep, Glob | sonnet |
 | `delixcrew:security` | subagent | Read, Grep, Glob + salt-okunur tarayıcı Bash | opus |
 | `delixcrew:scout` | subagent | Read, Grep, Glob | haiku |
