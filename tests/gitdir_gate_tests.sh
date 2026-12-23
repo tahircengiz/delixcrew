@@ -7,7 +7,7 @@
 # Run: bash tests/gitdir_gate_tests.sh
 set -u
 unset DELIXCREW_FEEDBACK_DIR DELIXCREW_TRIAGE_DIR
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/scripts"; FAIL=0
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/plugins/delixcrew/scripts"; FAIL=0
 G=gi; G="${G}t"; GUP=GI; GUP="${GUP}T"; GCAP=Gi; GCAP="${GCAP}t"; R=rem; R="${R}ote"
 OK=$'\342\234\224'; NO=$'\342\234\230'; LOCK=$(printf '\360\237\224\220')
 $G --version

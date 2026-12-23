@@ -12,7 +12,7 @@ def ok(m): print("✔ " + m)
 def bad(m):
     global fail; fail = 1; print("✘ " + m)
 
-version = json.load(open(os.path.join(root, ".claude-plugin", "plugin.json"), encoding="utf-8"))["version"]
+version = json.load(open(os.path.join(root, "plugins", "delixcrew", ".claude-plugin", "plugin.json"), encoding="utf-8"))["version"]
 pages = sorted(os.path.relpath(os.path.join(d, f), site) for d, _, fs in os.walk(site) for f in fs if f.endswith(".html"))
 text = {p: open(os.path.join(site, p), encoding="utf-8").read() for p in pages}
 ids = {p: set(re.findall(r'\bid="([^"]+)"', t)) for p, t in text.items()}

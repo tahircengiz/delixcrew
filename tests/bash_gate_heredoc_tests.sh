@@ -2,7 +2,7 @@
 # T027 (REQ-4 bash rules, REQ-5, REQ-6; K202, K204, K205, K210): trust record rules, the one allowed `cat` heredoc and
 # the repo-write message of bash_gate.py. Run: bash tests/bash_gate_heredoc_tests.sh
 set -u
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/scripts"; FAIL=0
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/plugins/delixcrew/scripts"; FAIL=0
 T="$(mktemp -d)"; N="$T/nocard"; R="$T/repo"; O="$T/other"; C="$T/card"
 mkdir -p "$N" "$R" "$O" "$C/.delix" "$C/docs/delix" "$C/auth"
 git -C "$R" init -q && git -C "$R" remote add origin https://github.com/tahircengiz/delixcrew.git
@@ -116,7 +116,7 @@ rtime(){ # name, probe json file; I050 (K731, K733): probe - ls < max(0.05 s, 4 
   python3 - "$S/bash_gate.py" "$(js "$N" ls)" "$2" "$1" <<'PYT' || FAIL=1
 import os, sys
 hook, ls, probe, name = sys.argv[1:5]
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(hook))), "tests"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(hook)), "..", "..", "..", "tests"))
 sys.dont_write_bytecode = True
 from timing_lib import attempts, best, run_hook
 data = open(probe).read()

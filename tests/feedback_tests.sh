@@ -2,7 +2,7 @@
 # Deterministic tests for scripts/feedback.py (self-feeding feedback CLI). Run: bash tests/feedback_tests.sh
 # No network, no real gh: gitleaks, gh and claude are stubs on PATH.
 set -u
-ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"; S="$ROOT/scripts"; FAIL=0
+ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"; S="$ROOT/plugins/delixcrew/scripts"; FAIL=0
 T="$(cd "$(mktemp -d)" && pwd -P)"
 export DELIXCREW_FEEDBACK_DIR="$T/q" HOME="$T/home" USER="alice-test" FBT="$T"
 export GH_HOST="evil.example.com" GH_REPO="evil/fork" GH_ENTERPRISE_TOKEN="x" GITHUB_ENTERPRISE_TOKEN="x"
@@ -70,7 +70,7 @@ fb enable >/dev/null
 
 # --- REQ-2 capture and dedup -------------------------------------------------
 out=$(cd "$A" && echo "$J1" | fb add)
-PV=$(jq_ "$ROOT/.claude-plugin/plugin.json" 'd["version"]')
+PV=$(jq_ "$ROOT/plugins/delixcrew/.claude-plugin/plugin.json" 'd["version"]')
 [ "$out" = "F001 new" ] && [ "$(jq_ "$Q/F001.json" "d['status']=='draft' and d['count']==1 and len(d['fingerprint'])==16 and all(c in '0123456789abcdef' for c in d['fingerprint']) and bool(d['first_seen']) and bool(d['last_seen']) and d['plugin_version']=='$PV' and d['claude_version']=='9.9.9' and bool(d['os']) and d['id']=='F001' and d['issue_url'] is None")" = True ] \
   && ok "REQ-2 new draft: F001 new + record fields" || bad "REQ-2 new draft ($out)"
 [ "$(jq_ "$Q/F001.json" "set(['acme-widgets','git.example-corp.dev','widgetco']) <= set(d['origin_terms']) and not (set(['delixcrew','delix','tahircengiz/delixcrew','github.com']) & set(d['origin_terms']))")" = True ] \

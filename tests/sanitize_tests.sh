@@ -2,7 +2,7 @@
 # Deterministic tests for feedback.sanitize() and list/add escaping (SPEC docs/delix/SPEC.md REQ-1…5, REQ-7; card T016).
 # Run: bash tests/sanitize_tests.sh. No network: gitleaks and claude are stubs on PATH.
 set -u
-ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"; S="$ROOT/scripts"; FAIL=0
+ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"; S="$ROOT/plugins/delixcrew/scripts"; FAIL=0
 T="$(cd "$(mktemp -d)" && pwd -P)"
 export DELIXCREW_FEEDBACK_DIR="$T/q" HOME="$T/home" USER="alice-test" FBT="$T" FBS="$S"
 Q="$DELIXCREW_FEEDBACK_DIR"; mkdir -p "$HOME" "$T/stub" "$T/proj"

@@ -77,7 +77,7 @@ claude plugin update delixcrew@delixcrew</code></pre>
       </div>
       <div class="note limit">
         <h3><svg class="ico"><use href="../assets/icons.svg#i-code"/></svg>Yerel değişikliği denemek</h3>
-        <p>Sürüm artırmadan bir klasörü yerinde okutmak için: <code>claude --plugin-dir /yol/delix</code>. 0.4.0'dan önce <code>delix</code> adıyla kurduysan geçiş adımları <a href="https://github.com/tahircengiz/delixcrew/blob/main/CHANGELOG.md#040--2026-11-03">CHANGELOG 0.4.0</a>'da.</p>
+        <p>Sürüm artırmadan bir klasörü yerinde okutmak için: <code>claude --plugin-dir /yol/delix/plugins/delixcrew</code>. 0.4.0'dan önce <code>delix</code> adıyla kurduysan geçiş adımları <a href="https://github.com/tahircengiz/delixcrew/blob/main/CHANGELOG.md#040--2026-11-03">CHANGELOG 0.4.0</a>'da.</p>
       </div>
     </div>
   </div>
@@ -171,7 +171,7 @@ claude plugin update delixcrew@delixcrew</code></pre>
   "max_review_rounds": 3,
   "default_branch": "main"
 }</code></pre>
-    <figcaption><strong><code>docs/delix/delix.json</code>, kısaltılmış örnek.</strong> Stop hook yalnız <code>test_command</code> ve <code>extra_checks</code>'i koşar; bu yüzden yerelde çalışabilen unit testler burada olmalı. <code>protected_paths</code>'e dokunan her kart Tier 3 olur. Tam şablon: <a href="https://github.com/tahircengiz/delixcrew/blob/main/templates/delix.json">templates/delix.json</a>.</figcaption>
+    <figcaption><strong><code>docs/delix/delix.json</code>, kısaltılmış örnek.</strong> Stop hook yalnız <code>test_command</code> ve <code>extra_checks</code>'i koşar; bu yüzden yerelde çalışabilen unit testler burada olmalı. <code>protected_paths</code>'e dokunan her kart Tier 3 olur. Tam şablon: <a href="https://github.com/tahircengiz/delixcrew/blob/main/plugins/delixcrew/templates/delix.json">templates/delix.json</a>.</figcaption>
   </figure>
   <p class="src"><b>Kaynak:</b> README.md (Files on the project side) · templates/delix.json · templates/report.md · templates/single-session.md · templates/intake.json · skills/intake/SKILL.md</p>
 </section>
@@ -249,7 +249,7 @@ claude plugin update delixcrew@delixcrew</code></pre>
 </div>
 
 <footer>
-  <p><span data-version="0.9.1">delixcrew 0.9.1</span> · durum 2026-12-16. Bu sayfa README'den ve skill dosyalarından derlendi. MIT lisansı.</p>
+  <p><span data-version="0.9.1">delixcrew 0.9.1</span> · durum 2026-12-16. Bu sayfa README'den ve skill dosyalarından derlendi. <code>skills/</code>, <code>agents/</code>, <code>hooks/</code>, <code>scripts/</code> ve <code>templates/</code> yolları <code>plugins/delixcrew/</code> klasöründen başlar. MIT lisansı.</p>
   <p>Kaynak kod ve issue'lar: <a href="https://github.com/tahircengiz/delixcrew">github.com/tahircengiz/delixcrew</a> · <a href="../usage.html" hreflang="en">English</a></p>
   <p>Ziyaret istatistiği: bu site sayfa görüntülemelerini, bakımcının kendi sunucusunda çalışan ve Cloudflare üzerinden stats.delix.dev adresinden sunulan Umami ile sayar. Çerez kullanmaz; kişisel veri satılmaz ya da paylaşılmaz.</p>
   <p class="src"><b>Kaynak:</b> CLAUDE.md (Site analytics) · tests/site_tests.sh</p>

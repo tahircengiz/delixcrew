@@ -27,4 +27,4 @@ jobs:
       - name: Install Claude Code (pinned)
         run: npm install -g @anthropic-ai/claude-code@2.1.309
       - name: Validate plugin
-        run: claude plugin validate .
+        run: claude plugin validate . && claude plugin validate plugins/delixcrew

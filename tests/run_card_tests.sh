@@ -6,7 +6,7 @@
 # non-ASCII text is \uXXXX in python.
 # Run: bash tests/run_card_tests.sh
 set -u
-ROOT=$(cd "$(dirname "$0")/.." && pwd -P); RC=$ROOT/scripts/run_card.py; PY=$(command -v python3); FAIL=0
+ROOT=$(cd "$(dirname "$0")/.." && pwd -P); RC=$ROOT/plugins/delixcrew/scripts/run_card.py; PY=$(command -v python3); FAIL=0
 OK="$(python3 -c 'print("\u2714")')"; NO="$(python3 -c 'print("\u2718")')"
 ok(){ echo "$OK $1"; }; bad(){ echo "$NO $1"; FAIL=1; }
 st(){ if [ "$1" = 0 ]; then ok "$2"; else bad "$2"; fi; }

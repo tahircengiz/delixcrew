@@ -1,7 +1,7 @@
 # Runbook — ekip ile bir özellik
 
 1. Projede oturum aç (Desktop ya da terminal). Plugin Mac'te kalıcı kurulu (`claude plugin list` → `delixcrew@delixcrew`);
-   değilse README "Kurulum" (marketplace add + install), tek seferlik için `claude --plugin-dir ~/Documents/projects/prj_Ekip`.
+   değilse README "Kurulum" (marketplace add + install), tek seferlik için `claude --plugin-dir ~/Documents/projects/prj_Ekip/plugins/delixcrew`.
 2. `/delixcrew:start <istek>` → boy/kademe önerisini oku; `docs/delix/delix.json` ilk kez oluşturulduysa `test_command` ve
    `protected_paths`ı projeye göre düzelt (ör. LLMPortal: `tests/run_all.sh`, `keycloak/**`, `compose*.yaml`).
 3. M/L ise `/delixcrew:spec` grill'ini cevapla; `yeter` diyebilirsin. Spec'i oku, **onayla** (kapı 1).

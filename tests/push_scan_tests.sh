@@ -7,7 +7,7 @@
 # stays ASCII (check marks: octal escapes).
 # Run: bash tests/push_scan_tests.sh
 set -u
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/scripts"; FAIL=0
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/plugins/delixcrew/scripts"; FAIL=0
 G=gi; G="${G}t"; P=pu; P="${P}sh"; C=com; C="${C}mit"
 OK=$'\342\234\224'; NO=$'\342\234\230'
 PY="$(command -v python3)"; RG="$(command -v "$G")"; RL="$(command -v gitleaks || true)"

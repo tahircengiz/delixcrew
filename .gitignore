@@ -1,4 +1,4 @@
 .DS_Store
-evals/results/
+plugins/delixcrew/evals/results/
 *.log
 docs/delix/BOARD.md

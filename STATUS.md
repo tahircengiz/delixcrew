@@ -1963,6 +1963,29 @@ Commit'ler: 1bee5d9, 3421677, 8a052d6, 88cdecc, 15cf5e7, 34e6694, f8f48ad (#136)
 
 Son güncelleme (35): 2026-12-22, main `209e38a` üstünde.
 
+## 36. Claude dizinine hazırlık: plugin kendi klasöründe (2026-12-23; kartsız, bakımcı isteği)
+
+**Hedef:** delixcrew'u Anthropic'in plugin dizinine (`claude.ai/directory/manage`) başvurulabilir hale getirmek.
+Kaynak GitHub'da kalır; kullanıcı plugin'i claude.ai'dan ekler, Claude Code'a hesap eşitlemesiyle iner.
+
+| # | Adım | Durum |
+|---|---|---|
+| 36.1 | Plugin dosyaları `plugins/delixcrew/` altında (K799); testler, CI, `delix.json`, gitleaks, README'ler, site | ◐ PR ve merge kararı bakımcıda |
+| 36.2 | Liste ikonu (PNG, 512–2048 px): ilk başvuruda alınır, sonra değişmez; logo kararı bakımcıda | ◻ |
+| 36.3 | Portaldan başvuru: delixcrew ve delix-board ayrı ayrı; hesabın sahibi yapar | ◻ |
+
+- **K799** (bakımcı onayı 2026-12-23) Plugin repo kökünden `plugins/delixcrew/` klasörüne taşındı: dizin başvurusunda
+  klasör sonradan değiştirilemez ve kurulum yalnız o klasörü kopyalar. Kökte marketplace tanımı, `docs/`, `tests/` ve
+  `site/` kalır. Eski kayıtlardaki `scripts/…`, `skills/…`, `hooks/…`, `agents/…`, `templates/…`, `evals/…` yolları
+  taşımadan önceki yerlerdir; yeni kartlar `plugins/delixcrew/…` yazar.
+- `extra_checks` değişmedi (`claude plugin validate .`), Stop gate onayı geçerli kalsın diye. Kökteki komut artık
+  delixcrew'un skill ve ajan dosyalarını denetlemez; onu CI'daki `claude plugin validate plugins/delixcrew` yapar.
+- Bu Mac'teki kurulum yerel klasörden okur: main güncellenince açık oturumlarda `/reload-plugins` gerekir, yoksa eski
+  hook yolları her Write, Edit ve Bash çağrısını engeller. Yeniden kurulum gerekmez (yalıtılmış ayarla denendi, 2.1.354).
+- Sıradaki K numarası K800.
+
+Son güncelleme (36): 2026-12-23, main `6595088` üstünde.
+
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
 - [Orta] Rol oturumları paralel çalışırken aynı dosyaya dokunma; görev bölme bunu bağımlılık olarak çözmeli.

@@ -6,7 +6,7 @@
 # stay allowed, and the check grows linearly (growth ratio). The file stays ASCII (check marks: octal escapes, chr()).
 # Run: bash tests/redirect_gate_tests.sh
 set -u
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/scripts"; FAIL=0
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/plugins/delixcrew/scripts"; FAIL=0
 G=gi; G="${G}t"
 OK=$'\342\234\224'; NO=$'\342\234\230'
 T="$(mktemp -d)"; C="$T/card"; N="$T/nocard"
@@ -129,7 +129,7 @@ allow "6 no card: tee -a path"       "$N" 'echo x | tee -a auth/x.py'
 python3 - "$S/bash_gate.py" "$C" <<'PYT' || FAIL=1
 import json, os, sys
 hook, c = sys.argv[1:3]
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(hook))), "tests"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(hook)), "..", "..", "..", "tests"))
 sys.dont_write_bytecode = True
 from timing_lib import attempts, best, run_hook
 cases = [("> then blanks", lambda k: "echo x >" + " " * k + ";"),

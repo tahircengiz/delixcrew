@@ -3,7 +3,7 @@
 # origin and denies the gh merge command. The trigger words are assembled at run time; this file holds none of them.
 # Run: bash tests/push_gate_tests.sh
 set -u
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/scripts"; FAIL=0
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/plugins/delixcrew/scripts"; FAIL=0
 G=gi; G="${G}t"; P=pu; P="${P}sh"; M=mer; M="${M}ge"
 T="$(mktemp -d)"; W="$T/w"; MN="$T/mn"; L="$T/l"; DT="$T/dt"; SH="$T/shim"
 GC="$G -c user.name=t -c user.email=t@t -c commit.gpgsign=false -c core.hooksPath=/dev/null"
@@ -130,7 +130,7 @@ allow "rev-parse in backticks"              "$W" "echo \`$G rev-parse HEAD\`"
 python3 - "$S/bash_gate.py" "$W" "$G" <<'PYC' || FAIL=1
 import json, os, sys
 hook, w, g = sys.argv[1:4]
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(hook))), "tests"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(hook)), "..", "..", "..", "tests"))
 sys.dont_write_bytecode = True
 from timing_lib import attempts, best, run_hook
 cases = [("config options", lambda k: g + " config" + " -z" * k + " --get remote.origin.url"),
@@ -260,7 +260,7 @@ $G -C "$W" config --unset help.autocorrect
 python3 - "$S/bash_gate.py" "$W" "$G" "$P" <<'PYT' || FAIL=1
 import json, os, sys
 hook, w, g, p = sys.argv[1:5]
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(hook))), "tests"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(hook)), "..", "..", "..", "tests"))
 sys.dont_write_bytecode = True
 from timing_lib import attempts, best, run_hook
 cases = [("-c pairs", lambda k: (g + " -c " + g + " ") * k + p),

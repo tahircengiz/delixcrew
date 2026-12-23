@@ -18,7 +18,7 @@ has(){ n=$(count "$1" "$2"); [ "${n:-0}" -ge "${3:-1}" ] 2>/dev/null && ok "$1 h
   || bad "$1 has ${n:-?} (want ${3:-1}+): $2"; }
 lacks(){ n=$(count "$1" "$2"); [ "${n:--1}" -eq 0 ] 2>/dev/null && ok "$1 lacks: $2" || bad "$1 has ${n:-?}: $2"; }
 
-L=skills/lead/SKILL.md
+L=plugins/delixcrew/skills/lead/SKILL.md
 has "$L" 'name: lead'
 has "$L" 'scripts/lead.py" show'
 has "$L" "scripts/lead.py\" takeover --session <id> --title '<title>'"

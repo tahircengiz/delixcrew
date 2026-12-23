@@ -49,10 +49,13 @@ sürüm başına bir klasör olarak kopyalar; kurulum yalnız `plugin.json` sür
 `claude plugin update delixcrew@delixcrew`, ardından Claude'u yeniden başlat. GitHub kurulumunda sürüm artmadan yapılan
 değişiklik kurulu kopyaya ulaşmaz. Yerel klasör kurulumu da bu kopyayı alır, ama 2026-11-20 ölçümünde (Claude Code
 2.1.328, K371) hook'ları klasörün kendisinden çalıştı; oradaki bir değişiklik ya da `git pull` hook'lara hemen ulaşır.
-Kurmadan denemek için `claude --plugin-dir /path/to/delix` klasörü yerinde okur.
+Kurmadan denemek için `claude --plugin-dir /path/to/delix/plugins/delixcrew` klasörü yerinde okur.
+Plugin [`plugins/delixcrew/`](plugins/delixcrew/README.md) klasörüdür: bu README'deki `scripts/…`, `skills/…`, `hooks/…` ve
+`templates/…` yolları oradan başlar; kurulum yalnız o klasörü kopyalar.
 0.4.0'dan önce `delix` plugin adıyla (ya da `delix-local` marketplace adıyla) kurduysan: [CHANGELOG](CHANGELOG.md#040--2026-11-03).
-Doğrulama (CI her push ve PR'da da koşar): `claude plugin validate .`; hook testleri: `bash tests/hook_tests.sh`; pano testleri:
-`bash tests/board_tests.sh`; davranış testleri: `claude plugin eval . --trust-plugin --no-publish` (model çağrısı yapar,
+Doğrulama (CI her push ve PR'da da koşar): `claude plugin validate .` ve
+`claude plugin validate plugins/delixcrew`; hook testleri: `bash tests/hook_tests.sh`; pano testleri:
+`bash tests/board_tests.sh`; davranış testleri: `claude plugin eval plugins/delixcrew --trust-plugin --no-publish` (model çağrısı yapar,
 maliyeti vardır).
 
 ### Eşlikçi: delix-board
@@ -113,14 +116,14 @@ Yerelde ne çalışır, neyi yazar, ağa ne zaman çıkar. Geri bildirim taslağ
 [Veri ve gizlilik](#veri-ve-gizlilik) bölümünde; hook'ların nerede durduğu [Bilinen sınırlar](#bilinen-sınırlar)
 bölümünde. Güvenlik bildirimi: [SECURITY.md](SECURITY.md).
 
-**Hook'lar** ([`hooks/hooks.json`](hooks/hooks.json)) plugin'in etkin olduğu her oturumda yüklenir:
-- `Write|Edit|MultiEdit|NotebookEdit` için `PreToolUse`, [`scripts/write_gate.py`](scripts/write_gate.py)'yi çalıştırır.
+**Hook'lar** ([`hooks/hooks.json`](plugins/delixcrew/hooks/hooks.json)) plugin'in etkin olduğu her oturumda yüklenir:
+- `Write|Edit|MultiEdit|NotebookEdit` için `PreToolUse`, [`scripts/write_gate.py`](plugins/delixcrew/scripts/write_gate.py)'yi çalıştırır.
   Her oturumda aşağıdaki geri bildirim ve triage dizinlerine ve Stop gate kaydı `~/.claude/delixcrew/trust.json`'a
   yazmayı reddeder; inceleyici agent'lar için her yazmayı
   reddeder. Uygulayıcı worktree'sinde ayrıca worktree dışına, karta, `docs/delix/**`'a, worktree'nin kendi `.git`
   dosyasına ya da dizinine ve altındaki her yola (hook'lar kartı onun üzerinden bulur; T059), onaylı kartı olmayan
   korumalı yola ve mevcut test dosyasına yazmayı reddeder.
-- `Bash` için `PreToolUse`, [`scripts/bash_gate.py`](scripts/bash_gate.py)'yi çalıştırır. Her oturumda bilinen gönderme
+- `Bash` için `PreToolUse`, [`scripts/bash_gate.py`](plugins/delixcrew/scripts/bash_gate.py)'yi çalıştırır. Her oturumda bilinen gönderme
   ve uygulama yollarını reddeder (`feedback.py send`, `triage.py apply`, `script` gibi terminal sarmalayıcıları ve bu
   repoyu hedefleyen yazan `gh issue`, `gh label` ya da `gh api` çağrıları). Bu reponun ayarlarına, ruleset'lerine ya
   da güvenlik ayarlarına yazan bir `gh api` çağrısı kendi mesajını alır:
@@ -172,7 +175,7 @@ bölümünde. Güvenlik bildirimi: [SECURITY.md](SECURITY.md).
   ama `\x67` gibi kaçışları çözmez; alias değeri git'in böldüğü gibi bölünür. Hook'un okuyamayacağı
   kadar derin iç içe bir komut mesajla reddedilir (T048). İçinde `#`, `(` ya da ters tırnak geçen bir komutu bash
   görünümü de okur (T049).
-- `Stop`, [`scripts/stop_gate.py`](scripts/stop_gate.py)'yi yalnız uygulayıcı worktree'sinde çalıştırır: projenin
+- `Stop`, [`scripts/stop_gate.py`](plugins/delixcrew/scripts/stop_gate.py)'yi yalnız uygulayıcı worktree'sinde çalıştırır: projenin
   `docs/delix/delix.json` dosyasındaki `test_command` ve `extra_checks` komutlarını kabukta çalıştırır; bunlar geçene
   ya da `.delix/report.md` `NEEDS_CONTEXT` veya `BLOCKED` diyene dek tur bitmez. Komutları turun her durmasında yeniden
   çalıştırır. Bir turun üçüncü kırmızı koşusundan sonra uygulayıcıdan `BLOCKED` yazmasını ister ve sonraki durma koşusuz
@@ -188,14 +191,14 @@ bölümünde. Güvenlik bildirimi: [SECURITY.md](SECURITY.md).
   dizini ya da worktree kaydı geri gösteren bir `.git` dosyası), hiçbir zaman sembolik bağlantı üzerinden değil; git
   `GIT_*` değişkenleri olmadan çalışır. Önceki bir sürümden güncellemeden sonra her repodaki ilk Stop gate, ana
   checkout'ta bir kez `trust.py allow` çalıştırana dek böyle durur.
-- `trust.py allow` ([`scripts/trust.py`](scripts/trust.py)) komutları satır satır gösterir, `docs/delix/delix.json`
+- `trust.py allow` ([`scripts/trust.py`](plugins/delixcrew/scripts/trust.py)) komutları satır satır gösterir, `docs/delix/delix.json`
   `HEAD`'den farklıysa uyarır ve şunu sorar:
   `Type TRUST <hash> to approve these commands for "<git_common_dir>" (the word TRUST, a space, then the hash): `.
   Onaylandığında ya da zaten onaylıysa 0, onaylanmadığında (terminal yok, yanlış metin) 6, ön koşul tutmadığında
   (git checkout'u ya da worktree kökünde değil, `.git` sembolik bağlantı, metin olmayan bir komut, kayıt yazılamıyor)
   7 ile çıkar. 6 ve 7'de hiçbir şey onaylanmaz.
 - Uygulayıcı worktree'si, work tree kökünde yerel ve git'in izlemediği bir `.delix/card` bulunan ve kartı bitmemiş
-  worktree'dir ([`scripts/common.py`](scripts/common.py)). `refs/remotes/origin/HEAD`'teki STATE
+  worktree'dir ([`scripts/common.py`](plugins/delixcrew/scripts/common.py)). `refs/remotes/origin/HEAD`'teki STATE
   (`--no-lazy-fetch --no-replace-objects` ile en çok 1 MiB okunur, worktree'deki kopya hiç okunmaz) ya da onun
   listelediği bir arşiv STATE'i kartı (aynı kimlik, aynı `file`) `accepted` ya da bir `merged` kaydıyla taşıyorsa
   kart bitmiştir; o zaman üç hook etkin olmaz ve stderr'e bir satır yazar (T056). Her okuma hatası onları etkin

@@ -34,6 +34,12 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
   unchanged.
 - **README and the site no longer give the implementer the model `sonnet`**: delixcrew never set a model for the
   implementer session, so it runs on the session's default model. Only the text changed.
+- **The plugin moved into its own folder, `plugins/delixcrew/`**: an install now copies only the plugin (skills, agents,
+  hooks, scripts, templates, evals, its README and license), not the repository's docs, tests and site. Commands,
+  behaviour and the install commands are the same. `claude --plugin-dir` on a clone now takes
+  `<clone>/plugins/delixcrew`. If you installed from a local folder, run `/reload-plugins` in every open
+  session, or restart it, right after you pull this change: a session that still has the old hook paths blocks every
+  Write, Edit and Bash call. No reinstall is needed.
 
 ## 0.9.1 — 2026-12-16
 

@@ -26,7 +26,7 @@ word, needle = (norm(a.encode("ascii").decode("unicode_escape")) for a in sys.ar
 sys.exit(0 if word in text and text.find(word) == text.find(needle) else 1)' "$ROOT/$1" "$2" "$3" 2>/dev/null
   then ok "$1 first $2 is: $3"; else bad "$1 first $2 is not: $3"; fi; }
 
-A=agents/architect.md
+A=plugins/delixcrew/agents/architect.md
 has "$A" 'tools: Read, Grep, Glob'
 has "$A" 'D: triage \u00b7 E: contrarian look)'
 has "$A" 'runs a premortem (job E, contrarian look)'
@@ -41,7 +41,7 @@ has "$A" 'an item may cite a command instead, and `No notable gap.` cites nothin
 has "$A" 'do not reopen its closed items'
 lacks "$A" 'mihenk'
 
-B=templates/contrarian-brief.md
+B=plugins/delixcrew/templates/contrarian-brief.md
 has "$B" 'Job E: contrarian look (premortem).'
 for F in 'Goal: <' 'Decision: <' 'Evidence: <' 'Previous round: <'; do has "$B" "$F"; done
 lacks "$B" 'Rationale'
@@ -55,24 +55,24 @@ for N in '`initiation: user_asked`' '`context: fresh`' '`use_worktree: false`' '
   has "$B" "$N"
 done
 
-for K in "$A" "$B" skills/spec/SKILL.md skills/review/SKILL.md skills/close/SKILL.md; do
+for K in "$A" "$B" plugins/delixcrew/skills/spec/SKILL.md plugins/delixcrew/skills/review/SKILL.md plugins/delixcrew/skills/close/SKILL.md; do
   for W in 'CHECK FIRST' 'decision changed' 'no objection'; do lacks "$K" "$W"; done
 done
-for K in skills/spec/SKILL.md skills/review/SKILL.md skills/close/SKILL.md; do
+for K in plugins/delixcrew/skills/spec/SKILL.md plugins/delixcrew/skills/review/SKILL.md plugins/delixcrew/skills/close/SKILL.md; do
   has "$K" 'job E'
   has "$K" '`${CLAUDE_PLUGIN_ROOT}/templates/contrarian-brief.md`'
   has "$K" '`Contrarian (job E):`'
 done
-S=skills/spec/SKILL.md
+S=plugins/delixcrew/skills/spec/SKILL.md
 has "$S" 'Size S and `Mode: direct` do not call job E'
 has "$S" 'A `STOP` does not stop gate 1'
 has "$S" 'is an `add`: ask it in the approval package (\u00a73) first'
 has "$S" 'Ask for approval with AskUserQuestion: `Do you approve the spec?` \u00b7 1) approve 2) request changes.'
-R=skills/review/SKILL.md
+R=plugins/delixcrew/skills/review/SKILL.md
 has "$R" 'not for the K297 escalation'
 has "$R" 'after the summary, before the options'
 has "$R" 'Run the fills that are read-only checks'
-C=skills/close/SKILL.md
+C=plugins/delixcrew/skills/close/SKILL.md
 has "$C" 'after STATUS and CHANGELOG are written to the working tree'
 has "$C" '`contrarian: <n> calls, PROCEED <a> \u00b7 FILL GAPS <b> \u00b7 STOP <c>, filled <k>/<m>`'
 has "$C" '`contrarian: 0`'

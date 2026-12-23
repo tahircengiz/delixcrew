@@ -5,7 +5,7 @@
 # Run: bash tests/stop_rerun_tests.sh
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"
-python3 - "$ROOT/scripts" <<'PY'
+python3 - "$ROOT/plugins/delixcrew/scripts" <<'PY'
 import json
 import os
 import resource

@@ -7,7 +7,7 @@ to main. Four pages, one per language and topic: `index.html` and `usage.html` (
 `tr/usage.html` (Turkish). The English and Turkish pages carry the same content.
 
 Update the site in the same change when:
-- the version in `.claude-plugin/plugin.json` changes: every `data-version` mark and its `delixcrew <version>` text,
+- the version in `plugins/delixcrew/.claude-plugin/plugin.json` changes: every `data-version` mark and its `delixcrew <version>` text,
   and the "coming in" / "ile gelecek" labels that the release turns into shipped features;
 - a command, hook rule, role, gate or project file is added, removed or renamed (README Flow, Roles, Files, Known limits).
 

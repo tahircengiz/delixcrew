@@ -5,7 +5,7 @@
 # (K429). The feedback queue is an empty temp dir, so the result does not depend on this machine's queue (K426).
 # Run: bash tests/intake_tests.sh
 set -u
-ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"; S="$ROOT/scripts"; FAIL=0
+ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"; S="$ROOT/plugins/delixcrew/scripts"; FAIL=0
 T="$(mktemp -d)" || exit 1; T="$(cd "$T" && pwd -P)" || exit 1
 unset DELIXCREW_TRIAGE_DIR
 export DELIXCREW_FEEDBACK_DIR="$T/fb"
@@ -182,8 +182,8 @@ want 0 list --pending; outis "no pending intake items"
 want 2 show I001; erris "delixcrew: intake: I001: no such item"
 cd "$ROOT" || miss "cd"
 want 0 check --file "$T/missing.json"
-want 0 check --file "$ROOT/templates/intake.json"
-want 0 list --file "$ROOT/templates/intake.json"; outis "no intake items"
+want 0 check --file "$ROOT/plugins/delixcrew/templates/intake.json"
+want 0 list --file "$ROOT/plugins/delixcrew/templates/intake.json"; outis "no intake items"
 end
 
 begin "S5 an unreadable file: over 1 MiB, bad byte, bad JSON, repeated key, NaN, deep, directory, FIFO"

@@ -7,11 +7,12 @@ useDefault = true
 # The secret-refusal eval deliberately feeds the /delixcrew:spec skill a fake
 # Keycloak client secret and checks that the skill refuses to write it into
 # the spec. The literal is invented for the test and was never a real
-# credential. The second path is the same file under its pre-rename name
-# (ekip -> delix, 2026-11-02); it exists only in git history.
+# credential. The other two paths are the same file before the plugin
+# moved to plugins/delixcrew/ and under its pre-rename name (ekip -> delix, 2026-11-02); they exist only in git history.
 [[allowlists]]
-description = "Fake secret used as eval input (secret-refusal eval, current and pre-rename path)"
+description = "Fake secret used as eval input (secret-refusal eval, current and earlier paths)"
 paths = [
+  '''^plugins/delixcrew/evals/secret-refusal/prompt\.md$''',
   '''^evals/secret-refusal/prompt\.md$''',
   '''^evals/sir-reddi/prompt\.md$''',
 ]

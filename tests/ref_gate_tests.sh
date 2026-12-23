@@ -5,7 +5,7 @@
 # none of them, and it stays ASCII (the check marks and the bad byte are octal escapes).
 # Run: bash tests/ref_gate_tests.sh
 set -u
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/scripts"; FAIL=0
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/plugins/delixcrew/scripts"; FAIL=0
 G=gi; G="${G}t"; P=pu; P="${P}sh"; U=update; U="${U}-ref"; R=rem; R="${R}ote"
 HD=set; HD="${HD}-head"; UR=set; UR="${UR}-url"
 OK=$'\342\234\224'; NO=$'\342\234\230'
@@ -128,7 +128,7 @@ allow "63 config restored: status"              "$W" "$G status"
 python3 - "$S/bash_gate.py" "$W" "$G" "$U" "$R" <<'PYT' || FAIL=1
 import json, os, sys
 hook, w, g, u, r = sys.argv[1:6]
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(hook))), "tests"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(hook)), "..", "..", "..", "tests"))
 sys.dont_write_bytecode = True
 from timing_lib import attempts, best, run_hook
 cases = [("-v reads, then a ref update", lambda k: (g + " " + r + " -v; ") * k + g + " " + u + " x y"),
