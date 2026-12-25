@@ -2045,6 +2045,28 @@ Son güncelleme (37): 2026-12-25.
 
 Son güncelleme (38): 2026-12-25, main `42f4e3f` üstünde.
 
+## 39. 0.11.0 sürümü 🔐 (2026-12-25, T110, yan oturum)
+
+**Hedef:** #163'ü (kartlar projenin kendi `verify-app` skill'ini kullanır) sürüm numarasıyla kullanıcılara ulaştırmak.
+
+| # | Adım | Durum |
+|---|---|---|
+| 39.1 | Sürüm ve akış kararı (K806, K807) | ✔ |
+| 39.2 | Kart [T110](docs/delix/tasks/T110-release-0-11-0.md) ve değişiklik; delix-board değişmedi, 0.3.1 kaldı | ✔ |
+| 39.3 | Doğrulama: 38/38 test dosyası (`554ffdd`), gitleaks temiz, yalıtılmış güncelleme denemesi | ✔ |
+| 39.4 | İnceleme: qa ACCEPT_WITH_NOTES, sonra ACCEPT (`0a35278`); security 🔐 HUMAN_APPROVAL, bulgu yok; mihenk TAMAMLA 3/3 | ✔ |
+| 39.5 | PR #164 birleşti (`7247d73`, ağaç incelenen başla aynı); gerçek GitHub'dan 0.10.0 → 0.11.0 güncellemesi ve canlı site denendi | ✔ |
+| 39.6 | `v0.11.0` etiketi ve GitHub Release | ✔ |
+| 39.7 | Kuralın gerçek bir kartla ilk denemesi | ◻ |
+
+- **K806** (bakımcı) Sürüm 0.11.0: #163 yeni özellik ve `qa` artık eksik deneme için düzeltme turu açabiliyor.
+- **K807** (bakımcı, yalnız bu sürüm için) K804'teki yol: kart ve değişiklik tek PR'da, ayrı uygulayıcı oturumu yok.
+- Açık: README ve kullanım sayfaları, skill'in kendisini değiştiren kartın da denendiğini yazmıyor (qa P2; CHANGELOG yazıyor).
+- Açık: skill dosyası kart dalında yoksa deneme mesajsız atlanır; CHANGELOG ve sürüm notu bunu söyler, kural değişmedi.
+- Sıradaki K numarası K808.
+
+Son güncelleme (39): 2026-12-25, main `7247d73` üstünde.
+
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
 - [Orta] Rol oturumları paralel çalışırken aynı dosyaya dokunma; görev bölme bunu bağımlılık olarak çözmeli.
