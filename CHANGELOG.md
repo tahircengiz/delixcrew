@@ -2,31 +2,31 @@
 
 Earlier versions: git history and the [v0.2.0 release](https://github.com/tahircengiz/delixcrew/releases/tag/v0.2.0).
 
-## Unreleased
+## 0.10.0 — 2026-12-25
 
-- **The implementer hooks stay on when git is slow** (🔐): in a worktree with `.delix/card`, a git call that took longer
-  than 5 s counted as "no card", so the write, Bash and Stop hooks were inactive for that call and named the wrong
-  cause. Now the write and Bash hooks deny it and the Stop gate blocks without running the commands, at most three
+- **The implementer hooks stay on when git is slow** (🔐 #154): in a worktree with `.delix/card`, a git call that took
+  longer than 5 s counted as "no card", so the write, Bash and Stop hooks were inactive for that call and named the
+  wrong cause. Now the write and Bash hooks deny it and the Stop gate blocks without running the commands, at most three
   times in a turn; the message says that git did not answer in time. The git calls of the write hook share 7 s, below
   its own limit of 10 s, and the card lookup of the Bash hook 20 s. Sessions without a card are not affected.
-- **The write rules read path patterns as written**: a protected pattern with a bracket (`app/[id]/auth.ts`) now covers
-  the folder of that name, as well as the character class it already meant, and a backwards range such as `[user-id]`
-  no longer makes the hook fail on Python 3.9. A leading `./` or `/` in a pattern means the worktree's root. In a card's
-  Files list a name without a folder (`package.json`) opens only the file at the root, no longer files of that name in
-  other folders; a bracket there is only the character itself, and a path with parentheses (`app/(group)/a.ts`) can be
-  listed. **Check your cards:** a file in a folder has to be listed with its folder.
-- **The Stop gate's commands share one time budget** (🔐): each command had 540 s of its own while Claude Code cuts the
-  whole hook at 600 s, so a `test_command` and `extra_checks` that together took longer could end the hook before it
+- **The write rules read path patterns as written** (🔐 #148): a protected pattern with a bracket (`app/[id]/auth.ts`)
+  now covers the folder of that name, as well as the character class it already meant, and a backwards range such as
+  `[user-id]` no longer makes the hook fail on Python 3.9. A leading `./` or `/` in a pattern means the worktree's root.
+  In a card's Files list a name without a folder (`package.json`) opens only the file at the root, no longer files of
+  that name in other folders; a bracket there is only the character itself, and a path with parentheses
+  (`app/(group)/a.ts`) can be listed. **Check your cards:** a file in a folder has to be listed with its folder.
+- **The Stop gate's commands share one time budget** (🔐 #149): each command had 540 s of its own while Claude Code cuts
+  the whole hook at 600 s, so a `test_command` and `extra_checks` that together took longer could end the hook before it
   gave an answer. Now all commands together have 540 s from the start of the hook. A command that is still running then
   is cut, the ones after it do not run, and all of them count as red in `.delix/test-result.txt` and
   `.delix/stop-gate.json`. If your commands need more than 540 s in total, shorten the list: the full suite belongs to
   the card's verification command.
-- **Two crashes on odd input in triage and feedback**: `triage.py record` ended with a traceback when the reason or a
-  question held a lone surrogate; now it names the field and exits 2, as `feedback.py add` does, and a stored record
-  with one is an invalid record. `feedback.py add` ended with a traceback when the matching draft's `count` was not a
-  number (`null`); now it counts from 1 again.
-- **New logo and plugin icon** (K800): the word "delixCrew" with one arm of the x in green; the icon is the same x. The
-  READMEs and the site show it in light and dark, and the plugin ships `.claude-plugin/icon.png` for the Claude
+- **Two crashes on odd input in triage and feedback** (#158): `triage.py record` ended with a traceback when the reason
+  or a question held a lone surrogate; now it names the field and exits 2, as `feedback.py add` does, and a stored
+  record with one is an invalid record. `feedback.py add` ended with a traceback when the matching draft's `count` was
+  not a number (`null`); now it counts from 1 again.
+- **New logo and plugin icon** (K800; #145): the word "delixCrew" with one arm of the x in green; the icon is the same
+  x. The READMEs and the site show it in light and dark, and the plugin ships `.claude-plugin/icon.png` for the Claude
   plugin directory listing.
 - **delix-board 0.2.2 logs each pane open and says when the pane is not drawn** (I072, T096; #125): every open
   writes one line to Claude Code's debug log: `delix-board: pane open isPlaced <true|false>` (with the host's
@@ -45,33 +45,42 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
   fixing cards and of cards waiting at a gate, and this branch's last verify record. All five tabs stay open
   (key `5`, or `/delix-board ozet` or `özet`), and `/delix-board` without an argument returns to the checkout's
   default view; a refresh never changes the view you picked.
-- **Contrarian look: architect job E** (Spec L, T107): the read-only `architect` gets a job E, a premortem. From a
-  brief holding only the goal, the decision and its evidence (`templates/contrarian-brief.md`), never the lead's
-  reasons from the chat, it assumes the decision was carried out and failed, and names at most three likely causes,
-  each with one concrete fill. The lead calls it before gate 1 at size M and L, when a card exceeds the review round
-  cap, on the closing draft before lessons are proposed, and when you ask for it in chat; the lead does the fills,
-  with at most two rounds per point. The verdict (`PROCEED`, `FILL GAPS: <item numbers>` or `STOP`) is advice and
-  stops no gate. Each round leaves one `Contrarian (job E):` line in its document, and close counts the calls and
-  fills in `docs/delix/metrics.md`. A separate session opens only when you ask for one, in plan mode.
-- **The requirements say which Claude Code version gives Opus 5.6 and Sonnet 5.6**: the roles name model aliases, and
-  the aliases give the 5.6 models from Claude Code 2.1.354. README, README.tr and the site say so. The role prompts are
-  unchanged.
-- **README and the site no longer give the implementer the model `sonnet`**: delixcrew never set a model for the
+- **In a terminal or an IDE extension the lead starts Tier 1–2 cards itself** (Spec J, I073; #126, #128, #129): after
+  your yes in chat for a wave, `/delixcrew:dispatch` starts each card in the background with the new
+  `scripts/run_card.py`; before, it gave you a `claude -p` command to run. A worktree holds one card session: a second
+  start while the first one runs is refused. The script prints the path of the session's log, which `tail -f` follows,
+  and at the end one `result:` line with the cost, the turns and the duration. Fix rounds of `/delixcrew:review` start
+  the same way. A card needs `tier` 1 or 2 as a number in `STATE.json`; Tier 3 cards still run in an interactive session
+  that you open, and nothing changes in Claude Desktop. Known limits names what the launcher does not cover, among
+  them that the budget does not limit the first turn.
+- **Contrarian look: architect job E** (Spec L, T107, T108; #136, #137): the read-only `architect` gets a job E, a
+  premortem. From a brief holding only the goal, the decision and its evidence (`templates/contrarian-brief.md`), never
+  the lead's reasons from the chat, it assumes the decision was carried out and failed, and names at most three likely
+  causes, each with one concrete fill. The lead calls it before gate 1 at size M and L, when a card exceeds the review
+  round cap, on the closing draft before lessons are proposed, and when you ask for it in chat; the lead does the fills,
+  with at most two rounds per point. The verdict (`PROCEED`, `FILL GAPS: <item numbers>` or `STOP`) is advice and stops
+  no gate. Each round leaves one `Contrarian (job E):` line in its document, and close counts the calls and fills in
+  `docs/delix/metrics.md`. A separate session opens only when you ask for one, in plan mode.
+- **The requirements say which Claude Code version gives Opus 5.6 and Sonnet 5.6** (#142): the roles name model aliases,
+  and the aliases give the 5.6 models from Claude Code 2.1.354. README, README.tr and the site say so. The role prompts
+  are unchanged.
+- **README and the site no longer give the implementer the model `sonnet`** (#143): delixcrew never set a model for the
   implementer session, so it runs on the session's default model. Only the text changed.
-- **The plugin moved into its own folder, `plugins/delixcrew/`**: an install now copies only the plugin (skills, agents,
-  hooks, scripts, templates, evals, its README and license), not the repository's docs, tests and site. Commands,
-  behaviour and the install commands are the same. `claude --plugin-dir` on a clone now takes
-  `<clone>/plugins/delixcrew`. If you installed from a local folder, run `/reload-plugins` in every open
-  session, or restart it, right after you pull this change: a session that still has the old hook paths blocks every
-  Write, Edit and Bash call. No reinstall is needed.
-- **Security fix in the Bash hook** (🔐): the merge, feedback and triage rules also read a `gh` command whose options
-  stand before its subcommand, in every place `gh` takes them. The class is input validation. What you notice: nothing
-  new for read commands or for `gh pr create`; `tests/gh_option_tests.sh` lists the forms.
-- **The secret scan of feedback drafts and triage comments no longer depends on the project you are in**: `gitleaks`
-  now runs in an empty temporary folder, without `GITLEAKS_*` variables, and ignores inline `gitleaks:allow` comments,
-  so a project's `.gitleaks.toml` or `.gitleaksignore` cannot hide a finding in text that goes to a public issue. The
-  scans before a commit and a push still follow the project's gitleaks files.
-- **The board and the pane no longer guess on odd input** (code scan of 2026-12-24):
+- **The plugin moved into its own folder, `plugins/delixcrew/`** (#144): an install now copies only the plugin (skills,
+  agents, hooks, scripts, templates, evals, its README and license), not the repository's docs, tests and site.
+  Commands, behaviour and the install commands are the same. `claude --plugin-dir` on a clone now takes
+  `<clone>/plugins/delixcrew`. If you installed from a local folder, run `/reload-plugins` in every open session, or
+  restart it, right after you pull this change: a session that still has the old hook paths blocks every Write, Edit and
+  Bash call. No reinstall is needed.
+- **Security fix in the Bash hook** (🔐 #150): the merge, feedback and triage rules also read a `gh` command whose
+  options stand before its subcommand, in every place `gh` takes them. The class is input validation. What you notice:
+  nothing new for read commands or for `gh pr create`; `tests/gh_option_tests.sh` lists the forms.
+- **The secret scan of feedback drafts and triage comments no longer depends on the project you are in** (#152):
+  `gitleaks` now runs in an empty temporary folder, without `GITLEAKS_*` variables, and ignores inline `gitleaks:allow`
+  comments, so a project's `.gitleaks.toml` or `.gitleaksignore` cannot hide a finding in text that goes to a public
+  issue. The scans before a commit and a push still follow the project's gitleaks files.
+- **The board and the pane no longer guess on odd input** (code scan of 2026-12-24; #151); the pane part ships as
+  delix-board 0.3.1:
   - A card's tier may be the text `"1"`, `"2"` or `"3"` in `STATE.json`. Without a readable tier there, the card file's
     table row is read; when that gives none either, the open card waits for the Tier 3 approval. Such a card used to
     count as Tier 2, so its approval was not listed. A merge still needs the security record unless `STATE.json` says
