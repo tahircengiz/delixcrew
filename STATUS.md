@@ -1995,6 +1995,26 @@ Kaynak GitHub'da kalır; kullanıcı plugin'i claude.ai'dan ekler, Claude Code'a
 
 Son güncelleme (36): 2026-12-23, main `c1690d7` üstünde.
 
+## 37. Detaylı kod taraması (2026-12-24; kartsız, bakımcı isteği)
+
+**Hedef:** eklenti ve pano kodunu baştan sona taramak, yalnız yeniden üretilen hataları raporlamak. Kod düzeltilmez.
+Taban origin/main `9224f1b`; ayrı klonda çalışıldı, yerel main'e dokunulmadı.
+
+| # | Adım | Durum |
+|---|---|---|
+| 37.1 | Kod haritası ve bilinen sınırlarla karşılaştırma | ✔ |
+| 37.2 | Mevcut test takımları | ✔ 33/33 exit 0 |
+| 37.3 | Python betikleri ile pano kodunun incelenmesi | ✔ |
+| 37.4 | Adayların yeniden üretilmesi | ✔ 16 bulgu |
+| 37.5 | Rapor (repo public, depo dışı notta: K418) | ✔ |
+
+- Bu bölümün kararları K serisine numara almaz; sıradaki K numarası değişmedi.
+- Bulgu 1–9 main'de düzeltildi: #148, #149, #150, #152, #154. Ana checkout `bdf3550`'de; kart kuralları canlı bir
+  deneme oturumunda sınandı (2026-12-25). Stop gate'in süre bütçesi canlı oturumda denenmedi.
+- Bulgu 10–16 (düşük) açık: 10–13 ve 16 için PR #151, 14 ve 15 başlamadı. Ayrıntı depo dışı notta (K418).
+
+Son güncelleme (37): 2026-12-25.
+
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
 - [Orta] Rol oturumları paralel çalışırken aynı dosyaya dokunma; görev bölme bunu bağımlılık olarak çözmeli.
