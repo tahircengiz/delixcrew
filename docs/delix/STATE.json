@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/L-contrarian-review.md",
   "size": "M",
-  "updated": "2026-12-25T13:13:11Z",
+  "updated": "2026-12-25T17:45:20Z",
   "env_owner": null,
   "waves": [
     {
@@ -440,6 +440,13 @@
         "T109"
       ],
       "note": "Release card (STATUS 34.13), Tier 3: delixcrew 0.10.0 and delix-board 0.3.1. Card and change in one PR from a side session, without an implementer session (K804); the registered lead did not change."
+    },
+    {
+      "wave": 69,
+      "cards": [
+        "T110"
+      ],
+      "note": "Release card, Tier 3: delixcrew 0.11.0 (#163, the project's own verify-app skill). Card and change in one PR from a side session, without an implementer session (K807); the registered lead did not change."
     }
   ],
   "cards": {
@@ -4351,6 +4358,69 @@
         "sha": "42f4e3fb71c2c4de59e343a8bfd6cb702803cc6e",
         "head": "65f2a426a1581a3aa69958c1db6c3f3745f7c246",
         "at": "2026-12-25T13:07:21Z"
+      }
+    },
+    "T110": {
+      "file": "docs/delix/tasks/T110-release-0-11-0.md",
+      "role": "devops",
+      "tier": 3,
+      "status": "accepted",
+      "pr": 164,
+      "rounds": 3,
+      "cost_usd": null,
+      "spec": null,
+      "session_id": "local_41c189cb-dbb5-453a-85a0-4b4dabd674dc",
+      "qa": "ACCEPT",
+      "security": "\ud83d\udd10 HUMAN_APPROVAL",
+      "archived_at": null,
+      "agents": [
+        {
+          "role": "implementer",
+          "by": "claude/surum-verify-app-e6d1d1",
+          "round": 0,
+          "sha": null,
+          "verdict": null,
+          "at": "2026-12-25T17:12:50Z",
+          "branch": "claude/surum-verify-app-e6d1d1",
+          "session": "delix | s\u00fcr\u00fcm: verify-app kural\u0131"
+        },
+        {
+          "role": "security",
+          "by": "claude/surum-verify-app-e6d1d1",
+          "round": 1,
+          "sha": "1ea2b8c6a7e203639bbb5b8273777b41137df87b",
+          "verdict": "\ud83d\udd10 HUMAN_APPROVAL",
+          "at": "2026-12-25T17:14:04Z"
+        },
+        {
+          "role": "qa",
+          "by": "claude/surum-verify-app-e6d1d1",
+          "round": 2,
+          "sha": "554ffdd25d3eaec288646c054249b9d82bf39696",
+          "verdict": "ACCEPT_WITH_NOTES",
+          "at": "2026-12-25T17:18:24Z"
+        },
+        {
+          "role": "qa",
+          "by": "claude/surum-verify-app-e6d1d1",
+          "round": 3,
+          "sha": "0a352780eafa77c7525de61f837b6619fbe30474",
+          "verdict": "ACCEPT",
+          "at": "2026-12-25T17:18:55Z"
+        },
+        {
+          "role": "security",
+          "by": "claude/surum-verify-app-e6d1d1",
+          "round": 3,
+          "sha": "0a352780eafa77c7525de61f837b6619fbe30474",
+          "verdict": "\ud83d\udd10 HUMAN_APPROVAL",
+          "at": "2026-12-25T17:18:56Z"
+        }
+      ],
+      "merged": {
+        "sha": "7247d7372e7ce55a8a3ab6d3e2bd04bf19091558",
+        "head": "0a352780eafa77c7525de61f837b6619fbe30474",
+        "at": "2026-12-25T17:43:32Z"
       }
     }
   },
