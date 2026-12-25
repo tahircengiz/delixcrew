@@ -625,19 +625,20 @@
       "id": "I031",
       "title": "The queue module gives a traceback when a draft's term list is a number",
       "refs": [
-        "T065.R1.2"
+        "T065.R1.2",
+        "lead.2026-12-25.1"
       ],
       "evidence": {
         "gate_open": false,
         "misleading_doc": false,
         "blocks_flow": false,
         "against_principle": false,
-        "reproduced": "not-tried",
+        "reproduced": "main@abf8f2e",
         "covered_by": null
       },
-      "decision": "needs-info",
+      "decision": "defer",
       "basis": "table",
-      "reason": "Not reproduced on current main yet; the table asks for a reproduction before a decision.",
+      "reason": "Reproduced: adding a duplicate of a hand-damaged draft ends in a traceback. Two events; only a local file edited by hand triggers it, and no documented step is blocked.",
       "consent": null,
       "work": null
     },
