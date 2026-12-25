@@ -343,7 +343,7 @@
     },
     {
       "id": "I017",
-      "title": "The card reader ends the Files section at a heading line inside a fenced code block",
+      "title": "A card's Files section ends too early, at a heading line inside a fenced code block",
       "refs": [
         "F021"
       ],
