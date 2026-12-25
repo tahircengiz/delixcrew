@@ -187,6 +187,9 @@ bölümünde. Güvenlik bildirimi: [SECURITY.md](SECURITY.md).
   geçer. Turu bir Stop hook'u zaten sürdürdüyse, çalışma ağacı son yeşil koşununkiyle aynıyken de durma koşusuz geçer:
   aynı HEAD, aynı `git status` ve listelediği her dosyanın aynı boyutu ve zamanı (listelemediği bir dosya, örneğin yok
   sayılan bir dosya, sayılmaz). Turun kırmızı koşuları ve o çalışma ağacı `.delix/stop-gate.json`'da durur.
+  Komutların toplam süresi hook'un başlangıcından itibaren 540 saniyedir (Claude Code hook'u 600 saniyede keser): o anda
+  hâlâ çalışan komut kesilir, sonrakiler çalışmaz ve hepsi kırmızı sayılır (`.delix/test-result.txt`'de `[timeout]`).
+  Kesilen bir komutun başlattığı süreçler çalışmayı sürdürebilir.
   Bu komutlar plugin'in değil, projenizin komutlarıdır. Onları yalnız o listeyi bu repo için (repo
   `git_common_dir`'i ve listenin SHA-256'sı) kendi terminalinizden `trust.py allow` ile onayladıysanız çalıştırır.
   Onaylı bir checkout'un worktree'leri onayı devralır; değişen liste yeni onay ister. Onay yoksa hiçbir şey

@@ -23,7 +23,7 @@ export function commandList(json: unknown): string[] {
   return [test, ...checks].slice(0, MAX_COMMANDS)
 }
 
-/** L: how long an unfinished gate may stay unchanged before it counts as stalled; the command timeout (540 s each) capped by the hook timeout (600 s), plus 60 s. */
+/** L: how long an unfinished gate may stay unchanged before it counts as stalled; 540 s for one command, the hook timeout (600 s) for more, plus 60 s. */
 export function gateLimitMs(n: number): number {
   return (Math.min(540 * n, 600) + 60) * 1000
 }

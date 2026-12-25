@@ -188,7 +188,9 @@ What runs locally, what it writes and when it uses the network. What a feedback 
   Stop hook has already continued the turn, a stop also passes without a run if the work tree is the one of the last
   green run: the same HEAD, the same `git status`, and the same size and time of every file it lists (a file it does not
   list, such as an ignored one, does not count). The red runs of the turn and that work tree are kept in
-  `.delix/stop-gate.json`.
+  `.delix/stop-gate.json`. The commands share 540 s, counted from the start of the hook (Claude Code cuts the hook at
+  600 s): a command that is still running then is cut, the ones after it do not run, and all of them count as red
+  (`[timeout]` in `.delix/test-result.txt`). Processes that a cut command started can go on running.
   These are your project's commands, not the plugin's. It runs them only when you approved that exact list for
   this repository (its `git_common_dir` and a SHA-256 of the list) with `trust.py allow` from your own terminal.
   Worktrees of an approved checkout inherit the approval; a changed list needs a new one. Without approval it runs

@@ -4,16 +4,20 @@ The commands run only when the user approved this repo + command list (trust.py 
 the gate exits 2 once and says why. Output goes to .delix/test-result.txt (never through a symlink).
 stop_hook_active (a Stop hook, this one or another, continued the turn) does not skip the run (0.9.1): the gate skips it
 only when the work tree is the one of the last green run, or after MAX_RED red runs in the turn; .delix/stop-gate.json
-keeps both. Without that count a red turn would have no end."""
+keeps both. Without that count a red turn would have no end. The commands share one time budget (DEADLINE); a command
+that is cut or not reached counts as red."""
 import hashlib
 import json
 import os
 import shlex
 import subprocess
 import sys
+import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import commands_hash, find_card, git, is_trusted, read_input, stop_commands  # noqa: E402
 
+# All commands together end by here: hooks.json cuts the hook at 600 s, and a gate that is cut gives no answer.
+DEADLINE = time.monotonic() + 540
 MAX_RED = 3  # red runs in one turn; after them the gate asks for BLOCKED and the next stop passes
 
 
@@ -123,8 +127,13 @@ if not trusted:
     sys.exit(2)
 failed, before = [], tree_id(cwd)
 for c in commands:
+    left = DEADLINE - time.monotonic()
+    if left <= 0:
+        put(out, f"$ {c}\nnot run: the commands before it used up the time of the gate\n[timeout]\n\n")
+        failed.append((c, "timeout, not run", []))
+        continue
     try:
-        r = subprocess.run(c, shell=True, cwd=cwd, capture_output=True, text=True, errors="replace", timeout=540)
+        r = subprocess.run(c, shell=True, cwd=cwd, capture_output=True, text=True, errors="replace", timeout=left)
         output = (r.stdout + r.stderr)
         put(out, f"$ {c}\n{output}\n[exit {r.returncode}]\n\n")
         if r.returncode != 0:

@@ -10,6 +10,12 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
   Files list a name without a folder (`package.json`) opens only the file at the root, no longer files of that name in
   other folders; a bracket there is only the character itself, and a path with parentheses (`app/(group)/a.ts`) can be
   listed. **Check your cards:** a file in a folder has to be listed with its folder.
+- **The Stop gate's commands share one time budget** (🔐): each command had 540 s of its own while Claude Code cuts the
+  whole hook at 600 s, so a `test_command` and `extra_checks` that together took longer could end the hook before it
+  gave an answer. Now all commands together have 540 s from the start of the hook. A command that is still running then
+  is cut, the ones after it do not run, and all of them count as red in `.delix/test-result.txt` and
+  `.delix/stop-gate.json`. If your commands need more than 540 s in total, shorten the list: the full suite belongs to
+  the card's verification command.
 - **New logo and plugin icon** (K800): the word "delixCrew" with one arm of the x in green; the icon is the same x. The
   READMEs and the site show it in light and dark, and the plugin ships `.claude-plugin/icon.png` for the Claude
   plugin directory listing.
