@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/L-contrarian-review.md",
   "size": "M",
-  "updated": "2026-12-20T14:54:04Z",
+  "updated": "2026-12-25T08:15:27Z",
   "env_owner": null,
   "waves": [
     {
@@ -4448,6 +4448,46 @@
       "security": "CLEAN",
       "cost_usd": null,
       "resolution": "merged 63e8440"
+    },
+    {
+      "name": "pano-board-saglamlik",
+      "date": "2026-12-25",
+      "sha": "e078396",
+      "base": "e45e5d0",
+      "input": "PR #151",
+      "tier": 2,
+      "verdict": "FIX",
+      "report": "docs/delix/verifications/2026-12-25-pano-board-saglamlik.md",
+      "gates": {
+        "gitleaks": "PASS",
+        "local": "PASS 34/34",
+        "remote_unit": "not run",
+        "full": "not run"
+      },
+      "qa": "REJECT",
+      "security": "CLEAN",
+      "cost_usd": null,
+      "resolution": "merged eb72f8a"
+    },
+    {
+      "name": "pano-board-saglamlik",
+      "date": "2026-12-25",
+      "base": "2907163",
+      "input": "PR #151",
+      "tier": 2,
+      "report": "docs/delix/verifications/2026-12-25-pano-board-saglamlik.md",
+      "cost_usd": null,
+      "sha": "b5cb40e",
+      "verdict": "ACCEPT",
+      "gates": {
+        "gitleaks": "PASS",
+        "local": "PASS 37/37",
+        "remote_unit": "not run",
+        "full": "not run"
+      },
+      "qa": "ACCEPT_WITH_NOTES",
+      "security": "CLEAN",
+      "resolution": "merged eb72f8a"
     }
   ],
   "archive": [
