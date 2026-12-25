@@ -27,6 +27,8 @@
 ## Verification command → expected output
 `pytest tests/test_x.py -q` → `3 passed`
 
+**App flow:** <steps in the running app → what is seen>, or `none: <why>`
+
 ## Review Focus
 - Input the spec implies but does not test: … (covering test: …)
 

@@ -45,8 +45,9 @@ put the line `Lead check: skipped (terminal)` in your reply and go on (K575).
 ## 2. Independent review (parallel, zero chat context)
 With the `Agent` tool, at the same time:
 - `delixcrew:qa` — diff path, card path, SPEC path, round count and both test output files
-  (`.delix/test-result.txt`, `.delix/evidence/verification.txt`). Expected: `ACCEPT | ACCEPT_WITH_NOTES |
-  REJECT | ESCALATE`.
+  (`.delix/test-result.txt`, `.delix/evidence/verification.txt`); when the card's branch has
+  `.claude/skills/verify-app/SKILL.md`, also the path of `.delix/evidence/app.md`, even when the file is missing.
+  Expected: `ACCEPT | ACCEPT_WITH_NOTES | REJECT | ESCALATE`.
 - Tier ≥ 2: `delixcrew:security` — same inputs + tier + protected paths. Expected: `CLEAN | FIX | 🔐 HUMAN_APPROVAL`.
 - Tier 3 with the `/security-review` skill available: run it too; with Claude Security installed, "scan changes" at
   size L.
