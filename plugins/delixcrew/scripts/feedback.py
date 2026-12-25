@@ -687,7 +687,10 @@ def cmd_add(_args):
     records, _ = load_records()
     for r in records:
         if r.get("fingerprint") == fp and isinstance(r.get("id"), str) and ID_RE.fullmatch(r["id"]):
-            r["count"] = int(r.get("count", 1)) + 1
+            try:
+                r["count"] = int(r.get("count", 1)) + 1
+            except (TypeError, ValueError, OverflowError):  # changed on disk, not a number: count from 1 again
+                r["count"] = 2
             r["last_seen"] = now()
             r["origin_terms"] = list(r.get("origin_terms") or []) + [t for t in terms if t not in (r.get("origin_terms") or [])]
             write_json(record_path(r["id"]), r)

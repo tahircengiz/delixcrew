@@ -21,6 +21,10 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
   is cut, the ones after it do not run, and all of them count as red in `.delix/test-result.txt` and
   `.delix/stop-gate.json`. If your commands need more than 540 s in total, shorten the list: the full suite belongs to
   the card's verification command.
+- **Two crashes on odd input in triage and feedback**: `triage.py record` ended with a traceback when the reason or a
+  question held a lone surrogate; now it names the field and exits 2, as `feedback.py add` does, and a stored record
+  with one is an invalid record. `feedback.py add` ended with a traceback when the matching draft's `count` was not a
+  number (`null`); now it counts from 1 again.
 - **New logo and plugin icon** (K800): the word "delixCrew" with one arm of the x in green; the icon is the same x. The
   READMEs and the site show it in light and dark, and the plugin ships `.claude-plugin/icon.png` for the Claude
   plugin directory listing.
