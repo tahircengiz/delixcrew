@@ -211,8 +211,9 @@ What runs locally, what it writes and when it uses the network. What a feedback 
   `refs/remotes/origin/HEAD` (read with `--no-lazy-fetch --no-replace-objects`, at most 1 MiB, never the
   worktree's copy), or an archive STATE it lists, holds the card (same id, same `file`) as `accepted` or with a
   `merged` record; then the three hooks stay inactive and print one line on stderr (T056). Any read error
-  keeps them active. The hooks look for the card from the shell's directory upward, so a `cd` into a subdirectory, a
-  submodule or a repository inside the worktree keeps them on (T093). Paths are judged from the worktree's root and the
+  keeps them active. When git does not answer in time whether `.delix/card` is local, the write and Bash hooks deny the
+  call and the Stop gate blocks without a run, at most three times in a turn; each names git as the cause. The hooks look
+  for the card from the shell's directory upward, so a `cd` into a subdirectory, a submodule or a repository inside the worktree keeps them on (T093). Paths are judged from the worktree's root and the
   Stop gate runs there; a push from a submodule, a repository or a worktree inside is denied, and a commit there is
   scanned in both indexes.
   While the card is not finished, the write hook denies a Write that changes `.delix/card`

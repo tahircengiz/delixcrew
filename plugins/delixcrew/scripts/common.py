@@ -8,6 +8,7 @@ import re
 import stat
 import subprocess
 import sys
+import time
 import unicodedata
 
 REVIEWERS = {"delixcrew:architect", "delixcrew:qa", "delixcrew:security", "delixcrew:scout",
@@ -29,16 +30,43 @@ def deny(reason):
     sys.exit(0)
 
 
-def git(cwd, *args):
+GIT_SECONDS = 5  # for one git call
+_git_end = None  # git_budget: the monotonic time by which the git calls of this process end
+
+
+class CardUnknown(Exception):
+    """git did not answer a question of the hooks about a card worktree in time; they then block (args[0]: root)."""
+
+
+GIT_DENY = ("delixcrew: git did not answer in time, so the hook cannot tell whether .delix/card in {} is a local card; "
+            "nothing was done. Try again; if this stays, end with BLOCKED in your final message and name this cause.")
+
+
+def git_budget(seconds):
+    """From now on all git calls of this process together get `seconds` (None: no common limit). Claude Code cuts a hook
+    that is slower than its timeout in hooks.json, and a hook that is cut gives no answer."""
+    global _git_end
+    _git_end = None if seconds is None else time.monotonic() + seconds
+
+
+def git(cwd, *args, unknown=None):
     """CompletedProcess of `git -c core.fsmonitor=false -C <cwd> <args>`, or None (no git, timeout). stdin DEVNULL,
-    5 s, and every GIT_* variable removed from env (K212: a GIT_DIR in the hook env must not choose the repo)."""
+    GIT_SECONDS, and every GIT_* variable removed from env (K212: a GIT_DIR in the hook env must not choose the repo).
+    A timeout raises `unknown` instead when it is given."""
+    left = GIT_SECONDS if _git_end is None else min(GIT_SECONDS, _git_end - time.monotonic())
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     env["GIT_NO_LAZY_FETCH"] = "1"  # git >= 2.44: a promisor remote in the repo config must not run a program
     try:
-        return subprocess.run(["git", "-c", "core.fsmonitor=false", "-C", cwd, *args], stdin=subprocess.DEVNULL,
-                              capture_output=True, text=True, timeout=5, env=env)
-    except (OSError, subprocess.TimeoutExpired):
+        if left > 0:
+            return subprocess.run(["git", "-c", "core.fsmonitor=false", "-C", cwd, *args], stdin=subprocess.DEVNULL,
+                                  capture_output=True, text=True, timeout=left, env=env)
+    except OSError:
         return None
+    except subprocess.TimeoutExpired:
+        pass
+    if unknown is not None:
+        raise unknown
+    return None
 
 
 def card_id(text):
@@ -181,13 +209,16 @@ def card_path(cwd):
     Only a local card counts (issue #8): cwd is the root of a git work tree, .delix/card is not reached through a
     symlink, and git knows nothing under .delix in any letter case (no tracked file, no submodule). A card that
     arrives with the repo (clone, archive, symlink) would make the Stop gate run the repo's commands.
-    Spec D REQ-1: a card that is finished on origin/HEAD also gives None, with one stderr line."""
+    Spec D REQ-1: a card that is finished on origin/HEAD also gives None, with one stderr line.
+    Raises CardUnknown when git does not answer in time; a folder without .git needs no answer, it is no root."""
     p = os.path.join(cwd, ".delix", "card")
     if not os.path.isfile(p):
         return None
 
-    def git_out(*args):  # stdout of a read-only git command, or None (no git, not a work tree, timeout)
-        r = git(cwd, *args)
+    unknown = CardUnknown(cwd) if os.path.lexists(os.path.join(cwd, ".git")) else None
+
+    def git_out(*args):  # stdout of a read-only git command, or None (no git, not a work tree)
+        r = git(cwd, *args, unknown=unknown)
         return r.stdout if r is not None and r.returncode == 0 else None
 
     local = False
@@ -223,7 +254,8 @@ def find_card(cwd):
     """T093: (root, card) of the nearest directory, cwd itself or one above it, whose card_path gives a card; else
     (cwd, None). The shell of an implementer session may stand below the card worktree's root: in a subdirectory, a
     submodule, or a repository or worktree made inside it. A linked worktree does not take the card of a main checkout
-    above it (.claude/worktrees/<name> lies inside the main checkout). root is in cwd's own spelling where it can be."""
+    above it (.claude/worktrees/<name> lies inside the main checkout). root is in cwd's own spelling where it can be.
+    CardUnknown of card_path goes to the caller, which blocks."""
     given, real, linked = cwd, os.path.realpath(cwd), False
     while True:
         worktree = _linked_worktree(real)
@@ -306,13 +338,14 @@ def _read_small(path, limit=4096):
         return None
 
 
-def trust_key(cwd, commands=None):
+def trust_key(cwd, commands=None, unknown=None):
     """REQ-1 (K199, K211): (git_common_dir, sha256), or None. The repo identity is checked on the file system with
-    lstat; a symlinked .git (directory or gitfile) never counts. `commands` defaults to stop_commands(cwd)."""
+    lstat; a symlinked .git (directory or gitfile) never counts. `commands` defaults to stop_commands(cwd);
+    `unknown` as in git()."""
     cmds = stop_commands(cwd) if commands is None else commands
     if not all(isinstance(c, str) for c in cmds):
         return None
-    r = git(cwd, "rev-parse", "--git-common-dir")
+    r = git(cwd, "rev-parse", "--git-common-dir", unknown=unknown)
     out = r.stdout.rstrip("\n") if r is not None and r.returncode == 0 else ""
     if not out:
         return None
@@ -380,14 +413,16 @@ def load_trust():
     return rec
 
 
-def is_trusted(cwd, commands=None):
+def is_trusted(cwd, commands=None, unknown=None):
     """REQ-1/REQ-4: is (git_common_dir, sha256) of `commands` in the record? Reads the record on every call; any
-    error is False."""
+    error is False, but a git timeout raises `unknown` when it is given."""
     try:
-        key = trust_key(cwd, commands)
+        key = trust_key(cwd, commands, unknown)
         rec = load_trust() if key else None
         return bool(rec) and any(isinstance(e, dict) and e.get("git_common_dir") == key[0]
                                  and e.get("sha256") == key[1] for e in rec["entries"])
+    except CardUnknown:
+        raise
     except Exception:
         return False
 

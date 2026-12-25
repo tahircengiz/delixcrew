@@ -9,7 +9,8 @@ import subprocess
 import sys
 import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import CONFIG_DENY, REVIEWERS, deny, find_card, gate_config, git, matches, read_input  # noqa: E402
+from common import (CONFIG_DENY, GIT_DENY, REVIEWERS, CardUnknown, deny, find_card, gate_config, git,  # noqa: E402
+                    git_budget, matches, read_input)
 
 START = time.monotonic()
 g = read_input()
@@ -469,7 +470,12 @@ if agent in REVIEWERS:
     deny(f"delixcrew: role '{agent}' is read-only; it cannot run Bash.")
 
 shell = cwd  # the shell's directory; from here on cwd is the card worktree's root (T093)
-cwd, card = find_card(shell)
+git_budget(20)  # of the 60 s of the hook; the push and commit checks below need the rest
+try:
+    cwd, card = find_card(shell)
+except CardUnknown as e:
+    deny(GIT_DENY.format(e.args[0]))
+git_budget(None)
 if not card:
     sys.exit(0)
 

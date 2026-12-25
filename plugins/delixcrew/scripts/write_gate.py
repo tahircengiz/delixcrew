@@ -9,8 +9,8 @@ import re
 import sys
 import unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (CONFIG_DENY, REVIEWERS, card_id, deny, find_card, gate_config, marker_cause,  # noqa: E402
-                    matches, matches_both, read_input, trust_file)
+from common import (CONFIG_DENY, GIT_DENY, REVIEWERS, CardUnknown, card_id, deny, find_card,  # noqa: E402
+                    gate_config, git_budget, marker_cause, matches, matches_both, read_input, trust_file)
 
 
 def _fold(p):
@@ -50,7 +50,11 @@ if agent in REVIEWERS:
     deny(f"delixcrew: role '{agent}' is read-only; it cannot write files. Put the finding in your report, the lead applies it.")
 
 shell = g.get("cwd") or os.getcwd()  # the shell's directory; from here on cwd is the card worktree's root (T093)
-cwd, card = find_card(shell)  # REQ-1: called once; None for no card, a non-local card or a finished card
+git_budget(7)  # for the whole hook, which has 10 s
+try:
+    cwd, card = find_card(shell)  # REQ-1: called once; None for no card, a non-local card or a finished card
+except CardUnknown as e:
+    deny(GIT_DENY.format(e.args[0]))
 if not card:
     sys.exit(0)  # not an implementer session, inactive
 APPROVED = re.compile(r"^\*\*🔐 Approved:\*\* \d{4}-\d{2}-\d{2} \S+", re.M)
