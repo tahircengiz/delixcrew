@@ -33,7 +33,7 @@ Hepsi `$.fs` ve `$.process.run` ile; Node/DOM yok.
 | `docs/delix/tasks/T<nnn>-*.md` | kart başlığı, üst tablo satırı (STATE'te eksik alanlar için yedek, `board.py` `from_card_file` ile aynı), `## Files` maddeleri, `## Review findings` / `## İnceleme bulguları` altındaki tur maddeleri | Başlıklar Türkçe ya da İngilizce olabilir; ikisi de tanınır |
 | `docs/delix/verifications/*.md` | yalnız STATE.verifications'ta adı geçen rapor yolu (ayrıntıda link/ad) | İçerik parse edilmez |
 | `docs/delix/metrics.md` | kart satırı olan markdown tablolar: ilk hücrede `T\d{3}` geçen satırdan maliyet (ilk sayı, Türkçe ondalık virgül), tur, süre (`N dk`, `N,N dk`, `N sn`, `HH:MM–HH:MM`) | Serbest metin; yalnız STATE'te olmayan değerleri doldurur. Bulunamayan "ölçülmedi" |
-| `git worktree list --porcelain -z` | worktree yolu + dal → kart eşlemesi (`.delix/card`, yoksa dal adındaki `T\d{3}`) | `board.py` ile aynı kural; NUL ile ayrılmış alanlardan biri `\n` ya da `\r` içerirse liste boş sayılır (K263) |
+| `git worktree list --porcelain -z` | worktree yolu + dal → kart eşlemesi (`.delix/card`, yoksa dal adındaki `T\d{3,}`) | `board.py` ile aynı kural; NUL ile ayrılmış alanlardan biri `\n` ya da `\r` içerirse liste boş sayılır (K263) |
 | `<worktree>/.delix/report.md` | Status (DONE…BLOCKED), PR, tek satır özet | `board.py` `report_summary` mantığı |
 | `<worktree>/.delix/test-result.txt` | son 12 satır + GEÇTİ/KALDI/PASS/FAIL sayısı; `.delix/card`'lı worktree'de ayrıca boyut, mtime ve komut blokları | Kart ayrıntısında "test sonucu"; yerel kapı durumu (Spec H REQ-1, §5) |
 | `<worktree>/docs/delix/delix.json` (`.delix/card`'lı worktree) | `test_command` (boşsa `pytest -q`) + `extra_checks` (dizge listesiyse), en çok 20 | Yerel kapının komut listesi; okunamazsa `["pytest -q"]` (Spec H REQ-1) |
@@ -79,9 +79,10 @@ komutları (`ssh build-host '… bash tests/run_all.sh'`, `scripts/build.sh`, `g
 - **Arka plan koşusu** (`run_in_background`, ~11 dk'lık koşularda olağan): sonuç `backgroundTaskId` ve çıktı dosyası
   yolunu verir; dosya 2 sn'de bir `stat` edilir, büyüdükçe son ~64 KB okunur → canlı son satırlar ve sayaç.
   **Bitiş:** `session.append` hook'u, görev bildirimi satırında bu görev kimliğini ve durumunu (`completed` / `failed` /
-  `killed`) görünce koşuyu kapatır. Yedek: çıktı dosyası 15 dk büyümezse "sessiz" işaretlenir (bitti sayılmaz).
+  `killed`) görünce koşuyu kapatır; bir metinde birden çok bildirim varsa yalnız kendi kimliğininki okunur. Yedek: çıktı dosyası 15 dk büyümezse "sessiz" işaretlenir (bitti sayılmaz).
 - **İlerleme:** takım sayısı = `=== <ad>` satırları; kontrol sayısı = `GEÇTİ|PASS|ok` ve `KALDI|FAIL` ile başlayan
-  satırlar. Beklenen toplam ve süre, aynı etiketin son başarılı koşusundan (`$.store`, oturumlar arası; aynı
+  satırlar, satır başındaki `✔` ve `✘`, bir de pytest'in son satırı (`1 failed, 3 passed in 0.10s`; `error` kaldı
+  sayılır). Sayı tanınmazsa sıfır yazılmaz: koşuda `-`, kart ayrıntısında "Test sayısı tanınmadı". Beklenen toplam ve süre, aynı etiketin son başarılı koşusundan (`$.store`, oturumlar arası; aynı
   klasördeki iki oturumda ölçüldü, Spec H K521; worktree oturumları kod okumasıyla, K525). İlk koşuda
   yalnız sayaç ve geçen süre görünür, yüzde yok (uydurma tahmin yok).
 - **Alt ajanlar:** `on('tool.call', { tool: 'Agent' })` `subagent_type` `delixcrew:*` olanları (qa, security, architect,
@@ -169,7 +170,7 @@ ya da not; altında "Komutları sen çalıştırırsın; panel çalıştırmaz."
 
 Kapı kuralları (K254, K255; `parse.ts` `gatesOf`): `agents` kaydı olan kart Spec C REQ-3'ü izler (`tier 3 approval`
 → kilit, `ready to merge` → merge, `escalated`, rapordan `needs_context` / `blocked`); kaydı olmayan kart bugünkü
-kuralı izler: Tier 3 ve açık durum → kilit; `in_review` + PR → merge, ancak PR alanı `merge <sha>` ile başlıyorsa
+kuralı izler: Tier 3 ve açık durum → kilit (tier STATE'te ve kart dosyasında okunamıyorsa Tier 3 sayılır); `in_review` + PR → merge, ancak PR alanı `merge <sha>` ile başlıyorsa
 merge kapısı yok (LLMPortal'ın kaydı; board.py bunu ayırmıyor); `escalated`; rapordan `needs_context` / `blocked`.
 `accepted` = merge edildi (review skill §4): merge kapısı yok.
 

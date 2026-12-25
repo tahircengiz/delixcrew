@@ -7,6 +7,7 @@ import type { EngineInterface } from 'claude-code'
 import type { Card, CardReport, GateState, Slug, Snapshot, TestResult } from '../types'
 import {
   BRANCH_RE,
+  CARD_ID_RE,
   derive,
   gateCount,
   gatesOf,
@@ -16,6 +17,7 @@ import {
   parseState,
   parseTestResult,
   parseWorktrees,
+  readTier,
   trimSlashes,
   type MetricRow,
   type ParsedCard,
@@ -238,7 +240,7 @@ async function worktrees($: EngineInterface, cache: Cache, top: string, now: num
   return cache.worktrees
 }
 
-/** The project files a STATE points derive at: its spec, and the file of each open Tier 3 card; relative paths inside the checkout only. */
+/** The project files a STATE points derive at: its spec, and the file of each open card whose STATE tier is 3 or unreadable; relative paths inside the checkout only. */
 function linkedFiles(text: string | undefined): string[] {
   let state: unknown = null
   try {
@@ -251,7 +253,7 @@ function linkedFiles(text: string | undefined): string[] {
   const out: string[] = typeof state.spec === 'string' ? [state.spec] : []
   if (isRecord(state.cards)) {
     for (const card of Object.values(state.cards)) {
-      if (isRecord(card) && card.tier === 3 && card.status === 'open' && typeof card.file === 'string') out.push(card.file)
+      if (isRecord(card) && (readTier(card.tier) ?? 3) === 3 && card.status === 'open' && typeof card.file === 'string') out.push(card.file)
     }
   }
   return out.filter(p => p !== '' && !p.startsWith('/') && !p.split('/').includes('..'))
@@ -327,7 +329,7 @@ export async function readSnapshot($: EngineInterface, top: string, cache: Cache
   const delix = join(root, 'docs/delix')
   const state = await readIfChanged<ParsedState | null>($, cache, root, STATE, 'state', parseState)
   const taskEntries = await $.fs.list(join(delix, 'tasks')).catch(() => [])
-  const cardFiles = taskEntries.filter(f => f.kind === 'file' && /^T\d{3}-.*\.md$/.test(f.name))
+  const cardFiles = taskEntries.filter(f => f.kind === 'file' && /^T\d{3,}-.*\.md$/.test(f.name))
   if (state === null && cardFiles.length === 0) return emptySnapshot(root)
 
   // Cards of an earlier spec keep their files; their record is in the archived STATE `previous` names.
@@ -335,7 +337,7 @@ export async function readSnapshot($: EngineInterface, top: string, cache: Cache
   const metrics = (await readIfChanged($, cache, root, 'docs/delix/metrics.md', 'metrics', parseMetrics)) ?? ({} as Record<string, MetricRow>)
   const parsedCards: Record<string, ParsedCard & { file: string }> = {}
   for (const f of cardFiles) {
-    const id = f.name.slice(0, 4)
+    const id = f.name.slice(0, f.name.indexOf('-'))
     const path = join(delix, 'tasks', f.name)
     const card = await readIfChanged($, cache, root, `docs/delix/tasks/${f.name}`, 'card', parseCard)
     if (card) parsedCards[id] = { ...card, file: path }
@@ -351,9 +353,9 @@ export async function readSnapshot($: EngineInterface, top: string, cache: Cache
     const cardEntry = byName.get('card')
     if (cardEntry) {
       const text = await readIfChanged($, cache, tree.path, '.delix/card', 'text', t => t)
-      id = /(T\d{3})/.exec(text ?? '')?.[1] ?? null
+      id = CARD_ID_RE.exec(text ?? '')?.[0] ?? null
     }
-    id ??= /(T\d{3})/.exec(tree.branch || basename(tree.path))?.[1] ?? null
+    id ??= CARD_ID_RE.exec(tree.branch || basename(tree.path))?.[0] ?? null
     if (id === null) continue
     if (cardEntry && tree.path === top) selfCard = id
     const reportEntry = byName.get('report.md')

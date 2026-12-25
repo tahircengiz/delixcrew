@@ -19,7 +19,7 @@ const PREFIXES = ['https://github.com/', 'git@github.com:', 'ssh://git@github.co
 const PART_RE = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$/
 const PR_RE = /^#?(\d{1,7})$/
 const DIGITS_RE = /^\d{1,7}$/
-const CARD_RE = /^T\d{3}$/
+const CARD_RE = /^T\d{3,}$/
 
 export type CiTarget = { id: string; pr: string }
 export type CiKind = 'failed' | 'running' | 'passed' | 'unknown'

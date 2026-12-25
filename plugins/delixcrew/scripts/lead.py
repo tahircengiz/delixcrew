@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import git  # noqa: E402
 
 SESSION = re.compile(r"[A-Za-z0-9_-]{1,80}")
-CONFIRM = re.compile(r"T[0-9]{3}")
+CONFIRM = re.compile(r"T[0-9]{3,}")
 OPEN = ("in_progress", "in_review", "fixing")
 MAIN = "the lead runs in the main checkout: "
 

@@ -380,13 +380,17 @@ function runBlock(ctx: Ctx, run: Run): RenderElement {
       {run.kind === 'bash' ? (
         <Text>
           <Text dimColor>takım </Text>
-          <Text tabular>{run.suites}{run.expectedSuites ? `/${run.expectedSuites}` : ''}</Text>
+          <Text tabular>{run.suites > 0 ? run.suites : '-'}{run.expectedSuites ? `/${run.expectedSuites}` : ''}</Text>
           <Text dimColor> · kontrol </Text>
-          <Text tabular>{checks}{run.expectedChecks ? `/${run.expectedChecks}` : ''}</Text>
-          <Text dimColor> · </Text>
-          <Text color="success">{run.pass} GEÇTİ</Text>
-          <Text dimColor> / </Text>
-          <Text color={run.fail > 0 ? 'error' : 'subtle'}>{run.fail} KALDI</Text>
+          <Text tabular>{checks > 0 ? checks : '-'}{run.expectedChecks ? `/${run.expectedChecks}` : ''}</Text>
+          {checks > 0 ? (
+            <Text>
+              <Text dimColor> · </Text>
+              <Text color="success">{run.pass} GEÇTİ</Text>
+              <Text dimColor> / </Text>
+              <Text color={run.fail > 0 ? 'error' : 'subtle'}>{run.fail} KALDI</Text>
+            </Text>
+          ) : null}
         </Text>
       ) : null}
       {run.tail.length > 0 ? (
@@ -619,11 +623,15 @@ function kart($: EngineInterface, ctx: Ctx, snap: Snapshot): RenderElement {
         ) : null}
         {c.test ? (
           <Box flexDirection="column">
-            <Text>
-              <Text color="success">{c.test.pass} GEÇTİ</Text>
-              <Text dimColor> / </Text>
-              <Text color={c.test.fail > 0 ? 'error' : 'subtle'}>{c.test.fail} KALDI</Text>
-            </Text>
+            {c.test.pass + c.test.fail > 0 ? (
+              <Text>
+                <Text color="success">{c.test.pass} GEÇTİ</Text>
+                <Text dimColor> / </Text>
+                <Text color={c.test.fail > 0 ? 'error' : 'subtle'}>{c.test.fail} KALDI</Text>
+              </Text>
+            ) : (
+              <Text dimColor>Test sayısı tanınmadı{c.gate && c.gate.state !== 'none' ? ` · yerel kapı ${WORD[c.gate.state]}` : ''}</Text>
+            )}
             {c.test.tail.slice(-6).map(line => (
               <Text dimColor mono>{cut(line, w)}</Text>
             ))}

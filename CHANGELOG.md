@@ -67,6 +67,18 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
   now runs in an empty temporary folder, without `GITLEAKS_*` variables, and ignores inline `gitleaks:allow` comments,
   so a project's `.gitleaks.toml` or `.gitleaksignore` cannot hide a finding in text that goes to a public issue. The
   scans before a commit and a push still follow the project's gitleaks files.
+- **The board and the pane no longer guess on odd input** (code scan of 2026-12-24):
+  - A card's tier may be the text `"1"`, `"2"` or `"3"` in `STATE.json`. Without a readable tier there, the card file's
+    table row is read; when that gives none either, the open card waits for the Tier 3 approval. Such a card used to
+    count as Tier 2, so its approval was not listed. A merge still needs the security record unless `STATE.json` says
+    tier 1.
+  - `board.py` prints one `warning:` line and draws the rest when `STATE.json` or its `cards`, `waves` or
+    `verifications` has the wrong shape, or a card file is not UTF-8; it used to end in a traceback.
+  - The pane counts pytest's last line and `✔` / `✘` lines. When it recognises no count it says so instead of
+    showing 0 GEÇTİ / 0 KALDI.
+  - Two task notifications in one text each give their own task's status.
+  - A card id is `T` and three or more digits in `board.py`, `lead.py`, `intake.py` and the pane, as in `run_card.py`;
+    `T1000` was read as `T100` or refused.
 
 ## 0.9.1 — 2026-12-16
 

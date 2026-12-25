@@ -473,6 +473,7 @@ test('a long space run in the spec heading or a run line costs linear time (T030
 
 // T035: the trusted ledger from origin/<default> (K262), hardened git calls and file reads, linear patterns (K263).
 // Namespace imports, so a test whose export is still missing fails alone instead of the whole file.
+import * as ciHooks from '../hooks/ci'
 import * as dataHooks from '../hooks/data'
 import * as parseHooks from '../hooks/parse'
 import * as viewHooks from '../hooks/views'
@@ -996,4 +997,159 @@ test("T043 P2: plain turns control, line and paragraph separator characters into
   expect(plain('qa r1\n@abc\rACCEPT\u2028by\u2029x\ty\u0007z\u0085w\u200bv')).toBe('qa r1 @abc ACCEPT by x y z w v')
   expect(plain('security\u001b[2J \u{1F510} HUMAN_APPROVAL\u0000')).toBe('security [2J \u25c8 HUMAN_APPROVAL ')
   expect(cut('a\nb\u2028c', 10)).toBe('a b c')
+})
+
+// Code scan of 2026-12-24, findings 10, 11, 12 and 16.
+const scanTree = (path: string, branch: string) => `worktree ${path}\nHEAD ${'a'.repeat(40)}\nbranch refs/heads/${branch}\n`
+const scanRaw = (card: Record<string, unknown>, files: Record<string, string>): Raw => ({
+  default_branch: 'main',
+  now: 1,
+  self: '/r',
+  source: '/r',
+  worktree_list: scanTree('/r', 'main'),
+  for_each_ref: ['refs/remotes/origin/HEAD', 'refs/remotes/origin/card/t1'].map(r => [r, 'a'.repeat(40), '', '', '1'].join('\t')).join('\n'),
+  trusted_state: JSON.stringify({ cards: { T001: card } }),
+  worktrees: { '/r': { status: '', files: { 'docs/delix/STATE.json': JSON.stringify({ cards: { T001: card } }), ...files } } },
+})
+const SCAN_FILE = 'docs/delix/tasks/T001-x.md'
+
+test('scan 10: a tier that is no integer follows the parity cases, and never lowers the review (board.py has the same rule)', () => {
+  const wrong: string[] = []
+  for (const c of PARITY.tier_cases) {
+    const card = { status: 'open', file: SCAN_FILE, ...(c.tier === null ? {} : { tier: c.tier }) }
+    const d = derive(scanRaw(card, c.text === null ? {} : { [SCAN_FILE]: c.text }))
+    if (d.queue.waiting.some(w => w.reason === 'tier 3 approval') !== c.waits) wrong.push(c.name)
+  }
+  expect(wrong).toEqual([])
+  const review = {
+    status: 'in_review', pr: 7, file: SCAN_FILE,
+    agents: [{ role: 'implementer', branch: 'card/t1' }, { role: 'qa', round: 1, sha: 'a'.repeat(40), verdict: 'ACCEPT' }],
+  }
+  const row = { [SCAN_FILE]: PARITY.tier_cases.find(c => c.name === 'unreadable text, card file 1')?.text ?? '' }
+  expect(derive(scanRaw(review, row)).queue.ready).toEqual([])
+  expect(derive(scanRaw({ ...review, tier: 1 }, row)).queue.ready).toHaveLength(1)
+})
+
+test('scan 10: the pane reads the card file of an open card without a STATE tier and shows its approval', async ($, on) => {
+  const row = (id: string, tier: string) => `# ${id} — x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| ${id} | S | ${tier} | docs | 1 | open |\n`
+  const agents = [{ role: 'implementer', by: 'claude/x' }]
+  const card = (id: string) => ({ status: 'open', file: `docs/delix/tasks/${id}-x.md`, agents })
+  world(on, {
+    [`${ROOT}/docs/delix/STATE.json`]: JSON.stringify({ cards: { T001: card('T001'), T002: card('T002') } }),
+    [`${ROOT}/docs/delix/tasks/T001-x.md`]: row('T001', '3'),
+    [`${ROOT}/docs/delix/tasks/T002-x.md`]: row('T002', '2'),
+  }, { top: ROOT, common: '.git', trees: scanTree(ROOT, 'main') })
+  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect(await ui.find({ type: 'Text', text: /T001.*tier 3 approval/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /T002.*tier 3 approval/ })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('scan 10: a card without a ledger and without any tier waits like Tier 3', () => {
+  const card = { status: 'open', pr: null, isMerged: false, reasons: null }
+  expect(parseHooks.gatesOf({ ...card, tier: null }, null)).toEqual(['lock'])
+  expect(parseHooks.gatesOf({ ...card, tier: 2 }, null)).toEqual([])
+})
+
+const PYTEST = '$ pytest -q\n..F.\n=== short test summary info ===\nFAILED tests/test_a.py::test_x - assert 1 == 2\n1 failed, 3 passed in 0.10s\n\n[exit 1]\n\n'
+
+test('scan 11: pytest summaries and check marks are counted once', () => {
+  const count = (text: string) => {
+    const { pass, fail } = parseHooks.runProgress(text)
+    return [pass, fail]
+  }
+  expect(count('$ pytest -q\n....\n4 passed in 0.10s\n\n[exit 0]\n\n')).toEqual([4, 0])
+  expect(count(PYTEST)).toEqual([3, 1])
+  expect(count('===== 1 failed, 2 passed, 1 skipped, 1 xfailed, 1 warning, 2 errors in 61.20s (0:01:01) =====\n')).toEqual([2, 3])
+  expect(count('FAILED tests/test_a.py::test_x - assert 1 == 2\n')).toEqual([0, 1])
+  expect(count(PYTEST + PYTEST)).toEqual([6, 2])
+  expect(count('✔ 1 a\n✔ 2 b\nALL PASSED\n')).toEqual([2, 0])
+  expect(count('✔ 1 a\n✘ 2 b\nFAILED\n')).toEqual([1, 1])
+  expect(count('FAILED\n')).toEqual([0, 1])
+  expect(count(' ✔ Container web  Started\n')).toEqual([0, 0])
+  expect(count('no summary here: 4 passed the door\n')).toEqual([0, 0])
+  const t0 = Date.now()
+  count(`${'1 passed, '.repeat(20_000)}x\n${'='.repeat(200_000)}\n${'1'.repeat(200_000)}\n`)
+  expect(Date.now() - t0).toBeLessThan(500)
+})
+
+test('scan 11: output without a recognised count shows no zero in the card and the wait view', async ($, on) => {
+  world(on, { ...FILES, '/w/t002/.delix/test-result.txt': '$ make check\nall good\n\n[exit 0]\n\n' })
+  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
+  for (const surface of SURFACES) {
+    const ui = await $.ui.mount({ ...PANE, surface })
+    await ui.press({ key: 'card-T002' })
+    expect(await ui.find({ type: 'Text', text: /GEÇTİ|KALDI/ })).toBeUndefined()
+    expect(await ui.find({ type: 'Text', text: /Test sayısı tanınmadı/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /\[exit 0\]/ })).toBeDefined()
+    await ui.press({ key: 'tab-pano' })
+    await ui.unmount()
+  }
+})
+
+test('scan 11: a running command without a recognised count shows a dash, not zeros', async ($, on) => {
+  const { now } = world(on, { ...FILES, '/tmp/b8.output': 'compiling\n' })
+  on('tool.call', () => ({
+    result: { stdout: '', stderr: '', interrupted: false, backgroundTaskId: 'b8' },
+    text: 'Command running in background with ID: b8. Output is being written to: /tmp/b8.output',
+  }))
+  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
+  await $.tool.call({ tool: 'Bash', command: 'bash tests/run_all.sh', run_in_background: true })
+  await now.advance(2100)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'tab-bekleme' })
+  expect((await ui.find({ type: 'Text', text: /takım/ }))?.text).toBe('takım - · kontrol -')
+  await ui.unmount()
+})
+
+test('scan 12: two notifications in one text give each task its own status', () => {
+  const one = (id: string, status: string, more = '') => `<task-notification>\n<task-id>${id}</task-id>\n<status>${status}</status>\n<summary>${more}</summary>\n</task-notification>`
+  const read = (text: string, id: string) => parseHooks.notificationStatus(JSON.stringify([{ type: 'text', text }]), id)
+  const two = `${one('aaa', 'completed', 'before bbb')}\n${one('bbb', 'failed')}`
+  expect(read(two, 'aaa')).toBe('completed')
+  expect(read(two, 'bbb')).toBe('failed')
+  expect(read(one('aaa', 'completed', 'mentions bbb'), 'bbb')).toBeNull()
+  expect(read(one('a12', 'completed'), 'a1')).toBeNull()
+  // no tags: as before, the first status word of the text
+  expect(read('Background task b7 failed', 'b7')).toBe('failed')
+  expect(read('<task-notification>task b7 was killed</task-notification>', 'b7')).toBe('killed')
+})
+
+test('scan 16: a card id is T and three or more digits everywhere in the pane', async ($, on) => {
+  for (const c of PARITY.id_cases) {
+    const d = derive(scanRaw({ status: 'accepted' }, { '.delix/card': c.marker }))
+    expect(d.agents.map(a => a.card)).toEqual([c.card])
+  }
+  expect(parseHooks.parseCard('# T1000 — Long id\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T1000 | S | 3 | docs | 4 | open |\n'))
+    .toMatchObject({ title: 'Long id', table: { tier: 3, role: 'docs', wave: 4 } })
+  expect(Object.keys(parseMetrics('| card | cost |\n|---|---|\n| T1000 x | 1,5 |\n'))).toEqual(['T1000'])
+  world(on, {
+    [`${ROOT}/docs/delix/STATE.json`]: JSON.stringify({ cards: { T100: { status: 'accepted', tier: 1 }, T1000: { status: 'in_progress', tier: 1 } } }),
+    [`${ROOT}/docs/delix/tasks/T1000-long.md`]: '# T1000 — Long id\n',
+    '/w/a/.delix/card': 'docs/delix/tasks/T1000-long.md\n',
+  }, { top: ROOT, common: '.git', trees: `${scanTree(ROOT, 'main')}\n${scanTree('/w/a', 'x')}` })
+  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'card-T1000' })
+  expect(await ui.find({ type: 'Text', text: /Long id/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /worktree \/w\/a/ })).toBeDefined()
+  await ui.press({ key: 'tab-pano' })
+  await ui.press({ key: 'card-T100' })
+  expect(await ui.find({ type: 'Text', text: /Açık worktree yok/ })).toBeDefined()
+  await ui.unmount()
+  const targets = ['T12', 'T100', 'T1000'].map(id => ({ id, isArchived: false, isMerged: false, status: 'in_review', pr: '#5', statePr: '#5' }))
+  expect(ciHooks.ciTargets(targets as never, null, { owner: 'o', name: 'n' }).map(t => t.id)).toEqual(['T100', 'T1000'])
+})
+
+test('scan 16: /delix-board kart T1000 opens that card', async ($, on) => {
+  world(on, {
+    [`${ROOT}/docs/delix/STATE.json`]: JSON.stringify({ cards: { T100: { status: 'open', tier: 1 }, T1000: { status: 'open', tier: 1 } } }),
+    [`${ROOT}/docs/delix/tasks/T1000-long.md`]: '# T1000 — Long id\n',
+  })
+  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
+  await $.command.run({ command: 'delix-board', args: 'kart T1000' })
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect(await ui.find({ type: 'Text', text: /Long id/ })).toBeDefined()
+  await ui.unmount()
 })

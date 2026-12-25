@@ -19,7 +19,7 @@ export const CUSTOM_LABEL = 'özel desen'
 export const STORE_LOG = 'delix-board: shared runs failed: store'
 
 const LABELS = new Set(DEFAULT_PATTERNS.map(p => p.label))
-const CARD_RE = /^T\d{3}$/
+const CARD_RE = /^T\d{3,}$/
 const NAME_RE = /^[A-Za-z0-9._-]{1,40}$/
 
 const isPlain = (v: unknown): v is Record<string, unknown> =>

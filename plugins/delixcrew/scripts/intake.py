@@ -34,12 +34,12 @@ TITLE_MAX, REASON_MAX, REF_MAX = 120, 300, 40
 # Spec F section 4. One compiled pattern per form; no alternation inside one pattern and no nested quantifier.
 ID_RE = re.compile(r"I[0-9]{3}", re.ASCII)
 REF_RES = (re.compile(r"F[0-9]{3,}", re.ASCII), re.compile(r"K[0-9]+", re.ASCII),
-           re.compile(r"T[0-9]{3}\.R[0-9]+(\.[0-9]+)?", re.ASCII), re.compile(r"[A-Z]\.close(\.[0-9]+)?", re.ASCII),
+           re.compile(r"T[0-9]{3,}\.R[0-9]+(\.[0-9]+)?", re.ASCII), re.compile(r"[A-Z]\.close(\.[0-9]+)?", re.ASCII),
            re.compile(r"lead\.[0-9]{4}-[0-9]{2}-[0-9]{2}(\.[0-9]+)?", re.ASCII))
 REPRODUCED_RES = (re.compile(r"main@[0-9a-f]{7,40}", re.ASCII), re.compile(r"no", re.ASCII),
                   re.compile(r"not-tried", re.ASCII))
-COVERED_RES = (re.compile(r"K[0-9]+", re.ASCII), re.compile(r"T[0-9]{3}", re.ASCII), re.compile(r"#[0-9]+", re.ASCII))
-WORK_RES = (re.compile(r"T[0-9]{3}", re.ASCII), re.compile(r"spec [A-Z]", re.ASCII))
+COVERED_RES = (re.compile(r"K[0-9]+", re.ASCII), re.compile(r"T[0-9]{3,}", re.ASCII), re.compile(r"#[0-9]+", re.ASCII))
+WORK_RES = (re.compile(r"T[0-9]{3,}", re.ASCII), re.compile(r"spec [A-Z]", re.ASCII))
 AT_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", re.ASCII)
 NAME_RE = re.compile(r"[a-z_]{1,40}", re.ASCII)  # a key name safe to print
 

@@ -94,5 +94,22 @@
    {"kind": "delete_branch", "target": "claude/impl-33", "card": "T033", "command": "git branch -D claude/impl-33", "note": ""}
   ],
   "fetched_at": 1762295000
- }
+ },
+ "tier_cases": [
+  {"name": "integer 3", "tier": 3, "text": null, "waits": true},
+  {"name": "integer 2", "tier": 2, "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | 3 | backend | 1 | open |\n", "waits": false},
+  {"name": "text 3", "tier": "3", "text": null, "waits": true},
+  {"name": "text 2", "tier": "2", "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | 3 | backend | 1 | open |\n", "waits": false},
+  {"name": "missing, card file 3", "tier": null, "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | 3 \ud83d\udd10 | backend | 1 | open |\n", "waits": true},
+  {"name": "missing, card file 2", "tier": null, "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | 2 | backend | 1 | open |\n", "waits": false},
+  {"name": "missing, card file without a row", "tier": null, "text": "# T001 - x\n", "waits": true},
+  {"name": "missing, no card file", "tier": null, "text": null, "waits": true},
+  {"name": "unreadable text, card file 1", "tier": "high", "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | 1 | backend | 1 | open |\n", "waits": false},
+  {"name": "missing, card file cell without a number", "tier": null, "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | ? | backend | 1 | open |\n", "waits": true}
+ ],
+ "id_cases": [
+  {"marker": "docs/delix/tasks/T001-x.md", "card": "T001"},
+  {"marker": "docs/delix/tasks/T1000-x.md", "card": "T1000"},
+  {"marker": "docs/delix/tasks/T12-x.md", "card": null}
+ ]
 }

@@ -237,7 +237,7 @@ export const register: Register = (on, options) => {
     const [arg, card] = e.args.trim().toLowerCase().split(/\s+/)
     const chosen = arg ? ARG_VIEWS[arg] : undefined
     if (chosen) await update($, viewAtom, () => chosen)
-    if (card && /^t\d{3}$/.test(card)) await update($, selectedAtom, () => card.toUpperCase())
+    if (card && /^t\d{3,}$/.test(card)) await update($, selectedAtom, () => card.toUpperCase())
     await refresh($)
     if (e.args.trim() === '') await applyDefaultView($)
     const view = await read($, viewAtom)

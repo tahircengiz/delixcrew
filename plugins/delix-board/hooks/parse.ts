@@ -23,6 +23,9 @@ const REPORT_STATUSES = ['DONE_WITH_CONCERNS', 'DONE', 'NEEDS_CONTEXT', 'BLOCKED
 
 type Json = Record<string, unknown>
 
+/** A card id: `T` and three or more digits, read whole (run_card.py's form). */
+export const CARD_ID_RE = /T\d{3,}/
+
 const isObject = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v)
 const str = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? v : typeof v === 'number' ? String(v) : null)
 const num = (v: unknown): number | null => {
@@ -194,9 +197,9 @@ export type ParsedCard = {
 export function parseCard(text: string): ParsedCard {
   const lines = text.split('\n')
   const titleLine = lines.find(l => /^#\s/.test(l)) ?? ''
-  const title = tidy(titleLine.replace(/^#\s+/, '').replace(/^T\d{3}\s*[—–-]\s*/, ''))
+  const title = tidy(titleLine.replace(/^#\s+/, '').replace(/^T\d{3,}\s*[—–-]\s*/, ''))
   const table: ParsedCard['table'] = { role: null, tier: null, wave: null, status: null }
-  const rowAt = lines.findIndex(l => /^\|\s*T\d{3}\s*\|/.test(l))
+  const rowAt = lines.findIndex(l => /^\|\s*T\d{3,}\s*\|/.test(l))
   if (rowAt >= 0) {
     const cells = (l: string) => l.trim().replace(/^\||\|$/g, '').split('|').map(x => x.trim().toLowerCase())
     const row = cells(lines[rowAt] ?? '')
@@ -265,21 +268,38 @@ export function parseReport(text: string): CardReport {
   return { status, pr: prRaw === undefined ? null : Number(prRaw), summary: tidy(summary) }
 }
 
-// No `\b` after the words: `İ` is no word character to a non-unicode regex.
-const PASS_RE = /^\s*(?:GEÇTİ|PASS(?:ED)?|ok)(?=[\s:]|$)/
-const FAIL_RE = /^\s*(?:KALDI|FAIL(?:ED)?|not ok)(?=[\s:]|$)/
+// No `\b` after the words: `İ` is no word character to a non-unicode regex. A check mark counts only at the line start:
+// `docker compose` indents its own.
+const PASS_RE = /^(?:\s*(?:GEÇTİ|PASS(?:ED)?|ok)(?=[\s:]|$)|✔\s)/
+const FAIL_RE = /^(?:\s*(?:KALDI|FAIL(?:ED)?|not ok)(?=[\s:]|$)|✘\s)/
+/** pytest's last line, bare (`-q`) or between `=` signs: "1 failed, 3 passed in 0.10s". */
+const PYTEST_RE = /^(?:=+ )?(\d{1,9} [a-z]+(?:, \d{1,9} [a-z]+)*) in \d+(?:\.\d+)?s\b/
+/** A failure in pytest's short summary, which its last line counts again. */
+const PYTEST_FAILED_RE = /^(?:FAILED|ERROR) \S+::/
 
-/** A run's output: suites (`=== name`), checks passed and failed, the last lines. */
+/** A run's output: suites (`=== name`), checks passed and failed, the last lines. 0 and 0: no count was recognised. */
 export function runProgress(text: string, tailLines = 8): { suites: number; pass: number; fail: number; tail: string[] } {
   let suites = 0
   let pass = 0
   let fail = 0
+  let listed = 0 // pytest failures listed since its last summary line
   const lines = text.split('\n')
   for (const line of lines) {
-    if (/^===\s+\S/.test(line)) suites += 1
+    const summary = PYTEST_RE.exec(line)?.[1]
+    if (summary !== undefined) {
+      for (const part of summary.split(', ')) {
+        const [n, word] = part.split(' ')
+        if (word === 'passed') pass += Number(n)
+        else if (word === 'failed' || word === 'error' || word === 'errors') fail += Number(n)
+      }
+      listed = 0
+    } else if (/^===\s+\S/.test(line)) suites += 1
+    else if (PYTEST_FAILED_RE.test(line)) listed += 1
+    else if (line.trim() === 'FAILED' && fail > 0) continue // the total under the failed checks above it
     else if (FAIL_RE.test(line)) fail += 1
     else if (PASS_RE.test(line)) pass += 1
   }
+  fail += listed
   const tail = lines.map(l => l.trimEnd()).filter(l => l !== '').slice(-tailLines)
   return { suites, pass, fail, tail }
 }
@@ -308,7 +328,7 @@ export function parseMetrics(text: string): Record<string, MetricRow> {
       head = row.map(c => c.toLowerCase())
       continue
     }
-    const id = /\b(T\d{3})\b/.exec(row[0] ?? '')?.[1]
+    const id = /\b(T\d{3,})\b/.exec(row[0] ?? '')?.[1]
     if (id === undefined) continue
     const col = (re: RegExp) => {
       const i = head.findIndex(h => re.test(h))
@@ -366,7 +386,7 @@ export function gatesOf(card: { tier: number | null; status: string; pr: string 
     for (const r of ['needs_context', 'blocked']) if (card.reasons.includes(r)) gates.push(r)
     return gates
   }
-  if (card.tier === 3 && isOpen) gates.push('lock')
+  if ((card.tier ?? 3) === 3 && isOpen) gates.push('lock')
   if (card.status === 'in_review' && card.pr !== null && !card.isMerged) gates.push('merge')
   if (card.status === 'escalated') gates.push('escalated')
   if ((reportStatus === 'NEEDS_CONTEXT' || reportStatus === 'BLOCKED') && isOpen) gates.push(reportStatus.toLowerCase())
@@ -423,6 +443,14 @@ const UNSAFE = 'unsafe name: run by hand'
 const isSafeBranch = (b: string) => BRANCH_RE.test(b) && b !== 'reset' && b !== 'clean'
 
 const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v)
+/** R7: a STATE tier: an integer, or the text "1", "2" or "3"; else null (board.py's `_tier`). */
+export const readTier = (v: unknown): number | null => (typeof v === 'string' && /^[123]$/.test(v) ? Number(v) : isInt(v) ? v : null)
+/** R7: the tier in a card file's table row, the first 1, 2 or 3 in its third cell; else null (board.py's `_file_tier`). */
+const fileTier = (text: string | null): number | null => {
+  const row = text?.split('\n').find(l => /^\|[ \t]*T\d{3,}[ \t]*\|[^|]*\|/.test(l))
+  const m = /[123]/.exec(row?.split('|')[3] ?? '')
+  return m ? Number(m[0]) : null
+}
 const textOf = (v: unknown): string | null => (typeof v === 'string' ? v : null)
 const filled = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? v : null)
 /** Plain code-point order, as Python sorts strings (never localeCompare). */
@@ -537,7 +565,7 @@ function deriveUnsafe(raw: Raw): Derived {
   const byValues = new Set<string>()
   for (const c of Object.values(sourceCards)) if (isObject(c)) for (const r of records(c)) if (typeof r.by === 'string') byValues.add(r.by)
   const cardOf = (path: string) => {
-    const m = /T\d{3}/.exec(fileOf(path, '.delix/card') ?? '')
+    const m = CARD_ID_RE.exec(fileOf(path, '.delix/card') ?? '')
     return m ? m[0] : null
   }
   const roleOf = (t: Tree): string => {
@@ -575,7 +603,7 @@ function deriveUnsafe(raw: Raw): Derived {
     if (!withFiles) return null
     return cardTree.get(id)?.branch ?? null
   }
-  const tierOf = (card: Json) => (isInt(card.tier) ? card.tier : 2)
+  const tierOf = (card: Json): number | null => readTier(card.tier)
   const lastRound = (card: Json) => {
     const rounds = records(card).filter(r => (r.role === 'qa' || r.role === 'security') && isInt(r.round)).map(r => r.round as number)
     return rounds.length === 0 ? null : Math.max(...rounds)
@@ -613,14 +641,15 @@ function deriveUnsafe(raw: Raw): Derived {
         pr !== null &&
         qa !== null &&
         (qa.verdict === 'ACCEPT' || qa.verdict === 'ACCEPT_WITH_NOTES') &&
-        (tier < 2 || (sec !== null && (sec.verdict === 'CLEAN' || sec.verdict === `${LOCK} HUMAN_APPROVAL`)))
+        ((tier !== null && tier < 2) || (sec !== null && (sec.verdict === 'CLEAN' || sec.verdict === `${LOCK} HUMAN_APPROVAL`)))
       const meetsReady = isReviewed && qaSha !== null && tip === qaSha
       const isReady = meetsReady && (trusted === null || trusted.has(readyKey(id, pr, qaSha)))
       const reasons: string[] = []
       if (meetsReady) reasons.push(isReady ? 'ready to merge' : `review not on origin/${def}`)
-      if (status === 'open' && tier === 3) {
-        const file = textOf(card.file)
-        const text = file === null || statePath === null ? null : fileOf(statePath, file)
+      const file = textOf(card.file)
+      const text = file === null || statePath === null ? null : fileOf(statePath, file)
+      // a tier neither the STATE nor the card file gives waits for the approval, as Tier 3 does
+      if (status === 'open' && (tier || fileTier(text) || 3) === 3) {
         if (text === null || !(text.split('\n## ')[0] ?? '').split('\n').some(l => APPROVED_RE.test(l))) reasons.push('tier 3 approval')
       }
       const report = reportStatus(id)
@@ -771,10 +800,14 @@ export function backgroundOutputPath(text: string): string | null {
 
 /** Whether a task notification names this task, and how it ended. */
 export function notificationStatus(text: string, taskId: string): string | null {
-  if (!text.includes(taskId)) return null
-  const tagged = /<status>\s*([a-z_]+)\s*<\/status>/i.exec(text)?.[1]
+  // One text may hold several notifications: a tagged one speaks for its own task id only.
+  const parts = text.split('<task-notification>')
+  const idIn = (part: string) => /<task-id>\s*([^<\s]*)\s*<\/task-id>/.exec(part)?.[1]
+  const own = parts.find(p => idIn(p) === taskId) ?? parts.find(p => idIn(p) === undefined && p.includes(taskId))
+  if (own === undefined) return null
+  const tagged = /<status>\s*([a-z_]+)\s*<\/status>/i.exec(own)?.[1]
   if (tagged) return tagged.toLowerCase()
-  return /\b(completed|failed|killed)\b/i.exec(text)?.[1]?.toLowerCase() ?? null
+  return /\b(completed|failed|killed)\b/i.exec(own)?.[1]?.toLowerCase() ?? null
 }
 
 export const DEFAULT_PATTERNS: { label: string; re: RegExp }[] = [
