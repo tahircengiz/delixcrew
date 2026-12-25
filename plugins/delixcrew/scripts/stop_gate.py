@@ -14,7 +14,7 @@ import subprocess
 import sys
 import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import commands_hash, find_card, git, is_trusted, read_input, stop_commands  # noqa: E402
+from common import CardUnknown, commands_hash, find_card, git, is_trusted, read_input, stop_commands  # noqa: E402
 
 # All commands together end by here: hooks.json cuts the hook at 600 s, and a gate that is cut gives no answer.
 DEADLINE = time.monotonic() + 540
@@ -37,7 +37,7 @@ def open_result(path):
         sys.stderr.write(f"delixcrew Stop gate: .delix/{os.path.basename(path)} is a symlink, a hardlink or cannot be "
                          "opened; the output is not written there\n")
         return None
-    return os.fdopen(fd, "w", encoding="utf-8")
+    return os.fdopen(fd, "w", encoding="utf-8", errors="replace")  # a command can hold a lone surrogate
 
 
 def tree_id(root):
@@ -93,25 +93,57 @@ def save_state(path, red, green):  # an empty or cut file: load_state takes the 
     put(open_result(path), json.dumps({"red": red, "green": green}), last=True)
 
 
+def reported(root):
+    """The implementer is asking a question or is stuck (.delix/report.md): let it stop."""
+    report = os.path.join(root, ".delix", "report.md")
+    if not os.path.isfile(report):
+        return False
+    with open(report, encoding="utf-8", errors="replace") as f:
+        head = f.read(600)
+    return "NEEDS_CONTEXT" in head or "BLOCKED" in head
+
+
+def git_silent(root):
+    """git did not answer whether root holds a local card or which repository it is: block and run nothing, at most
+    MAX_RED times in a turn."""
+    if reported(root):
+        sys.exit(0)
+    state = os.path.join(root, ".delix", "stop-gate.json")
+    red = load_state(state)[0] if active else 0
+    if red >= MAX_RED:
+        sys.exit(0)
+    save_state(state, red + 1, None)
+    out = open_result(os.path.join(root, ".delix", "test-result.txt"))
+    for c in stop_commands(root):
+        put(out, f"$ {c}\nnot run: git did not answer in time\n[timeout]\n\n")
+    put(out, "", last=True)
+    sys.stderr.write(f"delixcrew Stop gate: git did not answer in time in {root}, so no command was run and the turn "
+                     f"cannot close. Stop again to retry; after {MAX_RED} such stops the next one passes. If this stays, "
+                     "name this cause in your final message.\n")
+    sys.exit(2)
+
+
 g = read_input()
-cwd, card = find_card(g.get("cwd") or os.getcwd())  # cwd is the card worktree's root (T093)
+active = bool(g.get("stop_hook_active"))
+try:
+    cwd, card = find_card(g.get("cwd") or os.getcwd())  # cwd is the card worktree's root (T093)
+except CardUnknown as e:
+    git_silent(e.args[0])
 if not card:
     sys.exit(0)
-active = bool(g.get("stop_hook_active"))
 state = os.path.join(cwd, ".delix", "stop-gate.json")
 red, green = load_state(state)
 if not active:  # a new turn
     red = 0
     save_state(state, red, green)
-report = os.path.join(cwd, ".delix", "report.md")
-if os.path.isfile(report):
-    with open(report, encoding="utf-8", errors="replace") as f:
-        head = f.read(600)
-    if "NEEDS_CONTEXT" in head or "BLOCKED" in head:
-        sys.exit(0)  # the implementer is asking a question or is stuck; let it stop
+if reported(cwd):
+    sys.exit(0)
 
 commands = stop_commands(cwd)  # read once: the hashed list is the list that runs
-trusted = is_trusted(cwd, commands)  # REQ-2 (K201)
+try:
+    trusted = is_trusted(cwd, commands, CardUnknown(cwd))  # REQ-2 (K201)
+except CardUnknown:
+    git_silent(cwd)
 if active and (red >= MAX_RED or (trusted and green is not None and green == tree_id(cwd))):
     sys.exit(0)  # enough red runs, or not approved and said so below; nothing changed since the last green run
 out = open_result(os.path.join(cwd, ".delix", "test-result.txt"))

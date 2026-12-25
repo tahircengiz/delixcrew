@@ -210,8 +210,9 @@ bölümünde. Güvenlik bildirimi: [SECURITY.md](SECURITY.md).
   (`--no-lazy-fetch --no-replace-objects` ile en çok 1 MiB okunur, worktree'deki kopya hiç okunmaz) ya da onun
   listelediği bir arşiv STATE'i kartı (aynı kimlik, aynı `file`) `accepted` ya da bir `merged` kaydıyla taşıyorsa
   kart bitmiştir; o zaman üç hook etkin olmaz ve stderr'e bir satır yazar (T056). Her okuma hatası onları etkin
-  bırakır. Hook'lar kartı shell'in bulunduğu klasörden yukarı doğru arar; worktree içindeki bir alt klasöre, submodule'e
-  ya da repoya `cd` yapmak onları kapatmaz (T093). Yollar worktree'nin köküne göre değerlendirilir, Stop gate orada
+  bırakır. git, `.delix/card`'ın yerel olup olmadığını zamanında yanıtlamazsa yazma ve Bash hook'ları çağrıyı reddeder,
+  Stop gate de komut çalıştırmadan turu durdurur (bir turda en çok üç kez); üçü de neden olarak git'i yazar. Hook'lar
+  kartı shell'in bulunduğu klasörden yukarı doğru arar; worktree içindeki bir alt klasöre, submodule'e ya da repoya `cd` yapmak onları kapatmaz (T093). Yollar worktree'nin köküne göre değerlendirilir, Stop gate orada
   çalışır; içerideki bir submodule'den, repodan ya da worktree'den push reddedilir, orada yapılan commit iki index'te
   de taranır. Kart bitmemişken yazma hook'u `.delix/card`'ı değiştiren bir Write'ı ve ona dokunan başka her aracı
   reddeder. Kart aslında bitmiş ama ekip lideri tarafındaki bir eksik bunu gizliyorsa ret mesajına tek bir `Cause:`

@@ -4,6 +4,11 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
 
 ## Unreleased
 
+- **The implementer hooks stay on when git is slow** (🔐): in a worktree with `.delix/card`, a git call that took longer
+  than 5 s counted as "no card", so the write, Bash and Stop hooks were inactive for that call and named the wrong
+  cause. Now the write and Bash hooks deny it and the Stop gate blocks without running the commands, at most three
+  times in a turn; the message says that git did not answer in time. The git calls of the write hook share 7 s, below
+  its own limit of 10 s, and the card lookup of the Bash hook 20 s. Sessions without a card are not affected.
 - **The write rules read path patterns as written**: a protected pattern with a bracket (`app/[id]/auth.ts`) now covers
   the folder of that name, as well as the character class it already meant, and a backwards range such as `[user-id]`
   no longer makes the hook fail on Python 3.9. A leading `./` or `/` in a pattern means the worktree's root. In a card's
