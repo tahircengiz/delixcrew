@@ -64,3 +64,7 @@ installed copy updates.
   the CHANGELOG and the release note say that the skill file has to be committed. Part of the plan: 1, `qa` reviews the
   final commit and the merge names that commit; 3, after the merge and before the tag, an install of `v0.10.0` is
   updated from GitHub in a separate config folder and the live site is read.
+- Round 2 (`554ffdd`): 38 of 38 suites exit 0. qa ACCEPT_WITH_NOTES (0 P0, 0 P1, 2 P2). Both are closed in the
+  CHANGELOG and the draft release note: a card that changes the `verify-app` skill itself is tried too, and the release
+  note says that the implementer is told to try, not that every card is tried. README and the usage pages leave the
+  first one out; they stay as #163 wrote them.
