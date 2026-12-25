@@ -769,11 +769,11 @@
         "blocks_flow": false,
         "against_principle": false,
         "reproduced": "main@5d15a31",
-        "covered_by": null
+        "covered_by": "#148"
       },
-      "decision": "defer",
+      "decision": "duplicate",
       "basis": "table",
-      "reason": "Seen on current main; one event, no open gate, no wrong sentence and no blocked step, so the table defers it.",
+      "reason": "Fixed on main by pull request 148: a bracket in the Files list is only the character itself, so a range that is not valid no longer makes the write gate fail; checked on Python 3.9.",
       "consent": null,
       "work": null
     },
