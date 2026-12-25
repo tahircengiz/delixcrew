@@ -28,8 +28,8 @@ installed copy updates.
 - **D1 · 0.11.0** (maintainer): a minor version. #163 is a new feature, and `qa` can now open a fix round for a missing
   try in the running app.
 - **D2 · delix-board stays 0.3.1:** nothing under `plugins/delix-board/` changed after `v0.10.0`.
-- **D3 · CHANGELOG:** the item of #163 gets its PR number and one sentence for projects that already have a skill at
-  that path. Not listed, because no plugin user notices them: #147 (site workflow) and #162 (records).
+- **D3 · CHANGELOG:** the item of #163 gets its PR number, one sentence for projects that already have a skill at that
+  path, and one that says the skill file has to be committed. Not listed, because no plugin user notices them: #147 (site workflow) and #162 (records).
 - **D4 · SECURITY.md:** only the newest minor version is supported (T094 D2): `0.11.x`.
 - **D5 · No "coming in" label** exists on the four pages. The footer date is already 2026-12-25.
 - **D6 · `marketplace.json`** holds no version, so it does not change.
@@ -58,3 +58,9 @@ installed copy updates.
 - No change to the rules of #163; a fault found in them is reported.
 
 ## Review findings (filled by the lead)
+- Round 1 (`1ea2b8c`): security 🔐 HUMAN_APPROVAL for the protected path, no finding at any level. Its note on the draft
+  release note is closed: 127.0.0.1 and synthetic data are what the implementer is told, no hook enforces them.
+- Contrarian (job E): FILL GAPS: 1, 2, 3 (asked through the maintainer's own premortem agent). Filled before the PR: 2,
+  the CHANGELOG and the release note say that the skill file has to be committed. Part of the plan: 1, `qa` reviews the
+  final commit and the merge names that commit; 3, after the merge and before the tag, an install of `v0.10.0` is
+  updated from GitHub in a separate config folder and the live site is read.
