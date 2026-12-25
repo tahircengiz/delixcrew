@@ -58,6 +58,10 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
 - **Security fix in the Bash hook** (🔐): the merge, feedback and triage rules also read a `gh` command whose options
   stand before its subcommand, in every place `gh` takes them. The class is input validation. What you notice: nothing
   new for read commands or for `gh pr create`; `tests/gh_option_tests.sh` lists the forms.
+- **The secret scan of feedback drafts and triage comments no longer depends on the project you are in**: `gitleaks`
+  now runs in an empty temporary folder, without `GITLEAKS_*` variables, and ignores inline `gitleaks:allow` comments,
+  so a project's `.gitleaks.toml` or `.gitleaksignore` cannot hide a finding in text that goes to a public issue. The
+  scans before a commit and a push still follow the project's gitleaks files.
 
 ## 0.9.1 — 2026-12-16
 

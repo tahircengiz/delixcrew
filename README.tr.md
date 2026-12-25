@@ -338,7 +338,8 @@ metindeki `github.com/…` yolu nerede geçerse geçsin aynı sahip kuralından 
 `vendor/github.com/acme/private-lib/x.go` → `vendor/github.com<redacted:path>`.
 
 **Taslağı ne engeller** (`VERDICT: BLOCKED: <neden>`, `send` 4 ile çıkar; sır değeri basılmaz): ham ya da redakte
-metinde `gitleaks` bulgusu, ya da `gitleaks`'in olmaması, hata vermesi, zaman aşımı; görünmez Unicode kontrol karakteri
+metinde `gitleaks` bulgusu, ya da `gitleaks`'in olmaması, hata vermesi, zaman aşımı (bu tarama projenin
+`.gitleaks.toml` ve `.gitleaksignore` dosyalarına, `GITLEAKS_*` değişkenlerine ve satır içi `gitleaks:allow` yorumuna uymaz); görünmez Unicode kontrol karakteri
 (zero-width, bidi); harf, sayı, noktalama işareti, sembol, boşluk, yeni satır ya da sekme olmayan başka her karakter
 (`invisible character`: ör. U+2028, U+2029, variation selector, Hangul filler ya da tek başına surrogate; U+FE0F gibi
 bir emoji seçici yalnız U+2764 gibi görünür bir sembolden sonra gelebilir), bu yüzden NFKC'nin tek karaktere
@@ -415,7 +416,7 @@ Bir adım başarısız olduktan sonra `apply` yeniden çalıştırılırsa yaln�
 
 **Yorumu ne engeller** (`VERDICT: BLOCKED: <neden>`, `preview` 4 ile çıkar, komut verilmez): triage'dan sonra issue
 değişmişse; gerekçe ya da sorularda `@` mention, HTML ya da karakter referansı; görünmez karakterler; bir `gitleaks`
-bulgusu, ya da `gitleaks`'in olmaması veya hata vermesi; 32+ karakterlik opak dizi; feedback `config.json`'ı
+bulgusu, ya da `gitleaks`'in olmaması veya hata vermesi (taslaktakiyle aynı tarama); 32+ karakterlik opak dizi; feedback `config.json`'ı
 (`--terms` terimleriniz) var ama okunabilir bir JSON nesnesi değilse (bozuk, 1 MiB'tan büyük ya da 32 seviyeden derin,
 normal dosya değil) ya da `extra_terms` bir string listesi değilse, çünkü yorum terimleriniz olmadan redakte edilmez. Yorum yalnız kaydedilmiş gerekçe,
 sorular ve kopya numarasından kurulur, asla issue metninden değil.

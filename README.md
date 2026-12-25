@@ -337,7 +337,8 @@ this for a port: `**ci.acme-corp.net**:8080/api/x` → `**<redacted:host>**:8080
 appears, keeps the same owner rule: `vendor/github.com/acme/private-lib/x.go` → `vendor/github.com<redacted:path>`.
 
 **What blocks a draft** (`VERDICT: BLOCKED: <reason>`, `send` exits 4; no secret value is printed): a `gitleaks` finding
-in the raw or the redacted text, or `gitleaks` missing, failing or timing out; an invisible Unicode control character
+in the raw or the redacted text, or `gitleaks` missing, failing or timing out (this scan ignores the project's
+`.gitleaks.toml` and `.gitleaksignore`, `GITLEAKS_*` variables and inline `gitleaks:allow` comments); an invisible Unicode control character
 (zero-width, bidi); any other character that is not a letter, number, punctuation mark, symbol, space, newline or tab
 (`invisible character`: for example U+2028, U+2029, a variation selector, a Hangul filler or a lone surrogate; an emoji
 selector such as U+FE0F may only follow a visible symbol such as U+2764), so text with combining marks that NFKC does
@@ -414,7 +415,7 @@ work. Re-running `apply` after a failed step does only the steps still missing.
 
 **What blocks a comment** (`VERDICT: BLOCKED: <reason>`, `preview` exits 4, no command is given): the issue changed
 since it was triaged; an `@` mention, HTML or a character reference in the reason or questions; invisible characters; a
-`gitleaks` finding, or `gitleaks` missing or failing; a 32+ character opaque string; a feedback `config.json` (your
+`gitleaks` finding, or `gitleaks` missing or failing (the same scan as for a draft); a 32+ character opaque string; a feedback `config.json` (your
 `--terms`) that is there but not a readable JSON object (malformed, over 1 MiB or 32 levels deep, not a regular file),
 or whose `extra_terms` is not a list of strings, so the comment is never redacted without your terms. The comment is built only from the recorded reason, questions and
 duplicate number, never from the issue text.
