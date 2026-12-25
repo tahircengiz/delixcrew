@@ -73,6 +73,9 @@ için gerekmez; headless oturumlarda hiçbir şey çizmez.
 claude plugin install delix-board@delixcrew
 ```
 
+Kendi sürümü vardır: `claude plugin marketplace update delixcrew` komutundan sonra
+`claude plugin update delix-board@delixcrew` ile güncelle ve Claude'u yeniden başlat.
+
 ![Terminalde delix-board](plugins/delix-board/assets/board-terminal-pano.png)
 
 ## Akış

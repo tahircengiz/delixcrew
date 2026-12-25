@@ -24,6 +24,8 @@ delix-board **0.3.1**, so that an installed copy updates.
 - Modify: `SECURITY.md` (supported versions)
 - Modify: `docs/spec/delix-board.md` (the two version lines)
 - Modify: `site/index.html`, `site/usage.html`, `site/tr/index.html`, `site/tr/usage.html` (version marks, footer date)
+- Modify (round 1): `README.md`, `README.tr.md`, `plugins/delix-board/README.md` and the two usage pages: how to update
+  delix-board
 - Create: `docs/delix/tasks/T109-release-0-10-0.md` (this card)
 - Test: none new (`tests/site_tests.sh` checks the version marks).
 
@@ -48,6 +50,7 @@ delix-board **0.3.1**, so that an installed copy updates.
 - Every `tests/*_tests.sh` → exit 0.
 - `claude plugin validate .`, `claude plugin validate plugins/delixcrew`, `claude plugin validate plugins/delix-board` →
   exit 0.
+- `claude plugin test plugins/delix-board` → 131 pass, 0 fail (added in round 1).
 - `grep -c '^## Unreleased' CHANGELOG.md` → `0`.
 - `grep -rnF '0.9.1' site plugins/*/.claude-plugin` → no output.
 - Upgrade trial in a separate config folder: an install of `v0.9.1` from a git marketplace, then
@@ -63,3 +66,13 @@ delix-board **0.3.1**, so that an installed copy updates.
 - An open security note appears only by its class (K418).
 
 ## Review findings (filled by the lead)
+- Round 1 (`f13ea72`, PR #161): 37 of 37 suites exit 0. qa ACCEPT_WITH_NOTES (0 P0, 0 P1, 2 P2), security
+  🔐 HUMAN_APPROVAL for the protected paths, nothing above Low (two Lows on wording and evidence). `/security-review` was
+  not run: the diff has no code (as for T094). Closed in round 1:
+  - The upgrade trial had used a local folder. Repeated from a git URL (redirected to a local bare repository whose main
+    moved from `v0.9.1` to `f13ea72`): 0.9.1 → 0.10.0 and 0.2.1 → 0.3.1, and the old version's cache folder stays.
+  - The pane's own tests were not in the evidence: `claude plugin test plugins/delix-board` gives 131 pass, 0 fail.
+  - The draft release note names the Stop gate's limit of three blocks when git is slow.
+- Contrarian (job E): FILL GAPS: 1, 2, 3 (asked through the maintainer's own premortem agent), filled 3/3: the git trial
+  above; the documents said how to install delix-board but not how to update it; the update of the maintainer's machine
+  also runs `claude plugin update`.
