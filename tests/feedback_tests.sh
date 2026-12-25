@@ -81,6 +81,14 @@ out=$(cd "$B" && mk "$J1" 'd["title"]="preview HANGS on large queue!! 2"' | fb a
 out=$(fb drop F001); [ "$(jq_ "$Q/F001.json" "d['status']")" = dropped ] && [ -f "$Q/F001.json" ] && ok "drop: status dropped, file kept" || bad "drop ($out)"
 out=$(cd "$A" && echo "$J1" | fb add)
 [ "$out" = "F001 duplicate (count 3, dropped)" ] && [ "$(jq_ "$Q/F001.json" "d['status']")" = dropped ] && ok "REQ-2 duplicate of dropped stays dropped" || bad "REQ-2 dropped revived ($out)"
+cp "$Q/F001.json" "$T/F001.bak"
+count(){ # stored count (JSON text), count after the duplicate
+  python3 -c 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); d["count"]=json.loads(sys.argv[2]); json.dump(d,open(p,"w"))' "$Q/F001.json" "$1"
+  out=$(cd "$A" && echo "$J1" | fb add 2>&1); rc=$?
+  [ $rc -eq 0 ] && [ "$out" = "F001 duplicate (count $2, dropped)" ] && [ "$(nfiles)" -eq 1 ] && [ "$(jq_ "$Q/F001.json" "d['count']")" = "$2" ] \
+    && ok "REQ-2 duplicate over a stored count of $1: count $2" || bad "REQ-2 duplicate over a stored count of $1 (rc=$rc, $(echo "$out" | tail -1))"
+  cp "$T/F001.bak" "$Q/F001.json"; }
+count null 2; count '"x"' 2; count '[1]' 2; count Infinity 2; count NaN 2; count 7 8
 schema(){ # name, python mutation, field expected in stderr
   out=$(cd "$A" && mk "$J1" "$2" | fb add 2>&1); rc=$?
   [ $rc -eq 2 ] && echo "$out" | grep -q "$3" && [ "$(nfiles)" -eq 1 ] && ok "REQ-2 schema: $1 → exit 2 ($3)" || bad "REQ-2 schema: $1 (rc=$rc, $out)"; }

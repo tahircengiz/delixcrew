@@ -236,6 +236,9 @@ def validate(d, n, stored=False):
             return "questions: more than %d" % QUESTIONS_MAX
         if any(len(x) > QUESTION_MAX for x in q):
             return "questions: one is longer than %d characters" % QUESTION_MAX
+    for k in ("reason", "questions"):
+        if any(unicodedata.category(c) == "Cs" for x in ([d[k]] if k == "reason" else d.get(k) or []) for c in x):
+            return "%s: lone surrogate" % k
     if stored:
         if not is_int(d["issue"]) or d["issue"] != n:
             return "issue: not #%d" % n

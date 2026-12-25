@@ -218,6 +218,8 @@ schema "question > 300"         'd["decision"]="needs-info"; d["questions"]=["q"
 schema "bad decision"           'd["decision"]="accept; rm -rf"'                        decision
 schema "issue_sha not 12 hex"   'd["issue_sha"]="xyz"'                                  issue_sha
 schema "issue_sha missing"      'del d["issue_sha"]'                                    issue_sha
+schema "lone surrogate in reason"   'd["reason"]="x "+chr(0xd83d)+" y"'                 "error: reason: lone surrogate"
+schema "lone surrogate in question" 'd["decision"]="needs-info"; d["questions"]=["ok?","q"+chr(0xdc00)+"?"]' "error: questions: lone surrogate"
 out=$(echo '{not json' | tr_ record 13 2>&1); [ $? -eq 2 ] && [ ! -e "$D/13.json" ] && ok "REQ-5 schema: invalid JSON → exit 2" || bad "REQ-5 invalid JSON ($out)"
 ISHA14=$(field "$(tr_ show 14)" issue-sha)
 out=$(printf '{"issue_sha":"%s","decision":"wontfix","reason":"No."}' "$ISHA14" | tr_ record 14 2>&1); rc=$?
@@ -275,6 +277,7 @@ tamper "issue is another number"  'd["issue"]=13'
 tamper "unknown key"              'd["note"]="x"'
 tamper "reason not a string"      'd["reason"]=5'
 tamper "status unknown"           'd["status"]="sent"'
+tamper "lone surrogate in reason" 'd["reason"]="x "+chr(0xd83d)+" y"'
 echo '{broken' > "$D/12.json"; pv=$(tr_ preview 12 2>&1); rc=$?
 [ $rc -eq 4 ] && echo "$pv" | grep -qx "VERDICT: BLOCKED: invalid record" && ok "REQ-5 record not JSON: BLOCKED: invalid record" || bad "REQ-5 broken record (rc=$rc, $pv)"
 cp "$T/12.bak" "$D/12.json"
