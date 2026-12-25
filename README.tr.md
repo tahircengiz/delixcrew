@@ -484,6 +484,14 @@ Worktree dışına, örneğin ana checkout'a Bash ile yapılan bir yazım o diff
 izni kartın başlık tablosundan sonraki `**🔐 Approved:** <YYYY-MM-DD> <kim>` satırıyla
 açılır; bu satırı yalnız ekip lideri, kullanıcının sohbetteki açık "evet"inden sonra yazar ve main'e commit eder.
 
+İki yazma kuralı bir yol desenini şöyle okur: baştaki `./` ya da `/` worktree'nin köküdür; `/ci/**` yalnız kökteki
+`ci` klasörüdür. `protected_paths` ve `test_paths` içinde `[` hem karakterin kendisi hem de karakter sınıfının başıdır;
+`app/[id]/auth.ts` hem adı `[id]` olan klasörü hem `app/i/auth.ts`'i kapsar. İki okumayı aynı anda isteyen bir desen
+(`app/[id]/v[12].ts`) o klasörü eşlemez: addaki parantezi `[[]` diye yaz (`app/[[]id]/v[12].ts`). Kartın Files
+listesinde köşeli parantez yalnız karakterin kendisidir, klasörsüz bir ad (`package.json`, `*.json`) yalnız köktedir
+(bir klasörün düz adı o klasörü yine açar) ve ters tırnak içindeki parantez yolun parçasıdır; dışındaki parantez
+nottur.
+
 Bash yazma kuralı (yönlendirme, `cp`, `mv` ve `tee`) hedefi de worktree'nin köküne göre eşler. Shell kökün
 altındaysa hedefi iki klasöre göre de eşler, çünkü komut `cd ..` ile başlayabilir: `scripts/**` korunuyorsa `web/`
 içinde `scripts/x.py`'ye yönlendirme, `web/scripts/x.py` kastedilse de reddedilir (T093). `scripts/**` gibi klasörlü

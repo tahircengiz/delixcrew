@@ -4,6 +4,12 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
 
 ## Unreleased
 
+- **The write rules read path patterns as written**: a protected pattern with a bracket (`app/[id]/auth.ts`) now covers
+  the folder of that name, as well as the character class it already meant, and a backwards range such as `[user-id]`
+  no longer makes the hook fail on Python 3.9. A leading `./` or `/` in a pattern means the worktree's root. In a card's
+  Files list a name without a folder (`package.json`) opens only the file at the root, no longer files of that name in
+  other folders; a bracket there is only the character itself, and a path with parentheses (`app/(group)/a.ts`) can be
+  listed. **Check your cards:** a file in a folder has to be listed with its folder.
 - **New logo and plugin icon** (K800): the word "delixCrew" with one arm of the x in green; the icon is the same x. The
   READMEs and the site show it in light and dark, and the plugin ships `.claude-plugin/icon.png` for the Claude
   plugin directory listing.
