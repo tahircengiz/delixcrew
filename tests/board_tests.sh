@@ -702,12 +702,17 @@ for cid, tier in (("T001", "3"), ("T002", "2"), ("T003", None)):  # T02<n>: no f
         with open(os.path.join(d, "tasks", c + "-x.md"), "w") as f:
             f.write("# %s - x\n" % c + ("" if tier is None else "\n| id | size | tier | role | wave | status |\n"
                     "|---|---|---|---|---|---|\n| %s | S | %s | docs | 1 | open |\n" % (c, tier)))
+for cid, body in (("T031", "| T002 | S | 1 | docs | 1 | open |"),  # another card's row; own row in a later section
+                  ("T032", "## Notes\n| T032 | S | 1 | docs | 1 | open |")):
+    cards[cid] = {"status": "open"}
+    with open(os.path.join(d, "tasks", cid + "-x.md"), "w") as f:
+        f.write("# %s - x\n\n%s\n" % (cid, body))
 json.dump({"cards": cards}, open(os.path.join(d, "STATE.json"), "w"))
 PYS
 python3 "$S/board.py" --project "$X" --json | python3 -c '
 import json, sys
 d = json.load(sys.stdin)
-want = {"T001": True, "T002": False, "T003": True, "T011": True, "T012": False, "T013": True,
+want = {"T031": True, "T032": True, "T001": True, "T002": False, "T003": True, "T011": True, "T012": False, "T013": True,
         "T021": True, "T022": False, "T023": True}
 assert {c["id"]: "\U0001F510" in c["gates"] for c in d["cards"]} == want, d["cards"]
 assert {x["card"] for x in d["queue"]["waiting"]} == {k for k, v in want.items() if v}, d["queue"]["waiting"]

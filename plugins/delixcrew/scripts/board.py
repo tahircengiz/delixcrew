@@ -119,11 +119,11 @@ def report_summary(text):
 
 
 def from_card_file(text):
-    """role/tier/wave/status from the table row at the top of a task card (fallback when STATE lacks them)."""
+    """role/wave/status from the table row at the top of a task card (fallback when STATE lacks them); tier: _file_tier."""
     for line in text.splitlines():
         if line.startswith("| T") and line.count("|") >= 7:
             h = [x.strip() for x in line.strip("|").split("|")]
-            return {"role": h[3], "tier": h[2], "wave": h[4], "status": h[5]}
+            return {"role": h[3], "wave": h[4], "status": h[5]}
     return {}
 
 
@@ -830,8 +830,8 @@ def collect(root):
             for k in ("role", "status"):
                 if c.get(k) in (None, "") and fallback.get(k):
                     c[k] = fallback[k]
-            if _tier(c.get("tier")) is None and fallback.get("tier"):
-                c["tier"] = _file_tier(text, cid) or fallback["tier"]
+            if _tier(c.get("tier")) is None:
+                c["tier"] = _file_tier(text, cid) or c.get("tier")
             if c.get("wave") is None and fallback.get("wave", "").isdigit():
                 c["wave"] = int(fallback["wave"])
     verifications = [v for v in field("verifications", list) if isinstance(v, dict)]
