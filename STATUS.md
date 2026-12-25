@@ -2011,7 +2011,11 @@ Taban origin/main `9224f1b`; ayrı klonda çalışıldı, yerel main'e dokunulma
 - Bu bölümün kararları K serisine numara almaz; sıradaki K numarası değişmedi.
 - Bulgu 1–9 main'de düzeltildi: #148, #149, #150, #152, #154. Ana checkout `bdf3550`'de; kart kuralları canlı bir
   deneme oturumunda sınandı (2026-12-25). Stop gate'in süre bütçesi canlı oturumda denenmedi.
-- Bulgu 10–16 (düşük) açık: 10–13 ve 16 için PR #151, 14 ve 15 başlamadı. Ayrıntı depo dışı notta (K418).
+- Bulgu 10–13 ve 16 (düşük) main'de düzeltildi: #151 (`eb72f8a`). İki inceleme turu, son sonuç ACCEPT:
+  `docs/delix/verifications/2026-12-25-pano-board-saglamlik.md`. Pano canlı oturumda denenmedi.
+- #151'in kuralları: STATE'te okunur tier yoksa kart dosyası okunur, orada da yoksa açık kart Tier 3 onayı bekler
+  (bakımcı seçimi); dosyada yalnız kartın kendi başlık satırı ve tam 1, 2 ya da 3 olan hücre sayılır.
+- Bulgu 14 ve 15 (düşük) açık: ayrı oturumda, ayrı PR. Ayrıntı depo dışı notta (K418).
 
 Son güncelleme (37): 2026-12-25.
 

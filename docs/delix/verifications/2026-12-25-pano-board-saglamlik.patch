@@ -1,0 +1,1020 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index fa0e02d..aa42b50 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -49,6 +49,18 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
+   `<clone>/plugins/delixcrew`. If you installed from a local folder, run `/reload-plugins` in every open
+   session, or restart it, right after you pull this change: a session that still has the old hook paths blocks every
+   Write, Edit and Bash call. No reinstall is needed.
++- **The board and the pane no longer guess on odd input** (code scan of 2026-12-24):
++  - A card's tier may be the text `"1"`, `"2"` or `"3"` in `STATE.json`. Without a readable tier there, the card file's
++    table row is read; when that gives none either, the open card waits for the Tier 3 approval. Such a card used to
++    count as Tier 2, so its approval was not listed. A merge still needs the security record unless `STATE.json` says
++    tier 1.
++  - `board.py` prints one `warning:` line and draws the rest when `STATE.json` or its `cards`, `waves` or
++    `verifications` has the wrong shape, or a card file is not UTF-8; it used to end in a traceback.
++  - The pane counts pytest's last line and `✔` / `✘` lines. When it recognises no count it says so instead of
++    showing 0 GEÇTİ / 0 KALDI.
++  - Two task notifications in one text each give their own task's status.
++  - A card id is `T` and three or more digits in `board.py`, `lead.py`, `intake.py` and the pane, as in `run_card.py`;
++    `T1000` was read as `T100` or refused.
+ 
+ ## 0.9.1 — 2026-12-16
+ 
+diff --git a/docs/spec/delix-board.md b/docs/spec/delix-board.md
+index 22433b8..4661406 100644
+--- a/docs/spec/delix-board.md
++++ b/docs/spec/delix-board.md
+@@ -33,7 +33,7 @@ Hepsi `$.fs` ve `$.process.run` ile; Node/DOM yok.
+ | `docs/delix/tasks/T<nnn>-*.md` | kart başlığı, üst tablo satırı (STATE'te eksik alanlar için yedek, `board.py` `from_card_file` ile aynı), `## Files` maddeleri, `## Review findings` / `## İnceleme bulguları` altındaki tur maddeleri | Başlıklar Türkçe ya da İngilizce olabilir; ikisi de tanınır |
+ | `docs/delix/verifications/*.md` | yalnız STATE.verifications'ta adı geçen rapor yolu (ayrıntıda link/ad) | İçerik parse edilmez |
+ | `docs/delix/metrics.md` | kart satırı olan markdown tablolar: ilk hücrede `T\d{3}` geçen satırdan maliyet (ilk sayı, Türkçe ondalık virgül), tur, süre (`N dk`, `N,N dk`, `N sn`, `HH:MM–HH:MM`) | Serbest metin; yalnız STATE'te olmayan değerleri doldurur. Bulunamayan "ölçülmedi" |
+-| `git worktree list --porcelain -z` | worktree yolu + dal → kart eşlemesi (`.delix/card`, yoksa dal adındaki `T\d{3}`) | `board.py` ile aynı kural; NUL ile ayrılmış alanlardan biri `\n` ya da `\r` içerirse liste boş sayılır (K263) |
++| `git worktree list --porcelain -z` | worktree yolu + dal → kart eşlemesi (`.delix/card`, yoksa dal adındaki `T\d{3,}`) | `board.py` ile aynı kural; NUL ile ayrılmış alanlardan biri `\n` ya da `\r` içerirse liste boş sayılır (K263) |
+ | `<worktree>/.delix/report.md` | Status (DONE…BLOCKED), PR, tek satır özet | `board.py` `report_summary` mantığı |
+ | `<worktree>/.delix/test-result.txt` | son 12 satır + GEÇTİ/KALDI/PASS/FAIL sayısı; `.delix/card`'lı worktree'de ayrıca boyut, mtime ve komut blokları | Kart ayrıntısında "test sonucu"; yerel kapı durumu (Spec H REQ-1, §5) |
+ | `<worktree>/docs/delix/delix.json` (`.delix/card`'lı worktree) | `test_command` (boşsa `pytest -q`) + `extra_checks` (dizge listesiyse), en çok 20 | Yerel kapının komut listesi; okunamazsa `["pytest -q"]` (Spec H REQ-1) |
+@@ -79,9 +79,10 @@ komutları (`ssh build-host '… bash tests/run_all.sh'`, `scripts/build.sh`, `g
+ - **Arka plan koşusu** (`run_in_background`, ~11 dk'lık koşularda olağan): sonuç `backgroundTaskId` ve çıktı dosyası
+   yolunu verir; dosya 2 sn'de bir `stat` edilir, büyüdükçe son ~64 KB okunur → canlı son satırlar ve sayaç.
+   **Bitiş:** `session.append` hook'u, görev bildirimi satırında bu görev kimliğini ve durumunu (`completed` / `failed` /
+-  `killed`) görünce koşuyu kapatır. Yedek: çıktı dosyası 15 dk büyümezse "sessiz" işaretlenir (bitti sayılmaz).
++  `killed`) görünce koşuyu kapatır; bir metinde birden çok bildirim varsa yalnız kendi kimliğininki okunur. Yedek: çıktı dosyası 15 dk büyümezse "sessiz" işaretlenir (bitti sayılmaz).
+ - **İlerleme:** takım sayısı = `=== <ad>` satırları; kontrol sayısı = `GEÇTİ|PASS|ok` ve `KALDI|FAIL` ile başlayan
+-  satırlar. Beklenen toplam ve süre, aynı etiketin son başarılı koşusundan (`$.store`, oturumlar arası; aynı
++  satırlar, satır başındaki `✔` ve `✘`, bir de pytest'in son satırı (`1 failed, 3 passed in 0.10s`; `error` kaldı
++  sayılır). Sayı tanınmazsa sıfır yazılmaz: koşuda `-`, kart ayrıntısında "Test sayısı tanınmadı". Beklenen toplam ve süre, aynı etiketin son başarılı koşusundan (`$.store`, oturumlar arası; aynı
+   klasördeki iki oturumda ölçüldü, Spec H K521; worktree oturumları kod okumasıyla, K525). İlk koşuda
+   yalnız sayaç ve geçen süre görünür, yüzde yok (uydurma tahmin yok).
+ - **Alt ajanlar:** `on('tool.call', { tool: 'Agent' })` `subagent_type` `delixcrew:*` olanları (qa, security, architect,
+@@ -169,7 +170,7 @@ ya da not; altında "Komutları sen çalıştırırsın; panel çalıştırmaz."
+ 
+ Kapı kuralları (K254, K255; `parse.ts` `gatesOf`): `agents` kaydı olan kart Spec C REQ-3'ü izler (`tier 3 approval`
+ → kilit, `ready to merge` → merge, `escalated`, rapordan `needs_context` / `blocked`); kaydı olmayan kart bugünkü
+-kuralı izler: Tier 3 ve açık durum → kilit; `in_review` + PR → merge, ancak PR alanı `merge <sha>` ile başlıyorsa
++kuralı izler: Tier 3 ve açık durum → kilit (tier STATE'te ve kart dosyasında okunamıyorsa Tier 3 sayılır); `in_review` + PR → merge, ancak PR alanı `merge <sha>` ile başlıyorsa
+ merge kapısı yok (LLMPortal'ın kaydı; board.py bunu ayırmıyor); `escalated`; rapordan `needs_context` / `blocked`.
+ `accepted` = merge edildi (review skill §4): merge kapısı yok.
+ 
+diff --git a/plugins/delix-board/README.md b/plugins/delix-board/README.md
+index 1184978..8c50e8f 100644
+--- a/plugins/delix-board/README.md
++++ b/plugins/delix-board/README.md
+@@ -54,8 +54,8 @@ never changes the view you picked. Switch views with the tabs, the keys `1`–`5
+ | Command | View | Shows |
+ |---|---|---|
+ | `/delix-board` | by checkout (see above) | the opening rule above: a card worktree opens Kart with its own card, a lead's checkout Pano, any other checkout Özet |
+-| `/delix-board pano` | Pano (board) | card count, rounds, cost, a status bar, pending gates (Tier 3 approval, merge, escalation), the Spec C sections Leads (with the time each lead's STATE last changed), Ajanlar (agents: role, worktree, branch, upstream, where the changes land, uncommitted files; below it, a dimmed second line with who opened the card and its last review round), Seni bekliyor (waiting on you) and Merge'e hazır (ready to merge), both with who opened each card and its last review round, and Git işleri (git actions: each command as text; the pane never runs it), cards by wave, cards of the previous spec, verifications |
+-| `/delix-board bekleme` | Bekleme (wait) | tracked long runs: elapsed time, suites and PASS/FAIL counts, the last output lines, the expected duration from earlier runs; Yerel kapılar (local gates): the Stop gate of each card worktree, informational; Diğer oturumlar (other sessions): the running Bash runs of the project's other sessions, informational; GitHub CI: the checks of the open cards' pull requests when `githubChecks` is on, informational |
++| `/delix-board pano` | Pano (board) | card count, rounds, cost, a status bar, pending gates (Tier 3 approval, also for an open card whose tier neither `STATE.json` nor the card file gives; merge; escalation), the Spec C sections Leads (with the time each lead's STATE last changed), Ajanlar (agents: role, worktree, branch, upstream, where the changes land, uncommitted files; below it, a dimmed second line with who opened the card and its last review round), Seni bekliyor (waiting on you) and Merge'e hazır (ready to merge), both with who opened each card and its last review round, and Git işleri (git actions: each command as text; the pane never runs it), cards by wave, cards of the previous spec, verifications |
++| `/delix-board bekleme` | Bekleme (wait) | tracked long runs: elapsed time, suites and PASS/FAIL counts (`PASS`/`FAIL` lines, `✔`/`✘` at the line start, pytest's last line; `-` when none is recognised), the last output lines, the expected duration from earlier runs; Yerel kapılar (local gates): the Stop gate of each card worktree, informational; Diğer oturumlar (other sessions): the running Bash runs of the project's other sessions, informational; GitHub CI: the checks of the open cards' pull requests when `githubChecks` is on, informational |
+ | `/delix-board kart T010` | Kart (card) | one card: header, review verdicts, Files list, the worktree report and test result, review rounds with finding severities; Kayıt: the card's `agents` ledger (who opened it, every qa / security record); under the PR line, the card's GitHub CI line when `githubChecks` is on |
+ | `/delix-board olcum` | Ölçüm (metrics) | cost, rounds, duration and gates per card as bars, with totals; unmeasured values are marked, never guessed |
+ | `/delix-board ozet` or `/delix-board özet` | Özet (summary) | the live STATE's lead row (path and branch; `Lead satırı yok` when there is none); among the cards that are not archived, the counts in progress, in review and being fixed, and how many wait on a gate; this branch's last verify record (verdict, date, report), else `Bu dal için verify kaydı yok: <branch>`, or `Dal yok (detached)` on a detached HEAD |
+diff --git a/plugins/delix-board/hooks/ci.ts b/plugins/delix-board/hooks/ci.ts
+index 6e17b4f..e82bee9 100644
+--- a/plugins/delix-board/hooks/ci.ts
++++ b/plugins/delix-board/hooks/ci.ts
+@@ -19,7 +19,7 @@ const PREFIXES = ['https://github.com/', 'git@github.com:', 'ssh://git@github.co
+ const PART_RE = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$/
+ const PR_RE = /^#?(\d{1,7})$/
+ const DIGITS_RE = /^\d{1,7}$/
+-const CARD_RE = /^T\d{3}$/
++const CARD_RE = /^T\d{3,}$/
+ 
+ export type CiTarget = { id: string; pr: string }
+ export type CiKind = 'failed' | 'running' | 'passed' | 'unknown'
+diff --git a/plugins/delix-board/hooks/data.ts b/plugins/delix-board/hooks/data.ts
+index bd77bfa..2dcb600 100644
+--- a/plugins/delix-board/hooks/data.ts
++++ b/plugins/delix-board/hooks/data.ts
+@@ -7,6 +7,7 @@ import type { EngineInterface } from 'claude-code'
+ import type { Card, CardReport, GateState, Slug, Snapshot, TestResult } from '../types'
+ import {
+   BRANCH_RE,
++  CARD_ID_RE,
+   derive,
+   gateCount,
+   gatesOf,
+@@ -16,6 +17,7 @@ import {
+   parseState,
+   parseTestResult,
+   parseWorktrees,
++  readTier,
+   trimSlashes,
+   type MetricRow,
+   type ParsedCard,
+@@ -238,7 +240,7 @@ async function worktrees($: EngineInterface, cache: Cache, top: string, now: num
+   return cache.worktrees
+ }
+ 
+-/** The project files a STATE points derive at: its spec, and the file of each open Tier 3 card; relative paths inside the checkout only. */
++/** The project files a STATE points derive at: its spec, and the file of each open card whose STATE tier is 3 or unreadable; relative paths inside the checkout only. */
+ function linkedFiles(text: string | undefined): string[] {
+   let state: unknown = null
+   try {
+@@ -251,7 +253,7 @@ function linkedFiles(text: string | undefined): string[] {
+   const out: string[] = typeof state.spec === 'string' ? [state.spec] : []
+   if (isRecord(state.cards)) {
+     for (const card of Object.values(state.cards)) {
+-      if (isRecord(card) && card.tier === 3 && card.status === 'open' && typeof card.file === 'string') out.push(card.file)
++      if (isRecord(card) && (readTier(card.tier) ?? 3) === 3 && card.status === 'open' && typeof card.file === 'string') out.push(card.file)
+     }
+   }
+   return out.filter(p => p !== '' && !p.startsWith('/') && !p.split('/').includes('..'))
+@@ -327,7 +329,7 @@ export async function readSnapshot($: EngineInterface, top: string, cache: Cache
+   const delix = join(root, 'docs/delix')
+   const state = await readIfChanged<ParsedState | null>($, cache, root, STATE, 'state', parseState)
+   const taskEntries = await $.fs.list(join(delix, 'tasks')).catch(() => [])
+-  const cardFiles = taskEntries.filter(f => f.kind === 'file' && /^T\d{3}-.*\.md$/.test(f.name))
++  const cardFiles = taskEntries.filter(f => f.kind === 'file' && /^T\d{3,}-.*\.md$/.test(f.name))
+   if (state === null && cardFiles.length === 0) return emptySnapshot(root)
+ 
+   // Cards of an earlier spec keep their files; their record is in the archived STATE `previous` names.
+@@ -335,7 +337,7 @@ export async function readSnapshot($: EngineInterface, top: string, cache: Cache
+   const metrics = (await readIfChanged($, cache, root, 'docs/delix/metrics.md', 'metrics', parseMetrics)) ?? ({} as Record<string, MetricRow>)
+   const parsedCards: Record<string, ParsedCard & { file: string }> = {}
+   for (const f of cardFiles) {
+-    const id = f.name.slice(0, 4)
++    const id = f.name.slice(0, f.name.indexOf('-'))
+     const path = join(delix, 'tasks', f.name)
+     const card = await readIfChanged($, cache, root, `docs/delix/tasks/${f.name}`, 'card', parseCard)
+     if (card) parsedCards[id] = { ...card, file: path }
+@@ -351,9 +353,9 @@ export async function readSnapshot($: EngineInterface, top: string, cache: Cache
+     const cardEntry = byName.get('card')
+     if (cardEntry) {
+       const text = await readIfChanged($, cache, tree.path, '.delix/card', 'text', t => t)
+-      id = /(T\d{3})/.exec(text ?? '')?.[1] ?? null
++      id = CARD_ID_RE.exec(text ?? '')?.[0] ?? null
+     }
+-    id ??= /(T\d{3})/.exec(tree.branch || basename(tree.path))?.[1] ?? null
++    id ??= CARD_ID_RE.exec(tree.branch || basename(tree.path))?.[0] ?? null
+     if (id === null) continue
+     if (cardEntry && tree.path === top) selfCard = id
+     const reportEntry = byName.get('report.md')
+diff --git a/plugins/delix-board/hooks/parse.ts b/plugins/delix-board/hooks/parse.ts
+index d317c44..cb0794c 100644
+--- a/plugins/delix-board/hooks/parse.ts
++++ b/plugins/delix-board/hooks/parse.ts
+@@ -23,6 +23,9 @@ const REPORT_STATUSES = ['DONE_WITH_CONCERNS', 'DONE', 'NEEDS_CONTEXT', 'BLOCKED
+ 
+ type Json = Record<string, unknown>
+ 
++/** A card id: `T` and three or more digits, read whole (run_card.py's form). */
++export const CARD_ID_RE = /T\d{3,}/
++
+ const isObject = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v)
+ const str = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? v : typeof v === 'number' ? String(v) : null)
+ const num = (v: unknown): number | null => {
+@@ -194,9 +197,9 @@ export type ParsedCard = {
+ export function parseCard(text: string): ParsedCard {
+   const lines = text.split('\n')
+   const titleLine = lines.find(l => /^#\s/.test(l)) ?? ''
+-  const title = tidy(titleLine.replace(/^#\s+/, '').replace(/^T\d{3}\s*[—–-]\s*/, ''))
++  const title = tidy(titleLine.replace(/^#\s+/, '').replace(/^T\d{3,}\s*[—–-]\s*/, ''))
+   const table: ParsedCard['table'] = { role: null, tier: null, wave: null, status: null }
+-  const rowAt = lines.findIndex(l => /^\|\s*T\d{3}\s*\|/.test(l))
++  const rowAt = lines.findIndex(l => /^\|\s*T\d{3,}\s*\|/.test(l))
+   if (rowAt >= 0) {
+     const cells = (l: string) => l.trim().replace(/^\||\|$/g, '').split('|').map(x => x.trim().toLowerCase())
+     const row = cells(lines[rowAt] ?? '')
+@@ -265,21 +268,38 @@ export function parseReport(text: string): CardReport {
+   return { status, pr: prRaw === undefined ? null : Number(prRaw), summary: tidy(summary) }
+ }
+ 
+-// No `\b` after the words: `İ` is no word character to a non-unicode regex.
+-const PASS_RE = /^\s*(?:GEÇTİ|PASS(?:ED)?|ok)(?=[\s:]|$)/
+-const FAIL_RE = /^\s*(?:KALDI|FAIL(?:ED)?|not ok)(?=[\s:]|$)/
++// No `\b` after the words: `İ` is no word character to a non-unicode regex. A check mark counts only at the line start:
++// `docker compose` indents its own.
++const PASS_RE = /^(?:\s*(?:GEÇTİ|PASS(?:ED)?|ok)(?=[\s:]|$)|✔\s)/
++const FAIL_RE = /^(?:\s*(?:KALDI|FAIL(?:ED)?|not ok)(?=[\s:]|$)|✘\s)/
++/** pytest's last line, bare (`-q`) or between `=` signs: "1 failed, 3 passed in 0.10s". */
++const PYTEST_RE = /^(?:=+ )?(\d{1,9} [a-z]+(?:, \d{1,9} [a-z]+)*) in \d+(?:\.\d+)?s\b/
++/** A failure in pytest's short summary, which its last line counts again. */
++const PYTEST_FAILED_RE = /^(?:FAILED|ERROR) \S+::/
+ 
+-/** A run's output: suites (`=== name`), checks passed and failed, the last lines. */
++/** A run's output: suites (`=== name`), checks passed and failed, the last lines. 0 and 0: no count was recognised. */
+ export function runProgress(text: string, tailLines = 8): { suites: number; pass: number; fail: number; tail: string[] } {
+   let suites = 0
+   let pass = 0
+   let fail = 0
++  let listed = 0 // pytest failures listed since its last summary line
+   const lines = text.split('\n')
+   for (const line of lines) {
+-    if (/^===\s+\S/.test(line)) suites += 1
++    const summary = PYTEST_RE.exec(line)?.[1]
++    if (summary !== undefined) {
++      for (const part of summary.split(', ')) {
++        const [n, word] = part.split(' ')
++        if (word === 'passed') pass += Number(n)
++        else if (word === 'failed' || word === 'error' || word === 'errors') fail += Number(n)
++      }
++      listed = 0
++    } else if (/^===\s+\S/.test(line)) suites += 1
++    else if (PYTEST_FAILED_RE.test(line)) listed += 1
++    else if (line.trim() === 'FAILED' && fail > 0) continue // the total under the failed checks above it
+     else if (FAIL_RE.test(line)) fail += 1
+     else if (PASS_RE.test(line)) pass += 1
+   }
++  fail += listed
+   const tail = lines.map(l => l.trimEnd()).filter(l => l !== '').slice(-tailLines)
+   return { suites, pass, fail, tail }
+ }
+@@ -308,7 +328,7 @@ export function parseMetrics(text: string): Record<string, MetricRow> {
+       head = row.map(c => c.toLowerCase())
+       continue
+     }
+-    const id = /\b(T\d{3})\b/.exec(row[0] ?? '')?.[1]
++    const id = /\b(T\d{3,})\b/.exec(row[0] ?? '')?.[1]
+     if (id === undefined) continue
+     const col = (re: RegExp) => {
+       const i = head.findIndex(h => re.test(h))
+@@ -366,7 +386,7 @@ export function gatesOf(card: { tier: number | null; status: string; pr: string
+     for (const r of ['needs_context', 'blocked']) if (card.reasons.includes(r)) gates.push(r)
+     return gates
+   }
+-  if (card.tier === 3 && isOpen) gates.push('lock')
++  if ((card.tier ?? 3) === 3 && isOpen) gates.push('lock')
+   if (card.status === 'in_review' && card.pr !== null && !card.isMerged) gates.push('merge')
+   if (card.status === 'escalated') gates.push('escalated')
+   if ((reportStatus === 'NEEDS_CONTEXT' || reportStatus === 'BLOCKED') && isOpen) gates.push(reportStatus.toLowerCase())
+@@ -423,6 +443,14 @@ const UNSAFE = 'unsafe name: run by hand'
+ const isSafeBranch = (b: string) => BRANCH_RE.test(b) && b !== 'reset' && b !== 'clean'
+ 
+ const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v)
++/** R7: a STATE tier: an integer, or the text "1", "2" or "3"; else null (board.py's `_tier`). */
++export const readTier = (v: unknown): number | null => (typeof v === 'string' && /^[123]$/.test(v) ? Number(v) : isInt(v) ? v : null)
++/** R7: the tier in a card file's table row, the first 1, 2 or 3 in its third cell; else null (board.py's `_file_tier`). */
++const fileTier = (text: string | null): number | null => {
++  const row = text?.split('\n').find(l => /^\|[ \t]*T\d{3,}[ \t]*\|[^|]*\|/.test(l))
++  const m = /[123]/.exec(row?.split('|')[3] ?? '')
++  return m ? Number(m[0]) : null
++}
+ const textOf = (v: unknown): string | null => (typeof v === 'string' ? v : null)
+ const filled = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? v : null)
+ /** Plain code-point order, as Python sorts strings (never localeCompare). */
+@@ -537,7 +565,7 @@ function deriveUnsafe(raw: Raw): Derived {
+   const byValues = new Set<string>()
+   for (const c of Object.values(sourceCards)) if (isObject(c)) for (const r of records(c)) if (typeof r.by === 'string') byValues.add(r.by)
+   const cardOf = (path: string) => {
+-    const m = /T\d{3}/.exec(fileOf(path, '.delix/card') ?? '')
++    const m = CARD_ID_RE.exec(fileOf(path, '.delix/card') ?? '')
+     return m ? m[0] : null
+   }
+   const roleOf = (t: Tree): string => {
+@@ -575,7 +603,7 @@ function deriveUnsafe(raw: Raw): Derived {
+     if (!withFiles) return null
+     return cardTree.get(id)?.branch ?? null
+   }
+-  const tierOf = (card: Json) => (isInt(card.tier) ? card.tier : 2)
++  const tierOf = (card: Json): number | null => readTier(card.tier)
+   const lastRound = (card: Json) => {
+     const rounds = records(card).filter(r => (r.role === 'qa' || r.role === 'security') && isInt(r.round)).map(r => r.round as number)
+     return rounds.length === 0 ? null : Math.max(...rounds)
+@@ -613,14 +641,15 @@ function deriveUnsafe(raw: Raw): Derived {
+         pr !== null &&
+         qa !== null &&
+         (qa.verdict === 'ACCEPT' || qa.verdict === 'ACCEPT_WITH_NOTES') &&
+-        (tier < 2 || (sec !== null && (sec.verdict === 'CLEAN' || sec.verdict === `${LOCK} HUMAN_APPROVAL`)))
++        ((tier !== null && tier < 2) || (sec !== null && (sec.verdict === 'CLEAN' || sec.verdict === `${LOCK} HUMAN_APPROVAL`)))
+       const meetsReady = isReviewed && qaSha !== null && tip === qaSha
+       const isReady = meetsReady && (trusted === null || trusted.has(readyKey(id, pr, qaSha)))
+       const reasons: string[] = []
+       if (meetsReady) reasons.push(isReady ? 'ready to merge' : `review not on origin/${def}`)
+-      if (status === 'open' && tier === 3) {
+-        const file = textOf(card.file)
+-        const text = file === null || statePath === null ? null : fileOf(statePath, file)
++      const file = textOf(card.file)
++      const text = file === null || statePath === null ? null : fileOf(statePath, file)
++      // a tier neither the STATE nor the card file gives waits for the approval, as Tier 3 does
++      if (status === 'open' && (tier || fileTier(text) || 3) === 3) {
+         if (text === null || !(text.split('\n## ')[0] ?? '').split('\n').some(l => APPROVED_RE.test(l))) reasons.push('tier 3 approval')
+       }
+       const report = reportStatus(id)
+@@ -771,10 +800,14 @@ export function backgroundOutputPath(text: string): string | null {
+ 
+ /** Whether a task notification names this task, and how it ended. */
+ export function notificationStatus(text: string, taskId: string): string | null {
+-  if (!text.includes(taskId)) return null
+-  const tagged = /<status>\s*([a-z_]+)\s*<\/status>/i.exec(text)?.[1]
++  // One text may hold several notifications: a tagged one speaks for its own task id only.
++  const parts = text.split('<task-notification>')
++  const idIn = (part: string) => /<task-id>\s*([^<\s]*)\s*<\/task-id>/.exec(part)?.[1]
++  const own = parts.find(p => idIn(p) === taskId) ?? parts.find(p => idIn(p) === undefined && p.includes(taskId))
++  if (own === undefined) return null
++  const tagged = /<status>\s*([a-z_]+)\s*<\/status>/i.exec(own)?.[1]
+   if (tagged) return tagged.toLowerCase()
+-  return /\b(completed|failed|killed)\b/i.exec(text)?.[1]?.toLowerCase() ?? null
++  return /\b(completed|failed|killed)\b/i.exec(own)?.[1]?.toLowerCase() ?? null
+ }
+ 
+ export const DEFAULT_PATTERNS: { label: string; re: RegExp }[] = [
+diff --git a/plugins/delix-board/hooks/register.tsx b/plugins/delix-board/hooks/register.tsx
+index c39ed4d..e4bbac1 100644
+--- a/plugins/delix-board/hooks/register.tsx
++++ b/plugins/delix-board/hooks/register.tsx
+@@ -237,7 +237,7 @@ export const register: Register = (on, options) => {
+     const [arg, card] = e.args.trim().toLowerCase().split(/\s+/)
+     const chosen = arg ? ARG_VIEWS[arg] : undefined
+     if (chosen) await update($, viewAtom, () => chosen)
+-    if (card && /^t\d{3}$/.test(card)) await update($, selectedAtom, () => card.toUpperCase())
++    if (card && /^t\d{3,}$/.test(card)) await update($, selectedAtom, () => card.toUpperCase())
+     await refresh($)
+     if (e.args.trim() === '') await applyDefaultView($)
+     const view = await read($, viewAtom)
+diff --git a/plugins/delix-board/hooks/share.ts b/plugins/delix-board/hooks/share.ts
+index 6028ed6..8d97b7c 100644
+--- a/plugins/delix-board/hooks/share.ts
++++ b/plugins/delix-board/hooks/share.ts
+@@ -19,7 +19,7 @@ export const CUSTOM_LABEL = 'özel desen'
+ export const STORE_LOG = 'delix-board: shared runs failed: store'
+ 
+ const LABELS = new Set(DEFAULT_PATTERNS.map(p => p.label))
+-const CARD_RE = /^T\d{3}$/
++const CARD_RE = /^T\d{3,}$/
+ const NAME_RE = /^[A-Za-z0-9._-]{1,40}$/
+ 
+ const isPlain = (v: unknown): v is Record<string, unknown> =>
+diff --git a/plugins/delix-board/hooks/views.tsx b/plugins/delix-board/hooks/views.tsx
+index 229344b..368bcb7 100644
+--- a/plugins/delix-board/hooks/views.tsx
++++ b/plugins/delix-board/hooks/views.tsx
+@@ -380,13 +380,17 @@ function runBlock(ctx: Ctx, run: Run): RenderElement {
+       {run.kind === 'bash' ? (
+         <Text>
+           <Text dimColor>takım </Text>
+-          <Text tabular>{run.suites}{run.expectedSuites ? `/${run.expectedSuites}` : ''}</Text>
++          <Text tabular>{run.suites > 0 ? run.suites : '-'}{run.expectedSuites ? `/${run.expectedSuites}` : ''}</Text>
+           <Text dimColor> · kontrol </Text>
+-          <Text tabular>{checks}{run.expectedChecks ? `/${run.expectedChecks}` : ''}</Text>
+-          <Text dimColor> · </Text>
+-          <Text color="success">{run.pass} GEÇTİ</Text>
+-          <Text dimColor> / </Text>
+-          <Text color={run.fail > 0 ? 'error' : 'subtle'}>{run.fail} KALDI</Text>
++          <Text tabular>{checks > 0 ? checks : '-'}{run.expectedChecks ? `/${run.expectedChecks}` : ''}</Text>
++          {checks > 0 ? (
++            <Text>
++              <Text dimColor> · </Text>
++              <Text color="success">{run.pass} GEÇTİ</Text>
++              <Text dimColor> / </Text>
++              <Text color={run.fail > 0 ? 'error' : 'subtle'}>{run.fail} KALDI</Text>
++            </Text>
++          ) : null}
+         </Text>
+       ) : null}
+       {run.tail.length > 0 ? (
+@@ -619,11 +623,15 @@ function kart($: EngineInterface, ctx: Ctx, snap: Snapshot): RenderElement {
+         ) : null}
+         {c.test ? (
+           <Box flexDirection="column">
+-            <Text>
+-              <Text color="success">{c.test.pass} GEÇTİ</Text>
+-              <Text dimColor> / </Text>
+-              <Text color={c.test.fail > 0 ? 'error' : 'subtle'}>{c.test.fail} KALDI</Text>
+-            </Text>
++            {c.test.pass + c.test.fail > 0 ? (
++              <Text>
++                <Text color="success">{c.test.pass} GEÇTİ</Text>
++                <Text dimColor> / </Text>
++                <Text color={c.test.fail > 0 ? 'error' : 'subtle'}>{c.test.fail} KALDI</Text>
++              </Text>
++            ) : (
++              <Text dimColor>Test sayısı tanınmadı{c.gate && c.gate.state !== 'none' ? ` · yerel kapı ${WORD[c.gate.state]}` : ''}</Text>
++            )}
+             {c.test.tail.slice(-6).map(line => (
+               <Text dimColor mono>{cut(line, w)}</Text>
+             ))}
+diff --git a/plugins/delix-board/tests/board.test.tsx b/plugins/delix-board/tests/board.test.tsx
+index abf9022..d4afe6b 100644
+--- a/plugins/delix-board/tests/board.test.tsx
++++ b/plugins/delix-board/tests/board.test.tsx
+@@ -473,6 +473,7 @@ test('a long space run in the spec heading or a run line costs linear time (T030
+ 
+ // T035: the trusted ledger from origin/<default> (K262), hardened git calls and file reads, linear patterns (K263).
+ // Namespace imports, so a test whose export is still missing fails alone instead of the whole file.
++import * as ciHooks from '../hooks/ci'
+ import * as dataHooks from '../hooks/data'
+ import * as parseHooks from '../hooks/parse'
+ import * as viewHooks from '../hooks/views'
+@@ -997,3 +998,158 @@ test("T043 P2: plain turns control, line and paragraph separator characters into
+   expect(plain('security\u001b[2J \u{1F510} HUMAN_APPROVAL\u0000')).toBe('security [2J \u25c8 HUMAN_APPROVAL ')
+   expect(cut('a\nb\u2028c', 10)).toBe('a b c')
+ })
++
++// Code scan of 2026-12-24, findings 10, 11, 12 and 16.
++const scanTree = (path: string, branch: string) => `worktree ${path}\nHEAD ${'a'.repeat(40)}\nbranch refs/heads/${branch}\n`
++const scanRaw = (card: Record<string, unknown>, files: Record<string, string>): Raw => ({
++  default_branch: 'main',
++  now: 1,
++  self: '/r',
++  source: '/r',
++  worktree_list: scanTree('/r', 'main'),
++  for_each_ref: ['refs/remotes/origin/HEAD', 'refs/remotes/origin/card/t1'].map(r => [r, 'a'.repeat(40), '', '', '1'].join('\t')).join('\n'),
++  trusted_state: JSON.stringify({ cards: { T001: card } }),
++  worktrees: { '/r': { status: '', files: { 'docs/delix/STATE.json': JSON.stringify({ cards: { T001: card } }), ...files } } },
++})
++const SCAN_FILE = 'docs/delix/tasks/T001-x.md'
++
++test('scan 10: a tier that is no integer follows the parity cases, and never lowers the review (board.py has the same rule)', () => {
++  const wrong: string[] = []
++  for (const c of PARITY.tier_cases) {
++    const card = { status: 'open', file: SCAN_FILE, ...(c.tier === null ? {} : { tier: c.tier }) }
++    const d = derive(scanRaw(card, c.text === null ? {} : { [SCAN_FILE]: c.text }))
++    if (d.queue.waiting.some(w => w.reason === 'tier 3 approval') !== c.waits) wrong.push(c.name)
++  }
++  expect(wrong).toEqual([])
++  const review = {
++    status: 'in_review', pr: 7, file: SCAN_FILE,
++    agents: [{ role: 'implementer', branch: 'card/t1' }, { role: 'qa', round: 1, sha: 'a'.repeat(40), verdict: 'ACCEPT' }],
++  }
++  const row = { [SCAN_FILE]: PARITY.tier_cases.find(c => c.name === 'unreadable text, card file 1')?.text ?? '' }
++  expect(derive(scanRaw(review, row)).queue.ready).toEqual([])
++  expect(derive(scanRaw({ ...review, tier: 1 }, row)).queue.ready).toHaveLength(1)
++})
++
++test('scan 10: the pane reads the card file of an open card without a STATE tier and shows its approval', async ($, on) => {
++  const row = (id: string, tier: string) => `# ${id} — x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| ${id} | S | ${tier} | docs | 1 | open |\n`
++  const agents = [{ role: 'implementer', by: 'claude/x' }]
++  const card = (id: string) => ({ status: 'open', file: `docs/delix/tasks/${id}-x.md`, agents })
++  world(on, {
++    [`${ROOT}/docs/delix/STATE.json`]: JSON.stringify({ cards: { T001: card('T001'), T002: card('T002') } }),
++    [`${ROOT}/docs/delix/tasks/T001-x.md`]: row('T001', '3'),
++    [`${ROOT}/docs/delix/tasks/T002-x.md`]: row('T002', '2'),
++  }, { top: ROOT, common: '.git', trees: scanTree(ROOT, 'main') })
++  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
++  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
++  expect(await ui.find({ type: 'Text', text: /T001.*tier 3 approval/ })).toBeDefined()
++  expect(await ui.find({ type: 'Text', text: /T002.*tier 3 approval/ })).toBeUndefined()
++  await ui.unmount()
++})
++
++test('scan 10: a card without a ledger and without any tier waits like Tier 3', () => {
++  const card = { status: 'open', pr: null, isMerged: false, reasons: null }
++  expect(parseHooks.gatesOf({ ...card, tier: null }, null)).toEqual(['lock'])
++  expect(parseHooks.gatesOf({ ...card, tier: 2 }, null)).toEqual([])
++})
++
++const PYTEST = '$ pytest -q\n..F.\n=== short test summary info ===\nFAILED tests/test_a.py::test_x - assert 1 == 2\n1 failed, 3 passed in 0.10s\n\n[exit 1]\n\n'
++
++test('scan 11: pytest summaries and check marks are counted once', () => {
++  const count = (text: string) => {
++    const { pass, fail } = parseHooks.runProgress(text)
++    return [pass, fail]
++  }
++  expect(count('$ pytest -q\n....\n4 passed in 0.10s\n\n[exit 0]\n\n')).toEqual([4, 0])
++  expect(count(PYTEST)).toEqual([3, 1])
++  expect(count('===== 1 failed, 2 passed, 1 skipped, 1 xfailed, 1 warning, 2 errors in 61.20s (0:01:01) =====\n')).toEqual([2, 3])
++  expect(count('FAILED tests/test_a.py::test_x - assert 1 == 2\n')).toEqual([0, 1])
++  expect(count(PYTEST + PYTEST)).toEqual([6, 2])
++  expect(count('✔ 1 a\n✔ 2 b\nALL PASSED\n')).toEqual([2, 0])
++  expect(count('✔ 1 a\n✘ 2 b\nFAILED\n')).toEqual([1, 1])
++  expect(count('FAILED\n')).toEqual([0, 1])
++  expect(count(' ✔ Container web  Started\n')).toEqual([0, 0])
++  expect(count('no summary here: 4 passed the door\n')).toEqual([0, 0])
++  const t0 = Date.now()
++  count(`${'1 passed, '.repeat(20_000)}x\n${'='.repeat(200_000)}\n${'1'.repeat(200_000)}\n`)
++  expect(Date.now() - t0).toBeLessThan(500)
++})
++
++test('scan 11: output without a recognised count shows no zero in the card and the wait view', async ($, on) => {
++  world(on, { ...FILES, '/w/t002/.delix/test-result.txt': '$ make check\nall good\n\n[exit 0]\n\n' })
++  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
++  for (const surface of SURFACES) {
++    const ui = await $.ui.mount({ ...PANE, surface })
++    await ui.press({ key: 'card-T002' })
++    expect(await ui.find({ type: 'Text', text: /GEÇTİ|KALDI/ })).toBeUndefined()
++    expect(await ui.find({ type: 'Text', text: /Test sayısı tanınmadı/ })).toBeDefined()
++    expect(await ui.find({ type: 'Text', text: /\[exit 0\]/ })).toBeDefined()
++    await ui.press({ key: 'tab-pano' })
++    await ui.unmount()
++  }
++})
++
++test('scan 11: a running command without a recognised count shows a dash, not zeros', async ($, on) => {
++  const { now } = world(on, { ...FILES, '/tmp/b8.output': 'compiling\n' })
++  on('tool.call', () => ({
++    result: { stdout: '', stderr: '', interrupted: false, backgroundTaskId: 'b8' },
++    text: 'Command running in background with ID: b8. Output is being written to: /tmp/b8.output',
++  }))
++  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
++  await $.tool.call({ tool: 'Bash', command: 'bash tests/run_all.sh', run_in_background: true })
++  await now.advance(2100)
++  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
++  await ui.press({ key: 'tab-bekleme' })
++  expect((await ui.find({ type: 'Text', text: /takım/ }))?.text).toBe('takım - · kontrol -')
++  await ui.unmount()
++})
++
++test('scan 12: two notifications in one text give each task its own status', () => {
++  const one = (id: string, status: string, more = '') => `<task-notification>\n<task-id>${id}</task-id>\n<status>${status}</status>\n<summary>${more}</summary>\n</task-notification>`
++  const read = (text: string, id: string) => parseHooks.notificationStatus(JSON.stringify([{ type: 'text', text }]), id)
++  const two = `${one('aaa', 'completed', 'before bbb')}\n${one('bbb', 'failed')}`
++  expect(read(two, 'aaa')).toBe('completed')
++  expect(read(two, 'bbb')).toBe('failed')
++  expect(read(one('aaa', 'completed', 'mentions bbb'), 'bbb')).toBeNull()
++  expect(read(one('a12', 'completed'), 'a1')).toBeNull()
++  // no tags: as before, the first status word of the text
++  expect(read('Background task b7 failed', 'b7')).toBe('failed')
++  expect(read('<task-notification>task b7 was killed</task-notification>', 'b7')).toBe('killed')
++})
++
++test('scan 16: a card id is T and three or more digits everywhere in the pane', async ($, on) => {
++  for (const c of PARITY.id_cases) {
++    const d = derive(scanRaw({ status: 'accepted' }, { '.delix/card': c.marker }))
++    expect(d.agents.map(a => a.card)).toEqual([c.card])
++  }
++  expect(parseHooks.parseCard('# T1000 — Long id\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T1000 | S | 3 | docs | 4 | open |\n'))
++    .toMatchObject({ title: 'Long id', table: { tier: 3, role: 'docs', wave: 4 } })
++  expect(Object.keys(parseMetrics('| card | cost |\n|---|---|\n| T1000 x | 1,5 |\n'))).toEqual(['T1000'])
++  world(on, {
++    [`${ROOT}/docs/delix/STATE.json`]: JSON.stringify({ cards: { T100: { status: 'accepted', tier: 1 }, T1000: { status: 'in_progress', tier: 1 } } }),
++    [`${ROOT}/docs/delix/tasks/T1000-long.md`]: '# T1000 — Long id\n',
++    '/w/a/.delix/card': 'docs/delix/tasks/T1000-long.md\n',
++  }, { top: ROOT, common: '.git', trees: `${scanTree(ROOT, 'main')}\n${scanTree('/w/a', 'x')}` })
++  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
++  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
++  await ui.press({ key: 'card-T1000' })
++  expect(await ui.find({ type: 'Text', text: /Long id/ })).toBeDefined()
++  expect(await ui.find({ type: 'Text', text: /worktree \/w\/a/ })).toBeDefined()
++  await ui.press({ key: 'tab-pano' })
++  await ui.press({ key: 'card-T100' })
++  expect(await ui.find({ type: 'Text', text: /Açık worktree yok/ })).toBeDefined()
++  await ui.unmount()
++  const targets = ['T12', 'T100', 'T1000'].map(id => ({ id, isArchived: false, isMerged: false, status: 'in_review', pr: '#5', statePr: '#5' }))
++  expect(ciHooks.ciTargets(targets as never, null, { owner: 'o', name: 'n' }).map(t => t.id)).toEqual(['T100', 'T1000'])
++})
++
++test('scan 16: /delix-board kart T1000 opens that card', async ($, on) => {
++  world(on, {
++    [`${ROOT}/docs/delix/STATE.json`]: JSON.stringify({ cards: { T100: { status: 'open', tier: 1 }, T1000: { status: 'open', tier: 1 } } }),
++    [`${ROOT}/docs/delix/tasks/T1000-long.md`]: '# T1000 — Long id\n',
++  })
++  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
++  await $.command.run({ command: 'delix-board', args: 'kart T1000' })
++  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
++  expect(await ui.find({ type: 'Text', text: /Long id/ })).toBeDefined()
++  await ui.unmount()
++})
+diff --git a/plugins/delix-board/tests/board_parity.ts b/plugins/delix-board/tests/board_parity.ts
+index 63b27c3..cfe6a10 100644
+--- a/plugins/delix-board/tests/board_parity.ts
++++ b/plugins/delix-board/tests/board_parity.ts
+@@ -94,5 +94,22 @@ export const PARITY = {
+    {"kind": "delete_branch", "target": "claude/impl-33", "card": "T033", "command": "git branch -D claude/impl-33", "note": ""}
+   ],
+   "fetched_at": 1762295000
+- }
++ },
++ "tier_cases": [
++  {"name": "integer 3", "tier": 3, "text": null, "waits": true},
++  {"name": "integer 2", "tier": 2, "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | 3 | backend | 1 | open |\n", "waits": false},
++  {"name": "text 3", "tier": "3", "text": null, "waits": true},
++  {"name": "text 2", "tier": "2", "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | 3 | backend | 1 | open |\n", "waits": false},
++  {"name": "missing, card file 3", "tier": null, "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | 3 \ud83d\udd10 | backend | 1 | open |\n", "waits": true},
++  {"name": "missing, card file 2", "tier": null, "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | 2 | backend | 1 | open |\n", "waits": false},
++  {"name": "missing, card file without a row", "tier": null, "text": "# T001 - x\n", "waits": true},
++  {"name": "missing, no card file", "tier": null, "text": null, "waits": true},
++  {"name": "unreadable text, card file 1", "tier": "high", "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | 1 | backend | 1 | open |\n", "waits": false},
++  {"name": "missing, card file cell without a number", "tier": null, "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | ? | backend | 1 | open |\n", "waits": true}
++ ],
++ "id_cases": [
++  {"marker": "docs/delix/tasks/T001-x.md", "card": "T001"},
++  {"marker": "docs/delix/tasks/T1000-x.md", "card": "T1000"},
++  {"marker": "docs/delix/tasks/T12-x.md", "card": null}
++ ]
+ }
+diff --git a/plugins/delixcrew/scripts/board.py b/plugins/delixcrew/scripts/board.py
+index 7dff214..97baafc 100644
+--- a/plugins/delixcrew/scripts/board.py
++++ b/plugins/delixcrew/scripts/board.py
+@@ -35,12 +35,19 @@ WEEK = 604800
+ KIND_ORDER = ("push", "merge", "remove_worktree", "delete_branch")
+ 
+ 
++def warn(text):
++    print("warning: " + one_line(text), file=sys.stderr)
++
++
+ def read(path):
+     try:
+         with open(path, encoding="utf-8") as f:
+             return f.read()
+     except OSError:
+         return None
++    except ValueError:
++        warn(f"{path} is not UTF-8")
++        return None
+ 
+ 
+ def read_json(path):
+@@ -49,8 +56,8 @@ def read_json(path):
+         return None
+     try:
+         return json.loads(m)
+-    except ValueError as e:
+-        print(f"warning: {path} is not JSON ({e})", file=sys.stderr)
++    except (ValueError, RecursionError) as e:
++        warn(f"{path} is not JSON ({e})")
+         return None
+ 
+ 
+@@ -122,7 +129,10 @@ def from_card_file(text):
+ 
+ # ---- Spec C: git facts (rules G), derive (rules R), Markdown sections (format F) ----
+ STATE_REL = "docs/delix/STATE.json"
+-CARD_ID_RE = re.compile(r"T[0-9]{3}")
++CARD_ID_RE = re.compile(r"T[0-9]{3,}")  # run_card.py's form: three or more digits, read whole
++CARD_FILE_RE = re.compile(r"(T[0-9]{3,})-.*\.md$")
++CARD_ROW_RE = re.compile(r"^\|[ \t]*T[0-9]{3,}[ \t]*\|[^|\n]*\|([^|\n]*)", re.M)  # group 1: the tier cell
++TIER_RE = re.compile(r"[123]")
+ REPORT_PR_RE = re.compile(r"\*\*PR:\*\* #([0-9]+)")
+ PR_TEXT_RE = re.compile(r"^#?[0-9]+$")
+ DIGITS_RE = re.compile(r"[0-9]+")
+@@ -230,11 +240,12 @@ def _card_present(wt):
+ 
+ 
+ def _add_lead_files(w, wt):
+-    """A Leads row's STATE.json, the spec it names and the card file of each open Tier 3 card (rules G)."""
++    """A Leads row's STATE.json, the spec it names and the card file of each open card whose STATE tier is 3 or
++    unreadable (rules G)."""
+     _add_file(w, wt, STATE_REL)
+     s = _state(w)
+     names = [s.get("spec")] + [c.get("file") for c in _dict(s.get("cards")).values()
+-                               if isinstance(c, dict) and _int(c.get("tier")) == 3 and c.get("status") == "open"]
++                               if isinstance(c, dict) and _tier(c.get("tier")) in (None, 3) and c.get("status") == "open"]
+     for rel in names:
+         if isinstance(rel, str) and rel:
+             _add_file(w, wt, rel)
+@@ -332,6 +343,18 @@ def _int(x):
+     return None
+ 
+ 
++def _tier(v):
++    """R7: a STATE tier: an integer, or the text "1", "2" or "3"; else None."""
++    return int(v) if isinstance(v, str) and TIER_RE.fullmatch(v) else _int(v)
++
++
++def _file_tier(text):
++    """R7: the tier in a card file's table row, the first 1, 2 or 3 in its third cell; else None."""
++    m = CARD_ROW_RE.search(_str(text))
++    m = TIER_RE.search(m.group(1)) if m else None
++    return int(m.group(0)) if m else None
++
++
+ def _num(s):
+     """A string of ASCII digits → int, else None."""
+     if not isinstance(s, str) or not DIGITS_RE.fullmatch(s):
+@@ -493,9 +516,8 @@ def _facts(cid, c, refs, card_wt):
+     if not isinstance(branch, str):
+         branch = b["branch"] if b else None
+     tip = refs.get("refs/remotes/origin/%s" % branch) if branch is not None else None
+-    tier = _int(c.get("tier"))
+     return {"pr": pr, "report_status": m.group(1) if m else None, "branch": branch,
+-            "tip": tip[1] if tip else None, "tier": 2 if tier is None else tier}
++            "tip": tip[1] if tip else None, "tier": _tier(c.get("tier"))}
+ 
+ 
+ def _queue(s, files, refs, card_wt, tr=None, default=""):
+@@ -515,7 +537,8 @@ def _queue(s, files, refs, card_wt, tr=None, default=""):
+         sha = qa.get("sha") if qa else None
+         reviewed = (st == "in_review" and f["pr"] is not None and qa is not None
+                     and qa.get("verdict") in ("ACCEPT", "ACCEPT_WITH_NOTES")
+-                    and (f["tier"] < 2 or (sec is not None and sec.get("verdict") in ("CLEAN", "🔐 HUMAN_APPROVAL"))))
++                    and ((f["tier"] is not None and f["tier"] < 2)
++                         or (sec is not None and sec.get("verdict") in ("CLEAN", "🔐 HUMAN_APPROVAL"))))
+         same_tip = isinstance(sha, str) and f["tip"] == sha
+         reasons = []
+         if reviewed and same_tip and (tr is None or (cid, f["pr"], sha) in tr):
+@@ -524,8 +547,9 @@ def _queue(s, files, refs, card_wt, tr=None, default=""):
+                           "last_round": list(last_round)})
+         elif reviewed and same_tip:
+             reasons.append("review not on origin/%s" % default)
+-        if st == "open" and f["tier"] == 3:
+-            text = files.get(c.get("file")) if isinstance(c.get("file"), str) else None
++        text = files.get(c.get("file")) if isinstance(c.get("file"), str) else None
++        # a tier neither the STATE nor the card file gives waits for the approval, as Tier 3 does
++        if st == "open" and (f["tier"] or _file_tier(text) or 3) == 3:
+             if not isinstance(text, str) or not APPROVED.search(text.split("\n## ", 1)[0]):
+                 reasons.append("tier 3 approval")
+         if f["report_status"] in ("NEEDS_CONTEXT", "BLOCKED") and st in OPEN_STATUSES:
+@@ -747,12 +771,31 @@ def git_sections(data):
+ 
+ def collect(root):
+     delix = os.path.join(root, "docs", "delix")
+-    state = read_json(os.path.join(delix, "STATE.json")) or {}
+-    cards = dict(state.get("cards") or {})
++    state_path = os.path.join(delix, "STATE.json")
++    state = read_json(state_path) or {}
++    if not isinstance(state, dict):
++        warn(f"{state_path} is not a JSON object; read as empty")
++        state = {}
++
++    def field(key, kind):  # a missing or null field is empty; one of another type too, with a warning
++        v = state.get(key)
++        if v and not isinstance(v, kind):
++            warn(f"{key} in {state_path} is not {'an object' if kind is dict else 'a list'}; read as empty")
++        return v if isinstance(v, kind) else kind()
++
++    cards = {}
++    for cid, c in field("cards", dict).items():
++        if not isinstance(c, dict):
++            warn(f"card {cid} in {state_path} is not an object; skipped")
++            continue
++        cards[cid] = c
++        if c.get("status") and not isinstance(c["status"], str):
++            warn(f"status of card {cid} in {state_path} is not text; read as missing")
++            c["status"] = None
+     tasks = os.path.join(delix, "tasks")
+     if os.path.isdir(tasks):
+         for name in sorted(os.listdir(tasks)):
+-            m = re.match(r"(T\d{3})-.*\.md$", name)
++            m = CARD_FILE_RE.match(name)
+             if not m:
+                 continue
+             cid = m.group(1)
+@@ -760,12 +803,14 @@ def collect(root):
+             fallback = from_card_file(text)
+             c = cards.setdefault(cid, {})
+             c.setdefault("file", os.path.join("docs", "delix", "tasks", name))
+-            for field in ("role", "tier", "status"):
+-                if c.get(field) in (None, "") and fallback.get(field):
+-                    c[field] = fallback[field]
++            for k in ("role", "status"):
++                if c.get(k) in (None, "") and fallback.get(k):
++                    c[k] = fallback[k]
++            if _tier(c.get("tier")) is None and fallback.get("tier"):
++                c["tier"] = _file_tier(text) or fallback["tier"]
+             if c.get("wave") is None and fallback.get("wave", "").isdigit():
+                 c["wave"] = int(fallback["wave"])
+-    verifications = [v for v in (state.get("verifications") or []) if isinstance(v, dict)]
++    verifications = [v for v in field("verifications", list) if isinstance(v, dict)]
+     g = derive(git_raw(root))  # Spec C; the source STATE is this root's (K256)
+     if not cards:
+         return {"project": root, "spec": state.get("spec"), "size": state.get("size"), "lead": state.get("lead"),
+@@ -773,12 +818,16 @@ def collect(root):
+                 "verifications": verifications, **g}
+ 
+     wave_no = {}
+-    for i, w in enumerate(state.get("waves") or [], 1):
++    for i, w in enumerate(field("waves", list), 1):
+         if isinstance(w, dict):  # {"wave": 2, "cards": [...], "note": ...}; the template's shape is [["T001"], ...]
+             i = w.get("wave") if isinstance(w.get("wave"), int) else i
+             w = w.get("cards") or []
++        if not isinstance(w, list):
++            warn(f"an entry of waves in {state_path} is not a list; skipped")
++            continue
+         for cid in w:
+-            wave_no.setdefault(cid, i)
++            if isinstance(cid, str):
++                wave_no.setdefault(cid, i)
+ 
+     # worktree → card mapping: .delix/card content, else T<nnn> in the branch name
+     reports = {}
+@@ -787,11 +836,11 @@ def collect(root):
+         cid = None
+         card = _read_in(path, ".delix/card")
+         if card:
+-            m = re.search(r"(T\d{3})", card)
+-            cid = m.group(1) if m else None
++            m = CARD_ID_RE.search(card)
++            cid = m.group(0) if m else None
+         if not cid:
+-            m = re.search(r"(T\d{3})", branch or os.path.basename(path))
+-            cid = m.group(1) if m else None
++            m = CARD_ID_RE.search(branch or os.path.basename(path))
++            cid = m.group(0) if m else None
+         if not cid:
+             continue
+         report = _read_in(path, ".delix/report.md")
+@@ -805,14 +854,11 @@ def collect(root):
+         if r.get("report"):
+             rstatus, rpr, summary = report_summary(r["report"])
+         status = c.get("status") or "open"
+-        tier = c.get("tier")
+-        try:
+-            tier = int(tier)
+-        except (TypeError, ValueError):
+-            pass
++        known = _tier(c.get("tier"))
++        tier = c.get("tier") if known is None else known
+         pr = c.get("pr") or rpr
+         gates = []
+-        if tier == 3 and status in OPEN_STATUSES:
++        if known in (None, 3) and status in OPEN_STATUSES:
+             gates.append("🔐")
+         if status == "in_review" and pr:  # accepted = merged (review §4), so gate 2 is still open only here
+             gates.append("merge")
+@@ -851,7 +897,7 @@ def verifications_table(records):
+            "| date | name | sha | tier | gitleaks | local | remote unit | full | qa | security | verdict | cost | report |",
+            "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+     for v in records:
+-        gates = v.get("gates") or {}
++        gates = _dict(v.get("gates"))
+         m = v.get("cost_usd")
+         cost = f"${m:.2f}" if isinstance(m, (int, float)) else "not measured"
+         sha = h(v.get("sha"))[:7]
+diff --git a/plugins/delixcrew/scripts/intake.py b/plugins/delixcrew/scripts/intake.py
+index a4448f4..116dc82 100644
+--- a/plugins/delixcrew/scripts/intake.py
++++ b/plugins/delixcrew/scripts/intake.py
+@@ -34,12 +34,12 @@ TITLE_MAX, REASON_MAX, REF_MAX = 120, 300, 40
+ # Spec F section 4. One compiled pattern per form; no alternation inside one pattern and no nested quantifier.
+ ID_RE = re.compile(r"I[0-9]{3}", re.ASCII)
+ REF_RES = (re.compile(r"F[0-9]{3,}", re.ASCII), re.compile(r"K[0-9]+", re.ASCII),
+-           re.compile(r"T[0-9]{3}\.R[0-9]+(\.[0-9]+)?", re.ASCII), re.compile(r"[A-Z]\.close(\.[0-9]+)?", re.ASCII),
++           re.compile(r"T[0-9]{3,}\.R[0-9]+(\.[0-9]+)?", re.ASCII), re.compile(r"[A-Z]\.close(\.[0-9]+)?", re.ASCII),
+            re.compile(r"lead\.[0-9]{4}-[0-9]{2}-[0-9]{2}(\.[0-9]+)?", re.ASCII))
+ REPRODUCED_RES = (re.compile(r"main@[0-9a-f]{7,40}", re.ASCII), re.compile(r"no", re.ASCII),
+                   re.compile(r"not-tried", re.ASCII))
+-COVERED_RES = (re.compile(r"K[0-9]+", re.ASCII), re.compile(r"T[0-9]{3}", re.ASCII), re.compile(r"#[0-9]+", re.ASCII))
+-WORK_RES = (re.compile(r"T[0-9]{3}", re.ASCII), re.compile(r"spec [A-Z]", re.ASCII))
++COVERED_RES = (re.compile(r"K[0-9]+", re.ASCII), re.compile(r"T[0-9]{3,}", re.ASCII), re.compile(r"#[0-9]+", re.ASCII))
++WORK_RES = (re.compile(r"T[0-9]{3,}", re.ASCII), re.compile(r"spec [A-Z]", re.ASCII))
+ AT_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", re.ASCII)
+ NAME_RE = re.compile(r"[a-z_]{1,40}", re.ASCII)  # a key name safe to print
+ 
+diff --git a/plugins/delixcrew/scripts/lead.py b/plugins/delixcrew/scripts/lead.py
+index e1b29d2..6da8769 100644
+--- a/plugins/delixcrew/scripts/lead.py
++++ b/plugins/delixcrew/scripts/lead.py
+@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ from common import git  # noqa: E402
+ 
+ SESSION = re.compile(r"[A-Za-z0-9_-]{1,80}")
+-CONFIRM = re.compile(r"T[0-9]{3}")
++CONFIRM = re.compile(r"T[0-9]{3,}")
+ OPEN = ("in_progress", "in_review", "fixing")
+ MAIN = "the lead runs in the main checkout: "
+ 
+diff --git a/tests/board_tests.sh b/tests/board_tests.sh
+index 74de329..95a42f2 100644
+--- a/tests/board_tests.sh
++++ b/tests/board_tests.sh
+@@ -651,4 +651,137 @@ want = ["Lead: not registered  ",
+ assert md[i + 1:i + 3] == want, md
+ PYS
+ 
++# Scan 10) a tier that is no integer: the text "1"-"3" is its number, else the card file's row, else the card waits
++python3 - "$S" "$J" <<'PYS' && ok "scan 10: tier cases of the parity fixture" || bad "scan 10: tier cases"
++import json, sys
++sys.path.insert(0, sys.argv[1])
++import board
++F = "docs/delix/tasks/T001-x.md"
++SHA = "a" * 40
++def world(card, text=None, marker=None):
++    st = json.dumps({"cards": {"T001": card}})
++    files = {board.STATE_REL: st}
++    if text is not None:
++        files[F] = text
++    if marker is not None:
++        files[".delix/card"] = marker
++    return board.derive({"default_branch": "main", "now": 1, "self": "/r", "source": "/r", "trusted_state": st,
++                         "worktree_list": "worktree /r\nHEAD %s\nbranch refs/heads/main\n" % SHA,
++                         "for_each_ref": "\n".join("%s\t%s\t\t\t1" % (r, SHA) for r in
++                                                   ("refs/remotes/origin/HEAD", "refs/remotes/origin/card/t1")),
++                         "worktrees": {"/r": {"status": "", "files": files}}})
++fixture = json.load(open(sys.argv[2], encoding="utf-8"))
++wrong = []
++for c in fixture["tier_cases"]:
++    card = {"status": "open", "file": F}
++    if c["tier"] is not None:
++        card["tier"] = c["tier"]
++    got = "tier 3 approval" in [x["reason"] for x in world(card, c["text"])["queue"]["waiting"]]
++    if got != c["waits"]:
++        wrong.append(c["name"])
++# the card file never lowers the review: without a STATE tier a merge still needs the security record
++review = {"status": "in_review", "pr": 7, "file": F, "agents": [
++    {"role": "implementer", "branch": "card/t1"}, {"role": "qa", "round": 1, "sha": SHA, "verdict": "ACCEPT"}]}
++row = next(c["text"] for c in fixture["tier_cases"] if c["name"] == "unreadable text, card file 1")
++if world(review, row)["queue"]["ready"] or not world(dict(review, tier=1), row)["queue"]["ready"]:
++    wrong.append("security record")
++assert not wrong, wrong
++PYS
++
++# Scan 10) end to end: git_raw reads the card file of an open card without a tier, and the table shows the same gate
++X="$(mktemp -d)"; X="$(cd "$X" && pwd -P)"; git init -q -b main "$X"; mkdir -p "$X/docs/delix/tasks"
++python3 - "$X" <<'PYS'
++import json, os, sys
++d = os.path.join(sys.argv[1], "docs", "delix")
++cards, agents = {}, [{"role": "implementer", "by": "s"}]
++for cid, tier in (("T001", "3"), ("T002", "2"), ("T003", None)):
++    cards[cid] = {"status": "open", "file": "docs/delix/tasks/%s-x.md" % cid, "agents": agents}
++    cards["T01" + cid[-1]] = {"status": "open", "file": "docs/delix/tasks/T01%s-x.md" % cid[-1]}  # no ledger
++    for c in (cid, "T01" + cid[-1]):
++        with open(os.path.join(d, "tasks", c + "-x.md"), "w") as f:
++            f.write("# %s - x\n" % c + ("" if tier is None else "\n| id | size | tier | role | wave | status |\n"
++                    "|---|---|---|---|---|---|\n| %s | S | %s | docs | 1 | open |\n" % (c, tier)))
++json.dump({"cards": cards}, open(os.path.join(d, "STATE.json"), "w"))
++PYS
++python3 "$S/board.py" --project "$X" --json | python3 -c '
++import json, sys
++d = json.load(sys.stdin)
++want = {"T001": True, "T002": False, "T003": True, "T011": True, "T012": False, "T013": True}
++assert {c["id"]: "\U0001F510" in c["gates"] for c in d["cards"]} == want, d["cards"]
++assert {x["card"] for x in d["queue"]["waiting"]} == {k for k, v in want.items() if v}, d["queue"]["waiting"]
++' && ok "scan 10: card table and Waiting on you agree without a STATE tier" || bad "scan 10: end to end"
++
++# Scan 13) an odd STATE.json or card file gives one warning line, never a traceback; the rest of the board is drawn
++python3 - "$S" <<'PYS' && ok "scan 13: odd STATE and card files warn, exit 0" || bad "scan 13: odd input"
++import json, os, subprocess, sys, tempfile
++ROW = b"\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T009 | S | 2 | docs | 1 | open |\n"
++good = {"T002": {"status": "open", "tier": 2, "role": "docs"}}
++def run(state, card=None):
++    p = tempfile.mkdtemp()
++    os.makedirs(p + "/docs/delix/tasks")
++    with open(p + "/docs/delix/STATE.json", "wb") as f:
++        f.write(state if isinstance(state, bytes) else json.dumps(state).encode())
++    with open(p + "/docs/delix/tasks/T009-ok.md", "wb") as f:
++        f.write(b"# T009 - ok\n" + ROW)
++    if card is not None:
++        with open(p + "/docs/delix/tasks/T001-x.md", "wb") as f:
++            f.write(card)
++    return subprocess.run([sys.executable, sys.argv[1] + "/board.py", "--project", p], capture_output=True, encoding="utf-8")
++wrong = []
++def check(name, r, says, *rows):
++    err = r.stderr.splitlines()
++    if r.returncode or len(err) != 1 or not err[0].startswith("warning: ") or says not in err[0] \
++            or any("| %s |" % x not in r.stdout for x in ("T009",) + rows):
++        wrong.append((name, r.returncode, r.stderr[-200:]))
++check("top-level list", run([1]), "STATE.json")
++check("STATE not UTF-8", run(b'{"spec": "\xfe"}'), "STATE.json")
++check("STATE nested too deep", run(b"[" * 200000), "STATE.json")
++check("cards is a list", run({"cards": ["T001"]}), "cards")
++check("a card is a string", run({"cards": dict(good, T001="open")}), "T001", "T002")
++check("a status is a list", run({"cards": dict(good, T001={"status": ["open"]})}), "T001", "T001", "T002")
++check("waves is a number", run({"cards": good, "waves": 3}), "waves", "T002")
++check("a wave is a number", run({"cards": good, "waves": [3, ["T002"]]}), "waves", "T002")
++check("verifications is a number", run({"cards": good, "verifications": 3}), "verifications", "T002")
++check("card file not UTF-8", run({"cards": good}, b"# T001 \xfe\n"), "T001-x.md", "T001", "T002")
++r = run({"cards": good, "waves": [["T002", ["T009"]]], "verifications": [{"name": "v", "gates": ["x"]}]})
++if r.returncode or r.stderr:
++    wrong.append(("control", r.returncode, r.stderr[-200:]))
++assert not wrong, "\n".join(map(str, wrong))
++PYS
++
++# Scan 16) a card id is T and three or more digits, as in run_card.py, wherever one is read
++python3 - "$S" "$J" "$X" <<'PYS' && ok "scan 16: T1000 is read whole (board, lead, intake)" || bad "scan 16: four-digit card id"
++import json, os, subprocess, sys
++sys.path.insert(0, sys.argv[1])
++import board, intake, lead, run_card
++wrong = [c for c in json.load(open(sys.argv[2], encoding="utf-8"))["id_cases"]
++         if board._card_id({"files": {".delix/card": c["marker"]}}) != c["card"]]
++for name, res, texts in (("run_card", [run_card.CARD], ["%s"]), ("lead", [lead.CONFIRM], ["%s"]),
++                         ("intake ref", intake.REF_RES, ["%s.R1", "%s.R1.2"]), ("intake covered", intake.COVERED_RES, ["%s"]),
++                         ("intake work", intake.WORK_RES, ["%s"])):
++    for cid, want in (("T001", True), ("T1000", True), ("T12", False)):
++        for t in texts:
++            if any(r.fullmatch(t % cid) for r in res) != want:
++                wrong.append((name, t % cid))
++X = sys.argv[3]
++g = lambda *a: subprocess.run(["git", "-C", X, "-c", "user.email=t@t", "-c", "user.name=t"] + list(a), check=True, capture_output=True)
++with open(X + "/docs/delix/STATE.json", "w") as f:
++    json.dump({"cards": {"T100": {"status": "accepted", "tier": 1}, "T1000": {"status": "open", "tier": 1}}}, f)
++with open(X + "/docs/delix/tasks/T1000-long.md", "w") as f:
++    f.write("# T1000 - long\n")
++g("add", "-A"); g("commit", "-q", "-m", "x")
++g("worktree", "add", "-q", X + "/w1", "-b", "delix-T1000")  # no .delix/card: the branch name gives the card
++rows = {c["id"]: c for c in board.collect(X)["cards"]}
++if rows["T1000"]["file"] != "docs/delix/tasks/T1000-long.md" or not rows["T1000"]["worktree"] or rows["T100"]["worktree"]:
++    wrong.append(("collect", rows["T1000"], rows["T100"]["worktree"]))
++os.makedirs(X + "/w1/.delix")
++with open(X + "/w1/.delix/card", "w") as f:
++    f.write("docs/delix/tasks/T1000-long.md\n")
++rows = {c["id"]: c for c in board.collect(X)["cards"]}
++if not rows["T1000"]["worktree"] or rows["T100"]["worktree"]:
++    wrong.append("collect marker")
++assert not wrong, wrong
++PYS
++rm -rf "$X"
++
+ cd /; rm -rf "$T"; [ $FAIL -eq 0 ] && echo "ALL PASSED" || { echo "FAILED"; exit 1; }
+diff --git a/tests/fixtures/board_parity.json b/tests/fixtures/board_parity.json
+index 44f5f48..838d168 100644
+--- a/tests/fixtures/board_parity.json
++++ b/tests/fixtures/board_parity.json
+@@ -94,5 +94,22 @@
+    {"kind": "delete_branch", "target": "claude/impl-33", "card": "T033", "command": "git branch -D claude/impl-33", "note": ""}
+   ],
+   "fetched_at": 1762295000
+- }
++ },
++ "tier_cases": [
++  {"name": "integer 3", "tier": 3, "text": null, "waits": true},
++  {"name": "integer 2", "tier": 2, "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | 3 | backend | 1 | open |\n", "waits": false},
++  {"name": "text 3", "tier": "3", "text": null, "waits": true},
++  {"name": "text 2", "tier": "2", "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | 3 | backend | 1 | open |\n", "waits": false},
++  {"name": "missing, card file 3", "tier": null, "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | 3 \ud83d\udd10 | backend | 1 | open |\n", "waits": true},
++  {"name": "missing, card file 2", "tier": null, "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | 2 | backend | 1 | open |\n", "waits": false},
++  {"name": "missing, card file without a row", "tier": null, "text": "# T001 - x\n", "waits": true},
++  {"name": "missing, no card file", "tier": null, "text": null, "waits": true},
++  {"name": "unreadable text, card file 1", "tier": "high", "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | 1 | backend | 1 | open |\n", "waits": false},
++  {"name": "missing, card file cell without a number", "tier": null, "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | ? | backend | 1 | open |\n", "waits": true}
++ ],
++ "id_cases": [
++  {"marker": "docs/delix/tasks/T001-x.md", "card": "T001"},
++  {"marker": "docs/delix/tasks/T1000-x.md", "card": "T1000"},
++  {"marker": "docs/delix/tasks/T12-x.md", "card": null}
++ ]
+ }
