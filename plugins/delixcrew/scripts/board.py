@@ -35,11 +35,18 @@ WEEK = 604800
 KIND_ORDER = ("push", "merge", "remove_worktree", "delete_branch")
 
 
+def warn(text):
+    print("warning: " + one_line(text), file=sys.stderr)
+
+
 def read(path):
     try:
         with open(path, encoding="utf-8") as f:
             return f.read()
     except OSError:
+        return None
+    except ValueError:
+        warn(f"{path} is not UTF-8")
         return None
 
 
@@ -49,8 +56,8 @@ def read_json(path):
         return None
     try:
         return json.loads(m)
-    except ValueError as e:
-        print(f"warning: {path} is not JSON ({e})", file=sys.stderr)
+    except (ValueError, RecursionError) as e:
+        warn(f"{path} is not JSON ({e})")
         return None
 
 
@@ -112,17 +119,22 @@ def report_summary(text):
 
 
 def from_card_file(text):
-    """role/tier/wave/status from the table row at the top of a task card (fallback when STATE lacks them)."""
+    """role/wave/status from the table row at the top of a task card (fallback when STATE lacks them); tier: _file_tier."""
     for line in text.splitlines():
         if line.startswith("| T") and line.count("|") >= 7:
             h = [x.strip() for x in line.strip("|").split("|")]
-            return {"role": h[3], "tier": h[2], "wave": h[4], "status": h[5]}
+            return {"role": h[3], "wave": h[4], "status": h[5]}
     return {}
 
 
 # ---- Spec C: git facts (rules G), derive (rules R), Markdown sections (format F) ----
 STATE_REL = "docs/delix/STATE.json"
-CARD_ID_RE = re.compile(r"T[0-9]{3}")
+CARD_ID_RE = re.compile(r"T[0-9]{3,}")  # run_card.py's form: three or more digits, read whole
+CARD_FILE_RE = re.compile(r"(T[0-9]{3,})-.*\.md$")
+CARD_ROW_RE = re.compile(r"^\|[ \t]*(T[0-9]{3,})[ \t]*\|[^|\n]*\|([^|\n]*)", re.M)  # groups: id, tier cell
+TIER_RE = re.compile(r"[123]")
+TIER_CELL_RE = re.compile(r"[ \t]*([123])[ \t]*(?:\U0001F510\ufe0f?[ \t]*)?")
+TASKS_REL = "docs/delix/tasks"
 REPORT_PR_RE = re.compile(r"\*\*PR:\*\* #([0-9]+)")
 PR_TEXT_RE = re.compile(r"^#?[0-9]+$")
 DIGITS_RE = re.compile(r"[0-9]+")
@@ -230,11 +242,24 @@ def _card_present(wt):
 
 
 def _add_lead_files(w, wt):
-    """A Leads row's STATE.json, the spec it names and the card file of each open Tier 3 card (rules G)."""
+    """A Leads row's STATE.json, the spec it names and the card file of each open card whose STATE tier is 3 or
+    unreadable (rules G)."""
     _add_file(w, wt, STATE_REL)
     s = _state(w)
-    names = [s.get("spec")] + [c.get("file") for c in _dict(s.get("cards")).values()
-                               if isinstance(c, dict) and _int(c.get("tier")) == 3 and c.get("status") == "open"]
+    names, unnamed = [s.get("spec")], set()
+    for cid, c in _dict(s.get("cards")).items():
+        if isinstance(c, dict) and _tier(c.get("tier")) in (None, 3) and c.get("status") == "open":
+            if c.get("file") in (None, ""):
+                unnamed.add(cid)
+            else:
+                names.append(c["file"])
+    if unnamed:
+        try:
+            found = [(m.group(1), n) for n in sorted(os.listdir(os.path.join(wt, *TASKS_REL.split("/"))))
+                     for m in [CARD_FILE_RE.match(n)] if m]
+        except OSError:
+            found = []
+        names += [TASKS_REL + "/" + n for cid, n in found if cid in unnamed]
     for rel in names:
         if isinstance(rel, str) and rel:
             _add_file(w, wt, rel)
@@ -330,6 +355,27 @@ def _int(x):
     if isinstance(x, float) and x.is_integer():
         return int(x)
     return None
+
+
+def _tier(v):
+    """R7: a STATE tier: an integer, or the text "1", "2" or "3"; else None."""
+    return int(v) if isinstance(v, str) and TIER_RE.fullmatch(v) else _int(v)
+
+
+def _file_tier(text, cid):
+    """R7: the tier in the card's own table row, in the header before the first "\\n## ": a third cell of 1, 2 or 3,
+    with or without the lock; else None."""
+    cell = next((m.group(2) for m in CARD_ROW_RE.finditer(_str(text).split("\n## ", 1)[0]) if m.group(1) == cid), "")
+    m = TIER_CELL_RE.fullmatch(cell)
+    return int(m.group(1)) if m else None
+
+
+def _card_text(cid, c, files):
+    """R7: the text of the card file the record names; without a name the first docs/delix/tasks/<cid>-*.md in files."""
+    f = c.get("file")
+    if f in (None, ""):
+        f = next((x for x in sorted(files) if x.startswith("%s/%s-" % (TASKS_REL, cid)) and x.endswith(".md")), None)
+    return files.get(f) if isinstance(f, str) else None
 
 
 def _num(s):
@@ -493,9 +539,8 @@ def _facts(cid, c, refs, card_wt):
     if not isinstance(branch, str):
         branch = b["branch"] if b else None
     tip = refs.get("refs/remotes/origin/%s" % branch) if branch is not None else None
-    tier = _int(c.get("tier"))
     return {"pr": pr, "report_status": m.group(1) if m else None, "branch": branch,
-            "tip": tip[1] if tip else None, "tier": 2 if tier is None else tier}
+            "tip": tip[1] if tip else None, "tier": _tier(c.get("tier"))}
 
 
 def _queue(s, files, refs, card_wt, tr=None, default=""):
@@ -515,7 +560,8 @@ def _queue(s, files, refs, card_wt, tr=None, default=""):
         sha = qa.get("sha") if qa else None
         reviewed = (st == "in_review" and f["pr"] is not None and qa is not None
                     and qa.get("verdict") in ("ACCEPT", "ACCEPT_WITH_NOTES")
-                    and (f["tier"] < 2 or (sec is not None and sec.get("verdict") in ("CLEAN", "🔐 HUMAN_APPROVAL"))))
+                    and ((f["tier"] is not None and f["tier"] < 2)
+                         or (sec is not None and sec.get("verdict") in ("CLEAN", "🔐 HUMAN_APPROVAL"))))
         same_tip = isinstance(sha, str) and f["tip"] == sha
         reasons = []
         if reviewed and same_tip and (tr is None or (cid, f["pr"], sha) in tr):
@@ -524,8 +570,10 @@ def _queue(s, files, refs, card_wt, tr=None, default=""):
                           "last_round": list(last_round)})
         elif reviewed and same_tip:
             reasons.append("review not on origin/%s" % default)
-        if st == "open" and f["tier"] == 3:
-            text = files.get(c.get("file")) if isinstance(c.get("file"), str) else None
+        text = _card_text(cid, c, files)
+        tier = f["tier"] if f["tier"] is not None else _file_tier(text, cid)
+        # a tier neither the STATE nor the card file gives waits for the approval, as Tier 3 does
+        if st == "open" and tier in (None, 3):
             if not isinstance(text, str) or not APPROVED.search(text.split("\n## ", 1)[0]):
                 reasons.append("tier 3 approval")
         if f["report_status"] in ("NEEDS_CONTEXT", "BLOCKED") and st in OPEN_STATUSES:
@@ -747,12 +795,31 @@ def git_sections(data):
 
 def collect(root):
     delix = os.path.join(root, "docs", "delix")
-    state = read_json(os.path.join(delix, "STATE.json")) or {}
-    cards = dict(state.get("cards") or {})
+    state_path = os.path.join(delix, "STATE.json")
+    state = read_json(state_path) or {}
+    if not isinstance(state, dict):
+        warn(f"{state_path} is not a JSON object; read as empty")
+        state = {}
+
+    def field(key, kind):  # a missing or null field is empty; one of another type too, with a warning
+        v = state.get(key)
+        if v and not isinstance(v, kind):
+            warn(f"{key} in {state_path} is not {'an object' if kind is dict else 'a list'}; read as empty")
+        return v if isinstance(v, kind) else kind()
+
+    cards = {}
+    for cid, c in field("cards", dict).items():
+        if not isinstance(c, dict):
+            warn(f"card {cid} in {state_path} is not an object; skipped")
+            continue
+        cards[cid] = c
+        if c.get("status") and not isinstance(c["status"], str):
+            warn(f"status of card {cid} in {state_path} is not text; read as missing")
+            c["status"] = None
     tasks = os.path.join(delix, "tasks")
     if os.path.isdir(tasks):
         for name in sorted(os.listdir(tasks)):
-            m = re.match(r"(T\d{3})-.*\.md$", name)
+            m = CARD_FILE_RE.match(name)
             if not m:
                 continue
             cid = m.group(1)
@@ -760,12 +827,14 @@ def collect(root):
             fallback = from_card_file(text)
             c = cards.setdefault(cid, {})
             c.setdefault("file", os.path.join("docs", "delix", "tasks", name))
-            for field in ("role", "tier", "status"):
-                if c.get(field) in (None, "") and fallback.get(field):
-                    c[field] = fallback[field]
+            for k in ("role", "status"):
+                if c.get(k) in (None, "") and fallback.get(k):
+                    c[k] = fallback[k]
+            if _tier(c.get("tier")) is None:
+                c["tier"] = _file_tier(text, cid) or c.get("tier")
             if c.get("wave") is None and fallback.get("wave", "").isdigit():
                 c["wave"] = int(fallback["wave"])
-    verifications = [v for v in (state.get("verifications") or []) if isinstance(v, dict)]
+    verifications = [v for v in field("verifications", list) if isinstance(v, dict)]
     g = derive(git_raw(root))  # Spec C; the source STATE is this root's (K256)
     if not cards:
         return {"project": root, "spec": state.get("spec"), "size": state.get("size"), "lead": state.get("lead"),
@@ -773,12 +842,16 @@ def collect(root):
                 "verifications": verifications, **g}
 
     wave_no = {}
-    for i, w in enumerate(state.get("waves") or [], 1):
+    for i, w in enumerate(field("waves", list), 1):
         if isinstance(w, dict):  # {"wave": 2, "cards": [...], "note": ...}; the template's shape is [["T001"], ...]
             i = w.get("wave") if isinstance(w.get("wave"), int) else i
             w = w.get("cards") or []
+        if not isinstance(w, list):
+            warn(f"an entry of waves in {state_path} is not a list; skipped")
+            continue
         for cid in w:
-            wave_no.setdefault(cid, i)
+            if isinstance(cid, str):
+                wave_no.setdefault(cid, i)
 
     # worktree → card mapping: .delix/card content, else T<nnn> in the branch name
     reports = {}
@@ -787,11 +860,11 @@ def collect(root):
         cid = None
         card = _read_in(path, ".delix/card")
         if card:
-            m = re.search(r"(T\d{3})", card)
-            cid = m.group(1) if m else None
+            m = CARD_ID_RE.search(card)
+            cid = m.group(0) if m else None
         if not cid:
-            m = re.search(r"(T\d{3})", branch or os.path.basename(path))
-            cid = m.group(1) if m else None
+            m = CARD_ID_RE.search(branch or os.path.basename(path))
+            cid = m.group(0) if m else None
         if not cid:
             continue
         report = _read_in(path, ".delix/report.md")
@@ -805,14 +878,11 @@ def collect(root):
         if r.get("report"):
             rstatus, rpr, summary = report_summary(r["report"])
         status = c.get("status") or "open"
-        tier = c.get("tier")
-        try:
-            tier = int(tier)
-        except (TypeError, ValueError):
-            pass
+        known = _tier(c.get("tier"))
+        tier = c.get("tier") if known is None else known
         pr = c.get("pr") or rpr
         gates = []
-        if tier == 3 and status in OPEN_STATUSES:
+        if known in (None, 3) and status in OPEN_STATUSES:
             gates.append("🔐")
         if status == "in_review" and pr:  # accepted = merged (review §4), so gate 2 is still open only here
             gates.append("merge")
@@ -851,7 +921,7 @@ def verifications_table(records):
            "| date | name | sha | tier | gitleaks | local | remote unit | full | qa | security | verdict | cost | report |",
            "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for v in records:
-        gates = v.get("gates") or {}
+        gates = _dict(v.get("gates"))
         m = v.get("cost_usd")
         cost = f"${m:.2f}" if isinstance(m, (int, float)) else "not measured"
         sha = h(v.get("sha"))[:7]

@@ -651,4 +651,144 @@ want = ["Lead: not registered  ",
 assert md[i + 1:i + 3] == want, md
 PYS
 
+# Scan 10) a tier that is no integer: the text "1"-"3" is its number, else the card file's row, else the card waits
+python3 - "$S" "$J" <<'PYS' && ok "scan 10: tier cases of the parity fixture" || bad "scan 10: tier cases"
+import json, sys
+sys.path.insert(0, sys.argv[1])
+import board
+F = "docs/delix/tasks/T001-x.md"
+SHA = "a" * 40
+def world(card, text=None, marker=None):
+    st = json.dumps({"cards": {"T001": card}})
+    files = {board.STATE_REL: st}
+    if text is not None:
+        files[F] = text
+    if marker is not None:
+        files[".delix/card"] = marker
+    return board.derive({"default_branch": "main", "now": 1, "self": "/r", "source": "/r", "trusted_state": st,
+                         "worktree_list": "worktree /r\nHEAD %s\nbranch refs/heads/main\n" % SHA,
+                         "for_each_ref": "\n".join("%s\t%s\t\t\t1" % (r, SHA) for r in
+                                                   ("refs/remotes/origin/HEAD", "refs/remotes/origin/card/t1")),
+                         "worktrees": {"/r": {"status": "", "files": files}}})
+fixture = json.load(open(sys.argv[2], encoding="utf-8"))
+wrong = []
+for c in fixture["tier_cases"]:
+    card = dict({"status": "open"}, **({"file": F} if c["file"] else {}))
+    if c["tier"] is not None:
+        card["tier"] = c["tier"]
+    got = "tier 3 approval" in [x["reason"] for x in world(card, c["text"])["queue"]["waiting"]]
+    if got != c["waits"]:
+        wrong.append(c["name"])
+# the card file never lowers the review: without a STATE tier a merge still needs the security record
+review = {"status": "in_review", "pr": 7, "file": F, "agents": [
+    {"role": "implementer", "branch": "card/t1"}, {"role": "qa", "round": 1, "sha": SHA, "verdict": "ACCEPT"}]}
+row = next(c["text"] for c in fixture["tier_cases"] if c["name"] == "unreadable text, card file 1")
+if world(review, row)["queue"]["ready"] or not world(dict(review, tier=1), row)["queue"]["ready"]:
+    wrong.append("security record")
+assert not wrong, wrong
+PYS
+
+# Scan 10) end to end: git_raw reads the card file of an open card without a tier, and the table shows the same gate
+X="$(mktemp -d)"; X="$(cd "$X" && pwd -P)"; git init -q -b main "$X"; mkdir -p "$X/docs/delix/tasks"
+python3 - "$X" <<'PYS'
+import json, os, sys
+d = os.path.join(sys.argv[1], "docs", "delix")
+cards, agents = {}, [{"role": "implementer", "by": "s"}]
+for cid, tier in (("T001", "3"), ("T002", "2"), ("T003", None)):  # T02<n>: no file field
+    cards[cid] = {"status": "open", "file": "docs/delix/tasks/%s-x.md" % cid, "agents": agents}
+    cards["T01" + cid[-1]] = {"status": "open", "file": "docs/delix/tasks/T01%s-x.md" % cid[-1]}  # no ledger
+    cards["T02" + cid[-1]] = {"status": "open", "agents": agents}
+    for c in (cid, "T01" + cid[-1], "T02" + cid[-1]):
+        with open(os.path.join(d, "tasks", c + "-x.md"), "w") as f:
+            f.write("# %s - x\n" % c + ("" if tier is None else "\n| id | size | tier | role | wave | status |\n"
+                    "|---|---|---|---|---|---|\n| %s | S | %s | docs | 1 | open |\n" % (c, tier)))
+for cid, body in (("T031", "| T002 | S | 1 | docs | 1 | open |"),  # another card's row; own row in a later section
+                  ("T032", "## Notes\n| T032 | S | 1 | docs | 1 | open |")):
+    cards[cid] = {"status": "open"}
+    with open(os.path.join(d, "tasks", cid + "-x.md"), "w") as f:
+        f.write("# %s - x\n\n%s\n" % (cid, body))
+json.dump({"cards": cards}, open(os.path.join(d, "STATE.json"), "w"))
+PYS
+python3 "$S/board.py" --project "$X" --json | python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+want = {"T031": True, "T032": True, "T001": True, "T002": False, "T003": True, "T011": True, "T012": False, "T013": True,
+        "T021": True, "T022": False, "T023": True}
+assert {c["id"]: "\U0001F510" in c["gates"] for c in d["cards"]} == want, d["cards"]
+assert {x["card"] for x in d["queue"]["waiting"]} == {k for k, v in want.items() if v}, d["queue"]["waiting"]
+' && ok "scan 10: card table and Waiting on you agree without a STATE tier" || bad "scan 10: end to end"
+
+# Scan 13) an odd STATE.json or card file gives one warning line, never a traceback; the rest of the board is drawn
+python3 - "$S" <<'PYS' && ok "scan 13: odd STATE and card files warn, exit 0" || bad "scan 13: odd input"
+import json, os, subprocess, sys, tempfile
+ROW = b"\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T009 | S | 2 | docs | 1 | open |\n"
+good = {"T002": {"status": "open", "tier": 2, "role": "docs"}}
+def run(state, card=None):
+    p = tempfile.mkdtemp()
+    os.makedirs(p + "/docs/delix/tasks")
+    with open(p + "/docs/delix/STATE.json", "wb") as f:
+        f.write(state if isinstance(state, bytes) else json.dumps(state).encode())
+    with open(p + "/docs/delix/tasks/T009-ok.md", "wb") as f:
+        f.write(b"# T009 - ok\n" + ROW)
+    if card is not None:
+        with open(p + "/docs/delix/tasks/T001-x.md", "wb") as f:
+            f.write(card)
+    return subprocess.run([sys.executable, sys.argv[1] + "/board.py", "--project", p], capture_output=True, encoding="utf-8")
+wrong = []
+def check(name, r, says, *rows):
+    err = r.stderr.splitlines()
+    if r.returncode or len(err) != 1 or not err[0].startswith("warning: ") or says not in err[0] \
+            or any("| %s |" % x not in r.stdout for x in ("T009",) + rows):
+        wrong.append((name, r.returncode, r.stderr[-200:]))
+check("top-level list", run([1]), "STATE.json")
+check("STATE not UTF-8", run(b'{"spec": "\xfe"}'), "STATE.json")
+check("STATE nested too deep", run(b"[" * 200000), "STATE.json")
+check("cards is a list", run({"cards": ["T001"]}), "cards")
+check("a card is a string", run({"cards": dict(good, T001="open")}), "T001", "T002")
+check("a status is a list", run({"cards": dict(good, T001={"status": ["open"]})}), "T001", "T001", "T002")
+check("waves is a number", run({"cards": good, "waves": 3}), "waves", "T002")
+check("a wave is a number", run({"cards": good, "waves": [3, ["T002"]]}), "waves", "T002")
+check("verifications is a number", run({"cards": good, "verifications": 3}), "verifications", "T002")
+check("card file not UTF-8", run({"cards": good}, b"# T001 \xfe\n"), "T001-x.md", "T001", "T002")
+r = run({"cards": good, "waves": [["T002", ["T009"]]], "verifications": [{"name": "v", "gates": ["x"]}]})
+if r.returncode or r.stderr:
+    wrong.append(("control", r.returncode, r.stderr[-200:]))
+assert not wrong, "\n".join(map(str, wrong))
+PYS
+
+# Scan 16) a card id is T and three or more digits, as in run_card.py, wherever one is read
+python3 - "$S" "$J" "$X" <<'PYS' && ok "scan 16: T1000 is read whole (board, lead, intake)" || bad "scan 16: four-digit card id"
+import json, os, subprocess, sys
+sys.path.insert(0, sys.argv[1])
+import board, intake, lead, run_card
+wrong = [c for c in json.load(open(sys.argv[2], encoding="utf-8"))["id_cases"]
+         if board._card_id({"files": {".delix/card": c["marker"]}}) != c["card"]]
+for name, res, texts in (("run_card", [run_card.CARD], ["%s"]), ("lead", [lead.CONFIRM], ["%s"]),
+                         ("intake ref", intake.REF_RES, ["%s.R1", "%s.R1.2"]), ("intake covered", intake.COVERED_RES, ["%s"]),
+                         ("intake work", intake.WORK_RES, ["%s"])):
+    for cid, want in (("T001", True), ("T1000", True), ("T12", False)):
+        for t in texts:
+            if any(r.fullmatch(t % cid) for r in res) != want:
+                wrong.append((name, t % cid))
+X = sys.argv[3]
+g = lambda *a: subprocess.run(["git", "-C", X, "-c", "user.email=t@t", "-c", "user.name=t"] + list(a), check=True, capture_output=True)
+with open(X + "/docs/delix/STATE.json", "w") as f:
+    json.dump({"cards": {"T100": {"status": "accepted", "tier": 1}, "T1000": {"status": "open", "tier": 1}}}, f)
+with open(X + "/docs/delix/tasks/T1000-long.md", "w") as f:
+    f.write("# T1000 - long\n")
+g("add", "-A"); g("commit", "-q", "-m", "x")
+g("worktree", "add", "-q", X + "/w1", "-b", "delix-T1000")  # no .delix/card: the branch name gives the card
+rows = {c["id"]: c for c in board.collect(X)["cards"]}
+if rows["T1000"]["file"] != "docs/delix/tasks/T1000-long.md" or not rows["T1000"]["worktree"] or rows["T100"]["worktree"]:
+    wrong.append(("collect", rows["T1000"], rows["T100"]["worktree"]))
+os.makedirs(X + "/w1/.delix")
+with open(X + "/w1/.delix/card", "w") as f:
+    f.write("docs/delix/tasks/T1000-long.md\n")
+rows = {c["id"]: c for c in board.collect(X)["cards"]}
+if not rows["T1000"]["worktree"] or rows["T100"]["worktree"]:
+    wrong.append("collect marker")
+assert not wrong, wrong
+PYS
+rm -rf "$X"
+
 cd /; rm -rf "$T"; [ $FAIL -eq 0 ] && echo "ALL PASSED" || { echo "FAILED"; exit 1; }

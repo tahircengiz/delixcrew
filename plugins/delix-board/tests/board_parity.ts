@@ -94,5 +94,31 @@ export const PARITY = {
    {"kind": "delete_branch", "target": "claude/impl-33", "card": "T033", "command": "git branch -D claude/impl-33", "note": ""}
   ],
   "fetched_at": 1762295000
- }
+ },
+ "tier_cases": [
+  {"name": "integer 3", "tier": 3, "text": null, "file": true, "waits": true},
+  {"name": "integer 2", "tier": 2, "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | 3 | backend | 1 | open |\n", "file": true, "waits": false},
+  {"name": "text 3", "tier": "3", "text": null, "file": true, "waits": true},
+  {"name": "text 2", "tier": "2", "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | 3 | backend | 1 | open |\n", "file": true, "waits": false},
+  {"name": "missing, card file 3", "tier": null, "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | 3 \ud83d\udd10 | backend | 1 | open |\n", "file": true, "waits": true},
+  {"name": "missing, card file 2", "tier": null, "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | 2 | backend | 1 | open |\n", "file": true, "waits": false},
+  {"name": "missing, card file without a row", "tier": null, "text": "# T001 - x\n", "file": true, "waits": true},
+  {"name": "missing, no card file", "tier": null, "text": null, "file": true, "waits": true},
+  {"name": "unreadable text, card file 1", "tier": "high", "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | 1 | backend | 1 | open |\n", "file": true, "waits": false},
+  {"name": "missing, card file cell without a number", "tier": null, "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | ? | backend | 1 | open |\n", "file": true, "waits": true},
+  {"name": "integer 0", "tier": 0, "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | 3 | backend | 1 | open |\n", "file": true, "waits": false},
+  {"name": "missing, only another card row in a later section", "tier": null, "text": "# T001 - x\n\n## Depends on\n| T002 | merged | PR #12 |\n", "file": true, "waits": true},
+  {"name": "missing, another card row in the header", "tier": null, "text": "# T001 - x\n\n| T002 | S | 1 | docs | 1 | open |\n", "file": true, "waits": true},
+  {"name": "missing, own row in a later section only", "tier": null, "text": "# T001 - x\n\n## Notes\n| T001 | S | 1 | docs | 1 | open |\n", "file": true, "waits": true},
+  {"name": "missing, two tiers in the cell", "tier": null, "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | 2 -> 3 | backend | 1 | open |\n", "file": true, "waits": true},
+  {"name": "missing, a longer number in the cell", "tier": null, "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | 12 | backend | 1 | open |\n", "file": true, "waits": true},
+  {"name": "missing, no file field, card file 2", "tier": null, "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | 2 | backend | 1 | open |\n", "file": false, "waits": false},
+  {"name": "missing, no file field, card file 3", "tier": null, "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | 3 | backend | 1 | open |\n", "file": false, "waits": true},
+  {"name": "integer 3, no file field, approved", "tier": 3, "text": "# T001 - x\n\n| id | size | tier | role | wave | status |\n|---|---|---|---|---|---|\n| T001 | S | 3 | backend | 1 | open |\n\n**\ud83d\udd10 Approved:** 2026-12-25 user\n", "file": false, "waits": false}
+ ],
+ "id_cases": [
+  {"marker": "docs/delix/tasks/T001-x.md", "card": "T001"},
+  {"marker": "docs/delix/tasks/T1000-x.md", "card": "T1000"},
+  {"marker": "docs/delix/tasks/T12-x.md", "card": null}
+ ]
 }
