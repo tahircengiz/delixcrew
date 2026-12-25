@@ -445,9 +445,14 @@ def sanitize(text, term_re):
 
 # --- REQ-4 checks -------------------------------------------------------------
 def gitleaks(text):
+    """The text goes to a public issue, so the project it was written in must not change the scan: gitleaks runs in an
+    empty folder (no .gitleaks.toml, no .gitleaksignore), without GITLEAKS_* and with inline allow comments ignored."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GITLEAKS_")}
     try:
-        p = subprocess.run(["gitleaks", "stdin", "--no-banner", "--redact", "--exit-code", "2", "-v"],
-                           input=text, capture_output=True, text=True, timeout=30)
+        with tempfile.TemporaryDirectory(prefix="delixcrew-scan-") as empty:
+            p = subprocess.run(["gitleaks", "stdin", "--no-banner", "--redact", "--exit-code", "2", "-v",
+                                "--ignore-gitleaks-allow"],
+                               input=text, capture_output=True, text=True, timeout=30, cwd=empty, env=env)
     except FileNotFoundError:
         return "gitleaks not found"
     except subprocess.TimeoutExpired:
