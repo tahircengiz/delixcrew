@@ -41,6 +41,9 @@ claude plugin marketplace add tahircengiz/delixcrew
 claude plugin install delix-board@delixcrew
 ```
 
+It has its own version: after `claude plugin marketplace update delixcrew`, update it with
+`claude plugin update delix-board@delixcrew` and restart Claude.
+
 delix and delix-board are independent: either can be installed without the other. For a one-off trial from a clone,
 `claude --plugin-dir /path/to/delixcrew/plugins/delix-board`.
 

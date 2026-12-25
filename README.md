@@ -73,6 +73,9 @@ delix to work and draws nothing in headless sessions.
 claude plugin install delix-board@delixcrew
 ```
 
+It has its own version: after `claude plugin marketplace update delixcrew`, update it with
+`claude plugin update delix-board@delixcrew` and restart Claude.
+
 ![delix-board in the terminal](plugins/delix-board/assets/board-terminal-pano.png)
 
 ## Flow
