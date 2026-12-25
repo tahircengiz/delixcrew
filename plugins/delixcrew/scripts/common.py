@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import pwd
+import re
 import stat
 import subprocess
 import sys
@@ -408,13 +409,33 @@ def _rel_forms(path, cwd):
     return given.replace(os.sep, "/"), real.replace(os.sep, "/")
 
 
-def _match_one(rel, patterns):
-    """The first pattern (as given, unfolded) whose folded form matches the folded rel ('**' supported), or None."""
+def _glob(name, pattern, opens):
+    """fnmatch with '[' as the character itself; a rule that closes the gate also reads it as a character class."""
+    literal = pattern.replace("[", "[[]")
+    if fnmatch.fnmatch(name, literal):
+        return True
+    if opens or literal == pattern:
+        return False
+    try:
+        return fnmatch.fnmatch(name, pattern)
+    except re.error:  # a range that runs backwards ([user-id]) on Python 3.9: only the literal reading counts
+        return False
+
+
+def _match_one(rel, patterns, opens=False):
+    """The first pattern (as given, unfolded) whose folded form matches the folded rel ('**' supported), or None.
+    A leading ./ or / means the worktree root. A pattern without a '/' also looks at the file name, in any folder;
+    with opens (the card's Files list) it does not, and stands for the root only."""
     for d in patterns:
         f = _fold_text(d)
-        f2 = f.replace("**/", "").replace("/**", "")
-        if fnmatch.fnmatch(rel, f) or fnmatch.fnmatch(rel, f2) or rel.startswith(f2.rstrip("*").rstrip("/") + "/") \
-                or fnmatch.fnmatch(os.path.basename(rel), f):
+        root = re.sub(r"^(?:\.?/)+", "", f)
+        f2 = root.replace("**/", "").replace("/**", "")
+        at_root = opens and "/" not in root and "**" not in root
+        if rel.startswith((root if at_root else f2.rstrip("*").rstrip("/")) + "/"):
+            return d
+        if at_root and "/" in rel:
+            continue
+        if _glob(rel, root, opens) or _glob(rel, f2, opens) or (not opens and _glob(os.path.basename(rel), f, opens)):
             return d
     return None
 
@@ -438,5 +459,5 @@ def matches_both(path, patterns, cwd):
     forms = _rel_forms(path, cwd)
     if forms is None:  # fail closed: a path the hook cannot resolve is not listed
         return None
-    d = _match_one(forms[0], patterns)
-    return d if d and _match_one(forms[1], patterns) else None
+    d = _match_one(forms[0], patterns, opens=True)
+    return d if d and _match_one(forms[1], patterns, opens=True) else None

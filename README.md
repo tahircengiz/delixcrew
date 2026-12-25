@@ -485,6 +485,14 @@ diff. A Bash write outside the worktree, such as into the main checkout, is not 
 Tier 3 permission is opened by the `**🔐 Approved:** <YYYY-MM-DD> <who>` line after
 the card's header table; only the lead writes it, after the user's explicit "yes" in chat, and commits it to main.
 
+How the two write rules read a path pattern: a leading `./` or `/` means the worktree's root, so `/ci/**` is only the
+`ci` folder at the root. In `protected_paths` and `test_paths` a `[` is the character itself and also the start of a
+character class, so `app/[id]/auth.ts` covers the folder named `[id]` and `app/i/auth.ts` too; a pattern that needs
+both readings at once, such as `app/[id]/v[12].ts`, does not match that folder: write the bracket of the name as `[[]`
+(`app/[[]id]/v[12].ts`). In the card's Files list a bracket is only the character itself, a name without a folder
+(`package.json`, `*.json`) is only at the root (the plain name of a folder still opens that folder), and a
+parenthesis inside the backticks is part of the path; outside them it is a note.
+
 The Bash write rule (redirects, `cp`, `mv` and `tee`) matches its target from the worktree's root as well. With the
 shell below the root it matches the target from both directories, because the command may start with `cd ..`: in `web/`
 a redirect into `scripts/x.py` is denied when `scripts/**` is protected, also where it means `web/scripts/x.py`

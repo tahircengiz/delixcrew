@@ -58,7 +58,8 @@ APPROVED = re.compile(r"^\*\*🔐 Approved:\*\* \d{4}-\d{2}-\d{2} \S+", re.M)
 
 def read_card():
     """(paths in the Files list, approved?). Files: backticked paths after '## Files' up to the next '## ' heading
-    (parenthesised notes and ':line' are dropped). Approved: a single line in the header area before the first '## '."""
+    (parenthesised notes and ':line' are dropped; a parenthesis inside backticks is part of the path).
+    Approved: a single line in the header area before the first '## '."""
     try:
         with open(os.path.join(cwd, card), encoding="utf-8") as f:
             text = f.read()
@@ -68,7 +69,7 @@ def read_card():
     m = re.search(r"^## Files\b.*?$(.*?)(?=^## |\Z)", text, re.M | re.S)
     paths = []
     for line in (m.group(1) if m else "").splitlines():
-        for p in re.findall(r"`([^`]+)`", re.sub(r"\([^)]*\)", "", line)):
+        for p in re.findall(r"`([^`]+)`|\((?:`[^`]*`|[^)`])*\)", line):  # a note gives ""
             p = p.split(":", 1)[0].strip()
             if p:
                 paths.append(p)
