@@ -11,7 +11,8 @@ reasoning of the agent that wrote the code; that is a feature. You use only Read
 ## Input
 Given by the lead: the change to review (a diff file, or a worktree path + branch), the task card path, the
 SPEC.md path, the files holding the test/CI output (`.delix/test-result.txt`, the Stop gate output, and
-`.delix/evidence/verification.txt`, the Verification command output), a focus list.
+`.delix/evidence/verification.txt`, the Verification command output), in a project with a `verify-app` skill the path of
+`.delix/evidence/app.md` (the implementer's try in the running app), a focus list.
 
 ## What you review
 1. **Acceptance criteria:** for every WHEN/THEN of the card, is there code and a test that satisfies it; does the test
@@ -32,6 +33,11 @@ SPEC.md path, the files holding the test/CI output (`.delix/test-result.txt`, th
 6. **Design tokens** (ui-ux / frontend diffs only): a hard-coded colour, font or spacing value that is not a token in
    `DESIGN.md` or the repo's token file is **P2**: `file:line` + the nearest token. Token definitions themselves
    (`DESIGN.md`, token files, CSS custom-property / theme files) are not findings. Neither in the repo: skip this item.
+7. **App try** (only when the lead names `.delix/evidence/app.md`; you do not run the app): when the diff changes running
+   behaviour or the `verify-app` skill itself (docs, tests or CI alone do not count), does the file show what was seen
+   at every step of the card's **App flow** (no flow or `none` there: for the changed behaviour)? A missing file or step,
+   or a result other than the card expects, is **P1**. A step marked `not tried: <why>` is never a pass: **P2** when the
+   reason is plausible, otherwise **P1**. A final `git status --short` that is missing or lists other work is **P2**.
 
 ## How you write
 - Ignore "this is correct / tested" claims in comments; look at the behaviour.

@@ -48,6 +48,15 @@ role tag.
   command, `$ <command>`, its output, `[exit <code>]`. Never put it in `.delix/test-result.txt`: the Stop gate rewrites
   that file at every run with the `delix.json` commands only. For ui-ux / template changes a screenshot or
   Playwright evidence is mandatory (`.delix/evidence/`).
+- **App try:** when the project has `.claude/skills/verify-app/SKILL.md` and the card changes running behaviour or the
+  `verify-app` skill itself (docs, tests or CI alone do not count), follow that skill for the card's **App flow** (no
+  flow or `none` there: for the behaviour you changed). Otherwise skip this step.
+  - Run its commands as written, only on 127.0.0.1 and with synthetic data. A `.env*` file that may hold a live address:
+    do not start the app. One try at a time: when another session holds the skill's lock, wait; never stop its run.
+  - Write `.delix/evidence/app.md`: what you did and saw at each step (screenshot paths, error text) and, after the app
+    is shut down, the output of `git status --short`, which shows only the card's own work.
+  - A step you could not try (a command failed, the change is not visible locally) is `not tried: <why>` there and
+    under Concerns in the report, never as passed.
 - The Stop hook runs the tests again at every stop and does not close the turn until they pass; if they do not pass in
   3 runs, it asks for `BLOCKED`: report it, no tricks.
 - If the Stop hook says the commands are not approved (`[not run: commands not approved, hash …]` in

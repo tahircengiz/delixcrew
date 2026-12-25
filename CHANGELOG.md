@@ -2,6 +2,15 @@
 
 Earlier versions: git history and the [v0.2.0 release](https://github.com/tahircengiz/delixcrew/releases/tag/v0.2.0).
 
+## Unreleased
+
+- **Cards use your project's `verify-app` skill**: when the project has `.claude/skills/verify-app/SKILL.md` and a card
+  changes running behaviour, the implementer follows that skill for the card's new `App flow` line and writes
+  `.delix/evidence/app.md`; `qa` reads it and reports a missing or incomplete try. What could not be tried is written as
+  `not tried: <why>` and does not count as passed. Projects without the skill and cards that change only docs, tests or
+  CI work as before, and no hook opens the app. `/delixcrew:verify` is a different check (tests, scans and reviewers on
+  a branch).
+
 ## 0.10.0 — 2026-12-25
 
 - **The implementer hooks stay on when git is slow** (🔐 #154): in a worktree with `.delix/card`, a git call that took

@@ -32,7 +32,12 @@ fields of `templates/task-card.md`: id, size, tier, role tag (backend / frontend
 (full paths; create / modify with line range / test), **Interfaces**, **Global Constraints**, **Steps** (failing test →
 red → implement → green → commit), **Verification command + expected output**, **Review Focus**, **Don'ts**,
 **Report contract**. Cards are written for "a junior with no project context who is reluctant to test": leave nothing
-to guess. Every ui-ux card, and every frontend card with a visual change, puts `DESIGN.md` (or the repo's token file) in
+to guess. Under the verification command, `**App flow:**` names the steps to try in the running app and what is seen,
+when the project has `.claude/skills/verify-app/SKILL.md` and the card changes running behaviour or the `verify-app`
+skill itself (docs, tests or CI alone do not count); otherwise `none: <why>`. A flow that saves something includes,
+where they apply, a double click (count the records), a session that expires before the save and the screen before and
+after a reload. A flow that is not visible locally is still written; the implementer records why it was not tried.
+Every ui-ux card, and every frontend card with a visual change, puts `DESIGN.md` (or the repo's token file) in
 Global Constraints: its tokens only, no new colour, font or spacing value.
 A card's Files list holds no `docs/delix/**` path (the write gate denies it to the implementer): evidence goes to
 `.delix/evidence/`, and a `docs/delix` change is a lead step in the wave plan.

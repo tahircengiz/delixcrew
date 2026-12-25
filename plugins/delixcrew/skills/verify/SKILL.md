@@ -10,6 +10,8 @@ report; applying them is the user's. Input: $ARGUMENTS
 When this mode applies (K43): a well-described S/M job finished without a card in a single session or by the user; what
 the delix flow actually adds here is a run in the remote environment, a secret scan, a `security` review and a human
 decision. PRs with a card go to `/delixcrew:review` (with fix rounds); here it is a **single pass**.
+This command checks a branch with tests, scans and reviewers; using the change in the running app is the project's own
+`verify-app` skill, which `/delixcrew:implement` follows.
 
 ## 0. Resolve the input (pin it to a SHA)
 - `<name>` = the branch name or the label given by the user (file-name safe: `[a-z0-9-]`); `<date>` = today `YYYY-MM-DD`.
