@@ -1,0 +1,85 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 26f758f..09500d9 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -21,6 +21,10 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
+   is cut, the ones after it do not run, and all of them count as red in `.delix/test-result.txt` and
+   `.delix/stop-gate.json`. If your commands need more than 540 s in total, shorten the list: the full suite belongs to
+   the card's verification command.
++- **Two crashes on odd input in triage and feedback**: `triage.py record` ended with a traceback when the reason or a
++  question held a lone surrogate; now it names the field and exits 2, as `feedback.py add` does, and a stored record
++  with one is an invalid record. `feedback.py add` ended with a traceback when the matching draft's `count` was not a
++  number (`null`); now it counts from 1 again.
+ - **New logo and plugin icon** (K800): the word "delixCrew" with one arm of the x in green; the icon is the same x. The
+   READMEs and the site show it in light and dark, and the plugin ships `.claude-plugin/icon.png` for the Claude
+   plugin directory listing.
+diff --git a/plugins/delixcrew/scripts/feedback.py b/plugins/delixcrew/scripts/feedback.py
+index 1250887..9f42e87 100644
+--- a/plugins/delixcrew/scripts/feedback.py
++++ b/plugins/delixcrew/scripts/feedback.py
+@@ -687,7 +687,10 @@ def cmd_add(_args):
+     records, _ = load_records()
+     for r in records:
+         if r.get("fingerprint") == fp and isinstance(r.get("id"), str) and ID_RE.fullmatch(r["id"]):
+-            r["count"] = int(r.get("count", 1)) + 1
++            try:
++                r["count"] = int(r.get("count", 1)) + 1
++            except (TypeError, ValueError, OverflowError):  # changed on disk, not a number: count from 1 again
++                r["count"] = 2
+             r["last_seen"] = now()
+             r["origin_terms"] = list(r.get("origin_terms") or []) + [t for t in terms if t not in (r.get("origin_terms") or [])]
+             write_json(record_path(r["id"]), r)
+diff --git a/plugins/delixcrew/scripts/triage.py b/plugins/delixcrew/scripts/triage.py
+index 31b1ff9..335bf7b 100644
+--- a/plugins/delixcrew/scripts/triage.py
++++ b/plugins/delixcrew/scripts/triage.py
+@@ -236,6 +236,9 @@ def validate(d, n, stored=False):
+             return "questions: more than %d" % QUESTIONS_MAX
+         if any(len(x) > QUESTION_MAX for x in q):
+             return "questions: one is longer than %d characters" % QUESTION_MAX
++    for k in ("reason", "questions"):
++        if any(unicodedata.category(c) == "Cs" for x in ([d[k]] if k == "reason" else d.get(k) or []) for c in x):
++            return "%s: lone surrogate" % k
+     if stored:
+         if not is_int(d["issue"]) or d["issue"] != n:
+             return "issue: not #%d" % n
+diff --git a/tests/feedback_tests.sh b/tests/feedback_tests.sh
+index 1547fa6..7f4bf4b 100644
+--- a/tests/feedback_tests.sh
++++ b/tests/feedback_tests.sh
+@@ -81,6 +81,14 @@ out=$(cd "$B" && mk "$J1" 'd["title"]="preview HANGS on large queue!! 2"' | fb a
+ out=$(fb drop F001); [ "$(jq_ "$Q/F001.json" "d['status']")" = dropped ] && [ -f "$Q/F001.json" ] && ok "drop: status dropped, file kept" || bad "drop ($out)"
+ out=$(cd "$A" && echo "$J1" | fb add)
+ [ "$out" = "F001 duplicate (count 3, dropped)" ] && [ "$(jq_ "$Q/F001.json" "d['status']")" = dropped ] && ok "REQ-2 duplicate of dropped stays dropped" || bad "REQ-2 dropped revived ($out)"
++cp "$Q/F001.json" "$T/F001.bak"
++count(){ # stored count (JSON text), count after the duplicate
++  python3 -c 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); d["count"]=json.loads(sys.argv[2]); json.dump(d,open(p,"w"))' "$Q/F001.json" "$1"
++  out=$(cd "$A" && echo "$J1" | fb add 2>&1); rc=$?
++  [ $rc -eq 0 ] && [ "$out" = "F001 duplicate (count $2, dropped)" ] && [ "$(nfiles)" -eq 1 ] && [ "$(jq_ "$Q/F001.json" "d['count']")" = "$2" ] \
++    && ok "REQ-2 duplicate over a stored count of $1: count $2" || bad "REQ-2 duplicate over a stored count of $1 (rc=$rc, $(echo "$out" | tail -1))"
++  cp "$T/F001.bak" "$Q/F001.json"; }
++count null 2; count '"x"' 2; count '[1]' 2; count Infinity 2; count NaN 2; count 7 8
+ schema(){ # name, python mutation, field expected in stderr
+   out=$(cd "$A" && mk "$J1" "$2" | fb add 2>&1); rc=$?
+   [ $rc -eq 2 ] && echo "$out" | grep -q "$3" && [ "$(nfiles)" -eq 1 ] && ok "REQ-2 schema: $1 → exit 2 ($3)" || bad "REQ-2 schema: $1 (rc=$rc, $out)"; }
+diff --git a/tests/triage_tests.sh b/tests/triage_tests.sh
+index 1a22ac1..97cb660 100644
+--- a/tests/triage_tests.sh
++++ b/tests/triage_tests.sh
+@@ -218,6 +218,8 @@ schema "question > 300"         'd["decision"]="needs-info"; d["questions"]=["q"
+ schema "bad decision"           'd["decision"]="accept; rm -rf"'                        decision
+ schema "issue_sha not 12 hex"   'd["issue_sha"]="xyz"'                                  issue_sha
+ schema "issue_sha missing"      'del d["issue_sha"]'                                    issue_sha
++schema "lone surrogate in reason"   'd["reason"]="x "+chr(0xd83d)+" y"'                 "error: reason: lone surrogate"
++schema "lone surrogate in question" 'd["decision"]="needs-info"; d["questions"]=["ok?","q"+chr(0xdc00)+"?"]' "error: questions: lone surrogate"
+ out=$(echo '{not json' | tr_ record 13 2>&1); [ $? -eq 2 ] && [ ! -e "$D/13.json" ] && ok "REQ-5 schema: invalid JSON → exit 2" || bad "REQ-5 invalid JSON ($out)"
+ ISHA14=$(field "$(tr_ show 14)" issue-sha)
+ out=$(printf '{"issue_sha":"%s","decision":"wontfix","reason":"No."}' "$ISHA14" | tr_ record 14 2>&1); rc=$?
+@@ -275,6 +277,7 @@ tamper "issue is another number"  'd["issue"]=13'
+ tamper "unknown key"              'd["note"]="x"'
+ tamper "reason not a string"      'd["reason"]=5'
+ tamper "status unknown"           'd["status"]="sent"'
++tamper "lone surrogate in reason" 'd["reason"]="x "+chr(0xd83d)+" y"'
+ echo '{broken' > "$D/12.json"; pv=$(tr_ preview 12 2>&1); rc=$?
+ [ $rc -eq 4 ] && echo "$pv" | grep -qx "VERDICT: BLOCKED: invalid record" && ok "REQ-5 record not JSON: BLOCKED: invalid record" || bad "REQ-5 broken record (rc=$rc, $pv)"
+ cp "$T/12.bak" "$D/12.json"
