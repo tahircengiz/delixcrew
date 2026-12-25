@@ -95,121 +95,8 @@ if (re.search(r"\btrust\.py\b", checked) and (re.search(r"\ballow\b", checked) o
         or "delixcrew/trust.json" in cmd.casefold():
     deny(TRUST_DENY)
 
-GIT = r"git\s+(?:-C\s+(?:\"[^\"]*\"|'[^']*'|\S+)\s+)?"  # `git -C <worktree>`: the reviewer reads another checkout
-WRITING = re.compile(r"(^|[\s;&|(])(rm|mv|cp|tee|sed\s+-i|chmod|chown|truncate|mkdir|touch|dd|" + GIT + r"(add|commit|push|"
-                     r"checkout|switch|reset|rebase|merge|stash|apply|cherry-pick|tag|branch\s+-[dD]))\b|>>?\s*[^&\s]|"
-                     r"\bpip\s+install\b|\bnpm\s+(i|install|ci)\b|\buv\s+(add|sync|pip)\b|\bbrew\s+install\b")
-if agent in REVIEWERS:
-    if agent.endswith("security"):
-        allowed = re.compile(r"^(gitleaks|semgrep|pip-audit|trivy|osv-scanner|bandit|" + GIT + r"(diff|log|show|status|"
-                             r"ls-files|grep)|rg|grep|cat|head|tail|wc|ls|find|jq|python3?\s+-m\s+pip\s+index)\b")
-        if WRITING.search(cmd) or not allowed.match(cmd):
-            deny("delixcrew: role 'security' may run only read-only scanners and git read commands "
-                 "(gitleaks, semgrep, pip-audit, trivy, git [-C <dir>] diff/log/show, rg/grep/cat).")
-        sys.exit(0)
-    deny(f"delixcrew: role '{agent}' is read-only; it cannot run Bash.")
-
-shell = cwd  # the shell's directory; from here on cwd is the card worktree's root (T093)
-cwd, card = find_card(shell)
-if not card:
-    sys.exit(0)
-
-
-def git_place(d):
-    """T093: [git dir, work tree root] of directory d as git names them, or [] when it cannot."""
-    r = git(d, "rev-parse", "--absolute-git-dir", "--show-toplevel")
-    return r.stdout.splitlines() if r is not None and r.returncode == 0 else []
-
-
-# T093: the work tree a git command of the shell acts on: cwd, or below it a submodule, a repository or a worktree made
-# inside; "" when git cannot name it or another repository names cwd as its work tree (a push and a commit then deny)
-tree = cwd
-if shell != cwd:
-    here, root = git_place(shell), git_place(cwd)
-    if len(here) != 2 or here[:1] != root[:1]:
-        tree = here[1] if len(here) == 2 and here[1:] != root[1:] else ""
-
-cfg = gate_config(cwd)
-if cfg is None:  # Spec D REQ-2 (K346): missing, broken, not an object, or a path list that is not a list of str
-    deny(CONFIG_DENY)
-protected = cfg.get("protected_paths") or []
-
-# writing to a protected path via shell redirect / cp / mv / tee. K374: the words the old check took (after `>` or `>>`
-# and a blank); the word after any redirect operator (`>`, `>>`, `>|`, `&>`, `>&`, `N>`, `<>`, zsh `>!`, `>&|`; blanks
-# or none, a backslash newline too) up to a blank, `;`, `&`, `|`, `<` or `>`, whole and split at `(`, `)` and backticks;
-# and every word after cp, mv or tee in any letter case, up to `;`, `&` or `|` outside quotes, a one-level `$( )`,
-# `<( )`, `>( )` or backtick substitution and a redirect operator (across lines), split as the old check split it (at
-# blanks, `;`, `&`, `|`) and also at `<` and `>`, stripped of quotes, `(`, `)` and backticks. Each step is a disjoint
-# class, a bounded repeat or a quote scan (ReDoS), and a substitution ends at its first `)` even inside quotes; each
-# distinct target is matched once.
-_WORDS = re.compile(r"""\b(?:cp|mv|tee)\b((?:[$<>]\([^()]*\)|`[^`]*`"""
-                    r"""|&?[<>]+[&|!]{0,2}|[^;&|\\'"]|\\[\s\S]|'[^']*'|"(?:[^"\\]|\\[\s\S])*"|['"\\])*)""", re.I)
-_REDIR = re.compile(r">[>|&!]{0,3}(?:\s|\\\n)*([^\s;&|<>]+)")
-targets = [m.group(1) for m in re.finditer(r">>?\s+([^\s;&|]+)", cmd)]
-targets += [p for m in _REDIR.finditer(cmd) for p in (m.group(1), *re.split(r"[()`]+", m.group(1)))]
-for m in _WORDS.finditer(cmd):
-    targets += [w for w in re.split(r"[\s;&|]+", m.group(1)) if w]
-    targets += [w.strip("()`'\"") for w in re.split(r"[\s<>;&|]+", m.group(1)) if w]
-for t in dict.fromkeys(targets):
-    target = t.strip("'\"")
-    d = matches(target, protected, cwd)
-    # T093: below the root from both directories (the command may start with cd ..); not a descriptor or an option
-    if not d and shell != cwd and not target.isdigit() and not target.startswith("-"):
-        d = matches(os.path.join(shell, target), protected, cwd)
-    if d:
-        deny(f"delixcrew: the command writes to a protected path ('{target}' ~ {d}). Tier 3 path; human approval required.")
-
-# T041 (spec C section 6, K279): in the implementer worktree a push goes only to the card's own branch on origin,
-# from a branch other than the default; `gh pr merge` is gate 2, the user's. A pattern check on words over the full
-# text (no heredoc exemption), allowlist, fail closed. Every step is a character class or a token comparison
-# (linear); command names compare casefolded (`GIT` and `GH` resolve on a case-insensitive file system).
-PUSH_DENY = ("delixcrew: an implementer session pushes only its own card branch (git push [-u] origin <branch>); the "
-             "default branch and every other push run from the user's own terminal")
-MERGE_DENY = "delixcrew: gate 2 (merge) is the user's; an implementer session does not run gh pr merge"
-REF_DENY = ("delixcrew: an implementer session does not write git refs or change remotes (update-ref, remote set-head, "
-            "set-url, add, remove); those run from the user's own terminal")
-ENC_DENY = ("delixcrew: a git setting or ref name holds a byte that is not UTF-8, which this hook cannot read; "
-            "the command is denied until the user removes it from their own terminal")
-QUOTE_DENY = ("delixcrew: a quote that is never closed stands in front of a git command, which this hook cannot read; "
-              "close the quote or put the text in a file, then run the command again")
 DEEP_DENY = ("delixcrew: the command nests quotes or substitutions deeper than this hook reads; split it or put the "
              "text in a file, then run the command again")
-DIRS_DENY = ("delixcrew: the command names more than 16 directories, or a few of them very often, and this hook reads "
-             "the git settings of each; split it, then run the parts in separate calls")
-LINE_DENY = ("delixcrew: in an implementer session a push shares its line only with git add, status, diff, log, show "
-             "and gh pr create, pipes only into tail or head and redirects only to /dev/null; run every other command "
-             "in a separate call")
-COMMIT_DENY = ("delixcrew: in an implementer session git commit runs in a call of its own, before the push; the "
-               "secret scan before a push reads the commits that exist when the hook runs")
-BASE_DENY = ("delixcrew: the secret scan before a push reads the commits from refs/remotes/origin/{0} to HEAD; that "
-             "ref is missing, so run git fetch origin, then push again")
-MERGES_DENY = ("delixcrew: the commits this push sends hold a merge commit or a root commit, whose own changes the "
-               "secret scan does not read; rebase onto origin/{0}, then push again")
-SUBMODULE_DENY = ("delixcrew: the commits this push sends add, change or remove a submodule, whose own commits the "
-                  "secret scan does not read; the user pushes this branch from their own terminal")
-GRAFTS_DENY = ("delixcrew: the git dir holds an info/grafts file, which changes the history the secret scan before a "
-               "push reads; remove it, then push again")
-REPLACE_DENY = ("delixcrew: the repository holds a replace ref, which changes the history the push reads; every "
-                "worktree shares it, so the user removes it or pushes this branch from their own terminal")
-GIT_ARG_OPTS = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env", "--attr-source",
-                "--shallow-file"}  # R-P2: take the next token
-GIT_FLAG_OPTS = {"-v", "--version", "-h", "--help", "-p", "--paginate", "-P", "--no-pager", "--no-replace-objects",
-                 "--no-lazy-fetch", "--no-optional-locks", "--no-advice", "--bare", "--literal-pathspecs",
-                 "--glob-pathspecs", "--noglob-pathspecs", "--icase-pathspecs", "--exec-path", "--html-path",
-                 "--man-path", "--info-path"}  # R-P2a: no value; `--name=value` is one token; any other option denies
-PUSH_OPTS = {"-u", "--set-upstream", "--force-with-lease"}
-CONFIG_KEYS = ("alias.", "remote.", "push.", "url.", "include", "help.")  # R-P5, casefold prefixes
-AUTOCORRECT_OFF = {"0", "false", "off", "no", "show", "never"}  # R-P4a: help.autocorrect values that run nothing
-PUSH_PEERS = {"add", "commit", "status", "diff", "log", "show"}  # R-P3b: git commands a push may share a line with
-LINE_REDIRS = (">/dev/null", "> /dev/null", "1>/dev/null", "1> /dev/null", "2>/dev/null", "2> /dev/null",
-               "&>/dev/null", "&> /dev/null", "2>&1", "1>&2", ">&2")  # R-L1: the only redirections a push line may hold
-_PLAIN = re.compile(r"[A-Za-z0-9_./:@%+=,-]+")  # R-L1: characters neither bash nor zsh expands in an unquoted word
-_DQPLAIN = re.compile(r'"[^"$`\\]*"')  # R-L1: double quotes with no `$`, backtick or backslash: no expansion
-_HDWORD = re.compile(r"[A-Za-z_][A-Za-z0-9_.-]*")  # R-L1: the quoted delimiter word of a heredoc on a push line
-CONFIG_READS = {"--get", "--get-all", "--get-regexp", "--get-urlmatch", "--list", "-l", "get", "list"}
-CONFIG_FLAGS = {"--global", "--system", "--local", "--worktree", "--includes", "--no-includes", "-z", "--null",
-                "--name-only", "--show-origin", "--show-scope", "--show-names", "--bool", "--int", "--bool-or-int",
-                "--bool-or-str", "--path", "--expiry-date", "--fixed-value"}  # R-C1: git config options with no value
 
 
 _MARKS = re.compile(r"['\"\\,\[\]<>{}`(#]|[^\S \t\n]")  # R-W1: where the quote-blind view and bash's argv can differ
@@ -415,6 +302,11 @@ def bash_argv(text):
                     if pend:
                         i = bodies(s, i, pend)
                         del pend[:]
+                elif s.startswith(("<(", ">("), i) or (c == "(" and parts == [(False, "=")]):  # zsh has `=(...)` too
+                    if c == "(":
+                        del parts[:]
+                    i = cmds(s, i + (1 if c == "(" else 2), True)
+                    parts.append((True, ""))  # a process substitution: its file name is no text, but it is an argument
                 elif c in "<>" or s.startswith("&>", i):
                     v = _OP.match(s, i).group()
                     flush(op=True)
@@ -510,6 +402,171 @@ def words(text, top=False):
         if top and any(gitword(t) for t in _SPLIT.split(tail)):
             deny(QUOTE_DENY)  # R-W3: bash fails on a quote that is never closed, except in a heredoc body or a comment
     return segs
+
+
+def gh_calls(segs):
+    """The gh commands of `segs` as pairs (group, subcommand) for the groups issue, label, pr and api;
+    (group, "") for the group alone. gh takes options before the group and before the subcommand (`gh -R o/r pr
+    merge`, `gh issue --title x create`), and the word after an option may be its value (`-R o/r`, `--repo o/r`; not
+    after `-Ro/r` or `--repo=o/r`) or the next command word, so both readings count. One pass: a token is looked at
+    once for each of at most five places it can stand in ("" is after `gh`, a group name is after that group)."""
+    found = set()
+    for toks in segs:
+        here, value = set(), set()  # the places this token can be the command word of, or the value of an option in
+        for t in toks:
+            nxt, opts = set(value), set()
+            for place in here:
+                if t.startswith("-"):
+                    nxt.add(place)
+                    if "=" not in t and (len(t) == 2 or t.startswith("--")):
+                        opts.add(place)
+                elif place:
+                    found.add((place, t))
+                elif t in ("issue", "label", "pr", "api"):
+                    found.add((t, ""))
+                    nxt.add(t)
+            if t == "gh" or t.endswith("/gh"):
+                nxt.add("")
+            here, value = nxt, opts
+    return found
+
+
+# The feedback and triage rules above for a gh command with options before its command words, in every session and only
+# for delixcrew. It reads bash's words, not the quote-blind view, in which a title such as "[gh] label" is a command.
+if re.search(r"\bgh\b", checked) and re.search(r"\b(?:issue|label|api)\b", checked):
+    try:
+        remotes = subprocess.run(["git", "-C", cwd, "remote", "-v"], capture_output=True, text=True, errors="replace",
+                                 timeout=5).stdout
+    except (OSError, subprocess.SubprocessError):
+        remotes = ""
+    if "delixcrew" in checked.lower() or re.search(r"[/:]tahircengiz/delixcrew(\.git)?/?\s", remotes, re.I):
+        try:
+            calls = gh_calls(bash_argv(checked)[0])
+        except RecursionError:
+            deny(DEEP_DENY)
+        subs = {x for group, x in calls if group == "issue"}
+        api = ("api", "") in calls
+        if subs & {"create", "new", "comment", "edit"} or (api and re.search(r"\bissues\b", checked)):
+            deny(FEEDBACK_DENY)
+        if ("label", "") in calls or subs & {"close", "reopen", "lock", "unlock", "delete", "transfer", "pin", "unpin",
+                                             "develop"}:
+            deny(TRIAGE_DENY)
+        if api and (GH_API_WRITE.search(checked) or any(v.upper() != "GET" for v in GH_API_METHOD.findall(checked))):
+            deny(TRIAGE_DENY if re.search(r"\b(?:labels|graphql)\b", checked) else REPO_DENY)
+
+GIT = r"git\s+(?:-C\s+(?:\"[^\"]*\"|'[^']*'|\S+)\s+)?"  # `git -C <worktree>`: the reviewer reads another checkout
+WRITING = re.compile(r"(^|[\s;&|(])(rm|mv|cp|tee|sed\s+-i|chmod|chown|truncate|mkdir|touch|dd|" + GIT + r"(add|commit|push|"
+                     r"checkout|switch|reset|rebase|merge|stash|apply|cherry-pick|tag|branch\s+-[dD]))\b|>>?\s*[^&\s]|"
+                     r"\bpip\s+install\b|\bnpm\s+(i|install|ci)\b|\buv\s+(add|sync|pip)\b|\bbrew\s+install\b")
+if agent in REVIEWERS:
+    if agent.endswith("security"):
+        allowed = re.compile(r"^(gitleaks|semgrep|pip-audit|trivy|osv-scanner|bandit|" + GIT + r"(diff|log|show|status|"
+                             r"ls-files|grep)|rg|grep|cat|head|tail|wc|ls|find|jq|python3?\s+-m\s+pip\s+index)\b")
+        if WRITING.search(cmd) or not allowed.match(cmd):
+            deny("delixcrew: role 'security' may run only read-only scanners and git read commands "
+                 "(gitleaks, semgrep, pip-audit, trivy, git [-C <dir>] diff/log/show, rg/grep/cat).")
+        sys.exit(0)
+    deny(f"delixcrew: role '{agent}' is read-only; it cannot run Bash.")
+
+shell = cwd  # the shell's directory; from here on cwd is the card worktree's root (T093)
+cwd, card = find_card(shell)
+if not card:
+    sys.exit(0)
+
+
+def git_place(d):
+    """T093: [git dir, work tree root] of directory d as git names them, or [] when it cannot."""
+    r = git(d, "rev-parse", "--absolute-git-dir", "--show-toplevel")
+    return r.stdout.splitlines() if r is not None and r.returncode == 0 else []
+
+
+# T093: the work tree a git command of the shell acts on: cwd, or below it a submodule, a repository or a worktree made
+# inside; "" when git cannot name it or another repository names cwd as its work tree (a push and a commit then deny)
+tree = cwd
+if shell != cwd:
+    here, root = git_place(shell), git_place(cwd)
+    if len(here) != 2 or here[:1] != root[:1]:
+        tree = here[1] if len(here) == 2 and here[1:] != root[1:] else ""
+
+cfg = gate_config(cwd)
+if cfg is None:  # Spec D REQ-2 (K346): missing, broken, not an object, or a path list that is not a list of str
+    deny(CONFIG_DENY)
+protected = cfg.get("protected_paths") or []
+
+# writing to a protected path via shell redirect / cp / mv / tee. K374: the words the old check took (after `>` or `>>`
+# and a blank); the word after any redirect operator (`>`, `>>`, `>|`, `&>`, `>&`, `N>`, `<>`, zsh `>!`, `>&|`; blanks
+# or none, a backslash newline too) up to a blank, `;`, `&`, `|`, `<` or `>`, whole and split at `(`, `)` and backticks;
+# and every word after cp, mv or tee in any letter case, up to `;`, `&` or `|` outside quotes, a one-level `$( )`,
+# `<( )`, `>( )` or backtick substitution and a redirect operator (across lines), split as the old check split it (at
+# blanks, `;`, `&`, `|`) and also at `<` and `>`, stripped of quotes, `(`, `)` and backticks. Each step is a disjoint
+# class, a bounded repeat or a quote scan (ReDoS), and a substitution ends at its first `)` even inside quotes; each
+# distinct target is matched once.
+_WORDS = re.compile(r"""\b(?:cp|mv|tee)\b((?:[$<>]\([^()]*\)|`[^`]*`"""
+                    r"""|&?[<>]+[&|!]{0,2}|[^;&|\\'"]|\\[\s\S]|'[^']*'|"(?:[^"\\]|\\[\s\S])*"|['"\\])*)""", re.I)
+_REDIR = re.compile(r">[>|&!]{0,3}(?:\s|\\\n)*([^\s;&|<>]+)")
+targets = [m.group(1) for m in re.finditer(r">>?\s+([^\s;&|]+)", cmd)]
+targets += [p for m in _REDIR.finditer(cmd) for p in (m.group(1), *re.split(r"[()`]+", m.group(1)))]
+for m in _WORDS.finditer(cmd):
+    targets += [w for w in re.split(r"[\s;&|]+", m.group(1)) if w]
+    targets += [w.strip("()`'\"") for w in re.split(r"[\s<>;&|]+", m.group(1)) if w]
+for t in dict.fromkeys(targets):
+    target = t.strip("'\"")
+    d = matches(target, protected, cwd)
+    # T093: below the root from both directories (the command may start with cd ..); not a descriptor or an option
+    if not d and shell != cwd and not target.isdigit() and not target.startswith("-"):
+        d = matches(os.path.join(shell, target), protected, cwd)
+    if d:
+        deny(f"delixcrew: the command writes to a protected path ('{target}' ~ {d}). Tier 3 path; human approval required.")
+
+# T041 (spec C section 6, K279): in the implementer worktree a push goes only to the card's own branch on origin,
+# from a branch other than the default; `gh pr merge` is gate 2, the user's. A pattern check on words over the full
+# text (no heredoc exemption), allowlist, fail closed. Every step is a character class or a token comparison
+# (linear); command names compare casefolded (`GIT` and `GH` resolve on a case-insensitive file system).
+PUSH_DENY = ("delixcrew: an implementer session pushes only its own card branch (git push [-u] origin <branch>); the "
+             "default branch and every other push run from the user's own terminal")
+MERGE_DENY = "delixcrew: gate 2 (merge) is the user's; an implementer session does not run gh pr merge"
+REF_DENY = ("delixcrew: an implementer session does not write git refs or change remotes (update-ref, remote set-head, "
+            "set-url, add, remove); those run from the user's own terminal")
+ENC_DENY = ("delixcrew: a git setting or ref name holds a byte that is not UTF-8, which this hook cannot read; "
+            "the command is denied until the user removes it from their own terminal")
+QUOTE_DENY = ("delixcrew: a quote that is never closed stands in front of a git command, which this hook cannot read; "
+              "close the quote or put the text in a file, then run the command again")
+DIRS_DENY = ("delixcrew: the command names more than 16 directories, or a few of them very often, and this hook reads "
+             "the git settings of each; split it, then run the parts in separate calls")
+LINE_DENY = ("delixcrew: in an implementer session a push shares its line only with git add, status, diff, log, show "
+             "and gh pr create, pipes only into tail or head and redirects only to /dev/null; run every other command "
+             "in a separate call")
+COMMIT_DENY = ("delixcrew: in an implementer session git commit runs in a call of its own, before the push; the "
+               "secret scan before a push reads the commits that exist when the hook runs")
+BASE_DENY = ("delixcrew: the secret scan before a push reads the commits from refs/remotes/origin/{0} to HEAD; that "
+             "ref is missing, so run git fetch origin, then push again")
+MERGES_DENY = ("delixcrew: the commits this push sends hold a merge commit or a root commit, whose own changes the "
+               "secret scan does not read; rebase onto origin/{0}, then push again")
+SUBMODULE_DENY = ("delixcrew: the commits this push sends add, change or remove a submodule, whose own commits the "
+                  "secret scan does not read; the user pushes this branch from their own terminal")
+GRAFTS_DENY = ("delixcrew: the git dir holds an info/grafts file, which changes the history the secret scan before a "
+               "push reads; remove it, then push again")
+REPLACE_DENY = ("delixcrew: the repository holds a replace ref, which changes the history the push reads; every "
+                "worktree shares it, so the user removes it or pushes this branch from their own terminal")
+GIT_ARG_OPTS = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env", "--attr-source",
+                "--shallow-file"}  # R-P2: take the next token
+GIT_FLAG_OPTS = {"-v", "--version", "-h", "--help", "-p", "--paginate", "-P", "--no-pager", "--no-replace-objects",
+                 "--no-lazy-fetch", "--no-optional-locks", "--no-advice", "--bare", "--literal-pathspecs",
+                 "--glob-pathspecs", "--noglob-pathspecs", "--icase-pathspecs", "--exec-path", "--html-path",
+                 "--man-path", "--info-path"}  # R-P2a: no value; `--name=value` is one token; any other option denies
+PUSH_OPTS = {"-u", "--set-upstream", "--force-with-lease"}
+CONFIG_KEYS = ("alias.", "remote.", "push.", "url.", "include", "help.")  # R-P5, casefold prefixes
+AUTOCORRECT_OFF = {"0", "false", "off", "no", "show", "never"}  # R-P4a: help.autocorrect values that run nothing
+PUSH_PEERS = {"add", "commit", "status", "diff", "log", "show"}  # R-P3b: git commands a push may share a line with
+LINE_REDIRS = (">/dev/null", "> /dev/null", "1>/dev/null", "1> /dev/null", "2>/dev/null", "2> /dev/null",
+               "&>/dev/null", "&> /dev/null", "2>&1", "1>&2", ">&2")  # R-L1: the only redirections a push line may hold
+_PLAIN = re.compile(r"[A-Za-z0-9_./:@%+=,-]+")  # R-L1: characters neither bash nor zsh expands in an unquoted word
+_DQPLAIN = re.compile(r'"[^"$`\\]*"')  # R-L1: double quotes with no `$`, backtick or backslash: no expansion
+_HDWORD = re.compile(r"[A-Za-z_][A-Za-z0-9_.-]*")  # R-L1: the quoted delimiter word of a heredoc on a push line
+CONFIG_READS = {"--get", "--get-all", "--get-regexp", "--get-urlmatch", "--list", "-l", "get", "list"}
+CONFIG_FLAGS = {"--global", "--system", "--local", "--worktree", "--includes", "--no-includes", "-z", "--null",
+                "--name-only", "--show-origin", "--show-scope", "--show-names", "--bool", "--int", "--bool-or-int",
+                "--bool-or-str", "--path", "--expiry-date", "--fixed-value"}  # R-C1: git config options with no value
 
 
 def remote_writes(toks, k, n):
@@ -826,19 +883,11 @@ def simple_line(s):
 segs = words(cmd, True)
 moved = any(t.casefold() in ("cd", "pushd", "popd") for toks in segs for t in toks)
 pushed = other = committed = False  # R-P3b
+# R-P6: gh [option]... pr [option]... merge
+if ("pr", "merge") in gh_calls([[t.casefold() for t in toks] for toks in segs]):
+    deny(MERGE_DENY)
 for toks in segs:
     n = len(toks)
-    i = 0
-    while i < n:  # R-P6: gh pr [-R <repo> | --option]... merge
-        t = toks[i].casefold()
-        if (t == "gh" or t.endswith("/gh")) and i + 1 < n and toks[i + 1].casefold() == "pr":
-            i += 2
-            while i < n and toks[i].startswith("-"):
-                i += 2 if toks[i] in ("-R", "--repo") else 1
-            if i < n and toks[i].casefold() == "merge":
-                deny(MERGE_DENY)
-        else:
-            i += 1
     keys = None  # R-P5: does the rest of the segment from index x hold a config key
     i = 0
     while i < n:  # R-P2: one left-to-right pass

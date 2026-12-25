@@ -49,6 +49,9 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
   `<clone>/plugins/delixcrew`. If you installed from a local folder, run `/reload-plugins` in every open
   session, or restart it, right after you pull this change: a session that still has the old hook paths blocks every
   Write, Edit and Bash call. No reinstall is needed.
+- **Security fix in the Bash hook** (🔐): the merge, feedback and triage rules also read a `gh` command whose options
+  stand before its subcommand, in every place `gh` takes them. The class is input validation. What you notice: nothing
+  new for read commands or for `gh pr create`; `tests/gh_option_tests.sh` lists the forms.
 
 ## 0.9.1 — 2026-12-16
 
