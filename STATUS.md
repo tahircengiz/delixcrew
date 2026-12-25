@@ -1914,7 +1914,7 @@ katmanı (`~/.claude` mihenk ajanı ve skill'i) ayrı oturumda Mac'e kuruldu; pl
 | 34.11 | T108 düzeltme kartı (bakımcı: "Evet, T108'i aç"): kapanış sayımı üç yerle ve hükümlü satırla sınırlı (K795), tamamlama komutu kuralı ve ayrı oturumda plan onaylanmaz notu (K796); spec notu; Tier 2 docs, dalga 67; lead prototipi `566437d`'de 5 düzenleme tek, kırmızı 82/8, yeşil 90/0; PR #137, 3 review turu (qa üçünde ACCEPT; security FIX, FIX, CLEAN; bulgular yalnız sınıfıyla, depo dışı notta, K418); kural 3. turda izin listesi oldu; merge `4af7727` (head = qa sha), `accepted`, oturum arşivlendi; K796 spec metni güncellendi | ✔ 2026-12-20 |
 | 34.11b | Intake: `skills/intake/SKILL.md:43` atfı (architect `:55-58`, doğrusu `:60-63`, eski sorun); usage sayfalarında kart kenarı ve boşluk bulguları (PR öncesinden); security Low T108 ile kapanınca generic başlıkla kayda (K418) | ◻ |
 | 34.12 | `/delixcrew:close` | ◻ |
-| 34.13 | Sürüm kartı (Tier 3) | ◻ |
+| 34.13 | Sürüm kartı (Tier 3): T109, 0.10.0 ve delix-board 0.3.1; ayrıntı §38 | ✔ 2026-12-25 |
 
 **Kararlar:** K766–K778 spec §9'da (K766 iki katman · K767 alt ajan varsayılan, ayrı oturum istekle ve `fresh` ·
 K768 architect job E, yeni rol yok · K769 tetikler · K770 kayıt metinde, close sayar · K771 brief yalnız ürün ·
@@ -2020,6 +2020,30 @@ Taban origin/main `9224f1b`; ayrı klonda çalışıldı, yerel main'e dokunulma
 - #158 incelemesinden iki düşük not açık (önceden vardı, engel değil): biri raporda, biri depo dışı notta (K418).
 
 Son güncelleme (37): 2026-12-25.
+
+## 38. 0.10.0 ve delix-board 0.3.1 sürümü 🔐 (2026-12-25, T109, yan oturum)
+
+**Hedef:** `v0.9.1`'den sonra main'e giren her şeyi sürüm numarasıyla kullanıcılara ulaştırmak (34.13).
+
+| # | Adım | Durum |
+|---|---|---|
+| 38.1 | Sürüm, kapsam ve akış kararı (K802–K804); #141 birleşti (`38d3db1`) | ✔ |
+| 38.2 | Kart [T109](docs/delix/tasks/T109-release-0-10-0.md) ve değişiklik; CHANGELOG'a K747'nin bıraktığı kart başlatıcı maddesi | ✔ |
+| 38.3 | Doğrulama (`65f2a42`): 37/37 test dosyası, pano testleri 131/0, git kaynağından yalıtılmış güncelleme denemesi | ✔ |
+| 38.4 | İnceleme: tur 1 qa ACCEPT_WITH_NOTES, tur 2 ACCEPT; security 🔐 HUMAN_APPROVAL, Low üstü bulgu yok; mihenk TAMAMLA 3/3 | ✔ |
+| 38.5 | PR #161 birleşti (`42f4e3f`, ağaç incelenen başla aynı); `v0.10.0` etiketi ve GitHub Release | ✔ |
+| 38.6 | Bu Mac: ana checkout ve iki eklenti kaydı güncellendi (`/mac-change`, R1, rollback denendi) | ✔ |
+| 38.7 | PR #147 (dependabot, site iş akışı) sürümden sonra birleşti: `8340145` | ✔ |
+
+- **K802** (bakımcı) Sürüm 0.10.0: yeni özellik (kart başlatıcı, job E) ve davranış değiştiren kurallar var.
+- **K803** (bakımcı) delix-board 0.3.1: #151 pano kodunu 0.3.0'dan sonra değiştirdi. #141 sürüme girdi, #147 sonraya kaldı.
+- **K804** (bakımcı, yalnız bu sürüm için) Kart ve değişiklik tek PR'da, ayrı uygulayıcı oturumu yok; lead kaydı değişmedi.
+- **K805** (yan oturum, geri alınır) delix-board'un güncelleme komutu README'lere ve kullanım sayfalarına eklendi: önceden
+  yalnız kurulum komutu yazılıydı.
+- Denenmedi: panonun yeni hali ve Stop gate'in ortak süre bütçesi canlı oturumda; sürüm notu bunu yazar.
+- Sıradaki K numarası K806.
+
+Son güncelleme (38): 2026-12-25, main `42f4e3f` üstünde.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.

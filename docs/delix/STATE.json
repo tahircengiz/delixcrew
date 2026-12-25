@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/L-contrarian-review.md",
   "size": "M",
-  "updated": "2026-12-25T08:53:20Z",
+  "updated": "2026-12-25T13:13:11Z",
   "env_owner": null,
   "waves": [
     {
@@ -433,6 +433,13 @@
         "T108"
       ],
       "note": "Spec L fix card after T107 (user 2026-12-20: open T108). Tier 2 docs, no protected path: template rule for fill commands (read-only checks only; K796), plan approval note for the separate session, close count limited to three places and to lines with a real verdict (K795); 8 checks appended to tests/contrarian_tests.sh. Sources: REQ-7 separate-session premortem FILL GAPS: 1, 2 and T107 review round 1. Lead prototype on 566437d: 5 edits unique, red 82 ok/8 FAIL, green 90/0, 4 after sha256 in the card."
+    },
+    {
+      "wave": 68,
+      "cards": [
+        "T109"
+      ],
+      "note": "Release card (STATUS 34.13), Tier 3: delixcrew 0.10.0 and delix-board 0.3.1. Card and change in one PR from a side session, without an implementer session (K804); the registered lead did not change."
     }
   ],
   "cards": {
@@ -4281,6 +4288,69 @@
         "sha": "4af7727439f828cb0a4763cc99c03ebba5d280c9",
         "head": "9c5e60e8f836a3f206f715f37f6cb7a0c4608033",
         "at": "2026-12-20T14:53:33Z"
+      }
+    },
+    "T109": {
+      "file": "docs/delix/tasks/T109-release-0-10-0.md",
+      "role": "devops",
+      "tier": 3,
+      "status": "accepted",
+      "pr": 161,
+      "rounds": 2,
+      "cost_usd": null,
+      "spec": null,
+      "session_id": "local_d48d197b-a12c-482a-8378-3209b6955c00",
+      "qa": "ACCEPT",
+      "security": "\ud83d\udd10 HUMAN_APPROVAL",
+      "archived_at": null,
+      "agents": [
+        {
+          "role": "implementer",
+          "by": "claude/surum-hazirligi-de0f0b",
+          "round": 0,
+          "sha": null,
+          "verdict": null,
+          "at": "2026-12-25T12:51:14Z",
+          "branch": "claude/surum-hazirligi-de0f0b",
+          "session": "delix | 0.9.1 sonras\u0131 s\u00fcr\u00fcm haz\u0131rl\u0131\u011f\u0131"
+        },
+        {
+          "role": "qa",
+          "by": "claude/surum-hazirligi-de0f0b",
+          "round": 1,
+          "sha": "f13ea721b65b4d6f3ea2b4b9a4ad9cacdf93d288",
+          "verdict": "ACCEPT_WITH_NOTES",
+          "at": "2026-12-25T13:00:16Z"
+        },
+        {
+          "role": "security",
+          "by": "claude/surum-hazirligi-de0f0b",
+          "round": 1,
+          "sha": "f13ea721b65b4d6f3ea2b4b9a4ad9cacdf93d288",
+          "verdict": "\ud83d\udd10 HUMAN_APPROVAL",
+          "at": "2026-12-25T13:00:16Z"
+        },
+        {
+          "role": "qa",
+          "by": "claude/surum-hazirligi-de0f0b",
+          "round": 2,
+          "sha": "65f2a426a1581a3aa69958c1db6c3f3745f7c246",
+          "verdict": "ACCEPT",
+          "at": "2026-12-25T13:01:11Z"
+        },
+        {
+          "role": "security",
+          "by": "claude/surum-hazirligi-de0f0b",
+          "round": 2,
+          "sha": "65f2a426a1581a3aa69958c1db6c3f3745f7c246",
+          "verdict": "\ud83d\udd10 HUMAN_APPROVAL",
+          "at": "2026-12-25T13:01:17Z"
+        }
+      ],
+      "merged": {
+        "sha": "42f4e3fb71c2c4de59e343a8bfd6cb702803cc6e",
+        "head": "65f2a426a1581a3aa69958c1db6c3f3745f7c246",
+        "at": "2026-12-25T13:07:21Z"
       }
     }
   },
