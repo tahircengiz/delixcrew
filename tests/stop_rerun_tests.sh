@@ -9,9 +9,11 @@ python3 - "$ROOT/plugins/delixcrew/scripts" <<'PY'
 import json
 import os
 import resource
+import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 S = sys.argv[1]
 sys.path.insert(0, S)
@@ -43,6 +45,15 @@ def git(d, *a):
     return r.stdout
 
 
+def trust(d):
+    os.makedirs(os.path.dirname(REC), mode=0o700, exist_ok=True)
+    entry = {"git_common_dir": os.path.realpath(d + "/.git"), "sha256": common.commands_hash(common.stop_commands(d)),
+             "approved_at": "2026-12-16T00:00:00+00:00"}
+    old = json.load(open(REC))["entries"] if os.path.exists(REC) else []
+    w(REC, json.dumps({"version": 1, "entries": old + [entry]}))
+    os.chmod(REC, 0o600)
+
+
 def repo(name, command="echo run >> .delix/runs; test ! -e broken", approve=True):
     d = os.path.join(T, name)
     os.makedirs(d)
@@ -56,12 +67,7 @@ def repo(name, command="echo run >> .delix/runs; test ! -e broken", approve=True
     w(d + "/.git/info/exclude", ".delix/\n", "a")
     w(d + "/.delix/card", "docs/delix/tasks/T001-x.md\n")
     if approve:
-        os.makedirs(os.path.dirname(REC), mode=0o700, exist_ok=True)
-        entry = {"git_common_dir": os.path.realpath(d + "/.git"), "sha256": common.commands_hash(common.stop_commands(d)),
-                 "approved_at": "2026-12-16T00:00:00+00:00"}
-        old = json.load(open(REC))["entries"] if os.path.exists(REC) else []
-        w(REC, json.dumps({"version": 1, "entries": old + [entry]}))
-        os.chmod(REC, 0o600)
+        trust(d)
     return d
 
 
@@ -176,6 +182,55 @@ for n, (name, text, prep) in enumerate((
     stop("   ... and a new turn still runs", d, False, 2, 1)
     with open(other) as f:
         report(f.read() == text, "   ... and the other file is unchanged")
+# The commands share one time budget that ends before the hook's own limit. The copy of the scripts has 540 s cut to 4 s;
+# the gate must answer by itself well before HOOK, which stands for the limit in hooks.json.
+with open(os.path.join(S, "..", "hooks", "hooks.json"), encoding="utf-8") as f:
+    limit = json.load(f)["hooks"]["Stop"][0]["hooks"][0]["timeout"]
+with open(os.path.join(S, "stop_gate.py"), encoding="utf-8") as f:
+    source = f.read()
+report(source.count("540") == 1 and limit >= 540 + 30, "41 one budget of 540 s, 30 s or more below the hook limit", str(limit))
+FAST, HOOK = os.path.join(T, "fast"), 20
+shutil.copytree(S, FAST, ignore=shutil.ignore_patterns("__pycache__"))
+w(FAST + "/stop_gate.py", source.replace("540", "4"))
+
+
+def budget(name, commands):
+    """(exit code or None when the hook limit cut the gate, seconds, test-result.txt, stop-gate.json, stderr)"""
+    d = repo(name, commands[0], approve=False)
+    w(d + "/docs/delix/delix.json", json.dumps({"test_command": commands[0], "extra_checks": commands[1:]}))
+    trust(d)
+    start = time.monotonic()
+    try:
+        r = subprocess.run([sys.executable, RUN, FAST, REC], input=json.dumps({"cwd": d}), capture_output=True,
+                           text=True, env=ENV, cwd=d, timeout=HOOK)
+        code, err = r.returncode, r.stderr
+    except subprocess.TimeoutExpired:
+        code, err = None, ""
+    seconds = time.monotonic() - start
+    with open(d + "/.delix/test-result.txt", encoding="utf-8") as f:
+        result = f.read()
+    with open(d + "/.delix/stop-gate.json", encoding="utf-8") as f:
+        return code, seconds, result, json.load(f), err, runs(d)
+
+
+def check(label, ok, got):
+    report(ok, label, repr(got))
+
+
+got = budget("k0", ["sleep 2", "sleep 4; echo late", "echo run >> .delix/runs"])
+code, seconds, result, state, err, ran = got
+check("42 commands that are each under the budget, together over it: blocks", code == 2 and seconds < HOOK, got)
+check("43 ... the second one is cut and counts as red", "\nlate\n" not in result and "`sleep 4; echo late`" in err, got)
+check("44 ... the third one does not run and counts as red", ran == 0 and "`echo run >> .delix/runs`" in err, got)
+check("45 ... the result file has a block for each command",
+      result.count("[exit 0]\n\n") == 1 and result.count("\n[timeout]\n\n") == 2, got)
+check("46 ... the red run is counted", state == {"red": 1, "green": None}, got)
+
+got = budget("k1", ["sleep 1", "true"])
+check("47 commands that end within the budget pass", got[0] == 0 and got[3]["red"] == 0 and got[3]["green"], got)
+
+got = budget("k2", ["sleep 60 & wait"])
+check("48 a process that a cut command leaves behind does not hold the gate", got[0] == 2 and got[1] < HOOK, got)
 print("ALL PASSED" if not fail else "FAILED")
 sys.exit(fail)
 PY
