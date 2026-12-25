@@ -131,8 +131,10 @@ def from_card_file(text):
 STATE_REL = "docs/delix/STATE.json"
 CARD_ID_RE = re.compile(r"T[0-9]{3,}")  # run_card.py's form: three or more digits, read whole
 CARD_FILE_RE = re.compile(r"(T[0-9]{3,})-.*\.md$")
-CARD_ROW_RE = re.compile(r"^\|[ \t]*T[0-9]{3,}[ \t]*\|[^|\n]*\|([^|\n]*)", re.M)  # group 1: the tier cell
+CARD_ROW_RE = re.compile(r"^\|[ \t]*(T[0-9]{3,})[ \t]*\|[^|\n]*\|([^|\n]*)", re.M)  # groups: id, tier cell
 TIER_RE = re.compile(r"[123]")
+TIER_CELL_RE = re.compile(r"[ \t]*([123])[ \t]*(?:\U0001F510\ufe0f?[ \t]*)?")
+TASKS_REL = "docs/delix/tasks"
 REPORT_PR_RE = re.compile(r"\*\*PR:\*\* #([0-9]+)")
 PR_TEXT_RE = re.compile(r"^#?[0-9]+$")
 DIGITS_RE = re.compile(r"[0-9]+")
@@ -244,8 +246,20 @@ def _add_lead_files(w, wt):
     unreadable (rules G)."""
     _add_file(w, wt, STATE_REL)
     s = _state(w)
-    names = [s.get("spec")] + [c.get("file") for c in _dict(s.get("cards")).values()
-                               if isinstance(c, dict) and _tier(c.get("tier")) in (None, 3) and c.get("status") == "open"]
+    names, unnamed = [s.get("spec")], set()
+    for cid, c in _dict(s.get("cards")).items():
+        if isinstance(c, dict) and _tier(c.get("tier")) in (None, 3) and c.get("status") == "open":
+            if c.get("file") in (None, ""):
+                unnamed.add(cid)
+            else:
+                names.append(c["file"])
+    if unnamed:
+        try:
+            found = [(m.group(1), n) for n in sorted(os.listdir(os.path.join(wt, *TASKS_REL.split("/"))))
+                     for m in [CARD_FILE_RE.match(n)] if m]
+        except OSError:
+            found = []
+        names += [TASKS_REL + "/" + n for cid, n in found if cid in unnamed]
     for rel in names:
         if isinstance(rel, str) and rel:
             _add_file(w, wt, rel)
@@ -348,11 +362,20 @@ def _tier(v):
     return int(v) if isinstance(v, str) and TIER_RE.fullmatch(v) else _int(v)
 
 
-def _file_tier(text):
-    """R7: the tier in a card file's table row, the first 1, 2 or 3 in its third cell; else None."""
-    m = CARD_ROW_RE.search(_str(text))
-    m = TIER_RE.search(m.group(1)) if m else None
-    return int(m.group(0)) if m else None
+def _file_tier(text, cid):
+    """R7: the tier in the card's own table row, in the header before the first "\\n## ": a third cell of 1, 2 or 3,
+    with or without the lock; else None."""
+    cell = next((m.group(2) for m in CARD_ROW_RE.finditer(_str(text).split("\n## ", 1)[0]) if m.group(1) == cid), "")
+    m = TIER_CELL_RE.fullmatch(cell)
+    return int(m.group(1)) if m else None
+
+
+def _card_text(cid, c, files):
+    """R7: the text of the card file the record names; without a name the first docs/delix/tasks/<cid>-*.md in files."""
+    f = c.get("file")
+    if f in (None, ""):
+        f = next((x for x in sorted(files) if x.startswith("%s/%s-" % (TASKS_REL, cid)) and x.endswith(".md")), None)
+    return files.get(f) if isinstance(f, str) else None
 
 
 def _num(s):
@@ -547,9 +570,10 @@ def _queue(s, files, refs, card_wt, tr=None, default=""):
                           "last_round": list(last_round)})
         elif reviewed and same_tip:
             reasons.append("review not on origin/%s" % default)
-        text = files.get(c.get("file")) if isinstance(c.get("file"), str) else None
+        text = _card_text(cid, c, files)
+        tier = f["tier"] if f["tier"] is not None else _file_tier(text, cid)
         # a tier neither the STATE nor the card file gives waits for the approval, as Tier 3 does
-        if st == "open" and (f["tier"] or _file_tier(text) or 3) == 3:
+        if st == "open" and tier in (None, 3):
             if not isinstance(text, str) or not APPROVED.search(text.split("\n## ", 1)[0]):
                 reasons.append("tier 3 approval")
         if f["report_status"] in ("NEEDS_CONTEXT", "BLOCKED") and st in OPEN_STATUSES:
@@ -807,7 +831,7 @@ def collect(root):
                 if c.get(k) in (None, "") and fallback.get(k):
                     c[k] = fallback[k]
             if _tier(c.get("tier")) is None and fallback.get("tier"):
-                c["tier"] = _file_tier(text) or fallback["tier"]
+                c["tier"] = _file_tier(text, cid) or fallback["tier"]
             if c.get("wave") is None and fallback.get("wave", "").isdigit():
                 c["wave"] = int(fallback["wave"])
     verifications = [v for v in field("verifications", list) if isinstance(v, dict)]

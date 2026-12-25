@@ -122,7 +122,7 @@ export function parseState(text: string): ParsedState | null {
       cards[id] = {
         file: str(c.file ?? c.dosya),
         role: str(c.role ?? c.rol),
-        tier: num(c.tier ?? c.kademe),
+        tier: readTier(c.tier ?? c.kademe),
         wave: num(c.wave),
         status: ((s: string | null) => (s === null ? null : (OLD_STATUS[s] ?? s)))(str(c.status)),
         rounds: num(c.rounds ?? c.tur),
@@ -194,7 +194,7 @@ export type ParsedCard = {
 }
 
 /** A task card: title, its top table row, the Files list and the review rounds the lead wrote. */
-export function parseCard(text: string): ParsedCard {
+export function parseCard(text: string, id?: string): ParsedCard {
   const lines = text.split('\n')
   const titleLine = lines.find(l => /^#\s/.test(l)) ?? ''
   const title = tidy(titleLine.replace(/^#\s+/, '').replace(/^T\d{3,}\s*[—–-]\s*/, ''))
@@ -209,7 +209,7 @@ export function parseCard(text: string): ParsedCard {
       return row[i >= 0 ? i : fallback] ?? ''
     }
     table.role = at('role', 3) || null
-    table.tier = firstNumber(at('tier', 2))
+    table.tier = fileTier(text, id ?? CARD_ID_RE.exec(lines[rowAt] ?? '')?.[0] ?? '')
     table.wave = firstNumber(at('wave', 4))
     table.status = at('status', 5) || null
   }
@@ -276,13 +276,17 @@ const FAIL_RE = /^(?:\s*(?:KALDI|FAIL(?:ED)?|not ok)(?=[\s:]|$)|✘\s)/
 const PYTEST_RE = /^(?:=+ )?(\d{1,9} [a-z]+(?:, \d{1,9} [a-z]+)*) in \d+(?:\.\d+)?s\b/
 /** A failure in pytest's short summary, which its last line counts again. */
 const PYTEST_FAILED_RE = /^(?:FAILED|ERROR) \S+::/
+/** The same for a pass, listed with `-rA`. */
+const PYTEST_PASSED_RE = /^PASSED \S+::/
 
 /** A run's output: suites (`=== name`), checks passed and failed, the last lines. 0 and 0: no count was recognised. */
 export function runProgress(text: string, tailLines = 8): { suites: number; pass: number; fail: number; tail: string[] } {
   let suites = 0
   let pass = 0
   let fail = 0
-  let listed = 0 // pytest failures listed since its last summary line
+  // pytest failures and passes listed since its last summary line
+  let listed = 0
+  let listedPass = 0
   const lines = text.split('\n')
   for (const line of lines) {
     const summary = PYTEST_RE.exec(line)?.[1]
@@ -293,13 +297,16 @@ export function runProgress(text: string, tailLines = 8): { suites: number; pass
         else if (word === 'failed' || word === 'error' || word === 'errors') fail += Number(n)
       }
       listed = 0
+      listedPass = 0
     } else if (/^===\s+\S/.test(line)) suites += 1
     else if (PYTEST_FAILED_RE.test(line)) listed += 1
+    else if (PYTEST_PASSED_RE.test(line)) listedPass += 1
     else if (line.trim() === 'FAILED' && fail > 0) continue // the total under the failed checks above it
     else if (FAIL_RE.test(line)) fail += 1
     else if (PASS_RE.test(line)) pass += 1
   }
   fail += listed
+  pass += listedPass
   const tail = lines.map(l => l.trimEnd()).filter(l => l !== '').slice(-tailLines)
   return { suites, pass, fail, tail }
 }
@@ -429,6 +436,7 @@ export type Derived = {
 }
 
 const STATE_PATH = 'docs/delix/STATE.json'
+export const TASKS_PATH = 'docs/delix/tasks'
 const WEEK = 604800
 const LOCK = '\u{1F510}'
 /** K310: board.py's APPROVED, one line at a time (no `m` flag: it would also start a line after `\r`, U+2028 and U+2029). */
@@ -444,12 +452,15 @@ const isSafeBranch = (b: string) => BRANCH_RE.test(b) && b !== 'reset' && b !== 
 
 const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v)
 /** R7: a STATE tier: an integer, or the text "1", "2" or "3"; else null (board.py's `_tier`). */
-export const readTier = (v: unknown): number | null => (typeof v === 'string' && /^[123]$/.test(v) ? Number(v) : isInt(v) ? v : null)
-/** R7: the tier in a card file's table row, the first 1, 2 or 3 in its third cell; else null (board.py's `_file_tier`). */
-const fileTier = (text: string | null): number | null => {
-  const row = text?.split('\n').find(l => /^\|[ \t]*T\d{3,}[ \t]*\|[^|]*\|/.test(l))
-  const m = /[123]/.exec(row?.split('|')[3] ?? '')
-  return m ? Number(m[0]) : null
+export function readTier(v: unknown): number | null {
+  return typeof v === 'string' && /^[123]$/.test(v) ? Number(v) : isInt(v) ? v : null
+}
+/** R7: the tier in the card's own table row, in the header before the first `\n## `: a third cell of 1, 2 or 3, with or without the lock; else null (board.py's `_file_tier`). */
+function fileTier(text: string | null, id: string): number | null {
+  const rows = (text?.split('\n## ')[0] ?? '').split('\n').filter(l => /^\|[ \t]*T\d{3,}[ \t]*\|[^|]*\|/.test(l)).map(l => l.split('|'))
+  const cell = rows.find(r => r[1]?.trim() === id)?.[3] ?? ''
+  const m = /^[ \t]*([123])[ \t]*(?:\u{1F510}\ufe0f?[ \t]*)?$/u.exec(cell)
+  return m ? Number(m[1]) : null
 }
 const textOf = (v: unknown): string | null => (typeof v === 'string' ? v : null)
 const filled = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? v : null)
@@ -646,10 +657,12 @@ function deriveUnsafe(raw: Raw): Derived {
       const isReady = meetsReady && (trusted === null || trusted.has(readyKey(id, pr, qaSha)))
       const reasons: string[] = []
       if (meetsReady) reasons.push(isReady ? 'ready to merge' : `review not on origin/${def}`)
-      const file = textOf(card.file)
-      const text = file === null || statePath === null ? null : fileOf(statePath, file)
+      const files = statePath === null ? {} : filesOf(statePath)
+      // without a file field, the first docs/delix/tasks/<id>-*.md read (board.py's `_card_text`)
+      const file = (card.file ?? '') !== '' ? textOf(card.file) : (Object.keys(files).sort(byCode).find(p => p.startsWith(`${TASKS_PATH}/${id}-`) && p.endsWith('.md')) ?? null)
+      const text = file === null ? null : textOf(files[file])
       // a tier neither the STATE nor the card file gives waits for the approval, as Tier 3 does
-      if (status === 'open' && (tier || fileTier(text) || 3) === 3) {
+      if (status === 'open' && (tier ?? fileTier(text, id) ?? 3) === 3) {
         if (text === null || !(text.split('\n## ')[0] ?? '').split('\n').some(l => APPROVED_RE.test(l))) reasons.push('tier 3 approval')
       }
       const report = reportStatus(id)
@@ -802,7 +815,7 @@ export function backgroundOutputPath(text: string): string | null {
 export function notificationStatus(text: string, taskId: string): string | null {
   // One text may hold several notifications: a tagged one speaks for its own task id only.
   const parts = text.split('<task-notification>')
-  const idIn = (part: string) => /<task-id>\s*([^<\s]*)\s*<\/task-id>/.exec(part)?.[1]
+  const idIn = (part: string) => /<task-id>\s*([^<\s]+)\s*<\/task-id>/.exec(part)?.[1]
   const own = parts.find(p => idIn(p) === taskId) ?? parts.find(p => idIn(p) === undefined && p.includes(taskId))
   if (own === undefined) return null
   const tagged = /<status>\s*([a-z_]+)\s*<\/status>/i.exec(own)?.[1]

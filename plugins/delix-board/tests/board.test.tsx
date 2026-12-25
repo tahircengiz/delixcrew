@@ -1016,7 +1016,7 @@ const SCAN_FILE = 'docs/delix/tasks/T001-x.md'
 test('scan 10: a tier that is no integer follows the parity cases, and never lowers the review (board.py has the same rule)', () => {
   const wrong: string[] = []
   for (const c of PARITY.tier_cases) {
-    const card = { status: 'open', file: SCAN_FILE, ...(c.tier === null ? {} : { tier: c.tier }) }
+    const card = { status: 'open', ...(c.file ? { file: SCAN_FILE } : {}), ...(c.tier === null ? {} : { tier: c.tier }) }
     const d = derive(scanRaw(card, c.text === null ? {} : { [SCAN_FILE]: c.text }))
     if (d.queue.waiting.some(w => w.reason === 'tier 3 approval') !== c.waits) wrong.push(c.name)
   }
@@ -1035,14 +1035,18 @@ test('scan 10: the pane reads the card file of an open card without a STATE tier
   const agents = [{ role: 'implementer', by: 'claude/x' }]
   const card = (id: string) => ({ status: 'open', file: `docs/delix/tasks/${id}-x.md`, agents })
   world(on, {
-    [`${ROOT}/docs/delix/STATE.json`]: JSON.stringify({ cards: { T001: card('T001'), T002: card('T002') } }),
+    [`${ROOT}/docs/delix/STATE.json`]: JSON.stringify({ cards: { T001: card('T001'), T002: card('T002'), T003: { status: 'open', agents }, T004: { status: 'open', agents } } }),
     [`${ROOT}/docs/delix/tasks/T001-x.md`]: row('T001', '3'),
     [`${ROOT}/docs/delix/tasks/T002-x.md`]: row('T002', '2'),
+    [`${ROOT}/docs/delix/tasks/T003-x.md`]: row('T003', '3'), // no file field in STATE
+    [`${ROOT}/docs/delix/tasks/T004-x.md`]: row('T004', '2'),
   }, { top: ROOT, common: '.git', trees: scanTree(ROOT, 'main') })
   await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /T001.*tier 3 approval/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /T002.*tier 3 approval/ })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: /T003.*tier 3 approval/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /T004.*tier 3 approval/ })).toBeUndefined()
   await ui.unmount()
 })
 
@@ -1050,6 +1054,11 @@ test('scan 10: a card without a ledger and without any tier waits like Tier 3', 
   const card = { status: 'open', pr: null, isMerged: false, reasons: null }
   expect(parseHooks.gatesOf({ ...card, tier: null }, null)).toEqual(['lock'])
   expect(parseHooks.gatesOf({ ...card, tier: 2 }, null)).toEqual([])
+  // the lock reads the tier by derive's rule, in STATE and in the card file
+  const tiers = [' 2 ', '4', '0', '2', 0].map(tier => parseState(JSON.stringify({ cards: { T001: { tier } } }))?.cards.T001?.tier)
+  expect(tiers).toEqual([null, null, null, 2, 0])
+  const fileTiers = ['2', '2 -> 3', '12', '3 \u{1F510}'].map(t => parseCard(`# T001 - x\n\n| T001 | S | ${t} | docs | 1 | open |\n`).table.tier)
+  expect(fileTiers).toEqual([2, null, null, 3])
 })
 
 const PYTEST = '$ pytest -q\n..F.\n=== short test summary info ===\nFAILED tests/test_a.py::test_x - assert 1 == 2\n1 failed, 3 passed in 0.10s\n\n[exit 1]\n\n'
@@ -1064,6 +1073,8 @@ test('scan 11: pytest summaries and check marks are counted once', () => {
   expect(count('===== 1 failed, 2 passed, 1 skipped, 1 xfailed, 1 warning, 2 errors in 61.20s (0:01:01) =====\n')).toEqual([2, 3])
   expect(count('FAILED tests/test_a.py::test_x - assert 1 == 2\n')).toEqual([0, 1])
   expect(count(PYTEST + PYTEST)).toEqual([6, 2])
+  expect(count('PASSED tests/test_a.py::test_x\n1 passed in 0.10s\n')).toEqual([1, 0])
+  expect(count('PASSED tests/test_a.py::test_x\n')).toEqual([1, 0])
   expect(count('✔ 1 a\n✔ 2 b\nALL PASSED\n')).toEqual([2, 0])
   expect(count('✔ 1 a\n✘ 2 b\nFAILED\n')).toEqual([1, 1])
   expect(count('FAILED\n')).toEqual([0, 1])
@@ -1111,6 +1122,9 @@ test('scan 12: two notifications in one text give each task its own status', () 
   expect(read(two, 'bbb')).toBe('failed')
   expect(read(one('aaa', 'completed', 'mentions bbb'), 'bbb')).toBeNull()
   expect(read(one('a12', 'completed'), 'a1')).toBeNull()
+  const t0 = Date.now()
+  expect(parseHooks.notificationStatus(`<task-notification><task-id>${' '.repeat(40_000)}`, 'b7')).toBeNull()
+  expect(Date.now() - t0).toBeLessThan(200)
   // no tags: as before, the first status word of the text
   expect(read('Background task b7 failed', 'b7')).toBe('failed')
   expect(read('<task-notification>task b7 was killed</task-notification>', 'b7')).toBe('killed')

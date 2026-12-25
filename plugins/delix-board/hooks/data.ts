@@ -18,6 +18,7 @@ import {
   parseTestResult,
   parseWorktrees,
   readTier,
+  TASKS_PATH,
   trimSlashes,
   type MetricRow,
   type ParsedCard,
@@ -43,6 +44,7 @@ export type Cache = {
 export const newCache = (): Cache => ({ files: new Map(), texts: new Map(), worktrees: { at: 0, list: [], root: null, slug: null, git: { worktrees: {} } } })
 
 const STATE = 'docs/delix/STATE.json'
+const CARD_FILE_RE = /^T\d{3,}-.*\.md$/
 const REFS_FORMAT = '--format=%(refname)%09%(objectname)%09%(upstream)%09%(upstream:track,nobracket)%09%(committerdate:unix)'
 
 /** K263: every git call takes no optional lock (another worktree's index stays unwritten) and runs no fsmonitor hook from the shared config. */
@@ -240,8 +242,8 @@ async function worktrees($: EngineInterface, cache: Cache, top: string, now: num
   return cache.worktrees
 }
 
-/** The project files a STATE points derive at: its spec, and the file of each open card whose STATE tier is 3 or unreadable; relative paths inside the checkout only. */
-function linkedFiles(text: string | undefined): string[] {
+/** The project files a STATE points derive at: its spec, and the file of each open card whose STATE tier is 3 or unreadable (without a file field, the card files `list` names for its id); relative paths inside the checkout only. */
+async function linkedFiles(text: string | undefined, list: () => Promise<string[]>): Promise<string[]> {
   let state: unknown = null
   try {
     state = text === undefined ? null : JSON.parse(text)
@@ -252,9 +254,13 @@ function linkedFiles(text: string | undefined): string[] {
   if (!isRecord(state)) return []
   const out: string[] = typeof state.spec === 'string' ? [state.spec] : []
   if (isRecord(state.cards)) {
-    for (const card of Object.values(state.cards)) {
-      if (isRecord(card) && (readTier(card.tier) ?? 3) === 3 && card.status === 'open' && typeof card.file === 'string') out.push(card.file)
+    const unnamed = new Set<string>()
+    for (const [id, card] of Object.entries(state.cards)) {
+      if (!isRecord(card) || (readTier(card.tier) ?? 3) !== 3 || card.status !== 'open') continue
+      if ((card.file ?? '') === '') unnamed.add(id)
+      else if (typeof card.file === 'string') out.push(card.file)
     }
+    if (unnamed.size > 0) for (const n of await list()) if (CARD_FILE_RE.test(n) && unnamed.has(n.slice(0, n.indexOf('-')))) out.push(`${TASKS_PATH}/${n}`)
   }
   return out.filter(p => p !== '' && !p.startsWith('/') && !p.split('/').includes('..'))
 }
@@ -270,7 +276,8 @@ async function withFiles($: EngineInterface, cache: Cache, facts: GitLook['workt
       if (text !== null) files[rel] = text
     }
     for (const rel of [STATE, '.delix/card', '.delix/report.md']) await add(rel)
-    for (const rel of linkedFiles(files[STATE])) await add(rel)
+    const list = async () => (await $.fs.list(join(path, TASKS_PATH)).catch(() => [])).filter(f => f.kind === 'file').map(f => f.name)
+    for (const rel of await linkedFiles(files[STATE], list)) await add(rel)
     out[path] = { ...seen, files }
   }
   return out
@@ -329,7 +336,7 @@ export async function readSnapshot($: EngineInterface, top: string, cache: Cache
   const delix = join(root, 'docs/delix')
   const state = await readIfChanged<ParsedState | null>($, cache, root, STATE, 'state', parseState)
   const taskEntries = await $.fs.list(join(delix, 'tasks')).catch(() => [])
-  const cardFiles = taskEntries.filter(f => f.kind === 'file' && /^T\d{3,}-.*\.md$/.test(f.name))
+  const cardFiles = taskEntries.filter(f => f.kind === 'file' && CARD_FILE_RE.test(f.name))
   if (state === null && cardFiles.length === 0) return emptySnapshot(root)
 
   // Cards of an earlier spec keep their files; their record is in the archived STATE `previous` names.
@@ -339,7 +346,7 @@ export async function readSnapshot($: EngineInterface, top: string, cache: Cache
   for (const f of cardFiles) {
     const id = f.name.slice(0, f.name.indexOf('-'))
     const path = join(delix, 'tasks', f.name)
-    const card = await readIfChanged($, cache, root, `docs/delix/tasks/${f.name}`, 'card', parseCard)
+    const card = await readIfChanged($, cache, root, `docs/delix/tasks/${f.name}`, 'card', t => parseCard(t, id))
     if (card) parsedCards[id] = { ...card, file: path }
   }
 

@@ -673,7 +673,7 @@ def world(card, text=None, marker=None):
 fixture = json.load(open(sys.argv[2], encoding="utf-8"))
 wrong = []
 for c in fixture["tier_cases"]:
-    card = {"status": "open", "file": F}
+    card = dict({"status": "open"}, **({"file": F} if c["file"] else {}))
     if c["tier"] is not None:
         card["tier"] = c["tier"]
     got = "tier 3 approval" in [x["reason"] for x in world(card, c["text"])["queue"]["waiting"]]
@@ -694,10 +694,11 @@ python3 - "$X" <<'PYS'
 import json, os, sys
 d = os.path.join(sys.argv[1], "docs", "delix")
 cards, agents = {}, [{"role": "implementer", "by": "s"}]
-for cid, tier in (("T001", "3"), ("T002", "2"), ("T003", None)):
+for cid, tier in (("T001", "3"), ("T002", "2"), ("T003", None)):  # T02<n>: no file field
     cards[cid] = {"status": "open", "file": "docs/delix/tasks/%s-x.md" % cid, "agents": agents}
     cards["T01" + cid[-1]] = {"status": "open", "file": "docs/delix/tasks/T01%s-x.md" % cid[-1]}  # no ledger
-    for c in (cid, "T01" + cid[-1]):
+    cards["T02" + cid[-1]] = {"status": "open", "agents": agents}
+    for c in (cid, "T01" + cid[-1], "T02" + cid[-1]):
         with open(os.path.join(d, "tasks", c + "-x.md"), "w") as f:
             f.write("# %s - x\n" % c + ("" if tier is None else "\n| id | size | tier | role | wave | status |\n"
                     "|---|---|---|---|---|---|\n| %s | S | %s | docs | 1 | open |\n" % (c, tier)))
@@ -706,7 +707,8 @@ PYS
 python3 "$S/board.py" --project "$X" --json | python3 -c '
 import json, sys
 d = json.load(sys.stdin)
-want = {"T001": True, "T002": False, "T003": True, "T011": True, "T012": False, "T013": True}
+want = {"T001": True, "T002": False, "T003": True, "T011": True, "T012": False, "T013": True,
+        "T021": True, "T022": False, "T023": True}
 assert {c["id"]: "\U0001F510" in c["gates"] for c in d["cards"]} == want, d["cards"]
 assert {x["card"] for x in d["queue"]["waiting"]} == {k for k, v in want.items() if v}, d["queue"]["waiting"]
 ' && ok "scan 10: card table and Waiting on you agree without a STATE tier" || bad "scan 10: end to end"
