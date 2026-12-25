@@ -30,6 +30,8 @@ has "$IMPL" 'One try at a time'
 has "$IMPL" '`git status --short`'
 has "$IMPL" '`not tried: <why>`'
 has "$IMPL" 'never as passed'
+# the times come from the clock: the first real card wrote a guessed duration, almost twice the measured one
+has "$IMPL" 'the output of `date` from just before the app starts and from just after it is shut down (never an estimated duration)'
 
 # card: a flow or a reason
 has "$CARD" '`none: <why>`'
@@ -41,6 +43,8 @@ has "$QA" 'tools: Read, Grep, Glob'
 has "$QA" 'you do not run the app'
 has "$QA" 'A missing file or step, or a result other than the card expects, is **P1**'
 has "$QA" '`not tried: <why>` is never a pass'
+# a copy in another worktree is not this card's evidence: qa once found one through an absolute path in a test output
+has "$QA" 'Read it only at the path the lead gave: when it is not there, it is missing. Do not look for a copy in another folder or worktree, or at an absolute path that other evidence names'
 has "$REVIEW" 'even when the file is missing'
 
 has "$VERIFY" 'the project'"'"'s own `verify-app` skill'

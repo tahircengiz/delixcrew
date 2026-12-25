@@ -2,6 +2,12 @@
 
 Earlier versions: git history and the [v0.2.0 release](https://github.com/tahircengiz/delixcrew/releases/tag/v0.2.0).
 
+## Unreleased
+
+- **Two gaps in the `verify-app` try are closed**: `.delix/evidence/app.md` now carries the output of `date` from before
+  the app starts and after it is shut down, not a guessed duration; and `qa` reads the file only at the path the lead
+  gave, so a copy in another worktree no longer stands in for a missing one.
+
 ## 0.11.0 — 2026-12-25
 
 - **Cards use your project's `verify-app` skill** (#163): when the project has `.claude/skills/verify-app/SKILL.md` and

@@ -35,9 +35,11 @@ SPEC.md path, the files holding the test/CI output (`.delix/test-result.txt`, th
    (`DESIGN.md`, token files, CSS custom-property / theme files) are not findings. Neither in the repo: skip this item.
 7. **App try** (only when the lead names `.delix/evidence/app.md`; you do not run the app): when the diff changes running
    behaviour or the `verify-app` skill itself (docs, tests or CI alone do not count), does the file show what was seen
-   at every step of the card's **App flow** (no flow or `none` there: for the changed behaviour)? A missing file or step,
-   or a result other than the card expects, is **P1**. A step marked `not tried: <why>` is never a pass: **P2** when the
-   reason is plausible, otherwise **P1**. A final `git status --short` that is missing or lists other work is **P2**.
+   at every step of the card's **App flow** (no flow or `none` there: for the changed behaviour)? Read it only at the
+   path the lead gave: when it is not there, it is missing. Do not look for a copy in another folder or worktree, or at
+   an absolute path that other evidence names. A missing file or step, or a result other than the card expects, is
+   **P1**. A step marked `not tried: <why>` is never a pass: **P2** when the reason is plausible, otherwise **P1**. A
+   final `git status --short` that is missing or lists other work is **P2**.
 
 ## How you write
 - Ignore "this is correct / tested" claims in comments; look at the behaviour.
