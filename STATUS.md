@@ -2015,7 +2015,9 @@ Taban origin/main `9224f1b`; ayrı klonda çalışıldı, yerel main'e dokunulma
   `docs/delix/verifications/2026-12-25-pano-board-saglamlik.md`. Pano canlı oturumda denenmedi.
 - #151'in kuralları: STATE'te okunur tier yoksa kart dosyası okunur, orada da yoksa açık kart Tier 3 onayı bekler
   (bakımcı seçimi); dosyada yalnız kartın kendi başlık satırı ve tam 1, 2 ya da 3 olan hücre sayılır.
-- Bulgu 14 ve 15 (düşük) açık: ayrı oturumda, ayrı PR. Ayrıntı depo dışı notta (K418).
+- Bulgu 14 ve 15 (düşük) main'de düzeltildi: #158 (`423479f`), inceleme ACCEPT:
+  `docs/delix/verifications/2026-12-25-triage-feedback-crash.md`. Taramanın 16 bulgusu da kapandı.
+- #158 incelemesinden iki düşük not açık (önceden vardı, engel değil): biri raporda, biri depo dışı notta (K418).
 
 Son güncelleme (37): 2026-12-25.
 

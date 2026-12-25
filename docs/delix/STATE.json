@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/L-contrarian-review.md",
   "size": "M",
-  "updated": "2026-12-25T08:15:27Z",
+  "updated": "2026-12-25T08:53:20Z",
   "env_owner": null,
   "waves": [
     {
@@ -4488,6 +4488,26 @@
       "qa": "ACCEPT_WITH_NOTES",
       "security": "CLEAN",
       "resolution": "merged eb72f8a"
+    },
+    {
+      "name": "triage-feedback-crash",
+      "date": "2026-12-25",
+      "sha": "28ccb1e",
+      "base": "eb72f8a",
+      "input": "PR #158",
+      "tier": 2,
+      "verdict": "ACCEPT",
+      "report": "docs/delix/verifications/2026-12-25-triage-feedback-crash.md",
+      "gates": {
+        "gitleaks": "PASS (pre-existing 1 in archive)",
+        "local": "PASS 37/37",
+        "remote_unit": "not run",
+        "full": "not run"
+      },
+      "qa": "ACCEPT_WITH_NOTES",
+      "security": "CLEAN",
+      "cost_usd": null,
+      "resolution": "merged 423479f"
     }
   ],
   "archive": [
