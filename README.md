@@ -9,7 +9,7 @@
 
 **Spec first. Agents build. You hold the gates.**
 
-`delix` turns the single-session loop of "open, pick a folder, read the history, continue" into the division of labour
+delixCrew turns the single-session loop of "open, pick a folder, read the history, continue" into the division of labour
 of a real software team: a **lead** session writes a tech spec through a grill interview, splits the work into
 task cards, hands each card to an **implementer** session running in its own worktree, and has **read-only reviewers**
 (qa, security) check the result. A human is involved at exactly two gates: **spec approval** and **PR merge**. The
