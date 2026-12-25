@@ -53,8 +53,9 @@ role tag.
   flow or `none` there: for the behaviour you changed). Otherwise skip this step.
   - Run its commands as written, only on 127.0.0.1 and with synthetic data. A `.env*` file that may hold a live address:
     do not start the app. One try at a time: when another session holds the skill's lock, wait; never stop its run.
-  - Write `.delix/evidence/app.md`: what you did and saw at each step (screenshot paths, error text) and, after the app
-    is shut down, the output of `git status --short`, which shows only the card's own work.
+  - Write `.delix/evidence/app.md`: the output of `date` from just before the app starts and from just after it is shut
+    down (never an estimated duration), what you did and saw at each step (screenshot paths, error text) and, after the
+    app is shut down, the output of `git status --short`, which shows only the card's own work.
   - A step you could not try (a command failed, the change is not visible locally) is `not tried: <why>` there and
     under Concerns in the report, never as passed.
 - The Stop hook runs the tests again at every stop and does not close the turn until they pass; if they do not pass in
