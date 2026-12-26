@@ -2023,6 +2023,26 @@
       "reason": "One event; the review step runs the full suite itself, so a skipped gate is caught before merge. Fails closed at review.",
       "consent": null,
       "work": null
+    },
+    {
+      "id": "I095",
+      "title": "The plugin's four subagents set no turn limit, although the tech spec names one as the cost guardrail",
+      "refs": [
+        "lead.2026-12-26"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@376e3c9",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "No runaway run seen: the longest recorded runs took 42 (qa), 59 (security) and 163 (architect) turns. If a limit is added, start with the architect, and a review cut at the limit must never count as an accept.",
+      "consent": null,
+      "work": null
     }
   ]
 }
