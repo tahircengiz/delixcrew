@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/L-contrarian-review.md",
   "size": "M",
-  "updated": "2026-12-26T11:37:32Z",
+  "updated": "2026-12-26T12:03:11Z",
   "env_owner": null,
   "waves": [
     {
@@ -461,6 +461,13 @@
         "T112"
       ],
       "note": "Tier 3 fix card: a gap in the implementer gates (K810, details outside the repository, K418). From a side session; the registered lead did not change. T113 (docs and release) follows."
+    },
+    {
+      "wave": 73,
+      "cards": [
+        "T115"
+      ],
+      "note": "The failing test is a commit of its own (report O4, K820-K824). Starts only after T113 is merged; the anchors are checked again on that main first. From a side session; the registered lead did not change."
     }
   ],
   "cards": {
@@ -4504,6 +4511,18 @@
       "file": "docs/delix/tasks/T112-hooks-gate-coverage.md",
       "role": "backend",
       "tier": 3,
+      "status": "open",
+      "pr": null,
+      "rounds": 0,
+      "cost_usd": null,
+      "spec": null,
+      "session_id": null,
+      "agents": []
+    },
+    "T115": {
+      "file": "docs/delix/tasks/T115-red-commit.md",
+      "role": "docs",
+      "tier": 2,
       "status": "open",
       "pr": null,
       "rounds": 0,

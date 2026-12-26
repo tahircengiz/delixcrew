@@ -2,10 +2,11 @@
 
 | id | size | tier | role | wave | status |
 |---|---|---|---|---|---|
-| T115 | S | 2 | docs | set at dispatch | open |
+| T115 | S | 2 | docs | 73 | open |
 
 **Goal (1 sentence):** A card with a failing test leaves that test as its own first commit, and the review can check the
-order and see the red run, without a new hook. · **Spec:** none (size S; gate 1 is this card's approval). Source:
+order and see the red run, without a new hook. · **Spec:** none (size S; gate 1 is this card's approval, maintainer
+2026-12-26; starts after T113, K824). Source:
 `docs/research/reports/2026-12-26-context-mode-dersleri.md`, O4.
 
 ## Files (disjoint ownership; do not touch files owned by another card)
