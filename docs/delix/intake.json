@@ -1818,19 +1818,20 @@
       "title": "On a loaded machine the full suite can pass the Stop gate's time limit, so a green change waits for the load to fall",
       "refs": [
         "K743",
-        "F086"
+        "F086",
+        "lead.2026-12-26.2"
       ],
       "evidence": {
         "gate_open": false,
         "misleading_doc": false,
         "blocks_flow": false,
         "against_principle": false,
-        "reproduced": "not-tried",
-        "covered_by": null
+        "reproduced": "no",
+        "covered_by": "T114"
       },
-      "decision": "needs-info",
+      "decision": "duplicate",
       "basis": "table",
-      "reason": "Seen once on a card branch under heavy load; a timed run of the suite on current main under load is the evidence still needed.",
+      "reason": "Fixed on main by T114: the gate now runs the suite at most four files at a time. Under load the new command took 250 to 381 s of the 540 s limit; the old serial command reached that limit once more on a card branch. No quiet machine was measured.",
       "consent": null,
       "work": null
     },
