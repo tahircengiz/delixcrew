@@ -51,7 +51,7 @@ is "14 a SERIAL file runs alone" "$(sort -u "$D/serial" | tr -d ' ')" 1
 
 # The Stop gate kills the shell at its time limit: what runs goes on, nothing new starts.
 new cut; for i in 1 2 3 4 5 6 7 8 9; do fake "k${i}_tests.sh" 'echo x >> "$D/started"; sleep 3'; done
-sh -c "bash '$D/tests/run_all.sh'" > /dev/null 2>&1 & P=$!  # as the Stop gate starts it
+sh -c "exec bash '$D/tests/run_all.sh'" > /dev/null 2>&1 & P=$!  # as the Stop gate starts it; dash needs the exec
 i=0; while [ "$(cat "$D/started" 2> /dev/null | wc -l)" -lt 4 ] && [ $i -lt 100 ]; do sleep 0.1; i=$((i + 1)); done
 kill -9 $P; wait $P 2> /dev/null; sleep 5
 is "15 the runner is killed: no new file starts" "$(wc -l < "$D/started" | tr -d ' ')" 4
