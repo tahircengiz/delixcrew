@@ -2089,6 +2089,26 @@ Son güncelleme (39): 2026-12-25, main `7247d73` üstünde.
 
 Son güncelleme (40): 2026-12-26, main `b3a1aff` üstünde.
 
+## 41. context-mode incelemesi (2026-12-26, kartsız araştırma, bakımcı isteği)
+
+**Hedef:** [mksglu/context-mode](https://github.com/mksglu/context-mode) reposundan delixcrew için dersleri raporlamak ve
+raporu architect'e değerlendirtmek. Rapor: [2026-12-26-context-mode-dersleri.md](docs/research/reports/2026-12-26-context-mode-dersleri.md).
+
+| # | Adım | Durum |
+|---|---|---|
+| 41.1 | Repo klonlandı (`8733ce4b`), yalnız okundu; kodu çalıştırılmadı | ✔ |
+| 41.2 | Okuma: README, mimari kararlar, hook'lar, test, ölçüm, sürüm, issue akışı | ✔ |
+| 41.3 | Bizdeki ölçümler: test kümesi 6 paralel işle 38/38 yeşil, 136 sn (1 koşu); 6 test dosyası Python 3.9.6 ve 3.13.13'te yeşil | ✔ |
+| 41.4 | Rapor (O1–O11) | ✔ |
+| 41.5 | `delixcrew:architect` değerlendirmesi: FIX, bulgular rapora işlendi, ikinci tur yok. O1, O2, O4, O5, O8 accept; O3, O6, O7, O9, O10 defer; O11 needs-info | ✔ |
+| 41.6 | Bakımcı kararı: hangi maddeler intake ya da kart olur | ◻ |
+
+- Karar numarası alınmadı; kart ve intake kaydı açılmadı. Sıradaki K numarası K809.
+- Açık: ajan bulgularının bir kısmı kaynakta ayrıca doğrulanmadı; onların canlı ölçümü 2026-10-21 tarihli ve eski sürüme ait.
+- Açık: lisans Elastic License 2.0; fikir alınır, kod kopyalanmaz.
+
+Son güncelleme (41): 2026-12-26, main `376e3c9` üstünde.
+
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.
 - [Orta] Rol oturumları paralel çalışırken aynı dosyaya dokunma; görev bölme bunu bağımlılık olarak çözmeli.
