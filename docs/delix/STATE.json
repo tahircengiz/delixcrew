@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/L-contrarian-review.md",
   "size": "M",
-  "updated": "2026-12-26T12:03:11Z",
+  "updated": "2026-12-26T12:21:50Z",
   "env_owner": null,
   "waves": [
     {
@@ -461,6 +461,13 @@
         "T112"
       ],
       "note": "Tier 3 fix card: a gap in the implementer gates (K810, details outside the repository, K418). From a side session; the registered lead did not change. T113 (docs and release) follows."
+    },
+    {
+      "wave": 72,
+      "cards": [
+        "T114"
+      ],
+      "note": "Tier 3: the suite runs at most 4 files at a time, CI installs a pinned gitleaks (report O2, I085, K812-K815). From a side session; the registered lead did not change. After the merge the lead changes test_command in its own PR, after T113."
     },
     {
       "wave": 73,
@@ -4510,6 +4517,18 @@
     "T112": {
       "file": "docs/delix/tasks/T112-hooks-gate-coverage.md",
       "role": "backend",
+      "tier": 3,
+      "status": "open",
+      "pr": null,
+      "rounds": 0,
+      "cost_usd": null,
+      "spec": null,
+      "session_id": null,
+      "agents": []
+    },
+    "T114": {
+      "file": "docs/delix/tasks/T114-parallel-tests.md",
+      "role": "devops",
       "tier": 3,
       "status": "open",
       "pr": null,

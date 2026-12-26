@@ -4,8 +4,10 @@
 |---|---|---|---|---|---|
 | T114 | S | 3 | devops | 72 | open |
 
-> 🔐 Tier 3: `.github/workflows/tests.yml` is a protected path (`.github/**`). The card needs the maintainer's
-> `**🔐 Approved:**` line before dispatch. `docs/delix/delix.json` is protected too and is **not** in this card.
+**🔐 Approved:** 2026-12-26 tahircengiz
+
+> 🔐 Tier 3: `.github/workflows/tests.yml` is a protected path (`.github/**`). The maintainer approved the card in chat,
+> with the gitleaks step (K812-K815). `docs/delix/delix.json` is protected too and is **not** in this card.
 
 **Goal (1 sentence):** one script, `tests/run_all.sh`, runs every `tests/*_tests.sh` with at most 4 at a time, so that
 the suite ends well inside the Stop gate's 540 s, and CI runs the same script with a real gitleaks.
@@ -16,7 +18,7 @@ related). The registered lead does not change.
 **Done when:** `bash tests/run_all.sh` is green on the Mac and in CI; one red file gives exit 1 and its name on the last
 line; the CI log has no line that says a real gitleaks check was skipped.
 
-## Files (base: main `eb14ddb`; `tests.yml` is the same as in `6966c55`)
+## Files (base: main `37597fe`; `tests.yml` is the same as in `6966c55`)
 - Create: `tests/run_all.sh`
 - Create: `tests/run_all_tests.sh`
 - Modify 🔐: `.github/workflows/tests.yml` (lines 20-23, the step "All tests (tests/*_tests.sh)", and one new step before it)
