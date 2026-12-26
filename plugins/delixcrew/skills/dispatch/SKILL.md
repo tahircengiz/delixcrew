@@ -49,6 +49,13 @@ every other `add` becomes `later` (an intake item where `docs/delix/intake.json`
   commit); on an unapproved card the hook rejects the protected path.
 - A card whose Files list holds a `docs/delix/**` path: move that change to a lead step in the wave plan (the write
   gate denies `docs/delix/**` to the implementer); the card keeps the rest of its Files.
+- Does a card need an MCP tool, such as a browser for screenshots or its `App flow`? In a card worktree the hooks deny
+  every MCP tool that `allowed_tools` in `docs/delix/delix.json` does not name (the full name, or a prefix ending in `*`),
+  apart from three Claude Desktop ones. Ask the user which names to add and say that no hook checks a tool on the list;
+  propose tools that only read, by full name. After the yes, commit the key to `<default_branch>` and push it before the
+  session starts. For a running card do the same, then tell its session to commit its work, run `git fetch origin` and
+  `git rebase origin/<default_branch>`, and push an already pushed branch with `--force-with-lease`; a merge does not
+  work, the push scan denies merge commits.
 - At most `max_parallel` (default 3) cards per wave; the rest go to the next wave.
 
 ## 3. Dispatch prompts

@@ -8,6 +8,8 @@
     "requirements*.txt", "pyproject.toml", "*.lock", "uv.lock", "compose*.y*ml", "docs/delix/delix.json"
   ],
   "test_paths": ["tests/**"],
+  "$comment_allowed_tools": "MCP tools a card session may call: full names (mcp__<server>__<tool>), or a prefix ending in *. The hooks deny every other MCP tool there and check nothing that a listed tool writes, runs or sends: prefer tools that only read, by full name. EnterWorktree, Agent with isolation, Workflow and PowerShell stay denied.",
+  "allowed_tools": [],
   "max_parallel": 3,
   "max_review_rounds": 3,
   "default_branch": "main",

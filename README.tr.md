@@ -22,11 +22,14 @@ Skill'ler kullanıcının dilinde cevap verir; etiketler, durum değerleri ve ka
 
 ## Gereksinimler
 
-- **Claude Code** (plugin marketplace desteğiyle); 2.1.309 ile denendi, eski sürümler denenmedi.
+- **Claude Code** (plugin marketplace desteğiyle); 2.1.309 ile denendi, eski sürümler denenmedi. Bir skill'in
+  yüklenirken çalıştırdığı komutları (`SKILL.md` içinde `` !`…` ``) denetleyen hook 2.1.332 ya da sonrasını ister; daha
+  eski sürüm o kaydı yok sayar, öteki hook'ları çalıştırır (2.1.309 ve 2.1.331 ile ölçüldü).
   Roller `opus`, `sonnet` ve `haiku` model alias'larını kullanır; alias'ın hangi modeli verdiğini Claude Code sürümün
   belirler: Opus 5.6 ve Sonnet 5.6 için 2.1.354 ya da sonrası gerekir (2026-12-21 ölçümü: 2.1.352, 5.5 verdi).
-- `PATH`'te **`python3`** (3.9 ile denendi). Hook'lar Python betiğidir ve hata olunca engeller; python3 yoksa her
-  oturumda her Write, Edit ve Bash çağrısı `delixcrew: python3 not found on PATH …` satırıyla engellenir.
+- `PATH`'te **`python3`** (3.9 ile denendi). Hook'lar Python betiğidir ve hata olunca engeller; python3 yoksa
+  denetledikleri her çağrı her oturumda engellenir: Write, Edit, Bash, MCP araçları, `EnterWorktree`, `Agent`, `Workflow`,
+  `PowerShell` ve bir skill'in yüklenirken çalıştırdığı komutlar. Satır: `delixcrew: python3 not found on PATH …`.
 - **`git`**: uygulayıcı oturumlar kart dallarında, worktree'lerde çalışır.
 - İsteğe bağlı: **`gh`** (GitHub CLI, oturum açık) PR açmak ve okumak için; remote yoksa commit'ler kart dalında kalır ve
   rapor `**PR:** none` yazar. **`gitleaks`** (8.19 ya da yenisi): uygulayıcının, Bash hook'unun tanıdığı her
@@ -107,7 +110,8 @@ Kendi sürümü vardır: `claude plugin marketplace update delixcrew` komutundan
 
 ## Proje tarafı dosyalar
 
-`docs/delix/delix.json` (test komutu, korunan yollar, test yolları, paralel üst sınır, `verify` uzak izole koşu bloğu),
+`docs/delix/delix.json` (test komutu, korunan yollar, test yolları, izinli MCP araçları, paralel üst sınır, `verify` uzak
+izole koşu bloğu),
 `docs/delix/SPEC.md`, `docs/delix/tasks/T<nnn>-<slug>.md`, `docs/delix/STATE.json` (`agents` kaydı, `merged` kaydı,
 `session_id` ve `archived_at` ile kartlar + `verifications` kayıtları + kayıtlı `lead`),
 `docs/delix/verifications/<tarih>-<ad>.md|.patch` (`/delixcrew:verify` raporu ve yaması),
@@ -131,6 +135,18 @@ bölümünde. Güvenlik bildirimi: [SECURITY.md](SECURITY.md).
   reddeder. Uygulayıcı worktree'sinde ayrıca worktree dışına, karta, `docs/delix/**`'a, worktree'nin kendi `.git`
   dosyasına ya da dizinine ve altındaki her yola (hook'lar kartı onun üzerinden bulur; T059), onaylı kartı olmayan
   korumalı yola ve mevcut test dosyasına yazmayı reddeder.
+- Aynı betik, etkisi çağrıdan okunamayan araçlarda da çalışır: her MCP aracı (`mcp__…`), `EnterWorktree`, `Agent`,
+  `Workflow` ve `PowerShell` (T112). Uygulayıcı worktree'sinde bunları
+  `delixcrew: the hooks cannot check what '<tool>' writes or runs, so a card session cannot call it. …` mesajıyla
+  reddeder. Orada izinli olanlar: `docs/delix/delix.json`'daki `allowed_tools`'un adını verdiği MCP aracı (tam ad ya da
+  `*` ile biten bir önek; büyük küçük harf ayrılır), sabit üç Claude Desktop aracı
+  (`mcp__ccd_turn__update_plan`, `mcp__ccd_turn__wrap_up`, `mcp__ccd_pr__get_status`) ve girdisinde `isolation` olmayan
+  bir `Agent` çağrısı. `allowed_tools`; `EnterWorktree`'yi, `isolation`'lı bir `Agent` çağrısını, `Workflow`'u ve
+  `PowerShell`'i hiçbir zaman açmaz. Betiğin okuyamadığı bir çağrı (JSON değil, araç adı yok, çok derin iç içe) da orada
+  reddedilir. Ajan tanımı bir alt ajana kendi worktree'sini veriyorsa, alt ajanın orada yaptığı çağrıları bu hook'lar
+  ve Bash hook'u reddeder. Kartsız oturumlar bu araçların hepsini kullanabilir.
+- `Bash` için `PreSkillShellCommand`, bir skill'in yüklenirken çalıştırdığı komutta aşağıdaki Bash hook'unu aynı
+  kurallarla her oturumda çalıştırır (Claude Code 2.1.332 ya da sonrası; T112).
 - `Bash` için `PreToolUse`, [`scripts/bash_gate.py`](plugins/delixcrew/scripts/bash_gate.py)'yi çalıştırır. Her oturumda bilinen gönderme
   ve uygulama yollarını reddeder (`feedback.py send`, `triage.py apply`, `script` gibi terminal sarmalayıcıları ve bu
   repoyu hedefleyen yazan `gh issue`, `gh label` ya da `gh api` çağrıları). Bu reponun ayarlarına, ruleset'lerine ya
@@ -171,8 +187,9 @@ bölümünde. Güvenlik bildirimi: [SECURITY.md](SECURITY.md).
   Ayrıca `git update-ref`'i ve düz `git remote`, `-v` / `--verbose`, `show` ve `get-url` dışındaki her `git remote`
   biçimini reddeder; kart oturumu bu komutlarla ref ya da remote yazmaz (T044, K296). Kuralın okuduğu bir git
   ayarındaki UTF-8 olmayan bayt, komutun hata vermek yerine bir mesajla reddedilmesini sağlar. Kart worktree'sinde
-  `docs/delix/delix.json` yoksa, geçerli bir JSON ya da JSON nesnesi değilse ya da `protected_paths` veya
-  `test_paths` metin listesi değilse iki `PreToolUse` hook'u da tek bir mesajla reddeder; yazma hook'u `.delix/`
+  `docs/delix/delix.json` yoksa, geçerli bir JSON ya da JSON nesnesi değilse ya da `protected_paths`,
+  `test_paths` veya `allowed_tools` metin listesi değilse iki `PreToolUse` hook'u da tek bir mesajla
+  reddeder; yazma hook'u `.delix/`
   altına yazıma yine izin verir (T056). Kurallar bir komutu hem gevşek kelime taramasıyla hem de
   bash'in kurduğu argv gibi okur; bu yüzden tırnak içindeki boşluk, virgüllü ya da köşeli parantezli bir seçenek değeri,
   satır sonundan önceki ters bölü, bir yönlendirme ve bir `sh -c` dizgesinin metni alt komutu gizlemez, `-c` gibi bir
@@ -228,7 +245,7 @@ bölümünde. Güvenlik bildirimi: [SECURITY.md](SECURITY.md).
   Bu denetim `default_branch`'i ana checkout'taki `docs/delix/delix.json`'dan okur (bkz. [Akış](#akış)). Cümle
   dalı adlandırır ama komut vermez: kart dalı kendi `delix.json`'unu değiştirebilir. H2 için `default_branch` düz
   bir dal adı olmalıdır. İki neden de yoksa cümle eklenmez; neyin bitmiş sayılacağı değişmez. `python3` yoksa
-  iki `PreToolUse` hook'u da engeller (bkz. [Gereksinimler](#gereksinimler)).
+  yazma ve Bash hook'ları engeller (bkz. [Gereksinimler](#gereksinimler)).
 
 **Yazdığı dosyalar**
 - Projenizde: `docs/delix/` (spec, kartlar, `cost_usd` alanlarıyla `STATE.json`, doğrulama raporları); ekip lideri
@@ -481,8 +498,8 @@ testi orada hiçbir hook denetlemez, commit'ini de gizli bilgi için taramaz; ç
 `.delix/card` varken çalışır. Skill, lead'e commit'inden önce stage edilen dosyalarda `gitleaks protect --staged`
 çalıştırmasını söyler.
 
-Yazma kapısı (`scripts/write_gate.py`) yalnız Write/Edit/MultiEdit/NotebookEdit araçlarını görür; uygulayıcının Bash
-ile dosya yazması (`echo >`, `sed -i`, `tee`) bu hook'un kapsamı dışıdır (`bash_gate.py` yalnız worktree içindeki
+Yazma kapısı (`scripts/write_gate.py`) yolu yalnız Write/Edit/MultiEdit/NotebookEdit araçlarından okur;
+uygulayıcının Bash ile dosya yazması (`echo >`, `sed -i`, `tee`) bu hook'un kapsamı dışıdır (`bash_gate.py` yalnız worktree içindeki
 korunan yollara yönlendirme, `cp`, `mv` ve `tee`'yi, inceleyici Bash'ini ve her oturumda bilinen geri bildirim gönderme
 yollarını ve triage yazma yollarını keser; bkz. [Geri bildirim](#geri-bildirim) ve [Triage](#triage)). Yazma kapısı
 worktree dışına çıkan yolu her zaman reddeder (A13, K42); göreli yol shell'in klasöründen okunur ve worktree'nin köküne
@@ -516,6 +533,18 @@ yoktur, bu yazımı yalnız auto mode sınıflandırıcısı görür (K358). Wor
 (`printf … > .git` ya da `git add -f .delix/card`) üç hook'u kapatır; bu, `.delix/card`'ı silmekle aynı
 sınıftır (bkz. aşağıdaki push kuralı; K361). Yazma kapısı aynı değişikliği Write ve Edit ile
 reddeder (T059).
+
+MCP araçları, `EnterWorktree`, `Agent`, `Workflow` ve `PowerShell` yaptıkları işe göre değil adlarına göre
+değerlendirilir (T112). `allowed_tools`'taki bir aracın ne yazdığını, çalıştırdığını ya da gönderdiğini hiçbir hook
+denetlemez: yalnız okuyan araçları tam adıyla yazın; komut ya da betik çalıştıran veya toplu çağrı aracı gibi içinde
+başka çağrılar taşıyan bir aracı listeye almayın. Anahtar, `protected_paths` gibi worktree'deki `delix.json`'dan okunur,
+bu yüzden bir Bash yazımı onu orada değiştirebilir; diff'teki `docs/delix/**` değişikliği incelemede bulgu sayılır.
+Kartsız bir oturumda MCP araçlarını hiçbir hook denetlemez; her oturumda geçerli kurallar (geri bildirim, triage,
+`trust.py`) onları görmez, oradaki sınır kendi terminalinizde yazdığınız onaydır. 2.1.332'den eski Claude Code'da bir
+skill'in yüklenirken çalıştırdığı komutlar denetlenmez; 2.1.314'ten önce Bash hook'u `Monitor` aracının komutlarında da
+çalışmaz (Claude Code'un [hook dokümanı](https://code.claude.com/docs/en/hooks); burada ölçülmedi). Araç listesi
+sabittir: sonraki bir Claude Code sürümünün
+eklediği araç, bir delixcrew sürümü ekleyene dek listede yoktur.
 
 Stop gate kırmızı koşuları tur başına sayar, yeni bir prompt sayımı baştan başlatır. `.delix/stop-gate.json` ve
 `.delix/report.md` oturumun kendi dosyalarıdır: onları yazan bir oturum koşusuz durabilir; bu, `.delix/card`'ı silmekle
