@@ -4,9 +4,9 @@
 |---|---|---|---|---|---|
 | T112 | S | 3 | backend | 71 | open |
 
-**🔐 Approved:** 2026-12-26 tahircengiz
+**🔐 Approved:** 2026-12-26 tahircengiz (again on 2026-12-26 for fix round 1, which adds `bash_gate.py`)
 
-> 🔐 Tier 3: three of the files below are protected (`docs/delix/delix.json`). The lead adds the Approved line after the
+> 🔐 Tier 3: four of the files below are protected (`docs/delix/delix.json`). The lead adds the Approved line after the
 > user's item-specific yes in chat and commits it to main before the session starts; the session branches from that
 > commit.
 > - **Private until released (K418, K532):** `SECURITY.md` asks for private reporting, so this public card names only
@@ -25,6 +25,7 @@ except in the two cases that the brief names.
 - Modify: `plugins/delixcrew/hooks/hooks.json`
 - Modify: `plugins/delixcrew/scripts/write_gate.py`
 - Modify: `plugins/delixcrew/scripts/common.py`
+- Modify: `plugins/delixcrew/scripts/bash_gate.py` (fix round 1)
 - Create: `tests/gate_coverage_tests.sh`
 
 ## Interfaces
@@ -46,6 +47,21 @@ each edit; if it differs, stop with `NEEDS_CONTEXT`. Use the Edit tool.
 | `plugins/delixcrew/scripts/write_gate.py` | `4f4b1de1b8b30482` | `41b8d38b27c70ab4` |
 | `plugins/delixcrew/scripts/common.py` | `e63e92f18975b8e6` | `54327d1943cd6462` |
 | `tests/gate_coverage_tests.sh` | (new) | `599b909959d51216` |
+
+### Fix round 1 (before the push)
+Base: commit `773029561514719cd94bff989c8148a31b3f09d3`. The edits are in the private fix-round message; without it, stop
+with `NEEDS_CONTEXT`.
+
+| file | base | after |
+|---|---|---|
+| `plugins/delixcrew/scripts/bash_gate.py` | `65f30ba3b1c65311` | `c834428b433c48e0` |
+| `plugins/delixcrew/scripts/write_gate.py` | `41b8d38b27c70ab4` | `2cc8008bb06d67c5` |
+| `plugins/delixcrew/scripts/common.py` | `54327d1943cd6462` | `7e779528c493953f` |
+| `tests/gate_coverage_tests.sh` | `599b909959d51216` | `979f6ba3f1f9efc5` |
+
+Rebase on origin/main first (it carries this card). Test first: red 58 `✔`, 10 `✘`, exit 1; green 68 `✔`, no `✘`, exit 0,
+on Python 3.9 too. Then the full suite, 40 files, in the two ways the private message names.
+Commit by name: `T112: düzeltme turu 1`. Stop before the push again.
 
 ## Steps
 1. Baseline: `for t in tests/*_tests.sh; do bash "$t" || exit 1; done` → 39 files, exit 0.
