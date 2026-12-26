@@ -1,0 +1,205 @@
+diff --git a/README.md b/README.md
+index 9cfd21c..1860858 100644
+--- a/README.md
++++ b/README.md
+@@ -18,7 +18,7 @@ block writes to protected paths and changes to test files, and the Stop hook doe
+ tests pass; after three red runs it asks the implementer to report `BLOCKED`.
+ 
+ Türkçe sürüm: [README.tr.md](README.tr.md). Design and evidence (Turkish): [tech spec](docs/spec/ekip-tech-spec.md) ·
+-[research report](docs/research/reports/Çoklu%20ajan%20yazılım%20ekibi%20orkestrasyonu.md) · decisions [STATUS.md](STATUS.md).
++[research report](docs/research/reports/Çoklu%20ajan%20yazılım%20ekibi%20orkestrasyonu.md) · decisions [STATUS-history.md](STATUS-history.md).
+ The skills reply in the user's language; labels, status values and verdict tokens stay in English.
+ 
+ ## Requirements
+diff --git a/README.tr.md b/README.tr.md
+index 2025c7d..7596bc5 100644
+--- a/README.tr.md
++++ b/README.tr.md
+@@ -17,7 +17,7 @@ listesinde yazma aracı yoktur, plugin hook'ları korunan yollara yazmayı ve te
+ hook'u testler geçmeden uygulayıcı turunu kapatmaz; üç kırmızı koşudan sonra `BLOCKED` bildirmesini ister.
+ 
+ English version: [README.md](README.md). Tasarım ve kanıt: [tech spec](docs/spec/ekip-tech-spec.md) ·
+-[araştırma raporu](docs/research/reports/Çoklu%20ajan%20yazılım%20ekibi%20orkestrasyonu.md) · kararlar [STATUS.md](STATUS.md).
++[araştırma raporu](docs/research/reports/Çoklu%20ajan%20yazılım%20ekibi%20orkestrasyonu.md) · kararlar [STATUS-history.md](STATUS-history.md).
+ Skill'ler kullanıcının dilinde cevap verir; etiketler, durum değerleri ve karar kelimeleri İngilizce kalır.
+ 
+ ## Gereksinimler
+diff --git a/STATUS.md b/STATUS-history.md
+similarity index 100%
+copy from STATUS.md
+copy to STATUS-history.md
+diff --git a/STATUS.md b/STATUS.md
+dissimilarity index 99%
+index 49fbe64..541b7db 100644
+--- a/STATUS.md
++++ b/STATUS.md
+@@ -?,? +1,72 @@
++# STATUS: delixcrew güncel durum
++
++**Son güncelleme:** 2026-12-26 · Sıradaki K numarası: K810
++
++- **delixcrew:** 0.11.1 (2026-12-26, etiket ve GitHub Release yayında)
++- **delix-board:** 0.3.1 (2026-12-25)
++
++**Geçmiş:** §1–§41, K1–K808 ve eski `STATUS.md:<satır>` atıfları artık [STATUS-history.md](STATUS-history.md)'dedir;
++satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 41) de orayı gösterir.
++
++## Bu dosya nasıl yazılır
++
++- En fazla 8.192 bayt; `tests/status_tests.sh` boyutu, delixcrew sürümünü ve K numarasını denetler.
++- Süren işin bölümü burada yazılır; iş kapanınca `STATUS-history.md`'nin sonuna taşınır, açık kalanı "Açık iş"e tek
++  satır iner. Geçmişteki satırlar değişmez, yalnız sona eklenir.
++- Bölümler §42'den, kararlar K809'dan sürer. Numara almadan önce `git fetch` ile `origin/main`'e ve açık PR'lara bak.
++- Repo public: düzeltilmemiş güvenlik bulgusunun özü buraya yazılmaz, yalnız "depo dışı notta" denir (K418).
++
++## Süren iş
++
++### §42. Kısa STATUS.md (2026-12-26, kartsız, bakımcı isteği)
++
++**Hedef:** lead'in her işte okuduğu sayfa kısa ve güncel olsun
++([rapor](docs/research/reports/2026-12-26-context-mode-dersleri.md), O1).
++
++| # | Adım | Durum |
++|---|---|---|
++| 42.1 | Eski dosya bayt bayt aynı içerikle `STATUS-history.md`; bu sayfa; `tests/status_tests.sh`; README ve site kaynakları | ✔ |
++| 42.2 | Doğrulama, PR ve merge (merge bakımcıda) | ◐ |
++
++- **K809** (bakımcı, geri alınır) Geçmiş bölümlere ayrılmaz ve kökte durur, çünkü spec, kart ve betikler satır numarası
++  ve § ile atıf veriyor. Plugin'in genel kuralı değişmedi; bu düzen yalnız bu repoda.
++
++## Açık iş
++
++Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart yok (80 kart `accepted`).
++
++**Bakımcıda**
++- Raporun kalan kabul önerileri O2, O4, O5, O8: hangisi kart ya da intake öğesi olur (§41.6).
++- Claude dizinine başvuru, iki plugin ayrı ayrı (§36.3).
++- VS Code'da gerçek pano koşusu ve M1 ölçümü (§31.7, §32.8).
++- Güvenlik duyurusu taslakları (§20.5, §29) ve 0.9.0 sonrası bakımcı adımları (§28.5; doğrulanmadı).
++- GitHub issue'ları: #100 triage bekliyor; #11 `deferred`, #12 `accepted`, #13 `needs-info`.
++
++**Lead'de**
++- Spec L kapanışı, `/delixcrew:close` (§34.12); metrik kaydı yok.
++- Intake, kabul edilmiş ama işe bağlanmamış: I035, I041. Karar bekleyen: I060, I061. Kalan `needs-info` ve `defer`
++  öğeleri `docs/delix/intake.json`'da.
++- Spec L'den kalan intake notları (§34.11b): atıf hatası duruyor (`skills/intake/SKILL.md`), diğerleri doğrulanmadı.
++- #158 incelemesinden iki düşük not; biri raporda, biri depo dışı notta (§37).
++
++**Canlı denenmedi**
++- Panonun 0.3.1 hali ve Stop gate'in ortak süre bütçesi (§37, §38).
++- Gerçek bir kartta uygulayıcının `app.md`'ye saatleri yazması (§40.7).
++
++**Belge ve test notları**
++- README ve kullanım sayfaları, skill'in kendisini değiştiren kartın da denendiğini yazmıyor (§39).
++- `tests/verify_app_tests.sh`, yolunda `verify-app` geçen ve `scripts/__pycache__` bulunan worktree'de yanlış kırmızı
++  verir (§40).
++
++**Doğrulanmadı** (geçmişte açık yazıyor, kapanışı bulunamadı): §7.5, §7.6, §8.7, §9.7 ve §7–§13'teki eski "Açık iş"
++listeleri.
++
++## Açık riskler
++
++- [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; "bir bileşeni çıkar" turu her pilotta
++  tekrarlanır (K32).
++- [Orta] Paralel oturumlar aynı dosyaya, özellikle STATE ve STATUS'a yazabilir; yazmadan önce `git fetch` (§29).
++- [Orta] Yüklü makinede tam test kümesi Stop gate'in 540 sn sınırını aşabilir (I085, §29).
++- [Orta] Masaüstünde sıradaki dalga kapı 2'den sonra kendiliğinden açılmıyor (I061).
++- [Orta] Ayrı mihenk oturumunun salt okunurluğu yalnız plan moduna dayanır (§34).
++- [Düşük] Alt ajana giden içerik prompt injection taşıyabilir; inceleyici roller salt okunur kalır.
+diff --git a/site/index.html b/site/index.html
+index 22c628e..c937297 100644
+--- a/site/index.html
++++ b/site/index.html
+@@ -329,7 +329,7 @@
+       <figcaption><strong>Card-less path.</strong> Proposed when the size is S or M, the tier is at most 2 and the work is well described. Tier 3, two or more parallel cards or an unclear spec need the full flow. In the project's own measurements this path reached the same result as the full flow at 4–12% of its cost.</figcaption>
+     </figure>
+   </div>
+-  <p class="src"><b>Source:</b> skills/start, spec, dispatch, implement, review, close, verify (SKILL.md) · README.md (Flow) · STATUS.md (A10, K43)</p>
++  <p class="src"><b>Source:</b> skills/start, spec, dispatch, implement, review, close, verify (SKILL.md) · README.md (Flow) · STATUS-history.md (A10, K43)</p>
+ </section>
+ 
+ <section id="tiers">
+@@ -677,7 +677,7 @@
+       </div>
+     </div>
+   </div>
+-  <p class="src"><b>Source:</b> docs/delix/archive/0.5.0-self-feeding/STATE.json · docs/delix/metrics.md · STATUS.md K87 · docs/delix/STATE.json (origin/main) · templates/report.md · skills/review/SKILL.md §1, §3</p>
++  <p class="src"><b>Source:</b> docs/delix/archive/0.5.0-self-feeding/STATE.json · docs/delix/metrics.md · STATUS-history.md K87 · docs/delix/STATE.json (origin/main) · templates/report.md · skills/review/SKILL.md §1, §3</p>
+ </section>
+ 
+ <section id="glossary">
+diff --git a/site/tr/index.html b/site/tr/index.html
+index 030fce0..d908587 100644
+--- a/site/tr/index.html
++++ b/site/tr/index.html
+@@ -329,7 +329,7 @@
+       <figcaption><strong>Kartsız yol.</strong> Boy S ya da M, kademe en çok 2 ve iş iyi tarif edilmişse önerilir. Tier 3, iki ya da daha çok paralel kart ya da belirsiz spec tam akışı gerektirir. Projenin kendi ölçümlerinde bu yol, tam akışla aynı sonucu onun maliyetinin %4–12'siyle verdi.</figcaption>
+     </figure>
+   </div>
+-  <p class="src"><b>Kaynak:</b> skills/start, spec, dispatch, implement, review, close, verify (SKILL.md) · README.md (Flow) · STATUS.md (A10, K43)</p>
++  <p class="src"><b>Kaynak:</b> skills/start, spec, dispatch, implement, review, close, verify (SKILL.md) · README.md (Flow) · STATUS-history.md (A10, K43)</p>
+ </section>
+ 
+ <section id="kademe">
+@@ -677,7 +677,7 @@
+       </div>
+     </div>
+   </div>
+-  <p class="src"><b>Kaynak:</b> docs/delix/archive/0.5.0-self-feeding/STATE.json · docs/delix/metrics.md · STATUS.md K87 · docs/delix/STATE.json (origin/main) · templates/report.md · skills/review/SKILL.md §1, §3</p>
++  <p class="src"><b>Kaynak:</b> docs/delix/archive/0.5.0-self-feeding/STATE.json · docs/delix/metrics.md · STATUS-history.md K87 · docs/delix/STATE.json (origin/main) · templates/report.md · skills/review/SKILL.md §1, §3</p>
+ </section>
+ 
+ <section id="sozluk">
+diff --git a/tests/status_tests.sh b/tests/status_tests.sh
+new file mode 100644
+index 0000000..b167e75
+--- /dev/null
++++ b/tests/status_tests.sh
+@@ -0,0 +1,47 @@
++#!/usr/bin/env bash
++# STATUS.md is a short page about now; everything older stays in STATUS-history.md, whose line numbers other
++# documents cite. Checks the size, the delixcrew version, the next K number and that the history file is there.
++# Run: bash tests/status_tests.sh
++set -u
++ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"
++
++python3 - "$ROOT" <<'EOF'
++import json, os, re, sys
++
++root, limit, failed = sys.argv[1], 8192, False
++
++
++def check(good, text):
++    global failed
++    failed = failed or not good
++    print(("ok   " if good else "FAIL ") + text)
++
++
++def read(name):
++    try:
++        with open(os.path.join(root, name), "rb") as f:
++            return f.read()
++    except OSError:
++        return None
++
++
++page, history = read("STATUS.md"), read("STATUS-history.md")
++check(history is not None, "STATUS-history.md exists")
++check(page is not None, "STATUS.md exists")
++size = len(page or b"")
++check(0 < size <= limit, "STATUS.md is %d bytes (1 to %d)" % (size, limit))
++
++text, old = (page or b"").decode("utf-8"), (history or b"").decode("utf-8")
++want = json.loads(read("plugins/delixcrew/.claude-plugin/plugin.json").decode("utf-8"))["version"]
++found = re.findall(r"^- \*\*delixcrew:\*\* (\S+)", text, re.M)
++check(found == [want], "STATUS.md gives delixcrew %s once (found: %s)" % (want, ", ".join(found) or "none"))
++
++lines = [l for l in text.splitlines() if re.search(r"s\u0131radaki k numaras\u0131", l, re.I)]
++check(len(lines) == 1, "STATUS.md has one next K number line (found: %d)" % len(lines))
++number = re.search(r"\bK(\d+)\b", lines[0]) if len(lines) == 1 else None
++top = max([int(n) for n in re.findall(r"\*\*K(\d+)\*\*", text + "\n" + old)] or [0])
++check(number is not None and int(number.group(1)) > top,
++      "the next K number is above K%d, the highest one taken (found: %s)" % (top, number.group(0) if number else "none"))
++
++sys.exit(1 if failed else 0)
++EOF
