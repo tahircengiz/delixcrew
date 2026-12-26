@@ -2157,3 +2157,22 @@ Contrarian (job E): FILL GAPS · round 1 · filled 3/3 · REQ-6 kısmen sayıld�
 yazıldı, iki ders yeni not yerine var olan notlara ek olarak önerildi
 
 Son güncelleme (46): 2026-12-26, main `bf4c517` üstünde.
+
+## 44. Test takımı sınırlı paralel (2026-12-26, T114 🔐, yan oturum; raporun O2 maddesi)
+
+| # | Adım | Durum |
+|---|---|---|
+| 44.1 | Ölçüm: 8 paralel koşu yeşil, 165–381 sn (makine hep yüklüydü); CI 205 sn; sakin makine ölçülmedi | ✔ |
+| 44.2 | Kart T114 (boy S · Tier 3, dalga 72); architect FIX, security 🔐 HUMAN_APPROVAL, bulgular işlendi; kapı 1: bakımcı 2026-12-26 | ✔ |
+| 44.3 | T114 uygulaması; tek tur, qa ACCEPT_WITH_NOTES, security 🔐 HUMAN_APPROVAL; kapı 2: bakımcı 2026-12-26, #175 | ✔ |
+| 44.4 | `test_command` ve K814: #178 (`d41619c`); bakımcı yeni komutu terminalinde onayladı; yeni komut Mac'te 328 sn'de yeşil; I085 kapandı | ✔ |
+
+- **K812** (bakımcı) En çok 4 iş; süreye duyarlı 4 dosya sonda tek başına koşar.
+- **K813** (bakımcı) Kırmızı dosya yeniden denenmez; kararsız test gizlenmez.
+- **K814** (bakımcı) Betik ve testi, test komutuyla aynı PR'da korumalı yollara girer; o PR ayrıca onaylanır.
+- **K815** (bakımcı) CI, sürümü ve SHA-256'sı sabit gitleaks kurar; kurulamazsa kırmızı verir.
+- **K816** (lead) Uygulayıcının STATE kaydı inceleme kaydıyla aynı PR'da gider.
+- **K817** (lead) Yeni `test_command` `exec bash tests/run_all.sh` olur; Ubuntu'nun `sh`'i `exec`'siz betiği öldürmüyor.
+- **K818** (bakımcı) Test komutu PR'ı T113 beklenmeden birleşti; eski sıralı komut T114'ün kapısında 540 sn'yi aşmıştı.
+
+Son güncelleme (44): 2026-12-26, main `d41619c` üstünde.

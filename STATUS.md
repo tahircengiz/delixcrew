@@ -1,12 +1,12 @@
 # STATUS: delixcrew güncel durum
 
-**Son güncelleme:** 2026-12-26 · Sıradaki K numarası: K827 (K818–K819 O2 işine ayrıldı)
+**Son güncelleme:** 2026-12-26 · Sıradaki K numarası: K827
 
 - **delixcrew:** 0.11.1 (2026-12-26, etiket ve GitHub Release yayında)
 - **delix-board:** 0.3.1 (2026-12-25)
 
-**Geçmiş:** §1–§42, §46, K1–K809 ve eski `STATUS.md:<satır>` atıfları artık [STATUS-history.md](STATUS-history.md)'dedir;
-satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 42, 46) de orayı gösterir.
+**Geçmiş:** §1–§42, §44, §46, K1–K809 ve eski `STATUS.md:<satır>` atıfları artık [STATUS-history.md](STATUS-history.md)'dedir;
+satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 42, 44, 46) de orayı gösterir.
 
 ## Bu dosya nasıl yazılır
 
@@ -19,7 +19,7 @@ satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 42, 46) de
 
 ## Süren iş
 
-Son kapanan bölüm §46 (Spec L kapanışı).
+Son kapanan bölüm §44 (paralel test takımı, T114).
 
 ### 43. Uygulayıcı kapılarında bir boşluk (2026-12-26, T112 🔐, yan oturum)
 
@@ -31,22 +31,6 @@ Son kapanan bölüm §46 (Spec L kapanışı).
 
 - **K810** (bakımcı) Boşluk ayrı bir Tier 3 kartla kapatılır; ayrıntı düzeltme çıkana dek yalnız depo dışı notta (K418).
 - **K811** (bakımcı) T112, T113 hazır olana dek push edilmez; güvenlik duyurusu sürümden sonra.
-
-### 44. Test takımı sınırlı paralel (2026-12-26, T114 🔐, yan oturum; raporun O2 maddesi)
-
-| # | Adım | Durum |
-|---|---|---|
-| 44.1 | Ölçüm: 8 paralel koşu yeşil, 165–381 sn (makine hep yüklüydü); CI 205 sn; sakin makine ölçülmedi | ✔ |
-| 44.2 | Kart T114 (boy S · Tier 3, dalga 72); architect FIX, security 🔐 HUMAN_APPROVAL, bulgular işlendi; kapı 1: bakımcı 2026-12-26 | ✔ |
-| 44.3 | T114 uygulaması; tek tur, qa ACCEPT_WITH_NOTES, security 🔐 HUMAN_APPROVAL; kapı 2: bakımcı 2026-12-26, #175 | ✔ |
-| 44.4 | T113'ten sonra ayrı PR: `test_command` ve K814; bakımcı yeni komutu kendi terminalinde onaylar; I085'e süreler | ◻ |
-
-- **K812** (bakımcı) En çok 4 iş; süreye duyarlı 4 dosya sonda tek başına koşar.
-- **K813** (bakımcı) Kırmızı dosya yeniden denenmez; kararsız test gizlenmez.
-- **K814** (bakımcı) Betik ve testi, test komutuyla aynı PR'da korumalı yollara girer; o PR ayrıca onaylanır.
-- **K815** (bakımcı) CI, sürümü ve SHA-256'sı sabit gitleaks kurar; kurulamazsa kırmızı verir.
-- **K816** (lead) Uygulayıcının STATE kaydı inceleme kaydıyla aynı PR'da gider.
-- **K817** (lead) Yeni `test_command` `exec bash tests/run_all.sh` olur; Ubuntu'nun `sh`'i `exec`'siz betiği öldürmüyor.
 
 ### 45. Başarısız test ayrı ve ilk commit (2026-12-26, T115, yan oturum; raporun O4 maddesi)
 
@@ -80,6 +64,7 @@ Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık ka
 - #158 incelemesinden iki düşük not; biri raporda, biri depo dışı notta (§37).
 
 **Canlı denenmedi**
+- Gerçek bir kartın Stop gate'i yeni paralel komutla; ilk kart T114'ten sonra dallanan olur (§44).
 - Job E'nin kapı 1 öncesi ve tur sınırı çağrıları yalnız metin testinde; ilk gerçek çağrı kendi yarısını kapatır (§46).
 - Claude dizini portalının kendi doğrulaması ve davranış eval'leri; başvurudan önce koşulmadı (§36).
 - Panonun 0.3.1 hali ve Stop gate'in ortak süre bütçesi (§37, §38).
@@ -100,7 +85,7 @@ listeleri.
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; "bir bileşeni çıkar" turu her pilotta
   tekrarlanır (K32).
 - [Orta] Paralel oturumlar aynı dosyaya, özellikle STATE ve STATUS'a yazabilir; yazmadan önce `git fetch` (§29).
-- [Orta] Yüklü makinede tam test kümesi Stop gate'in 540 sn sınırını aşabilir (I085, §29).
+- [Düşük] Paralel test takımı yüklü makinede 250–381 sn sürüyor, sınır 540 sn; sakin makine ölçülmedi (§44).
 - [Orta] Stop gate, raporun başında bir soru durumunun adı geçince koşmadan geçebiliyor (I094 `defer`, §33).
 - [Orta] Masaüstünde sıradaki dalga kapı 2'den sonra kendiliğinden açılmıyor (I061).
 - [Orta] Ayrı mihenk oturumunun salt okunurluğu yalnız plan moduna dayanır (§34).
