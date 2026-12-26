@@ -2,6 +2,27 @@
 
 Earlier versions: git history and the [v0.2.0 release](https://github.com/tahircengiz/delixcrew/releases/tag/v0.2.0).
 
+## 0.12.0 — 2026-12-26
+
+- **Security: a gap in the implementer gates is closed** (🔐 T112): in a card's worktree
+  the hooks saw only the Write, Edit, MultiEdit, NotebookEdit and Bash tools. A card session could therefore write a
+  protected path, an existing test, the card or the main checkout, or push, through an MCP tool, through a command that a
+  skill runs while it loads (`` !`…` `` in its `SKILL.md`), or from another worktree (`EnterWorktree`, or an `Agent`
+  call that gives the subagent its own worktree). Now the hooks deny MCP tools there unless the new key `allowed_tools` names them, deny
+  `EnterWorktree`, `Agent` with `isolation`, `Workflow`, `PowerShell` and every call of a subagent that works in another
+  worktree, and check a skill's commands with the rules of the Bash hook. A tool call that the hook cannot read is denied as well. Affected: every version up to 0.11.1.
+- **Upgrade: add `allowed_tools` before you dispatch the next card.** Without the key a card session can call no MCP tool,
+  except three of Claude Desktop's own. If your cards use one, such as a browser for screenshots, add its full name (or a
+  prefix that ends in `*`) to `docs/delix/delix.json` on your default branch:
+  `"allowed_tools": ["mcp__<server>__<tool>"]`. No hook checks what a listed tool does, so prefer tools that only read. A
+  card that is already running gets the key with `git fetch origin` and `git rebase origin/<default branch>` in its
+  worktree; a merge commit would be denied at the push. The change needs no new `trust.py allow`.
+- **The check on a skill's commands needs Claude Code 2.1.332 or later.** Older versions ignore that hook entry; the other
+  hooks work there as before (measured with 2.1.309 and 2.1.331).
+- **Sessions without a card behave as before, with two exceptions.** Without `python3` the newly checked tools are blocked
+  there too, as Write, Edit and Bash already were. And a command that a skill runs while it loads meets the Bash hook's
+  rules for every session (feedback, triage and `trust.py`).
+
 ## 0.11.1 — 2026-12-26
 
 - **Two gaps in the `verify-app` try are closed** (#166): the implementer is told to write the output of `date` from

@@ -13,8 +13,8 @@ time.
 
 | Version | Supported |
 |---|---|
-| 0.11.x | yes |
-| < 0.11 | no |
+| 0.12.x | yes |
+| < 0.12 | no |
 
 ## How fixes ship
 
@@ -32,3 +32,5 @@ described in the [CHANGELOG](CHANGELOG.md) and, for a vulnerability, in a GitHub
   implementer session in a repository you do not trust.
 - The implementer hooks turn on only for a `.delix/card` that you wrote locally: a card that git tracks, a symlink, or a
   card outside the root of a git work tree leaves them off, so a cloned repository cannot switch them on.
+- In a card's worktree the hooks deny MCP tools that `allowed_tools` in `docs/delix/delix.json` does not name. No hook
+  checks what a tool on that list writes, runs or sends, so list only tools you would let a card use unchecked.

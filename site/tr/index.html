@@ -38,7 +38,7 @@
       <a class="btn primary" href="usage.html"><svg class="ico" aria-hidden="true"><use href="../assets/icons.svg#i-term"/></svg>Kurulum ve kullanım</a>
       <a class="btn" href="https://github.com/tahircengiz/delixcrew"><svg class="ico" aria-hidden="true"><use href="../assets/icons.svg#i-code"/></svg>Kaynak kod</a>
     </div>
-    <p class="meta"><span class="ver" data-version="0.11.1">delixcrew 0.11.1</span><span>Claude Code plugin · MIT</span></p>
+    <p class="meta"><span class="ver" data-version="0.12.0">delixcrew 0.12.0</span><span>Claude Code plugin · MIT</span></p>
   </div>
   <figure class="flowcard">
     <figcaption><strong>Altı komut, iki kapı</strong><span>istekten kapanışa</span></figcaption>
@@ -366,7 +366,7 @@
 <section id="hooks">
   <div class="sec-head">
     <h2>Üç hook, hangi aracı nerede durdurur</h2>
-    <p><code>hooks/hooks.json</code> üç kayıt tanımlar ve hepsi Python betiğidir. <code>python3</code> PATH'te yoksa Write, Edit ve Bash engellenir; hook hata verirse işlem de engellenir (fail-closed). Uygulayıcı kuralları yalnız worktree kökünde yerel bir <code>.delix/card</code> dosyası varken devreye girer; bu dosya git'te izlenmez. İnceleme ajanı kuralları, ajan türü (<code>agent_type</code>) <code>delixcrew:*</code> olduğunda devreye girer.</p>
+    <p><code>hooks/hooks.json</code> üç Python betiğini çalıştıran dört kayıt tanımlar. <code>python3</code> PATH'te yoksa denetledikleri her çağrı her oturumda engellenir; hook hata verirse işlem de engellenir (fail-closed). Uygulayıcı kuralları yalnız worktree kökünde yerel bir <code>.delix/card</code> dosyası varken devreye girer; bu dosya git'te izlenmez. İnceleme ajanı kuralları, ajan türü (<code>agent_type</code>) <code>delixcrew:*</code> olduğunda devreye girer.</p>
   </div>
   <div class="split wide-left">
     <figure class="dgm">
@@ -445,7 +445,7 @@
         </svg>
       </div>
       <p class="swipe">Diyagramı yatay kaydırın.</p>
-      <figcaption><strong>write_gate karar sırası.</strong> <code>scripts/write_gate.py</code> soruları bu sırayla sorar ve ilk "evet"te durur. Write, Edit, MultiEdit ve NotebookEdit araçlarının çağrılarını denetler. Yeni test dosyası serbesttir, var olan test dosyasına yalnız kartın Files listesindeyse yazılabilir.</figcaption>
+      <figcaption><strong>write_gate karar sırası.</strong> <code>scripts/write_gate.py</code> soruları bu sırayla sorar ve ilk "evet"te durur. Diyagram Write, Edit, MultiEdit ve NotebookEdit araçları içindir; öteki araçlarda betik yalnız oturumun kartı var mı ve araca adıyla izin verilmiş mi diye bakar. Yeni test dosyası serbesttir, var olan test dosyasına yalnız kartın Files listesindeyse yazılabilir.</figcaption>
     </figure>
 
     <div class="notes">
@@ -453,6 +453,7 @@
         <h3><svg class="ico"><use href="../assets/icons.svg#i-shield"/></svg>Bilinen sınırlar</h3>
         <ul>
           <li>write_gate Bash ile yazılanı görmez (<code>echo &gt;</code>, <code>sed -i</code>, <code>tee</code>). bash_gate yalnız worktree içindeki korumalı yola giden yönlendirmeyi, <code>cp</code>, <code>mv</code> ve <code>tee</code>'yi yakalar. Bu açığa karşı qa ajanı, diff'te kart ya da <code>docs/delix/**</code> değişikliği görürse bunu bulgu sayar. Worktree dışına, örneğin ana checkout'a Bash ile yapılan bir yazım o diff'te görünmez.</li>
+          <li>MCP araçları adıyla değerlendirilir: <code>allowed_tools</code>'taki bir aracın ne yazdığını, çalıştırdığını ya da gönderdiğini hiçbir hook denetlemez. Kartsız bir oturumda MCP araçlarını hiçbir hook denetlemez.</li>
           <li>Hook'lar gönderimin bilinen yollarını kapatır, her yolu kapatmaz. base64 ile kurulmuş bir komut, dosyaya yazılmış bir wrapper ya da gh kullanmayan bir HTTP isteği desen eşleşmesinden geçebilir. README, kullanıcının kendi <code>settings.json</code>'una <code>permissions.deny</code> eklemesini önerir.</li>
           <li>Claude Code, plugin ajan tanımlarındaki <code>permissionMode</code>, <code>hooks</code> ve <code>mcpServers</code> alanlarını yok sayar. Bu yüzden kısıtlar <code>tools</code> listesinde ve <code>hooks.json</code> dosyasında durur.</li>
           <li>Stop gate, <code>delix.json</code> komutlarını ancak sen onları kendi terminalinden onayladıktan sonra çalıştırır (<code>trust.py allow</code>); onay komut metnini kapsar, test dosyalarını ve projenin kendi <code>.claude/settings.json</code> hook'larını kapsamaz.</li>
@@ -468,16 +469,16 @@
   <div class="hooks">
     <article class="hook">
       <h3>write_gate.py</h3>
-      <p class="when">PreToolUse · Write | Edit | MultiEdit | NotebookEdit · timeout 10 sn</p>
+      <p class="when">PreToolUse · Write | Edit | MultiEdit | NotebookEdit | EnterWorktree | Agent | Workflow | PowerShell | mcp__* · timeout 10 sn</p>
       <dl>
         <div><dt>Her oturum</dt><dd>Feedback kuyruğuna ve triage kayıt dizinine doğrudan yazım reddedilir. Stop gate kaydına (<code>~/.claude/delixcrew/trust.json</code>) yazım da reddedilir.</dd></div>
         <div><dt>Reviewer</dt><dd>Hiçbir dosyaya yazamaz.</dd></div>
-        <div><dt>Uygulayıcı</dt><dd>Worktree dışı, kart, <code>docs/delix/**</code> ve worktree'nin kendi <code>.git</code>'i kapalı. Korumalı yola yazmak için yolun Files listesinde olması ve kartta güvenlik onayı satırı gerekir. Var olan test dosyası yalnız Files'taysa açılır.</dd></div>
+        <div><dt>Uygulayıcı</dt><dd>Worktree dışı, kart, <code>docs/delix/**</code> ve worktree'nin kendi <code>.git</code>'i kapalı. Korumalı yola yazmak için yolun Files listesinde olması ve kartta güvenlik onayı satırı gerekir. Var olan test dosyası yalnız Files'taysa açılır. <code>delix.json</code>'daki <code>allowed_tools</code>'un adını vermediği MCP araçları reddedilir; <code>EnterWorktree</code>, <code>isolation</code>'lı <code>Agent</code>, <code>Workflow</code> ve <code>PowerShell</code> de reddedilir.</dd></div>
       </dl>
     </article>
     <article class="hook">
       <h3>bash_gate.py</h3>
-      <p class="when">PreToolUse · Bash · timeout 60 sn</p>
+      <p class="when">PreToolUse ve PreSkillShellCommand · Bash · timeout 60 sn</p>
       <dl>
         <div><dt>Her oturum</dt><dd><code>feedback.py send</code> reddedilir; <code>script</code>, <code>expect</code>, <code>unbuffer</code> ve <code>pty.spawn</code> sarmalayıcıları da reddedilir. delixcrew'u hedefleyen <code>gh issue create|comment|edit</code> ve <code>gh api … issues</code> çağrıları da reddedilir. Triage yazma yolları da kapalıdır (yukarıdaki not). <code>trust.py allow</code>, bir terminal sarmalayıcısı altında <code>trust.py</code> ve <code>delixcrew/trust.json</code> adını geçiren her komut reddedilir; tam olarak bir <code>cat &gt; &lt;path&gt; &lt;&lt;'EOF'</code> heredoc'u, tek bir <code>feedback.py add</code> heredoc'u gibi yalnız ilk satırından denetlenir.</dd></div>
         <div><dt>Reviewer</dt><dd>security yalnız tarayıcı (gitleaks, semgrep, pip-audit, trivy, …) ve git okuma komutu çalıştırır; diğer reviewer'lar Bash kullanamaz.</dd></div>
@@ -495,7 +496,7 @@
       </dl>
     </article>
   </div>
-  <p class="src"><b>Kaynak:</b> hooks/hooks.json · scripts/write_gate.py · scripts/bash_gate.py · scripts/stop_gate.py · scripts/common.py (card_path) · README.md (Known limits, Remaining risk) · CHANGELOG 0.5.0 (T007) · README.md (Triage) · CHANGELOG 0.6.0 · scripts/trust.py · CHANGELOG 0.6.3</p>
+  <p class="src"><b>Kaynak:</b> hooks/hooks.json · scripts/write_gate.py · scripts/bash_gate.py · scripts/stop_gate.py · scripts/common.py (card_path) · README.md (Known limits, Remaining risk) · CHANGELOG 0.5.0 (T007) · README.md (Triage) · CHANGELOG 0.6.0 · scripts/trust.py · CHANGELOG 0.6.3 · CHANGELOG 0.12.0 (T112)</p>
 </section>
 
 <section id="oz-besleme">
@@ -701,7 +702,7 @@
 </div>
 
 <footer>
-  <p><span data-version="0.11.1">delixcrew 0.11.1</span> · durum 2026-12-26. İçerik repo dosyalarından derlendi; her bölümün altında kaynağı yazar. <code>skills/</code>, <code>agents/</code>, <code>hooks/</code>, <code>scripts/</code> ve <code>templates/</code> yolları <code>plugins/delixcrew/</code> klasöründen başlar.</p>
+  <p><span data-version="0.12.0">delixcrew 0.12.0</span> · durum 2026-12-26. İçerik repo dosyalarından derlendi; her bölümün altında kaynağı yazar. <code>skills/</code>, <code>agents/</code>, <code>hooks/</code>, <code>scripts/</code> ve <code>templates/</code> yolları <code>plugins/delixcrew/</code> klasöründen başlar.</p>
   <p>Kaynak kod ve issue'lar: <a href="https://github.com/tahircengiz/delixcrew">github.com/tahircengiz/delixcrew</a> · <a href="../index.html" hreflang="en">English</a></p>
   <p>Ziyaret istatistiği: bu site sayfa görüntülemelerini, bakımcının kendi sunucusunda çalışan ve Cloudflare üzerinden stats.delix.dev adresinden sunulan Umami ile sayar. Çerez kullanmaz; kişisel veri satılmaz ya da paylaşılmaz.</p>
   <p class="src"><b>Kaynak:</b> CLAUDE.md (Site analytics) · tests/site_tests.sh</p>

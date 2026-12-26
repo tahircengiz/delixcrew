@@ -38,7 +38,7 @@
       <a class="btn primary" href="usage.html"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#i-term"/></svg>Install and use</a>
       <a class="btn" href="https://github.com/tahircengiz/delixcrew"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#i-code"/></svg>Source code</a>
     </div>
-    <p class="meta"><span class="ver" data-version="0.11.1">delixcrew 0.11.1</span><span>Claude Code plugin · MIT</span></p>
+    <p class="meta"><span class="ver" data-version="0.12.0">delixcrew 0.12.0</span><span>Claude Code plugin · MIT</span></p>
   </div>
   <figure class="flowcard">
     <figcaption><strong>Six commands, two gates</strong><span>from request to close</span></figcaption>
@@ -366,7 +366,7 @@
 <section id="hooks">
   <div class="sec-head">
     <h2>Three hooks: which tool they stop, and where</h2>
-    <p><code>hooks/hooks.json</code> defines three entries, all Python scripts. Without <code>python3</code> on PATH, Write, Edit and Bash are blocked; if a hook fails, the action is blocked too (fail-closed). The implementer rules apply only while a local <code>.delix/card</code> file exists at the worktree root; git does not track this file. The reviewer rules apply when the agent type (<code>agent_type</code>) is <code>delixcrew:*</code>.</p>
+    <p><code>hooks/hooks.json</code> defines four entries that run three Python scripts. Without <code>python3</code> on PATH, every call they check is blocked, in every session; if a hook fails, the action is blocked too (fail-closed). The implementer rules apply only while a local <code>.delix/card</code> file exists at the worktree root; git does not track this file. The reviewer rules apply when the agent type (<code>agent_type</code>) is <code>delixcrew:*</code>.</p>
   </div>
   <div class="split wide-left">
     <figure class="dgm">
@@ -445,7 +445,7 @@
         </svg>
       </div>
       <p class="swipe">Scroll the diagram sideways.</p>
-      <figcaption><strong>write_gate decision order.</strong> <code>scripts/write_gate.py</code> asks these questions in this order and stops at the first "yes". It checks calls to the Write, Edit, MultiEdit and NotebookEdit tools. A new test file is free; an existing test file can be written only if it is in the card's Files list.</figcaption>
+      <figcaption><strong>write_gate decision order.</strong> <code>scripts/write_gate.py</code> asks these questions in this order and stops at the first "yes". The diagram is for the Write, Edit, MultiEdit and NotebookEdit tools; for the other tools the script asks only whether the session has a card and whether the tool is allowed by name. A new test file is free; an existing test file can be written only if it is in the card's Files list.</figcaption>
     </figure>
 
     <div class="notes">
@@ -453,6 +453,7 @@
         <h3><svg class="ico"><use href="assets/icons.svg#i-shield"/></svg>Known limits</h3>
         <ul>
           <li>write_gate does not see what is written through Bash (<code>echo &gt;</code>, <code>sed -i</code>, <code>tee</code>). bash_gate catches only redirects, <code>cp</code>, <code>mv</code> and <code>tee</code> into a protected path inside the worktree. To cover this gap, the qa agent counts a change to the card or to <code>docs/delix/**</code> in the diff as a finding. A Bash write outside the worktree, such as into the main checkout, is not in that diff.</li>
+          <li>MCP tools are judged by name: no hook checks what a tool in <code>allowed_tools</code> writes, runs or sends. In a session without a card no hook checks an MCP tool.</li>
           <li>The hooks close the known send paths, not every path. A command built from base64, a wrapper written to a file or an HTTP request without gh can get past pattern matching. The README suggests adding <code>permissions.deny</code> to your own <code>settings.json</code>.</li>
           <li>Claude Code ignores the <code>permissionMode</code>, <code>hooks</code> and <code>mcpServers</code> fields in plugin agent definitions. That is why the constraints live in the <code>tools</code> list and in <code>hooks.json</code>.</li>
           <li>The Stop gate runs <code>delix.json</code> commands only after you approve them from your own terminal (<code>trust.py allow</code>); the approval covers the command text, not the test files, and not the project's own <code>.claude/settings.json</code> hooks.</li>
@@ -468,16 +469,16 @@
   <div class="hooks">
     <article class="hook">
       <h3>write_gate.py</h3>
-      <p class="when">PreToolUse · Write | Edit | MultiEdit | NotebookEdit · timeout 10 s</p>
+      <p class="when">PreToolUse · Write | Edit | MultiEdit | NotebookEdit | EnterWorktree | Agent | Workflow | PowerShell | mcp__* · timeout 10 s</p>
       <dl>
         <div><dt>Every session</dt><dd>Direct writes into the feedback queue and the triage record directory are denied. Writes to the Stop gate record <code>~/.claude/delixcrew/trust.json</code> are denied too.</dd></div>
         <div><dt>Reviewer</dt><dd>Cannot write any file.</dd></div>
-        <div><dt>Implementer</dt><dd>Outside the worktree, the card, <code>docs/delix/**</code> and the worktree's own <code>.git</code> are closed. Writing a protected path needs the path in the Files list and a security approval line in the card. An existing test file opens only if it is in Files.</dd></div>
+        <div><dt>Implementer</dt><dd>Outside the worktree, the card, <code>docs/delix/**</code> and the worktree's own <code>.git</code> are closed. Writing a protected path needs the path in the Files list and a security approval line in the card. An existing test file opens only if it is in Files. MCP tools that <code>allowed_tools</code> in <code>delix.json</code> does not name are denied, and so are <code>EnterWorktree</code>, <code>Agent</code> with <code>isolation</code>, <code>Workflow</code> and <code>PowerShell</code>.</dd></div>
       </dl>
     </article>
     <article class="hook">
       <h3>bash_gate.py</h3>
-      <p class="when">PreToolUse · Bash · timeout 60 s</p>
+      <p class="when">PreToolUse and PreSkillShellCommand · Bash · timeout 60 s</p>
       <dl>
         <div><dt>Every session</dt><dd><code>feedback.py send</code> is denied, and so are the <code>script</code>, <code>expect</code>, <code>unbuffer</code> and <code>pty.spawn</code> wrappers. <code>gh issue create|comment|edit</code> and <code>gh api … issues</code> calls aimed at delixcrew are denied too. The triage write paths are closed as well (see the note above). <code>trust.py allow</code>, <code>trust.py</code> under a terminal wrapper and any command naming <code>delixcrew/trust.json</code> are denied; exactly one <code>cat &gt; &lt;path&gt; &lt;&lt;'EOF'</code> heredoc is checked on its first line only, like one <code>feedback.py add</code> heredoc.</dd></div>
         <div><dt>Reviewer</dt><dd>security runs only scanners (gitleaks, semgrep, pip-audit, trivy, …) and git read commands; the other reviewers cannot use Bash.</dd></div>
@@ -495,7 +496,7 @@
       </dl>
     </article>
   </div>
-  <p class="src"><b>Source:</b> hooks/hooks.json · scripts/write_gate.py · scripts/bash_gate.py · scripts/stop_gate.py · scripts/common.py (card_path) · README.md (Known limits, Remaining risk) · CHANGELOG 0.5.0 (T007) · README.md (Triage) · CHANGELOG 0.6.0 · scripts/trust.py · CHANGELOG 0.6.3</p>
+  <p class="src"><b>Source:</b> hooks/hooks.json · scripts/write_gate.py · scripts/bash_gate.py · scripts/stop_gate.py · scripts/common.py (card_path) · README.md (Known limits, Remaining risk) · CHANGELOG 0.5.0 (T007) · README.md (Triage) · CHANGELOG 0.6.0 · scripts/trust.py · CHANGELOG 0.6.3 · CHANGELOG 0.12.0 (T112)</p>
 </section>
 
 <section id="self-feeding">
@@ -701,7 +702,7 @@
 </div>
 
 <footer>
-  <p><span data-version="0.11.1">delixcrew 0.11.1</span> · as of 2026-12-26. Compiled from the repository files; each section lists its sources. Paths under <code>skills/</code>, <code>agents/</code>, <code>hooks/</code>, <code>scripts/</code> and <code>templates/</code> count from <code>plugins/delixcrew/</code>.</p>
+  <p><span data-version="0.12.0">delixcrew 0.12.0</span> · as of 2026-12-26. Compiled from the repository files; each section lists its sources. Paths under <code>skills/</code>, <code>agents/</code>, <code>hooks/</code>, <code>scripts/</code> and <code>templates/</code> count from <code>plugins/delixcrew/</code>.</p>
   <p>Source code and issues: <a href="https://github.com/tahircengiz/delixcrew">github.com/tahircengiz/delixcrew</a> · <a href="tr/index.html" hreflang="tr">Türkçe</a></p>
   <p>Visit statistics: this site counts page views with Umami, self-hosted by the maintainer and served through Cloudflare at stats.delix.dev. It sets no cookies; no personal data is sold or shared.</p>
   <p class="src"><b>Source:</b> CLAUDE.md (Site analytics) · tests/site_tests.sh</p>

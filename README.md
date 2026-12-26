@@ -23,11 +23,14 @@ The skills reply in the user's language; labels, status values and verdict token
 
 ## Requirements
 
-- **Claude Code** with plugin marketplaces; tested with 2.1.309, older versions not tested.
+- **Claude Code** with plugin marketplaces; tested with 2.1.309, older versions not tested. The hook on the commands
+  that a skill runs while it loads (`` !`…` `` in its `SKILL.md`) needs 2.1.332 or later; an older version ignores that
+  entry and still runs the other hooks (measured with 2.1.309 and 2.1.331).
   The roles name the model aliases `opus`, `sonnet` and `haiku`, and your Claude Code version decides which model an
   alias gives: Opus 5.6 and Sonnet 5.6 need 2.1.354 or later (measured on 2026-12-21: 2.1.352 gave 5.5).
 - **`python3`** on `PATH` (tested with 3.9). The hooks are Python scripts and block on failure, so without it every
-  Write, Edit and Bash call is blocked, in every session, with the line `delixcrew: python3 not found on PATH …`.
+  call they check is blocked, in every session: Write, Edit, Bash, MCP tools, `EnterWorktree`, `Agent`, `Workflow`,
+  `PowerShell` and the commands a skill runs while it loads. The line is `delixcrew: python3 not found on PATH …`.
 - **`git`**: implementer sessions work in worktrees on card branches.
 - Optional: **`gh`** (GitHub CLI, signed in) to open and read PRs; without a remote the commits stay on the card branch
   and the report says `**PR:** none`. **`gitleaks`** (8.19 or newer): a secret scan before every implementer commit
@@ -107,7 +110,8 @@ It has its own version: after `claude plugin marketplace update delixcrew`, upda
 
 ## Files on the project side
 
-`docs/delix/delix.json` (test command, protected paths, test paths, max parallel, the `verify` remote isolated-run block),
+`docs/delix/delix.json` (test command, protected paths, test paths, allowed MCP tools, max parallel, the `verify` remote
+isolated-run block),
 `docs/delix/SPEC.md`, `docs/delix/tasks/T<nnn>-<slug>.md`, `docs/delix/STATE.json` (cards with their `agents` ledger,
 `merged` record, `session_id` and `archived_at` + `verifications` records + the registered `lead`),
 `docs/delix/verifications/<date>-<name>.md|.patch` (`/delixcrew:verify` report and patch),
@@ -131,6 +135,18 @@ What runs locally, what it writes and when it uses the network. What a feedback 
   also denies writes outside the worktree, to the card, to `docs/delix/**`, to the worktree's own `.git` file or
   directory and anything under it (the hooks find the card through it; T059), to a protected path without an
   approved card, and to an existing test file.
+- The same script runs on the tools whose effect a hook cannot read from the call: every MCP tool (`mcp__…`),
+  `EnterWorktree`, `Agent`, `Workflow` and `PowerShell` (T112). In an implementer worktree it denies them with
+  `delixcrew: the hooks cannot check what '<tool>' writes or runs, so a card session cannot call it. …`. Allowed there are
+  an MCP tool that `allowed_tools` in `docs/delix/delix.json` names (the full name, or a prefix that ends in `*`; letter
+  case counts), three fixed Claude Desktop tools (`mcp__ccd_turn__update_plan`, `mcp__ccd_turn__wrap_up`,
+  `mcp__ccd_pr__get_status`) and an `Agent` call without `isolation` in its input. `allowed_tools` never opens
+  `EnterWorktree`, an `Agent` call with `isolation`, `Workflow` or `PowerShell`. A call that the script cannot read (not
+  JSON, no tool name, nested too deep) is denied there as well. When an agent definition gives a subagent a worktree
+  of its own, these hooks and the Bash hook deny the calls it makes there. Sessions without a card can use all these
+  tools.
+- `PreSkillShellCommand` on `Bash` runs the Bash hook below on a command that a skill runs while it loads, with the same
+  rules, in every session (Claude Code 2.1.332 or later; T112).
 - `PreToolUse` on `Bash` runs [`scripts/bash_gate.py`](plugins/delixcrew/scripts/bash_gate.py). In every session it denies the known send
   and apply paths (`feedback.py send`, `triage.py apply`, terminal wrappers such as `script`, and writing `gh issue`,
   `gh label` or `gh api` calls aimed at this repository). A `gh api` write to this repository's settings, rulesets or
@@ -172,8 +188,8 @@ What runs locally, what it writes and when it uses the network. What a feedback 
   `get-url`, so a card session does not rewrite refs or remotes with those commands (T044, K296). A
   byte that is not UTF-8 in a git setting the rule reads makes it deny the command with a message instead of
   failing. In a card worktree both `PreToolUse` hooks deny with one message when `docs/delix/delix.json` is
-  missing, is not valid JSON or not a JSON object, or has a `protected_paths` or `test_paths` that is not a list
-  of strings; the write hook still allows writes under `.delix/` (T056).
+  missing, is not valid JSON or not a JSON object, or has a `protected_paths`, `test_paths` or `allowed_tools` that is
+  not a list of strings; the write hook still allows writes under `.delix/` (T056).
   The rules read a command both by the loose word scan and
   the way bash builds its argv, so a quoted blank, an option value with a comma or a bracket, a backslash-newline, a
   redirection and the text of an `sh -c` string do not hide the subcommand, and an alias that starts with a global
@@ -230,7 +246,7 @@ What runs locally, what it writes and when it uses the network. What a feedback 
   That check reads `default_branch` from the main checkout's `docs/delix/delix.json` (see [Flow](#flow)).
   The sentence names the branch but gives no command: a card branch can change its own `delix.json`. H2 needs a
   `default_branch` that is a plain branch name. With neither cause no sentence follows; what counts as finished
-  does not change. Without `python3` both `PreToolUse` hooks block (see [Requirements](#requirements)).
+  does not change. Without `python3` the write and Bash hooks block (see [Requirements](#requirements)).
 
 **Files it writes**
 - In your project: `docs/delix/` (spec, cards, `STATE.json` with its `cost_usd` fields, verification reports), written
@@ -481,8 +497,9 @@ IDE extension or a plain terminal. Variables whose name starts with `CLAUDE` do 
 changed test there, and no hook scans its commit for secrets, because the implementer gates run only where
 `.delix/card` exists. The skill tells the lead to run `gitleaks protect --staged` on the staged files before its commit.
 
-The write gate (`scripts/write_gate.py`) sees only the Write/Edit/MultiEdit/NotebookEdit tools; an implementer writing
-files through Bash (`echo >`, `sed -i`, `tee`) is outside this hook (`bash_gate.py` intercepts only redirects, `cp`,
+The write gate (`scripts/write_gate.py`) reads paths only from the Write/Edit/MultiEdit/NotebookEdit tools;
+an implementer writing files through Bash (`echo >`, `sed -i`, `tee`) is outside this hook (`bash_gate.py` intercepts
+only redirects, `cp`,
 `mv` and `tee` into protected paths inside the worktree, reviewer Bash and, in every session, the known feedback send
 paths and triage write paths; see [Feedback](#feedback) and [Triage](#triage)). The write gate always rejects a path
 that escapes the worktree (A13, K42); a relative path counts from the shell's directory and is matched from the
@@ -518,6 +535,17 @@ classifier sees this write (K358). A Bash command that changes the worktree's `.
 `git add -f .delix/card`) switches the three hooks off; that is the same class as deleting `.delix/card`
 (see the push rule below; K361). The write gate denies that change through Write and
 Edit (T059).
+
+MCP tools, `EnterWorktree`, `Agent`, `Workflow` and `PowerShell` are judged by name, not by what they do (T112). No hook
+checks what a tool in `allowed_tools` writes, runs or sends: list tools that only read, by their full name, and leave out
+one that runs commands or scripts or that carries other calls inside it, such as a batch tool. The key is read from the
+worktree's `delix.json`, like `protected_paths`, so a Bash write can change it there; a change to `docs/delix/**` in the
+diff counts as a finding in the review. In a session without a card no hook checks an MCP tool, so the rules for every
+session (feedback, triage, `trust.py`) do not see one; the typed confirmation in your own terminal is the boundary there.
+With Claude Code older than 2.1.332 the commands that a skill runs while it loads are not checked; before 2.1.314 the Bash
+hook does not run on the commands of the `Monitor` tool either (Claude Code's
+[hooks documentation](https://code.claude.com/docs/en/hooks); not measured here). The list of tools is fixed: a tool
+that a later Claude Code version adds is not on it until a delixcrew release adds it.
 
 The Stop gate counts red runs per turn, so a new prompt starts the count again. `.delix/stop-gate.json` and
 `.delix/report.md` are the session's own files: a session that writes them can stop without a run, the same class as

@@ -31,8 +31,8 @@ one. The next steps are `/delixcrew:dispatch`, `/delixcrew:implement`, `/delixcr
 
 ## Requirements
 
-- **`python3`** on `PATH`. The hooks are Python scripts and block on failure: without it every Write, Edit and Bash call
-  is blocked in every session where the plugin is enabled.
+- **`python3`** on `PATH`. The hooks are Python scripts and block on failure: without it every Write, Edit, Bash, MCP,
+  `EnterWorktree`, `Agent`, `Workflow` and `PowerShell` call is blocked in every session where the plugin is enabled.
 - **`git`**, for the card worktrees.
 - Optional: **`gh`** (signed in) to open and read PRs, and **`gitleaks`** 8.19 or newer for a secret scan before the
   implementer commits and pushes that the Bash hook recognises.
@@ -42,7 +42,10 @@ one. The next steps are `/delixcrew:dispatch`, `/delixcrew:implement`, `/delixcr
 - **Hooks** (`hooks/hooks.json`) load in every session where the plugin is enabled. `scripts/write_gate.py` checks
   Write, Edit, MultiEdit and NotebookEdit calls and `scripts/bash_gate.py` checks Bash calls: in every session they guard
   the plugin's own records and its send commands and keep the reviewers read-only, and in a card's worktree they also
-  hold the implementer to its card. `scripts/stop_gate.py` works only in a card's worktree: it runs the test commands of
+  hold the implementer to its card. There `write_gate.py` also denies the tools whose effect it cannot read: MCP tools
+  that `allowed_tools` in `docs/delix/delix.json` does not name, `EnterWorktree`, an `Agent` call with `isolation`,
+  `Workflow` and `PowerShell`. With Claude Code 2.1.332 or later `bash_gate.py` also checks the commands that a skill runs
+  while it loads. `scripts/stop_gate.py` works only in a card's worktree: it runs the test commands of
   your project's `docs/delix/delix.json`, and only after you approved that exact list from your own terminal.
 - **Files**: `docs/delix/` in your project (spec, cards, state, reports), `.delix/` in a card's worktree, and
   `~/.claude/delixcrew/` in your home directory (feedback drafts, triage records, Stop gate approvals).
