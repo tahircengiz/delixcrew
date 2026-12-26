@@ -2118,10 +2118,15 @@
         "reproduced": "main@1b57711",
         "covered_by": null
       },
-      "decision": null,
-      "basis": null,
-      "reason": null,
-      "consent": null,
+      "decision": "accept",
+      "basis": "table",
+      "reason": "The skill cites agents/architect.md:55-58 for the delix principles; they are at 65-68 now. Name the section (job D, Feature) instead of line numbers, so the next edit does not break it again.",
+      "consent": {
+        "decision": "accept",
+        "table": "accept",
+        "events": 1,
+        "at": "2026-12-26T12:46:13Z"
+      },
       "work": null
     }
   ]

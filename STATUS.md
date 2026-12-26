@@ -73,7 +73,7 @@ Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık ka
 
 **Lead'de**
 - T113'ten sonra: Spec L incelemelerinden kalan security notları için tek Tier 3 kart; ayrıntı depo dışı notta (K826).
-- Intake, kabul edilmiş ama işe bağlanmamış: I035, I041. Karar bekleyen: I060, I061, I099. Kalan `needs-info` ve `defer`
+- Intake, kabul edilmiş ama işe bağlanmamış: I035, I041, I099. Karar bekleyen: I060, I061. Kalan `needs-info` ve `defer`
   öğeleri `docs/delix/intake.json`'da.
 - #158 incelemesinden iki düşük not; biri raporda, biri depo dışı notta (§37).
 
