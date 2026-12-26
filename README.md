@@ -18,7 +18,7 @@ block writes to protected paths and changes to test files, and the Stop hook doe
 tests pass; after three red runs it asks the implementer to report `BLOCKED`.
 
 Türkçe sürüm: [README.tr.md](README.tr.md). Design and evidence (Turkish): [tech spec](docs/spec/ekip-tech-spec.md) ·
-[research report](docs/research/reports/Çoklu%20ajan%20yazılım%20ekibi%20orkestrasyonu.md) · decisions [STATUS.md](STATUS.md).
+[research report](docs/research/reports/Çoklu%20ajan%20yazılım%20ekibi%20orkestrasyonu.md) · decisions [STATUS-history.md](STATUS-history.md).
 The skills reply in the user's language; labels, status values and verdict tokens stay in English.
 
 ## Requirements
