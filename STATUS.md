@@ -1,6 +1,6 @@
 # STATUS: delixcrew güncel durum
 
-**Son güncelleme:** 2026-12-26 · Sıradaki K numarası: K825 (K812–K819 O2 işine ayrıldı)
+**Son güncelleme:** 2026-12-26 · Sıradaki K numarası: K825 (K816–K819 O2 işine ayrıldı)
 
 - **delixcrew:** 0.11.1 (2026-12-26, etiket ve GitHub Release yayında)
 - **delix-board:** 0.3.1 (2026-12-25)
@@ -32,6 +32,20 @@ Son kapanan bölüm §42 (kısa STATUS.md).
 - **K810** (bakımcı) Boşluk ayrı bir Tier 3 kartla kapatılır; ayrıntı düzeltme çıkana dek yalnız depo dışı notta (K418).
 - **K811** (bakımcı) T112, T113 hazır olana dek push edilmez; güvenlik duyurusu sürümden sonra.
 
+### 44. Test takımı sınırlı paralel (2026-12-26, T114 🔐, yan oturum; raporun O2 maddesi)
+
+| # | Adım | Durum |
+|---|---|---|
+| 44.1 | Ölçüm: 8 paralel koşu yeşil, 165–381 sn (makine hep yüklüydü); sakin makine ve CI ölçülmedi | ✔ |
+| 44.2 | Kart T114 (boy S · Tier 3, dalga 72); architect FIX, security 🔐 HUMAN_APPROVAL, bulgular işlendi; kapı 1: bakımcı 2026-12-26 | ✔ |
+| 44.3 | T114 uygulaması, inceleme ve kapı 2 | ◻ |
+| 44.4 | T113'ten sonra ayrı PR: `test_command` ve K814; bakımcı yeni komutu kendi terminalinde onaylar; I085'e süreler | ◻ |
+
+- **K812** (bakımcı) En çok 4 iş; süreye duyarlı 4 dosya sonda tek başına koşar.
+- **K813** (bakımcı) Kırmızı dosya yeniden denenmez; kararsız test gizlenmez.
+- **K814** (bakımcı) Betik ve testi, test komutuyla aynı PR'da korumalı yollara girer; o PR ayrıca onaylanır.
+- **K815** (bakımcı) CI, sürümü ve SHA-256'sı sabit gitleaks kurar; kurulamazsa kırmızı verir.
+
 ### 45. Başarısız test ayrı ve ilk commit (2026-12-26, T115, yan oturum; raporun O4 maddesi)
 
 | # | Adım | Durum |
@@ -48,10 +62,10 @@ Son kapanan bölüm §42 (kısa STATUS.md).
 
 ## Açık iş
 
-Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart: T112 (§43), T115 (§45); 80 kart `accepted`.
+Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart: T112 (§43), T114 (§44), T115 (§45); 80 kart `accepted`.
 
 **Bakımcıda**
-- Raporun kalan kabul önerileri O2, O5, O8: hangisi kart ya da intake öğesi olur (§41.6).
+- Raporun kalan kabul önerileri O5, O8: hangisi kart ya da intake öğesi olur (§41.6).
 - Claude dizinine başvuru, iki plugin ayrı ayrı (§36.3).
 - VS Code'da gerçek pano koşusu ve M1 ölçümü (§31.7, §32.8).
 - Güvenlik duyurusu taslakları (§20.5, §29) ve 0.9.0 sonrası bakımcı adımları (§28.5; doğrulanmadı).
