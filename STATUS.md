@@ -1,6 +1,6 @@
 # STATUS: delixcrew güncel durum
 
-**Son güncelleme:** 2026-12-26 · Sıradaki K numarası: K812
+**Son güncelleme:** 2026-12-26 · Sıradaki K numarası: K825 (K812–K819 O2 işine ayrıldı)
 
 - **delixcrew:** 0.11.1 (2026-12-26, etiket ve GitHub Release yayında)
 - **delix-board:** 0.3.1 (2026-12-25)
@@ -32,12 +32,26 @@ Son kapanan bölüm §42 (kısa STATUS.md).
 - **K810** (bakımcı) Boşluk ayrı bir Tier 3 kartla kapatılır; ayrıntı düzeltme çıkana dek yalnız depo dışı notta (K418).
 - **K811** (bakımcı) T112, T113 hazır olana dek push edilmez; güvenlik duyurusu sürümden sonra.
 
+### 45. Başarısız test ayrı ve ilk commit (2026-12-26, T115, yan oturum; raporun O4 maddesi)
+
+| # | Adım | Durum |
+|---|---|---|
+| 45.1 | Kart T115 (boy S · Tier 2, dalga 73); architect FIX, 7 bulgu işlendi, prototip yeşil; kapı 1: bakımcı 2026-12-26 | ✔ |
+| 45.2 | T113 birleşince kartın çapaları güncel main'de yeniden denenir, sonra uygulayıcı oturumu | ◻ |
+| 45.3 | İnceleme ve kapı 2; README, site ve CHANGELOG satırları sonraki sürüm kartıyla (metinler kartta) | ◻ |
+
+- **K820** (bakımcı) Başarısız testi olan kartta test ilk commit'tir; kuralı hook değil inceleme denetler.
+- **K821** (bakımcı) Yalnız sıra yanlışsa P2; test değişiklik olmadan da geçiyorsa düzeltme turu açılır.
+- **K822** (bakımcı) Lead kırmızıyı yalnız şüphede ve yalnız o turun testleri için, taban arşivinde görür.
+- **K823** (bakımcı) Belge ve site satırları sürüm kartıyla gider; site yayımlanmamış kuralı anlatmaz.
+- **K824** (bakımcı) T115, T113'ten sonra uygulanır; güvenlik düzeltmesini bekletmez.
+
 ## Açık iş
 
-Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart: T112 (§43); 80 kart `accepted`.
+Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart: T112 (§43), T115 (§45); 80 kart `accepted`.
 
 **Bakımcıda**
-- Raporun kalan kabul önerileri O2, O4, O5, O8: hangisi kart ya da intake öğesi olur (§41.6).
+- Raporun kalan kabul önerileri O2, O5, O8: hangisi kart ya da intake öğesi olur (§41.6).
 - Claude dizinine başvuru, iki plugin ayrı ayrı (§36.3).
 - VS Code'da gerçek pano koşusu ve M1 ölçümü (§31.7, §32.8).
 - Güvenlik duyurusu taslakları (§20.5, §29) ve 0.9.0 sonrası bakımcı adımları (§28.5; doğrulanmadı).
