@@ -2057,7 +2057,7 @@ Son güncelleme (38): 2026-12-25, main `42f4e3f` üstünde.
 | 39.4 | İnceleme: qa ACCEPT_WITH_NOTES, sonra ACCEPT (`0a35278`); security 🔐 HUMAN_APPROVAL, bulgu yok; mihenk TAMAMLA 3/3 | ✔ |
 | 39.5 | PR #164 birleşti (`7247d73`, ağaç incelenen başla aynı); gerçek GitHub'dan 0.10.0 → 0.11.0 güncellemesi ve canlı site denendi | ✔ |
 | 39.6 | `v0.11.0` etiketi ve GitHub Release | ✔ |
-| 39.7 | Kuralın gerçek bir kartla ilk denemesi | ◻ |
+| 39.7 | Kuralın gerçek bir kartla ilk denemesi | ✔ 2026-12-25, başka bir projenin kartında; iki boşluk çıktı, §40 |
 
 - **K806** (bakımcı) Sürüm 0.11.0: #163 yeni özellik ve `qa` artık eksik deneme için düzeltme turu açabiliyor.
 - **K807** (bakımcı, yalnız bu sürüm için) K804'teki yol: kart ve değişiklik tek PR'da, ayrı uygulayıcı oturumu yok.
@@ -2066,6 +2066,28 @@ Son güncelleme (38): 2026-12-25, main `42f4e3f` üstünde.
 - Sıradaki K numarası K808.
 
 Son güncelleme (39): 2026-12-25, main `7247d73` üstünde.
+
+## 40. 0.11.1 sürümü 🔐 (2026-12-26, #166 ve T111, yan oturum)
+
+**Hedef:** `verify-app` kuralının ilk gerçek kartta çıkan iki boşluğunu kapatıp kullanıcılara ulaştırmak.
+
+| # | Adım | Durum |
+|---|---|---|
+| 40.1 | #166: `app.md` tahmini süre yerine `date` çıktısı taşır; `qa` kaydı yalnız lead'in verdiği yolda okur | ✔ (`62b39d0`) |
+| 40.2 | `qa` sentetik denemesi (kayıt yok, başka worktree'de tam kopya): eski metin 3 koşuda 2 kez kopyayı açtı, 1 kez geçirdi; yeni metin 3/3 P1, kopyayı açmadı | ✔ |
+| 40.3 | Kart [T111](docs/delix/tasks/T111-release-0-11-1.md) ve sürüm; delix-board 0.3.1 kaldı | ✔ |
+| 40.4 | İnceleme: qa ACCEPT, security 🔐 HUMAN_APPROVAL, bulgu yok (`8419256`); mihenk TAMAMLA 2/2 | ✔ |
+| 40.5 | PR #167 birleşti (`b3a1aff`, ağaç incelenen başla aynı); gerçek GitHub'dan 0.11.0 → 0.11.1 güncellemesi ve canlı site denendi | ✔ |
+| 40.6 | `v0.11.1` etiketi ve GitHub Release | ✔ |
+| 40.7 | Gerçek bir kartta uygulayıcının saatleri yazması | ◻ |
+
+- **K808** (bakımcı, yalnız bu sürüm için) Sürüm 0.11.1 bu yan oturumda, K807'deki yolla: kart ve değişiklik tek PR'da.
+- Açık: `qa` saatlerin varlığını ya da doğruluğunu kontrol etmiyor; kural bunu istemiyor.
+- Açık: `tests/verify_app_tests.sh`, klasör yolunda `verify-app` geçen bir worktree'de `scripts/__pycache__` varsa yanlış
+  kırmızı verir (`.pyc` kaynak yolunu saklar).
+- Sıradaki K numarası K809.
+
+Son güncelleme (40): 2026-12-26, main `b3a1aff` üstünde.
 
 ## Açık riskler
 - [Orta] Harness bileşenleri model nesline bağlı varsayım taşır; ilk "bir bileşeni çıkar" turu yapıldı (K32), her pilotta tekrarlanır.

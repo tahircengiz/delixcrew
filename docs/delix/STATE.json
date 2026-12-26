@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/L-contrarian-review.md",
   "size": "M",
-  "updated": "2026-12-25T17:45:20Z",
+  "updated": "2026-12-26T07:12:31Z",
   "env_owner": null,
   "waves": [
     {
@@ -447,6 +447,13 @@
         "T110"
       ],
       "note": "Release card, Tier 3: delixcrew 0.11.0 (#163, the project's own verify-app skill). Card and change in one PR from a side session, without an implementer session (K807); the registered lead did not change."
+    },
+    {
+      "wave": 70,
+      "cards": [
+        "T111"
+      ],
+      "note": "Release card, Tier 3: delixcrew 0.11.1 (#166, clock times in the app try evidence, qa reads it only at the given path). Card and change in one PR from a side session, without an implementer session (K808); the registered lead did not change."
     }
   ],
   "cards": {
@@ -4421,6 +4428,69 @@
         "sha": "7247d7372e7ce55a8a3ab6d3e2bd04bf19091558",
         "head": "0a352780eafa77c7525de61f837b6619fbe30474",
         "at": "2026-12-25T17:43:32Z"
+      }
+    },
+    "T111": {
+      "file": "docs/delix/tasks/T111-release-0-11-1.md",
+      "role": "devops",
+      "tier": 3,
+      "status": "accepted",
+      "pr": 167,
+      "rounds": 2,
+      "cost_usd": null,
+      "spec": null,
+      "session_id": "local_a9d4841d-47ba-4680-a0a7-7c4370649d8e",
+      "qa": "ACCEPT",
+      "security": "\ud83d\udd10 HUMAN_APPROVAL",
+      "archived_at": null,
+      "agents": [
+        {
+          "role": "implementer",
+          "by": "claude/surum-0-11-1",
+          "round": 0,
+          "sha": null,
+          "verdict": null,
+          "at": "2026-12-26T06:56:43Z",
+          "branch": "claude/surum-0-11-1",
+          "session": "delix | verify-app kural iyile\u015ftirmesi"
+        },
+        {
+          "role": "qa",
+          "by": "claude/surum-0-11-1",
+          "round": 1,
+          "sha": "a2e306cd62d7ae5e20e3929ce244d7fc4409f494",
+          "verdict": "ACCEPT",
+          "at": "2026-12-26T06:59:33Z"
+        },
+        {
+          "role": "security",
+          "by": "claude/surum-0-11-1",
+          "round": 1,
+          "sha": "a2e306cd62d7ae5e20e3929ce244d7fc4409f494",
+          "verdict": "\ud83d\udd10 HUMAN_APPROVAL",
+          "at": "2026-12-26T06:59:47Z"
+        },
+        {
+          "role": "qa",
+          "by": "claude/surum-0-11-1",
+          "round": 2,
+          "sha": "841925607f09e288e6ab4a221c2d464a07efa767",
+          "verdict": "ACCEPT",
+          "at": "2026-12-26T07:00:27Z"
+        },
+        {
+          "role": "security",
+          "by": "claude/surum-0-11-1",
+          "round": 2,
+          "sha": "841925607f09e288e6ab4a221c2d464a07efa767",
+          "verdict": "\ud83d\udd10 HUMAN_APPROVAL",
+          "at": "2026-12-26T07:00:36Z"
+        }
+      ],
+      "merged": {
+        "sha": "b3a1aff21d6b60a48941778c0d2fea4248d053f1",
+        "head": "841925607f09e288e6ab4a221c2d464a07efa767",
+        "at": "2026-12-26T07:07:01Z"
       }
     }
   },
