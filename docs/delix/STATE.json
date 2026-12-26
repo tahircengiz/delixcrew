@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/L-contrarian-review.md",
   "size": "M",
-  "updated": "2026-12-26T12:21:50Z",
+  "updated": "2026-12-26T12:29:22Z",
   "env_owner": null,
   "waves": [
     {
@@ -4530,13 +4530,24 @@
       "file": "docs/delix/tasks/T114-parallel-tests.md",
       "role": "devops",
       "tier": 3,
-      "status": "open",
+      "status": "in_progress",
       "pr": null,
       "rounds": 0,
       "cost_usd": null,
       "spec": null,
-      "session_id": null,
-      "agents": []
+      "session_id": "local_f03ebf9d-c693-4dda-90c2-aeecfedf001e",
+      "agents": [
+        {
+          "role": "implementer",
+          "by": "claude/t114-kayit",
+          "round": 0,
+          "sha": null,
+          "verdict": null,
+          "at": "2026-12-26T12:29:22Z",
+          "branch": null,
+          "session": "delix | T114 paralel test tak\u0131m\u0131"
+        }
+      ]
     },
     "T115": {
       "file": "docs/delix/tasks/T115-red-commit.md",
