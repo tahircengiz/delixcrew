@@ -32,8 +32,8 @@ site does not describe a rule that is not released yet.
 - The rule is text plus a check in the review. No hook and no script enforces it.
 
 ## Steps
-Base `6966c55`. Apply each edit as Find → Replace with the Edit tool; every Find occurs exactly once. If one does not
-match, stop with `NEEDS_CONTEXT`.
+Base `1354a09` (main with T113). Apply each edit as Find → Replace with the Edit tool; every Find occurs exactly once.
+If one does not match, stop with `NEEDS_CONTEXT`.
 
 1. **Failing test.** Create `tests/red_commit_tests.sh` with exactly this text:
 <!-- NEWFILE tests/red_commit_tests.sh -->
@@ -194,7 +194,8 @@ run it, see **red**; commit it alone:
 
 ## Verification command → expected output
 1. `bash tests/red_commit_tests.sh | tail -n 1` → `ALL PASSED`; `bash tests/red_commit_tests.sh | grep -c '^ok '` → `19`
-2. `ls tests/*_tests.sh | xargs -P 4 -I{} sh -c 'bash {} >/dev/null 2>&1 || echo "RED {}"'; echo suite-done` → only `suite-done`
+2. `bash tests/run_all.sh | tail -n 1` → `ALL PASSED: <n> test files, <s> s` (4 to 7 minutes: longer than the default Bash
+   timeout)
 3. `git log --reverse --name-status --format=%s origin/main..HEAD` → first `T115: test …` with only
    `A tests/red_commit_tests.sh`, then the implementation commit with the six `M` files
 4. `claude plugin validate plugins/delixcrew` → exit 0
@@ -217,8 +218,8 @@ run it, see **red**; commit it alone:
 assumptions · every hook denial of your own commands.
 
 ## Release card texts (not part of this card)
-English and Turkish pairs, same place in both files. Line numbers against `6966c55`.
-- `README.md:88` / `README.tr.md:88`, after "test-first": "the failing test as its own first commit" / "başarısız test
+English and Turkish pairs, same place in both files. Line numbers against `1354a09`.
+- `README.md:91` / `README.tr.md:91`, after "test-first": "the failing test as its own first commit" / "başarısız test
   ayrı ve ilk commit".
 - `site/usage.html:97` / `site/tr/usage.html:97`: "writes a failing test first and commits it alone" / "önce başarısız bir
   test yazar ve onu ayrı commit'ler".
@@ -237,10 +238,13 @@ An independent applier read this card's text and applied it to a copy of `6966c5
 - The recipe in a scratch repository: red for the tests of round 1 and of round 2; the tests of round 1 on the base of
   round 2 are green, which is why it takes only the tests this round added.
 - Architect: FIX (3 P1, 4 P2), all applied; no second read.
+- Checked again on `1354a09` (2026-12-26, T112 to T114 merged): 8 edits, every Find exactly once; red 1 / 18, green 19,
+  also on Python 3.13.13; `tests/run_all.sh`: 42 files, all passed, 222 s; the new `bash_gate.py` lets both commits and
+  the push through. Only the hash of `skills/implement/SKILL.md` changed; the rule text did not.
 
 After sha256 (16 hex); a difference is not a failure by itself, the Verification outputs decide:
 - `4d014752fdc9298c` `tests/red_commit_tests.sh`
-- `1dcdb0bdb61f49ad` `plugins/delixcrew/skills/implement/SKILL.md`
+- `e766a1c445c94979` `plugins/delixcrew/skills/implement/SKILL.md`
 - `bebab7e18437580c` `plugins/delixcrew/skills/review/SKILL.md`
 - `433c2ce35e08485c` `plugins/delixcrew/agents/qa.md`
 - `c102e91473061dee` `plugins/delixcrew/agents/architect.md`
