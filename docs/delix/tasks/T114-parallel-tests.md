@@ -32,7 +32,8 @@ line; the CI log has no line that says a real gitleaks check was skipped.
 ## Decisions
 - **D1 · A shell loop with `jobs -rp`, not `xargs -P` and not `wait -n`.** bash 3.2 has no `wait -n`. The Stop gate kills
   only the shell at its limit: `xargs` would go on to start every remaining file in the background; the loop dies with
-  the shell and leaves at most 4 files running (check 15 starts it through `sh -c`, as the gate does).
+  the shell and leaves at most 4 files running (check 15 starts it through `sh -c`, as the gate does). The command needs
+  `exec`: on Ubuntu 24.04 `sh` is dash, which runs `bash X` as a child, so a killed `sh` leaves the runner alive (K817).
 - **D2 · 4 jobs**, fixed. No option and no variable: a setting could switch the gate's behaviour from outside.
 - **D3 · Four files run alone at the end:** `sanitize_tests.sh`, `site_tests.sh` (the checks with a fixed number of
   seconds that T101 left, its K735), `stop_rerun_tests.sh` (a gate with a 4 s budget) and `git_timeout_tests.sh` (git
@@ -173,7 +174,7 @@ is "14 a SERIAL file runs alone" "$(sort -u "$D/serial" | tr -d ' ')" 1
 
 # The Stop gate kills the shell at its time limit: what runs goes on, nothing new starts.
 new cut; for i in 1 2 3 4 5 6 7 8 9; do fake "k${i}_tests.sh" 'echo x >> "$D/started"; sleep 3'; done
-sh -c "bash '$D/tests/run_all.sh'" > /dev/null 2>&1 & P=$!  # as the Stop gate starts it
+sh -c "exec bash '$D/tests/run_all.sh'" > /dev/null 2>&1 & P=$!  # as the Stop gate starts it; dash needs the exec
 i=0; while [ "$(cat "$D/started" 2> /dev/null | wc -l)" -lt 4 ] && [ $i -lt 100 ]; do sleep 0.1; i=$((i + 1)); done
 kill -9 $P; wait $P 2> /dev/null; sleep 5
 is "15 the runner is killed: no new file starts" "$(wc -l < "$D/started" | tr -d ' ')" 4
@@ -225,7 +226,7 @@ if [ $FAIL -eq 0 ]; then echo "ALL PASSED"; else echo "FAILED"; exit 1; fi
 - No new action, no other workflow file, no retry.
 
 ## After the merge (lead and maintainer, not the implementer)
-1. Lead: `test_command` in `docs/delix/delix.json` becomes `bash tests/run_all.sh`, and the same
+1. Lead: `test_command` in `docs/delix/delix.json` becomes `exec bash tests/run_all.sh` (K817), and the same
    commit adds `tests/run_all.sh` and `tests/run_all_tests.sh` to `protected_paths`. A separate PR; the maintainer says yes
    to both changes.
 2. Maintainer, after step 1 is on main: pulls, then approves the new command list in their own terminal (README, Stop gate
@@ -242,3 +243,9 @@ output) · PR number · assumptions · remaining work. The CHANGELOG item goes i
 ## Review findings (filled by the lead)
 - Before gate 1 (design): architect FIX (2 P1, 4 P2), security 🔐 HUMAN_APPROVAL (2 Medium, 2 Low). The lead reproduced
   the three runner findings and all are worked in; the corrected text was not read a second time.
+- Implementer question (`41ac5b6`, CI red on check 15 only, 8 files started instead of 4): `sh -c "bash X"` keeps dash as the
+  parent on Ubuntu 24.04. Lead: check 15 and the later `test_command` use `exec` (K817); the runner does not change.
+- Round 1 (`8dbbf49`, PR #175): CI green, 40 files, 205 s; the real gitleaks cases ran on Linux for the first time, none
+  skipped. The three files equal the lead's prototype byte for byte. The implementer's Stop gate ended in `timeout` with the
+  old serial command, as step 5 expects. qa ACCEPT_WITH_NOTES, no P0-P2. security 🔐 HUMAN_APPROVAL for the protected path;
+  one Low: the runner is not a protected path until "After the merge" step 1 (K814).
