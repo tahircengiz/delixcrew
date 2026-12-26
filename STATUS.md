@@ -37,7 +37,7 @@ Son kapanan bölüm §44 (paralel test takımı, T114).
 | # | Adım | Durum |
 |---|---|---|
 | 45.1 | Kart T115 (boy S · Tier 2, dalga 73); architect FIX, 7 bulgu işlendi, prototip yeşil; kapı 1: bakımcı 2026-12-26 | ✔ |
-| 45.2 | T113 birleşince kartın çapaları güncel main'de yeniden denenir, sonra uygulayıcı oturumu | ◻ |
+| 45.2 | Kartın çapaları ve özetleri T113'lü main'e (`1354a09`) göre tazelendi (2026-12-26); 0.12.0 kuruldu, sırada uygulayıcı oturumu | ◐ |
 | 45.3 | İnceleme ve kapı 2; README, site ve CHANGELOG satırları sonraki sürüm kartıyla (metinler kartta) | ◻ |
 
 - **K820** (bakımcı) Başarısız testi olan kartta test ilk commit'tir; kuralı hook değil inceleme denetler.
