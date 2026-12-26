@@ -288,12 +288,12 @@ CONFIG_DENY = ("delixcrew: docs/delix/delix.json is missing, not valid JSON or n
 
 
 def gate_config(cwd):
-    """Spec D REQ-2 (K346): delix_json(cwd) when protected_paths and test_paths are each absent or a list of str;
-    otherwise None (a key present with null too). The write and Bash gates deny with CONFIG_DENY on None."""
+    """Spec D REQ-2 (K346): delix_json(cwd) when protected_paths, test_paths and allowed_tools are each absent or a list
+    of str; otherwise None (a key present with null too). The write and Bash gates deny with CONFIG_DENY on None."""
     cfg = delix_json(cwd)
     if cfg is None:
         return None
-    for key in ("protected_paths", "test_paths"):
+    for key in ("protected_paths", "test_paths", "allowed_tools"):
         if key in cfg and not (isinstance(cfg[key], list) and all(isinstance(x, str) for x in cfg[key])):
             return None
     return cfg
