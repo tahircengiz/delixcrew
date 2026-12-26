@@ -17,7 +17,7 @@ listesinde yazma aracı yoktur, plugin hook'ları korunan yollara yazmayı ve te
 hook'u testler geçmeden uygulayıcı turunu kapatmaz; üç kırmızı koşudan sonra `BLOCKED` bildirmesini ister.
 
 English version: [README.md](README.md). Tasarım ve kanıt: [tech spec](docs/spec/ekip-tech-spec.md) ·
-[araştırma raporu](docs/research/reports/Çoklu%20ajan%20yazılım%20ekibi%20orkestrasyonu.md) · kararlar [STATUS.md](STATUS.md).
+[araştırma raporu](docs/research/reports/Çoklu%20ajan%20yazılım%20ekibi%20orkestrasyonu.md) · kararlar [STATUS-history.md](STATUS-history.md).
 Skill'ler kullanıcının dilinde cevap verir; etiketler, durum değerleri ve karar kelimeleri İngilizce kalır.
 
 ## Gereksinimler
