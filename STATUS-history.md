@@ -2119,3 +2119,22 @@ Son güncelleme (41): 2026-12-26, main `376e3c9` üstünde.
 - Spec/inceleme plugin'i: EGM 0.1.0 (`~/.claude/plugins/cache/egm/egm/0.1.0/`)
 - Resmi doküman doğrulaması (2026-11-01): sub-agents, agent-teams, workflows, hooks, plugins (code.claude.com/docs)
 - Araştırma raporu: `docs/research/reports/Çoklu ajan yazılım ekibi orkestrasyonu.md` (2026-11-01)
+
+## 42. Kısa STATUS.md (2026-12-26, kartsız, bakımcı isteği)
+
+**Hedef:** lead'in her işte okuduğu sayfa kısa ve güncel olsun
+([rapor](docs/research/reports/2026-12-26-context-mode-dersleri.md), O1).
+
+| # | Adım | Durum |
+|---|---|---|
+| 42.1 | Eski dosya bayt bayt aynı içerikle `STATUS-history.md`; yeni sayfa; `tests/status_tests.sh`; README ve site kaynakları | ✔ |
+| 42.2 | PR #170 birleşti (`1e7d3f9`, ağaç incelenen `db0e706` ile aynı); 39/39 test dosyası, `qa` ACCEPT_WITH_NOTES | ✔ |
+
+- **K809** (bakımcı, geri alınır) Geçmiş bölümlere ayrılmaz ve kökte durur, çünkü spec, kart ve betikler satır numarası
+  ve § ile atıf veriyor. Plugin'in genel kuralı değişmedi; bu düzen yalnız bu repoda.
+- PR #170, bakımcının sözüyle ve CI yeşilken birleşti; `qa` sonucu ve yerel test kümesi beklenmedi, ikisi de aynı
+  commit'te sonradan tamamlandı. Rapor: `docs/delix/verifications/2026-12-26-kisa-status.md`.
+- `qa`'nın iki P2'si: yeni sayfada üç açık madde eksikti, kapanışta eklendi; issue etiketleri GitHub'da doğrulandı.
+- Sıradaki K numarası K810.
+
+Son güncelleme (42): 2026-12-26, main `1e7d3f9` üstünde.

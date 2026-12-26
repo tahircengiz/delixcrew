@@ -5,31 +5,21 @@
 - **delixcrew:** 0.11.1 (2026-12-26, etiket ve GitHub Release yayında)
 - **delix-board:** 0.3.1 (2026-12-25)
 
-**Geçmiş:** §1–§41, K1–K808 ve eski `STATUS.md:<satır>` atıfları artık [STATUS-history.md](STATUS-history.md)'dedir;
-satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 41) de orayı gösterir.
+**Geçmiş:** §1–§42, K1–K809 ve eski `STATUS.md:<satır>` atıfları artık [STATUS-history.md](STATUS-history.md)'dedir;
+satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 42) de orayı gösterir.
 
 ## Bu dosya nasıl yazılır
 
 - En fazla 8.192 bayt; `tests/status_tests.sh` boyutu, delixcrew sürümünü ve K numarasını denetler.
 - Süren işin bölümü burada yazılır; iş kapanınca `STATUS-history.md`'nin sonuna taşınır, açık kalanı "Açık iş"e tek
   satır iner. Geçmişteki satırlar değişmez, yalnız sona eklenir.
-- Bölümler §42'den, kararlar K809'dan sürer. Numara almadan önce `git fetch` ile `origin/main`'e ve açık PR'lara bak.
+- Sıradaki bölüm §43; karar numarası yukarıdaki satırda. Numara almadan önce `git fetch` ile
+  `origin/main`'e ve açık PR'lara bak.
 - Repo public: düzeltilmemiş güvenlik bulgusunun özü buraya yazılmaz, yalnız "depo dışı notta" denir (K418).
 
 ## Süren iş
 
-### §42. Kısa STATUS.md (2026-12-26, kartsız, bakımcı isteği)
-
-**Hedef:** lead'in her işte okuduğu sayfa kısa ve güncel olsun
-([rapor](docs/research/reports/2026-12-26-context-mode-dersleri.md), O1).
-
-| # | Adım | Durum |
-|---|---|---|
-| 42.1 | Eski dosya bayt bayt aynı içerikle `STATUS-history.md`; bu sayfa; `tests/status_tests.sh`; README ve site kaynakları | ✔ |
-| 42.2 | Doğrulama, PR ve merge (merge bakımcıda) | ◐ |
-
-- **K809** (bakımcı, geri alınır) Geçmiş bölümlere ayrılmaz ve kökte durur, çünkü spec, kart ve betikler satır numarası
-  ve § ile atıf veriyor. Plugin'in genel kuralı değişmedi; bu düzen yalnız bu repoda.
+Yok. Son kapanan bölüm §42 (kısa STATUS.md).
 
 ## Açık iş
 
@@ -50,10 +40,13 @@ Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık ka
 - #158 incelemesinden iki düşük not; biri raporda, biri depo dışı notta (§37).
 
 **Canlı denenmedi**
+- Claude dizini portalının kendi doğrulaması ve davranış eval'leri; başvurudan önce koşulmadı (§36).
 - Panonun 0.3.1 hali ve Stop gate'in ortak süre bütçesi (§37, §38).
 - Gerçek bir kartta uygulayıcının `app.md`'ye saatleri yazması (§40.7).
 
 **Belge ve test notları**
+- delix-board'un TypeScript testleri (`claude plugin test plugins/delix-board`) ne test komutunda ne CI'da (§33);
+  CI'da girişsiz çalıştığı doğrulanmadı.
 - README ve kullanım sayfaları, skill'in kendisini değiştiren kartın da denendiğini yazmıyor (§39).
 - `tests/verify_app_tests.sh`, yolunda `verify-app` geçen ve `scripts/__pycache__` bulunan worktree'de yanlış kırmızı
   verir (§40).
@@ -67,6 +60,7 @@ listeleri.
   tekrarlanır (K32).
 - [Orta] Paralel oturumlar aynı dosyaya, özellikle STATE ve STATUS'a yazabilir; yazmadan önce `git fetch` (§29).
 - [Orta] Yüklü makinede tam test kümesi Stop gate'in 540 sn sınırını aşabilir (I085, §29).
+- [Orta] Stop gate, raporun başında bir soru durumunun adı geçince koşmadan geçebiliyor (I094 `defer`, §33).
 - [Orta] Masaüstünde sıradaki dalga kapı 2'den sonra kendiliğinden açılmıyor (I061).
 - [Orta] Ayrı mihenk oturumunun salt okunurluğu yalnız plan moduna dayanır (§34).
 - [Düşük] Alt ajana giden içerik prompt injection taşıyabilir; inceleyici roller salt okunur kalır.
