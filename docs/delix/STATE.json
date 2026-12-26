@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/L-contrarian-review.md",
   "size": "M",
-  "updated": "2026-12-26T12:57:10Z",
+  "updated": "2026-12-26T12:58:15Z",
   "env_owner": null,
   "waves": [
     {
@@ -4530,7 +4530,7 @@
       "file": "docs/delix/tasks/T114-parallel-tests.md",
       "role": "devops",
       "tier": 3,
-      "status": "in_review",
+      "status": "accepted",
       "pr": 175,
       "rounds": 0,
       "cost_usd": null,
@@ -4560,10 +4560,16 @@
           "by": "claude/t114-kayit",
           "round": 1,
           "sha": "8dbbf49e4db2b5bd71b28a9003c1f57a18188917",
-          "verdict": "HUMAN_APPROVAL",
+          "verdict": "\ud83d\udd10 HUMAN_APPROVAL",
           "at": "2026-12-26T12:57:10Z"
         }
-      ]
+      ],
+      "merged": {
+        "sha": "21792767833a21a5af87d637984a95a55d6291f3",
+        "head": "8dbbf49e4db2b5bd71b28a9003c1f57a18188917",
+        "at": "2026-12-26T12:58:15Z"
+      },
+      "archived_at": null
     },
     "T115": {
       "file": "docs/delix/tasks/T115-red-commit.md",
