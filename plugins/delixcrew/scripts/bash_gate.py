@@ -9,7 +9,7 @@ import subprocess
 import sys
 import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (CONFIG_DENY, GIT_DENY, REVIEWERS, CardUnknown, deny, find_card, gate_config, git,  # noqa: E402
+from common import (CONFIG_DENY, GIT_DENY, REVIEWERS, CardUnknown, deny, find_call_card, gate_config, git,  # noqa: E402
                     git_budget, matches, read_input)
 
 START = time.monotonic()
@@ -472,7 +472,7 @@ if agent in REVIEWERS:
 shell = cwd  # the shell's directory; from here on cwd is the card worktree's root (T093)
 git_budget(20)  # of the 60 s of the hook; the push and commit checks below need the rest
 try:
-    cwd, card = find_card(shell)
+    cwd, card = find_call_card(g, shell)
 except CardUnknown as e:
     deny(GIT_DENY.format(e.args[0]))
 git_budget(None)

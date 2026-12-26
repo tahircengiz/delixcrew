@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""PreToolUse (Write|Edit|MultiEdit|NotebookEdit): reviewer roles cannot write; the implementer cannot write the card
-file, docs/delix/** or .git; a protected path is writable only if it is in the card's Files list and the card carries a
+"""PreToolUse (the write tools, and tools whose effect no hook can read: TOOL_DENY): reviewer roles cannot write; the
+implementer cannot write the card file, docs/delix/** or .git; a protected path is writable only if it is in the card's
+Files list and the card carries a
 🔐 Approved line; an existing test file is writable only if it is in the Files list (new test files are free); nothing
 outside the card worktree is writable (A13). The implementer gate is active only when the shell's directory or one above
 it is the root of a card worktree (common.find_card)."""
@@ -9,7 +10,7 @@ import re
 import sys
 import unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (CONFIG_DENY, GIT_DENY, REVIEWERS, CardUnknown, card_id, deny, find_card,  # noqa: E402
+from common import (CONFIG_DENY, GIT_DENY, REVIEWERS, CardUnknown, card_id, deny, find_call_card,  # noqa: E402
                     gate_config, git_budget, marker_cause, matches, matches_both, read_input, trust_file)
 
 
@@ -22,8 +23,37 @@ MARKER_DENY = ("delixcrew: .delix/card names {}, "  # Spec D REQ-1 (K348): str.f
                "which is not finished on origin/HEAD; this worktree belongs to that card. "
                "Write nothing under .delix; end with BLOCKED in your final message; the lead opens a new worktree.")
 
+TOOL_DENY = ("delixcrew: the hooks cannot check what '{}' writes or runs, so a card session cannot call it. Use Write, "
+             "Edit or Bash; if the card needs this tool, end with NEEDS_CONTEXT.")
+NO_TOOL_DENY = ("delixcrew: the hook could not read this tool call, so a card session cannot run it. Send it again in "
+                "a simpler form.")
+MCP_HINT = " The lead adds an MCP tool to allowed_tools in docs/delix/delix.json after the user's yes."
 
 g = read_input()
+
+# Tools whose effect the hooks cannot read from the input: denied in a card worktree unless allowed by name. This
+# branch never reads an MCP tool's tool_input (the server chooses its shape) and leaves sessions without a card alone.
+FLOW_TOOLS = ("mcp__ccd_turn__update_plan", "mcp__ccd_turn__wrap_up", "mcp__ccd_pr__get_status")
+tool = g.get("tool_name") or ""
+if tool and tool not in ("Write", "Edit", "MultiEdit", "NotebookEdit"):
+    if tool in FLOW_TOOLS:
+        sys.exit(0)
+    git_budget(7)  # for the whole hook, which has 10 s
+    try:
+        root, active = find_call_card(g, g.get("cwd") or os.getcwd())
+    except CardUnknown as e:
+        deny(GIT_DENY.format(e.args[0]))
+    if not active:
+        sys.exit(0)
+    cfg = gate_config(root)
+    if cfg is None:
+        deny(CONFIG_DENY)
+    if tool == "Agent" and not (g.get("tool_input") or {}).get("isolation"):
+        sys.exit(0)  # a subagent in this worktree is under the same hooks; elsewhere find_call_card denies its calls
+    mcp = tool.startswith("mcp__")  # an entry is a full name, or a prefix that ends in *
+    if mcp and any(tool == p or (p.endswith("*") and tool.startswith(p[:-1])) for p in cfg.get("allowed_tools") or []):
+        sys.exit(0)
+    deny(TOOL_DENY.format(tool) + (MCP_HINT if mcp else ""))
 
 # REQ-7: no direct write into the feedback queue dir, in every session (feedback.py add via Bash is the only writer)
 _ti = g.get("tool_input") or {}
@@ -52,11 +82,13 @@ if agent in REVIEWERS:
 shell = g.get("cwd") or os.getcwd()  # the shell's directory; from here on cwd is the card worktree's root (T093)
 git_budget(7)  # for the whole hook, which has 10 s
 try:
-    cwd, card = find_card(shell)  # REQ-1: called once; None for no card, a non-local card or a finished card
+    cwd, card = find_call_card(g, shell)  # REQ-1: called once; None for no card, a non-local card or a finished card
 except CardUnknown as e:
     deny(GIT_DENY.format(e.args[0]))
 if not card:
     sys.exit(0)  # not an implementer session, inactive
+if not tool:
+    deny(NO_TOOL_DENY)  # read_input gives {} for input it cannot parse, such as JSON nested too deep
 APPROVED = re.compile(r"^\*\*🔐 Approved:\*\* \d{4}-\d{2}-\d{2} \S+", re.M)
 
 

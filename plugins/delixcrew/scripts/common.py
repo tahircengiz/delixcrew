@@ -269,6 +269,24 @@ def find_card(cwd):
         given, real = os.path.dirname(os.path.abspath(given)), os.path.dirname(real)
 
 
+AWAY_DENY = ("delixcrew: this subagent works outside the card's worktree, where the card's rules cannot be applied, so "
+             "a card session cannot use it. Use an agent without a worktree of its own, or do the step yourself.")
+
+
+def find_call_card(g, cwd):
+    """T112: find_card(cwd) for the hook input g. A subagent whose agent definition gives it a worktree of its own runs
+    where there is no card, but Claude Code still names the session's directory in CLAUDE_PROJECT_DIR: when that one is
+    in a card worktree and cwd is not in the same one, the call is denied. Input that cannot be read ({}) does not name
+    the caller and counts as a subagent's."""
+    root, card = find_card(cwd)
+    home = os.environ.get("CLAUDE_PROJECT_DIR")
+    if home and (g.get("agent_id") or not g):
+        own, own_card = find_card(home)
+        if own_card and not (card and os.path.realpath(root) == os.path.realpath(own)):
+            deny(AWAY_DENY)
+    return root, card
+
+
 def delix_json(cwd):
     """Spec D REQ-2 (K346): the docs/delix/delix.json object; None when it is missing, not a regular file, unreadable,
     not JSON or not an object."""
@@ -288,12 +306,12 @@ CONFIG_DENY = ("delixcrew: docs/delix/delix.json is missing, not valid JSON or n
 
 
 def gate_config(cwd):
-    """Spec D REQ-2 (K346): delix_json(cwd) when protected_paths and test_paths are each absent or a list of str;
-    otherwise None (a key present with null too). The write and Bash gates deny with CONFIG_DENY on None."""
+    """Spec D REQ-2 (K346): delix_json(cwd) when protected_paths, test_paths and allowed_tools are each absent or a list
+    of str; otherwise None (a key present with null too). The write and Bash gates deny with CONFIG_DENY on None."""
     cfg = delix_json(cwd)
     if cfg is None:
         return None
-    for key in ("protected_paths", "test_paths"):
+    for key in ("protected_paths", "test_paths", "allowed_tools"):
         if key in cfg and not (isinstance(cfg[key], list) and all(isinstance(x, str) for x in cfg[key])):
             return None
     return cfg
