@@ -1,6 +1,6 @@
 # STATUS: delixcrew güncel durum
 
-**Son güncelleme:** 2026-12-26 · Sıradaki K numarası: K827 (K816–K819 O2 işine ayrıldı)
+**Son güncelleme:** 2026-12-26 · Sıradaki K numarası: K827 (K818–K819 O2 işine ayrıldı)
 
 - **delixcrew:** 0.11.1 (2026-12-26, etiket ve GitHub Release yayında)
 - **delix-board:** 0.3.1 (2026-12-25)
@@ -45,6 +45,8 @@ Son kapanan bölüm §46 (Spec L kapanışı).
 - **K813** (bakımcı) Kırmızı dosya yeniden denenmez; kararsız test gizlenmez.
 - **K814** (bakımcı) Betik ve testi, test komutuyla aynı PR'da korumalı yollara girer; o PR ayrıca onaylanır.
 - **K815** (bakımcı) CI, sürümü ve SHA-256'sı sabit gitleaks kurar; kurulamazsa kırmızı verir.
+- **K816** (lead) Uygulayıcının STATE kaydı inceleme kaydıyla aynı PR'da gider.
+- **K817** (lead) Yeni `test_command` `exec bash tests/run_all.sh` olur; Ubuntu'nun `sh`'i `exec`'siz betiği öldürmüyor.
 
 ### 45. Başarısız test ayrı ve ilk commit (2026-12-26, T115, yan oturum; raporun O4 maddesi)
 
