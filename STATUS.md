@@ -25,7 +25,7 @@ Son kapanan bölüm §42 (kısa STATUS.md).
 
 | # | Adım | Durum |
 |---|---|---|
-| 43.1 | Kart T112 (boy S · Tier 3, dalga 71); architect FIX, security 🔐 HUMAN_APPROVAL, bulgular prototipte işlendi; kapı 1: bakımcı 2026-12-26 | ✔ |
+| 43.1 | Kart T112 (boy S · Tier 3, dalga 71); architect FIX, security 🔐 HUMAN_APPROVAL, iki tur inceleme prototipte işlendi, eski sürüm ölçümü yapıldı; kapı 1: bakımcı 2026-12-26 | ✔ |
 | 43.2 | T112 uygulaması; commit'ten sonra push edilmeden durur | ◻ |
 | 43.3 | T113 (belge ve sürüm kartı) hazırlanır; iki PR, merge ve sürüm aynı gün | ◻ |
 
