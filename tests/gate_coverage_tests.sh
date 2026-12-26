@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tools other than Write/Edit/Bash in a card worktree: denied unless delix.json allows them by name.
-set -u
+set -u; unset CLAUDE_PROJECT_DIR
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="$ROOT/plugins/delixcrew/scripts"; H="$ROOT/plugins/delixcrew/hooks/hooks.json"
 T="$(mktemp -d)"; T="$(cd "$T" && pwd -P)"; FAIL=0; E='{}'
 ok() { echo "✔ $1"; }; no() { echo "✘ $1: $2"; FAIL=1; }
@@ -85,6 +85,30 @@ deny  "S1 a skill's injected command, protected path" Bash "$C" "protected path"
 allow "S2 a skill's harmless injected command" Bash "$C" '{"command":"git status --short"}' PreSkillShellCommand
 allow "S3 no card: injected command" Bash "$T/main" "$I" PreSkillShellCommand
 deny  "S4 no card: the rules for every session" Bash "$T/main" "feedback is sent only" '{"command":"python3 feedback.py send F001"}' PreSkillShellCommand
+# away <tool> <cwd> <project dir> [agent id] [tool_input]: a call of a session that stands in <project dir>
+away() {
+  python3 -c 'import json,sys; t,c,a,i=sys.argv[1:]; d=dict(tool_name=t,cwd=c,tool_input=json.loads(i)); d.update({"agent_id":a} if a else {}); print(json.dumps(d))' \
+    "$1" "$2" "${4:-}" "${5:-$E}" | CLAUDE_PROJECT_DIR="$3" python3 "$S/$([[ $1 == Bash ]] && echo bash || echo write)_gate.py" 2>/dev/null; echo "rc=$?"; }
+adeny() { [[ "$2" == *'"deny"'*"card's worktree"*rc=0 ]] && ok "$1" || no "$1" "$2"; }
+apass() { [[ "$2" == rc=0 ]] && ok "$1" || no "$1" "$2"; }
+cfg card '{"protected_paths":["scripts/**"],"allowed_tools":["mcp__db__read"]}'
+g -C "$T/main" worktree add -q "$T/other" -b agent; O="$T/other"; W="{\"file_path\":\"$O/new.py\",\"content\":\"x\"}"
+adeny "A1 a card session's subagent in another worktree: Write" "$(away Write "$O" "$C" a1 "$W")"
+adeny "A2 the same: Bash" "$(away Bash "$O" "$C" a1 '{"command":"ls"}')"
+adeny "A3 the same: an allowed MCP tool" "$(away mcp__db__read "$O" "$C" a1)"
+adeny "A4 the same: Agent" "$(away Agent "$O" "$C" a1)"
+adeny "A5 the session started below the root" "$(away Bash "$O" "$C/web" a1 '{"command":"ls"}')"
+adeny "A6 in the main checkout" "$(away Bash "$T/main" "$C" a1 '{"command":"ls"}')"
+adeny "A7 a call that cannot be read" "$(cd "$O" && { echo 'not json' | CLAUDE_PROJECT_DIR="$C" python3 "$S/write_gate.py" 2>/dev/null; echo "rc=$?"; })"
+adeny "A7b the same: Bash" "$(cd "$O" && { echo 'not json' | CLAUDE_PROJECT_DIR="$C" python3 "$S/bash_gate.py" 2>/dev/null; echo "rc=$?"; })"
+apass "A8 a subagent in the card's worktree" "$(away Bash "$C" "$C" a1 '{"command":"ls"}')"
+apass "A9 the session has no card" "$(away Write "$O" "$T/main" a1 "$W")"
+apass "A10 no project directory" "$(away Bash "$O" "" a1 '{"command":"ls"}')"
+apass "A11 not a subagent" "$(away Bash "$O" "$C" "" '{"command":"ls"}')"
+o=$(PATH="$T/bin:$PATH" away Write "$O" "$C" a1 "$W"); [[ "$o" == *'"deny"'*"git did not answer"* ]] && ok "A12 git without an answer" || no "A12 git" "$o"
+mkdir "$O/.delix"; echo docs/delix/tasks/T900-x.md > "$O/.delix/card"
+adeny "A13 in another card's worktree" "$(away Bash "$O" "$C" a1 '{"command":"ls"}')"
+apass "A14 another card's own subagent" "$(away Bash "$O" "$O" a1 '{"command":"ls"}')"
 mkdir "$T/empty"
 for m in EnterWorktree PreSkill; do
   c=$(python3 -c 'import json,sys; h=json.load(open(sys.argv[1]))["hooks"]; print([e for k in h for e in h[k] if sys.argv[2] in k + e.get("matcher","")][0]["hooks"][0]["command"])' "$H" $m 2>/dev/null)

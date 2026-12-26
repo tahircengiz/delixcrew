@@ -10,7 +10,7 @@ import re
 import sys
 import unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (CONFIG_DENY, GIT_DENY, REVIEWERS, CardUnknown, card_id, deny, find_card,  # noqa: E402
+from common import (CONFIG_DENY, GIT_DENY, REVIEWERS, CardUnknown, card_id, deny, find_call_card,  # noqa: E402
                     gate_config, git_budget, marker_cause, matches, matches_both, read_input, trust_file)
 
 
@@ -40,7 +40,7 @@ if tool and tool not in ("Write", "Edit", "MultiEdit", "NotebookEdit"):
         sys.exit(0)
     git_budget(7)  # for the whole hook, which has 10 s
     try:
-        root, active = find_card(g.get("cwd") or os.getcwd())
+        root, active = find_call_card(g, g.get("cwd") or os.getcwd())
     except CardUnknown as e:
         deny(GIT_DENY.format(e.args[0]))
     if not active:
@@ -49,7 +49,7 @@ if tool and tool not in ("Write", "Edit", "MultiEdit", "NotebookEdit"):
     if cfg is None:
         deny(CONFIG_DENY)
     if tool == "Agent" and not (g.get("tool_input") or {}).get("isolation"):
-        sys.exit(0)  # a subagent in this worktree is under the same hooks; one in a worktree of its own is not
+        sys.exit(0)  # a subagent in this worktree is under the same hooks; elsewhere find_call_card denies its calls
     mcp = tool.startswith("mcp__")  # an entry is a full name, or a prefix that ends in *
     if mcp and any(tool == p or (p.endswith("*") and tool.startswith(p[:-1])) for p in cfg.get("allowed_tools") or []):
         sys.exit(0)
@@ -82,7 +82,7 @@ if agent in REVIEWERS:
 shell = g.get("cwd") or os.getcwd()  # the shell's directory; from here on cwd is the card worktree's root (T093)
 git_budget(7)  # for the whole hook, which has 10 s
 try:
-    cwd, card = find_card(shell)  # REQ-1: called once; None for no card, a non-local card or a finished card
+    cwd, card = find_call_card(g, shell)  # REQ-1: called once; None for no card, a non-local card or a finished card
 except CardUnknown as e:
     deny(GIT_DENY.format(e.args[0]))
 if not card:
