@@ -653,3 +653,39 @@ messages, two of them queued while a turn ran):
 5.75. Two cards make the per-card numbers coarse.
 
 **No single-session baseline** exists for this feature.
+
+## Spec L: contrarian look, architect job E (closed 2026-12-26; SPEC `docs/delix/specs/L-contrarian-review.md` rev 4, cards T107, T108)
+
+Sources: `STATE.json`, `gh pr view`, and `message.usage` summed once per assistant message (deduplicated by message id),
+subagents from the session's `subagents/` folder. One lead session in Claude Desktop (request, grill, spec, dispatch,
+both reviews and merges, this close); both cards ran in desktop card sessions. The version card (T109, 0.10.0) ran under
+another session and is not counted here.
+
+Session cost in USD: not measured.
+
+| card | tier | PR | review rounds (fix rounds) | dispatch → PR open | PR open → merge | implementer session span | implementer tokens (out / cache read / cache write) | note |
+|---|---|---|---|---|---|---|---|---|
+| T107 job E, template, call points | 2 | #136 | 1 (0) | 10 min | 20 min | 18 min | 24K / 5.4M / 199K | rewritten to spec rev 4 before dispatch |
+| T108 fixes to job E | 2 | #137 | 3 (2) | 9 min | 68 min | 69 min (three rounds) | 31K / 11.0M / 157K | qa ACCEPT in all three rounds; both fix rounds came from security |
+
+From the request to the last merge: 3.7 h (2026-12-20T11:11Z to 14:53Z).
+
+Lead, to this write: output 409K, cache read 77.7M, cache write 1.7M, compacted three times; 14 subagents: output 241K,
+cache read 8.7M, cache write 1.4M (drift check included, this closing's job E call not).
+
+**Gates and interventions** (counted from the lead, card and separate contrarian session transcripts):
+- Gates, 4: Spec L gate 1 for rev 3 and again for rev 4; merge #136; merge #137. Both merges ran with
+  `--match-head-commit` on the reviewed head.
+- Interventions outside gates, 18 in all (9.0 per card; target ≤ 5, not met):
+  - layers and form, size and tier, grill answers: 5;
+  - name: 1; push, lead takeover and dispatch: 1; aligning job E with the premortem form: 1;
+  - card sessions started: 2; permission to archive a card session: 1;
+  - trying the separate session, opening T108: 2;
+  - messages typed in the card and the separate session: 2;
+  - close: 3 (the request, `/reload-plugins` after the plugin moved, a status question).
+- Not counted: the opening request; two answers about the maintainer's personal layer outside this repository; the
+  answers to this closing's own questions.
+
+**Compared with Spec K:** 9.0 interventions per card against 9.5. Two cards make the per-card numbers coarse.
+
+**No single-session baseline** exists for this feature.

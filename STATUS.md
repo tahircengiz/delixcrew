@@ -1,6 +1,6 @@
 # STATUS: delixcrew güncel durum
 
-**Son güncelleme:** 2026-12-26 · Sıradaki K numarası: K825 (K816–K819 O2 işine ayrıldı)
+**Son güncelleme:** 2026-12-26 · Sıradaki K numarası: K826 (K816–K819 O2 işine ayrıldı)
 
 - **delixcrew:** 0.11.1 (2026-12-26, etiket ve GitHub Release yayında)
 - **delix-board:** 0.3.1 (2026-12-25)
@@ -13,7 +13,7 @@ satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 42) de ora
 - En fazla 8.192 bayt; `tests/status_tests.sh` boyutu, delixcrew sürümünü ve K numarasını denetler.
 - Süren işin bölümü burada yazılır; iş kapanınca `STATUS-history.md`'nin sonuna taşınır, açık kalanı "Açık iş"e tek
   satır iner. Geçmişteki satırlar değişmez, yalnız sona eklenir.
-- Sıradaki bölüm §43; karar numarası yukarıdaki satırda. Numara almadan önce `git fetch` ile
+- Sıradaki bölüm §47; karar numarası yukarıdaki satırda. Numara almadan önce `git fetch` ile
   `origin/main`'e ve açık PR'lara bak.
 - Repo public: düzeltilmemiş güvenlik bulgusunun özü buraya yazılmaz, yalnız "depo dışı notta" denir (K418).
 
@@ -60,11 +60,26 @@ Son kapanan bölüm §42 (kısa STATUS.md).
 - **K823** (bakımcı) Belge ve site satırları sürüm kartıyla gider; site yayımlanmamış kuralı anlatmaz.
 - **K824** (bakımcı) T115, T113'ten sonra uygulanır; güvenlik düzeltmesini bekletmez.
 
+### 46. Spec L kapanışı: mihenk, architect job E (2026-12-26, §34'ün devamı)
+
+| # | Adım | Durum |
+|---|---|---|
+| 46.1 | T107 (#136) ve T108 (#137) `accepted`, birleşen head incelenen SHA; 0.10.0 ile yayımlandı | ✔ |
+| 46.2 | Metrik: 4 kapı, kapı dışı 18 müdahale (kart başına 9,0; hedef ≤ 5 tutmadı) | ✔ |
+| 46.3 | Drift: REQ-1–5 ve REQ-8 tamam, REQ-6 ve REQ-7 kısmen (I096, I097); üç P2 I096–I098 (`defer`) | ✔ |
+| 46.4 | §34.11b: atıf hatası I099 (karar bekliyor); site CSS bulgusu zaten I028; security Low'ları depo dışı notta (K418) | ✔ |
+
+- **K825** (lead, geri alınır) T108'de 4. tur açılmadı: tur sınırı 3 ve kalan tek bulgu Low; ayrı kart bakımcı kararı.
+
+Contrarian (job E): FILL GAPS · round 1 · filled 3/3 · REQ-6 kısmen sayıldı, denenmemiş iki çağrı noktası açık işe
+yazıldı, iki ders yeni not yerine var olan notlara ek olarak önerildi
+
 ## Açık iş
 
 Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart: T112 (§43), T114 (§44), T115 (§45); 80 kart `accepted`.
 
 **Bakımcıda**
+- Spec L incelemelerinden kalan security notları kart olsun mu; ayrıntı depo dışı notta (K418, K825).
 - Raporun kalan kabul önerileri O5, O8: hangisi kart ya da intake öğesi olur (§41.6).
 - Claude dizinine başvuru, iki plugin ayrı ayrı (§36.3).
 - VS Code'da gerçek pano koşusu ve M1 ölçümü (§31.7, §32.8).
@@ -72,13 +87,12 @@ Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık ka
 - GitHub issue'ları: #100 triage bekliyor; #11 `deferred`, #12 `accepted`, #13 `needs-info`.
 
 **Lead'de**
-- Spec L kapanışı, `/delixcrew:close` (§34.12); metrik kaydı yok.
-- Intake, kabul edilmiş ama işe bağlanmamış: I035, I041. Karar bekleyen: I060, I061. Kalan `needs-info` ve `defer`
+- Intake, kabul edilmiş ama işe bağlanmamış: I035, I041. Karar bekleyen: I060, I061, I099. Kalan `needs-info` ve `defer`
   öğeleri `docs/delix/intake.json`'da.
-- Spec L'den kalan intake notları (§34.11b): atıf hatası duruyor (`skills/intake/SKILL.md`), diğerleri doğrulanmadı.
 - #158 incelemesinden iki düşük not; biri raporda, biri depo dışı notta (§37).
 
 **Canlı denenmedi**
+- Job E'nin kapı 1 öncesi ve tur sınırı çağrıları yalnız metin testinde; ilk gerçek çağrı kendi yarısını kapatır (§46).
 - Claude dizini portalının kendi doğrulaması ve davranış eval'leri; başvurudan önce koşulmadı (§36).
 - Panonun 0.3.1 hali ve Stop gate'in ortak süre bütçesi (§37, §38).
 - Gerçek bir kartta uygulayıcının `app.md`'ye saatleri yazması (§40.7).

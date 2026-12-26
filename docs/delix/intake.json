@@ -2043,6 +2043,86 @@
       "reason": "No runaway run seen: the longest recorded runs took 42 (qa), 59 (security) and 163 (architect) turns. If a limit is added, start with the architect, and a review cut at the limit must never count as an accept.",
       "consent": null,
       "work": null
+    },
+    {
+      "id": "I096",
+      "title": "When the user asks for a contrarian look in chat, no text the lead has loaded names the brief template",
+      "refs": [
+        "L.close.1"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@1b57711",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "Found by reading: only the spec, review and close skills name the template. No on-request call has gone wrong yet; the fix is one clause in the architect description and both READMEs, with a test needle.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I097",
+      "title": "A contrarian look asked for in chat has no place for its record line, and close does not say if it counts",
+      "refs": [
+        "L.close.2"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@1b57711",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "No on-request job E call yet, so no count was wrong. Near case: T109 and T110 hold such lines from the maintainer's own premortem agent; with no spec they were not counted, but in a spec's card they would be. Decide: no line, or a named place.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I098",
+      "title": "Close reads its record lines from STATUS.md only, also where closed sections move to a history file",
+      "refs": [
+        "L.close.3"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@1b57711",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "Seen in this repository only, and avoided by order: write the closing section in STATUS.md, run the look, write the metrics line, then move the section.",
+      "consent": null,
+      "work": null
+    },
+    {
+      "id": "I099",
+      "title": "The intake skill cites the wrong lines of the architect file for the delix principles",
+      "refs": [
+        "L.close.4"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": true,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@1b57711",
+        "covered_by": null
+      },
+      "decision": null,
+      "basis": null,
+      "reason": null,
+      "consent": null,
+      "work": null
     }
   ]
 }
