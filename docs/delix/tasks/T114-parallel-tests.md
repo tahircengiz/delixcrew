@@ -245,3 +245,7 @@ output) · PR number · assumptions · remaining work. The CHANGELOG item goes i
   the three runner findings and all are worked in; the corrected text was not read a second time.
 - Implementer question (`41ac5b6`, CI red on check 15 only, 8 files started instead of 4): `sh -c "bash X"` keeps dash as the
   parent on Ubuntu 24.04. Lead: check 15 and the later `test_command` use `exec` (K817); the runner does not change.
+- Round 1 (`8dbbf49`, PR #175): CI green, 40 files, 205 s; the real gitleaks cases ran on Linux for the first time, none
+  skipped. The three files equal the lead's prototype byte for byte. The implementer's Stop gate ended in `timeout` with the
+  old serial command, as step 5 expects. qa ACCEPT_WITH_NOTES, no P0-P2. security 🔐 HUMAN_APPROVAL for the protected path;
+  one Low: the runner is not a protected path until "After the merge" step 1 (K814).
