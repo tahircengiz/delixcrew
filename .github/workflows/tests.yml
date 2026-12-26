@@ -17,10 +17,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install gitleaks (pinned)
+        # without it the tests skip their real gitleaks cases and stay green; here a failed install stops the job
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/gitleaks.tar.gz" https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/gitleaks"
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP/gitleaks" gitleaks
+          echo "$RUNNER_TEMP/gitleaks" >> "$GITHUB_PATH"
       - name: All tests (tests/*_tests.sh)
-        # same command as docs/delix/delix.json test_command; -x logs one "+ bash tests/<file>" line per file
-        shell: bash --noprofile --norc -x -eo pipefail {0}
-        run: for t in tests/*_tests.sh; do bash "$t" || exit 1; done
+        run: |
+          test "$(gitleaks version)" = 8.30.1
+          bash tests/run_all_tests.sh  # on its own first: the runner is not the only witness of its own test
+          bash tests/run_all.sh
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
