@@ -473,7 +473,7 @@
       <dl>
         <div><dt>Every session</dt><dd>Direct writes into the feedback queue and the triage record directory are denied. Writes to the Stop gate record <code>~/.claude/delixcrew/trust.json</code> are denied too.</dd></div>
         <div><dt>Reviewer</dt><dd>Cannot write any file.</dd></div>
-        <div><dt>Implementer</dt><dd>Outside the worktree, the card, <code>docs/delix/**</code> and the worktree's own <code>.git</code> are closed. Writing a protected path needs the path in the Files list and a security approval line in the card. An existing test file opens only if it is in Files. MCP tools that <code>allowed_tools</code> in <code>delix.json</code> does not name are denied, and so are <code>EnterWorktree</code>, <code>Agent</code> with <code>isolation</code>, <code>Workflow</code> and <code>PowerShell</code>.</dd></div>
+        <div><dt>Implementer</dt><dd>Outside the worktree, the card, <code>docs/delix/**</code> and the worktree's own <code>.git</code> are closed. Writing a protected path needs the path in the Files list and a security approval line in the card. An existing test file opens only if it is in Files. MCP tools that <code>allowed_tools</code> in <code>delix.json</code> does not name are denied, apart from three fixed Claude Desktop tools, and so are <code>EnterWorktree</code>, <code>Agent</code> with <code>isolation</code>, <code>Workflow</code> and <code>PowerShell</code>.</dd></div>
       </dl>
     </article>
     <article class="hook">

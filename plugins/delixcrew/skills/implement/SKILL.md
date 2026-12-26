@@ -19,8 +19,9 @@ role tag.
    route around it; write `BLOCKED`/`NEEDS_CONTEXT`. `.delix/` is kept out of git through `info/exclude`; if
    `git status` shows it, run `echo .delix/ >> "$(git rev-parse --git-path info/exclude)"`, the one Bash write into
    `.git` (the `.git` deny message gives the same command; running it is not routing around the gate).
-   MCP tools that `allowed_tools` in `delix.json` does not name, `EnterWorktree`, `Agent` with `isolation`, `Workflow` and
-   `PowerShell` are denied too: do the step with Write, Edit or Bash, or stop with `NEEDS_CONTEXT` and name the tool.
+   MCP tools that `allowed_tools` in `delix.json` does not name (three Claude Desktop ones aside), `EnterWorktree`,
+   `Agent` with `isolation`, `Workflow` and `PowerShell` are denied too: do the step with Write, Edit or Bash, or stop
+   with `NEEDS_CONTEXT` and name the tool.
    Write `.delix/card` only with the Write tool: while its card is not finished, the gate denies any other tool
    on it. If `.delix/card` already names another card, first read its old id (the `T<digits>` at the start of its
    last path part, else `unknown`), then write the new card path. If the gate denies that write (the old card is

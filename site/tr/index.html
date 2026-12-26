@@ -473,7 +473,7 @@
       <dl>
         <div><dt>Her oturum</dt><dd>Feedback kuyruğuna ve triage kayıt dizinine doğrudan yazım reddedilir. Stop gate kaydına (<code>~/.claude/delixcrew/trust.json</code>) yazım da reddedilir.</dd></div>
         <div><dt>Reviewer</dt><dd>Hiçbir dosyaya yazamaz.</dd></div>
-        <div><dt>Uygulayıcı</dt><dd>Worktree dışı, kart, <code>docs/delix/**</code> ve worktree'nin kendi <code>.git</code>'i kapalı. Korumalı yola yazmak için yolun Files listesinde olması ve kartta güvenlik onayı satırı gerekir. Var olan test dosyası yalnız Files'taysa açılır. <code>delix.json</code>'daki <code>allowed_tools</code>'un adını vermediği MCP araçları reddedilir; <code>EnterWorktree</code>, <code>isolation</code>'lı <code>Agent</code>, <code>Workflow</code> ve <code>PowerShell</code> de reddedilir.</dd></div>
+        <div><dt>Uygulayıcı</dt><dd>Worktree dışı, kart, <code>docs/delix/**</code> ve worktree'nin kendi <code>.git</code>'i kapalı. Korumalı yola yazmak için yolun Files listesinde olması ve kartta güvenlik onayı satırı gerekir. Var olan test dosyası yalnız Files'taysa açılır. <code>delix.json</code>'daki <code>allowed_tools</code>'un adını vermediği MCP araçları, üç sabit Claude Desktop aracı dışında, reddedilir; <code>EnterWorktree</code>, <code>isolation</code>'lı <code>Agent</code>, <code>Workflow</code> ve <code>PowerShell</code> de reddedilir.</dd></div>
       </dl>
     </article>
     <article class="hook">
