@@ -1,6 +1,6 @@
 # STATUS: delixcrew güncel durum
 
-**Son güncelleme:** 2026-12-26 · Sıradaki K numarası: K810
+**Son güncelleme:** 2026-12-26 · Sıradaki K numarası: K812
 
 - **delixcrew:** 0.11.1 (2026-12-26, etiket ve GitHub Release yayında)
 - **delix-board:** 0.3.1 (2026-12-25)
@@ -19,11 +19,22 @@ satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 42) de ora
 
 ## Süren iş
 
-Yok. Son kapanan bölüm §42 (kısa STATUS.md).
+Son kapanan bölüm §42 (kısa STATUS.md).
+
+### 43. Uygulayıcı kapılarında bir boşluk (2026-12-26, T112 🔐, yan oturum)
+
+| # | Adım | Durum |
+|---|---|---|
+| 43.1 | Kart T112 (boy S · Tier 3, dalga 71); architect FIX, security 🔐 HUMAN_APPROVAL, bulgular prototipte işlendi; kapı 1: bakımcı 2026-12-26 | ✔ |
+| 43.2 | T112 uygulaması; commit'ten sonra push edilmeden durur | ◻ |
+| 43.3 | T113 (belge ve sürüm kartı) hazırlanır; iki PR, merge ve sürüm aynı gün | ◻ |
+
+- **K810** (bakımcı) Boşluk ayrı bir Tier 3 kartla kapatılır; ayrıntı düzeltme çıkana dek yalnız depo dışı notta (K418).
+- **K811** (bakımcı) T112, T113 hazır olana dek push edilmez; güvenlik duyurusu sürümden sonra.
 
 ## Açık iş
 
-Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart yok (80 kart `accepted`).
+Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart: T112 (§43); 80 kart `accepted`.
 
 **Bakımcıda**
 - Raporun kalan kabul önerileri O2, O4, O5, O8: hangisi kart ya da intake öğesi olur (§41.6).
