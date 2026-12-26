@@ -1,6 +1,6 @@
 {
   "$comment": "delixcrew dogfooding: the plugin's own repo. Hooks and skills read this file.",
-  "test_command": "for t in tests/*_tests.sh; do bash \"$t\" || exit 1; done",
+  "test_command": "exec bash tests/run_all.sh",
   "extra_checks": [
     "claude plugin validate ."
   ],
@@ -15,7 +15,9 @@
     ".claude-plugin/**",
     "plugins/*/.claude-plugin/**",
     "plugins/*/hooks/hooks.json",
-    "docs/delix/delix.json"
+    "docs/delix/delix.json",
+    "tests/run_all.sh",
+    "tests/run_all_tests.sh"
   ],
   "test_paths": [
     "tests/**",
