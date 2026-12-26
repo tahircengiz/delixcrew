@@ -52,3 +52,13 @@ delixcrew **0.11.1**, so that an installed copy updates.
 - No change to the rules of #166; a fault found in them is reported.
 
 ## Review findings (filled by the lead)
+- Round 1 (`a2e306c`): 38 of 38 suites exit 0. qa ACCEPT, no finding. security 🔐 HUMAN_APPROVAL for the protected path,
+  no finding at any level. The upgrade trial read a local copy of the repository through a git URL rewrite, not GitHub.
+- Contrarian (maintainer's own premortem agent): FILL GAPS: 1, 2.
+  1. Could `qa` call a present file missing when the lead gives the relative path `.delix/evidence/app.md` from the main
+     checkout? Measured on a synthetic repository with the file only in the card's worktree: 5 of 5 runs read it there,
+     none called it missing. The rule text stays.
+  2. After the merge, the release note names all update steps: `git pull` first for a local-folder marketplace, the two
+     update commands, a restart, and `claude plugin list` to see 0.11.1.
+- After the merge and before the tag: an install of `v0.11.0` is updated from GitHub in a separate config folder and the
+  live site is read.
