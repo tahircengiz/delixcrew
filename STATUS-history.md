@@ -2138,3 +2138,22 @@ Son güncelleme (41): 2026-12-26, main `376e3c9` üstünde.
 - Sıradaki K numarası K810.
 
 Son güncelleme (42): 2026-12-26, main `1e7d3f9` üstünde.
+
+## 46. Spec L kapanışı: mihenk, architect job E (2026-12-26, §34'ün devamı)
+
+| # | Adım | Durum |
+|---|---|---|
+| 46.1 | T107 (#136) ve T108 (#137) `accepted`, birleşen head incelenen SHA; 0.10.0 ile yayımlandı | ✔ |
+| 46.2 | Metrik: 4 kapı, kapı dışı 18 müdahale (kart başına 9,0; hedef ≤ 5 tutmadı) | ✔ |
+| 46.3 | Drift: REQ-1–5 ve REQ-8 tamam, REQ-6 ve REQ-7 kısmen (I096, I097); üç P2 I096–I098 (`defer`) | ✔ |
+| 46.4 | §34.11b: atıf hatası I099 (karar bekliyor); site CSS bulgusu zaten I028; security Low'ları depo dışı notta (K418) | ✔ |
+
+- **K825** (lead, geri alınır) T108'de 4. tur açılmadı: tur sınırı 3 ve kalan tek bulgu Low; ayrı kart bakımcı kararı.
+- **K826** (bakımcı, 2026-12-26) Spec L incelemelerinden kalan security notları tek Tier 3 kartla, T113 yayımlandıktan
+  sonra ele alınır; ayrıntı o zamana dek yalnız depo dışı notta (K418).
+- Bakımcı iki dersi onayladı; hafızadaki iki nota eklendi, yeni not açılmadı.
+
+Contrarian (job E): FILL GAPS · round 1 · filled 3/3 · REQ-6 kısmen sayıldı, denenmemiş iki çağrı noktası açık işe
+yazıldı, iki ders yeni not yerine var olan notlara ek olarak önerildi
+
+Son güncelleme (46): 2026-12-26, main `bf4c517` üstünde.

@@ -686,6 +686,8 @@ cache read 8.7M, cache write 1.4M (drift check included, this closing's job E ca
 - Not counted: the opening request; two answers about the maintainer's personal layer outside this repository; the
   answers to this closing's own questions.
 
+contrarian: 1 calls, PROCEED 0 · FILL GAPS 1 · STOP 0, filled 3/3
+
 **Compared with Spec K:** 9.0 interventions per card against 9.5. Two cards make the per-card numbers coarse.
 
 **No single-session baseline** exists for this feature.
