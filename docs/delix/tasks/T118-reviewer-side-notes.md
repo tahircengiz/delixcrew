@@ -74,3 +74,5 @@ Base: main `65716fe`. sha256 prefixes (16 hex). If a base differs, stop with `NE
 assumptions · every hook denial of your own commands.
 
 ## Review findings (filled by the lead)
+- Round 1, local, before the push (`6ce85fe`, with T119): qa ACCEPT, security 🔐 HUMAN_APPROVAL for the protected path only,
+  no finding. No fix round. Gate 2: the maintainer, 2026-12-27; squash merge `16fa453` (PR #191).

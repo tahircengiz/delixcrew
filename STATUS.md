@@ -2,11 +2,11 @@
 
 **Son güncelleme:** 2026-12-27 · Sıradaki K numarası: K856
 
-- **delixcrew:** 0.13.1 (2026-12-27; etiket ve GitHub Release merge'den sonra)
+- **delixcrew:** 0.13.1 (2026-12-27; etiket `v0.13.1`, GitHub Release)
 - **delix-board:** 0.3.1 (2026-12-25)
 
-**Geçmiş:** §1–§48, K1–K849 ve eski `STATUS.md:<satır>` atıfları artık [STATUS-history.md](STATUS-history.md)'dedir;
-satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 48) de orayı gösterir.
+**Geçmiş:** §1–§49, K1–K855 ve eski `STATUS.md:<satır>` atıfları artık [STATUS-history.md](STATUS-history.md)'dedir;
+satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 49) de orayı gösterir.
 
 ## Bu dosya nasıl yazılır
 
@@ -19,40 +19,30 @@ satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 48) de ora
 
 ## Süren iş
 
-Son kapanan bölüm §48 (0.13.0 sürümü, T117).
+Son kapanan bölüm §49 (0.13.1 sürümü, T118 ve T119).
 
-### 49. Spec L'den kalan security notları (2026-12-27, T118 🔐, yan oturum)
-
-| # | Adım | Durum |
-|---|---|---|
-| 49.1 | Kart T118 (boy S · Tier 3, dalga 76); architect FIX ve security 🔐 HUMAN_APPROVAL, bulgular prototipte işlendi; kapı 1: bakımcı 2026-12-27 | ✔ |
-| 49.2 | Uygulama, yerel commit'ler; push edilmeden durur | ◐ |
-| 49.3 | Sürüm kartı T119 (boy S · Tier 3, dalga 77); architect ve security okudu; kapı 1: bakımcı 2026-12-27 | ✔ |
-| 49.4 | T118 ve T119 tek PR'da; push, merge, etiket ve Release aynı oturuşta, her biri ayrı onayla | ◻ |
-
-- **K850** (bakımcı) T112'den kalan Low da T118'dedir; ayrıntı düzeltme çıkana dek yalnız depo dışı notta (K418).
-- **K851** (bakımcı) `lead.py check` yan oturumu reddettiği için kayıtlar bu dalda yazılır; kayıtlı lead değişmedi.
-- **K852** (bakımcı) T118 uygulayıcı oturumu olmadan bu oturumda uygulanır (T116 gibi).
-- **K853** (bakımcı) T118, sürüm kartı hazır olana dek push edilmez (K811 gibi).
-- **K854** (bakımcı) Sürüm 0.13.1: yeni komut, anahtar ya da adım yok, projelerin bir şey değiştirmesi gerekmiyor.
-- **K855** (bakımcı) Ücretli eval'ler bu sürümde koşmaz.
+Süren iş yok.
 
 ## Açık iş
 
-Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart: T118, T119 (§49); 86 kart `accepted`.
+Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart yok; 88 kart `accepted`.
 
 **Bakımcıda**
+- Kurulu delixcrew kopyasını 0.13.1'e güncellemek (ana checkout, `/mac-change`; §49).
+- 0.13.1'in güvenlik duyurusu: taslak depo dışı notta, yayın kararı bekliyor (§49).
 - Claude dizinine başvuru, iki plugin ayrı ayrı (§36.3).
 - VS Code'da gerçek pano koşusu ve M1 ölçümü (§31.7, §32.8).
 - Güvenlik duyurusu taslakları (§20.5, §29) ve 0.9.0 sonrası bakımcı adımları (§28.5; doğrulanmadı).
 - GitHub issue'ları: #100 triage bekliyor; #11 `deferred`, #12 `accepted`, #13 `needs-info`.
 
 **Lead'de**
+- I020 0.13.1'de yeniden üretilip karara bağlanacak (T118'in lead adımı, §49).
 - Intake, kabul edilmiş ama işe bağlanmamış: I035, I041, I099. Karar bekleyen: I060, I061. Kalan `needs-info` ve `defer`
   öğeleri `docs/delix/intake.json`'da.
 - #158 incelemesinden iki düşük not; biri raporda, biri depo dışı notta (§37).
 
 **Canlı denenmedi**
+- security rolünün yeni Bash kuralı gerçek bir incelemede (§49).
 - Job E'nin kapı 1 öncesi ve tur sınırı çağrıları yalnız metin testinde; ilk gerçek çağrı kendi yarısını kapatır (§46).
 - Claude dizini portalının kendi doğrulaması ve davranış eval'leri; başvurudan önce koşulmadı (§36).
 - Panonun 0.3.1 hali ve Stop gate'in ortak süre bütçesi (§37, §38).
