@@ -427,3 +427,5 @@ Without an implementer session the lead writes the evidence into the PR body (`#
 outputs, the eval command with its cost, and the result of the live check of the four site pages after the deploy.
 
 ## Review findings (filled by the lead)
+- Eval run on `c1eb0a6`, the maintainer's yes 2026-12-27, Claude Code 2.1.358, with `-j 3` added to the command: exit 0, 6 of
+  6 cases at 1.00 (3 runs each), 5.48 USD, 197 s. Nothing under `plugins/delixcrew/` changed after it.

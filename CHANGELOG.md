@@ -20,7 +20,7 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
   card's session to run a plain `git fetch origin` before the rebase. That also refreshes the card branch, so the later
   `git push --force-with-lease` could overwrite a commit that someone else had pushed there. Now the step names the
   default branch, as the upgrade note of 0.12.0 already does.
-- Evals: ran <day>, <passed> of 6 passed.
+- Evals: ran 2026-12-27, 6 of 6 passed.
 
 ## 0.12.0 — 2026-12-26
 

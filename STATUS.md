@@ -27,7 +27,8 @@ Son kapanan bölüm §47 (O8 ve O5, T116).
 |---|---|---|
 | 48.1 | Kart T117 (boy S · Tier 3, dalga 75); 30 düzenleme karalama kopyasında denendi, architect ve security okudu | ✔ |
 | 48.2 | Kapı 1: kart onayı, bakımcı 2026-12-27 | ✔ |
-| 48.3 | Uygulama; eval koşusu, PR, merge, etiket ve GitHub Release için ayrı ayrı onay | ◐ |
+| 48.3 | Uygulama ve eval koşusu (bakımcı onayıyla, 2026-12-27): 6 case'in 6'sı geçti, 5,48 USD, 197 sn | ✔ |
+| 48.4 | PR, merge, etiket ve GitHub Release; her biri ayrı onay | ◻ |
 
 - **K844** (bakımcı) `lead.py check` yan oturumu reddettiği için kayıtlar bu dalda yazılır; kayıtlı lead değişmedi.
 - **K845** (bakımcı) Sürüm 0.13.0: T115 akışa bir adım, incelemeye bir denetim ekler (0.11.0 gibi).
@@ -41,7 +42,7 @@ Son kapanan bölüm §47 (O8 ve O5, T116).
 Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart T117; 85 kart `accepted`.
 
 **Bakımcıda**
-- T117: eval koşusu, PR, kapı 2, etiket ve GitHub Release onayları (§48).
+- T117: PR, kapı 2, etiket ve GitHub Release onayları (§48).
 - Claude dizinine başvuru, iki plugin ayrı ayrı (§36.3).
 - VS Code'da gerçek pano koşusu ve M1 ölçümü (§31.7, §32.8).
 - Güvenlik duyurusu taslakları (§20.5, §29) ve 0.9.0 sonrası bakımcı adımları (§28.5; doğrulanmadı).
