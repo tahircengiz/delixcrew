@@ -252,3 +252,11 @@ After sha256 (16 hex); a difference is not a failure by itself, the Verification
 - `ffa18ff2cec2a751` `plugins/delixcrew/templates/report.md`
 
 ## Review findings (filled by the lead)
+- Round 1 (`868619f`, PR #183): CI green. The card's own rule holds: `c5f1e17` has only the test, `868619f` the six
+  files. The lead saw red (1 / 18) and green (19) from `git archive`; all seven files equal the lead's prototype byte for
+  byte. The Stop gate ran the new parallel command on a card session for the first time: 42 files, 237 s, green.
+  qa ACCEPT, security CLEAN, no finding.
+- Unsure notes, no fix: the commit list uses the local `<default_branch>`, as the diff command already does, so a stale
+  one can list foreign commits; "a finding of this gate" does not name its next step (qa). Three from security, in the
+  off-repo note.
+- Implementer tokens (one session, to the end of round 1): output 12.0K, cache read 2.19M, cache write 121K.
