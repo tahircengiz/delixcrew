@@ -107,6 +107,9 @@ has "$B" 'so no `-C`, `-c` or `--git-dir`'
 has "$B" 'one command on one line, no word before the command (no environment assignment)'
 has "$B" 'no shell operator or substitution (newline,'
 has "$B" 'only `-n`, `-r`, `-F`, `-E`, `-i`, `-c`, `-l`, `-e <pattern>` and repository paths'
+has "$B" 'Every other word is made only of letters, digits and `. / _ - @ ^ ~ : = , +`, does not begin with `~`, `^` or `=`, and is one of the options above when it begins with `-`'
+has "$B" 'A pattern stands in single quotes and does not begin with `-`.'
+has "$B" 'A Read, Grep or Glob of a path that is not in the repository, or of a file that may hold a secret (`.env`, a key, a credentials file), goes to the user too.'
 lacks "$B" 'outside the repository'
 
 [ $FAIL -eq 0 ] && echo "ALL PASSED" || { echo "FAILED"; exit 1; }
