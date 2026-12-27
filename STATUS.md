@@ -5,8 +5,8 @@
 - **delixcrew:** 0.12.0 (2026-12-26; etiket `v0.12.0` `1354a09`'da, GitHub Release aynı gün)
 - **delix-board:** 0.3.1 (2026-12-25)
 
-**Geçmiş:** §1–§46, K1–K838 ve eski `STATUS.md:<satır>` atıfları artık [STATUS-history.md](STATUS-history.md)'dedir;
-satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 46) de orayı gösterir.
+**Geçmiş:** §1–§47, K1–K843 ve eski `STATUS.md:<satır>` atıfları artık [STATUS-history.md](STATUS-history.md)'dedir;
+satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 47) de orayı gösterir.
 
 ## Bu dosya nasıl yazılır
 
@@ -19,35 +19,21 @@ satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 46) de ora
 
 ## Süren iş
 
-### 47. Raporun son iki önerisi, O8 ve O5 (2026-12-27, T116 🔐, yan oturum)
-
-| # | Adım | Durum |
-|---|---|---|
-| 47.1 | Kart T116 (boy S · Tier 3, dalga 74) ve intake I100; architect ve security okudu, bulgular prototipte işlendi | ✔ |
-| 47.2 | Kapı 1: kart onayı, bakımcı 2026-12-27; I100 kabul edildi | ✔ |
-| 47.3 | Uygulama, inceleme, kapı 2 | ◐ |
-
-- **K839** (bakımcı) `lead.py check` yan oturumu reddettiği için kayıtlar bakımcının onayıyla bu dalda yazıldı; kayıtlı
-  lead değişmedi.
-- **K840** (bakımcı) O8 ve O5 tek kart ve tek PR olur.
-- **K841** (lead, geri alınır) O8 izin listesidir: yalnız tek ve düz bir okuma çağrısı geçer, her başka biçim reddedilir.
-- **K842** (lead, geri alınır) Eval satırı 0.12.0'dan sonraki sürümlerde zorunlu; sayaç 1'den başlar, üst sınır yok.
-- **K843** (bakımcı) T116 uygulayıcı oturumu olmadan bu oturumda, kart ve değişiklik tek PR'da (T113 gibi).
+Süren iş yok. Son kapanan bölüm §47 (O8 ve O5, T116).
 
 ## Açık iş
 
-Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart T116; 84 kart `accepted`.
+Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart yok; 85 kart `accepted`.
 
 **Bakımcıda**
-- T116 için kapı 2, PR #186 (§47).
 - Claude dizinine başvuru, iki plugin ayrı ayrı (§36.3).
 - VS Code'da gerçek pano koşusu ve M1 ölçümü (§31.7, §32.8).
 - Güvenlik duyurusu taslakları (§20.5, §29) ve 0.9.0 sonrası bakımcı adımları (§28.5; doğrulanmadı).
 - GitHub issue'ları: #100 triage bekliyor; #11 `deferred`, #12 `accepted`, #13 `needs-info`.
 
 **Lead'de**
-- Sonraki sürüm kartı: T115'in README, site ve CHANGELOG satırları (metinler `docs/delix/tasks/T115-red-commit.md`'de,
-  §45); T116 birleşirse onunkiler ve ilk `Evals:` satırı (§47).
+- Sonraki sürüm kartı: T115 ve T116'nın README, site ve CHANGELOG satırları (metinler kendi kartlarında; §45, §47) ve
+  ilk `Evals:` satırı.
 - Sırada: Spec L incelemelerinden kalan security notları için tek Tier 3 kart; ayrıntı depo dışı notta (K826).
 - Intake, kabul edilmiş ama işe bağlanmamış: I035, I041, I099. Karar bekleyen: I060, I061. Kalan `needs-info` ve `defer`
   öğeleri `docs/delix/intake.json`'da.

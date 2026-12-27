@@ -2223,3 +2223,23 @@ Son güncelleme (45): 2026-12-27, main `517fd08` üstünde.
 K819 ve K827–K829 repoda geçmiyor. Açık: T112 incelemesinden bir Low, depo dışı notta (K418).
 
 Son güncelleme (43): 2026-12-27, main `95de43c` üstünde.
+
+## 47. Raporun son iki önerisi, O8 ve O5 (2026-12-27, T116 🔐, yan oturum)
+
+| # | Adım | Durum |
+|---|---|---|
+| 47.1 | Kart T116 (boy S · Tier 3, dalga 74) ve intake I100; architect ve security okudu, bulgular prototipte işlendi | ✔ |
+| 47.2 | Kapı 1: kart onayı, bakımcı 2026-12-27; I100 kabul edildi | ✔ |
+| 47.3 | Uygulama #186, iki ayrı commit; inceleme tek tur: qa ACCEPT, security 🔐 HUMAN_APPROVAL (yalnız korumalı yol); kapı 2: bakımcı 2026-12-27 (`c6e0628`) | ✔ |
+
+- **K839** (bakımcı) `lead.py check` yan oturumu reddettiği için kayıtlar bakımcının onayıyla bu dalda yazıldı; kayıtlı
+  lead değişmedi.
+- **K840** (bakımcı) O8 ve O5 tek kart ve tek PR olur.
+- **K841** (lead, geri alınır) O8 izin listesidir: yalnız tek ve düz bir okuma çağrısı geçer, her başka biçim reddedilir.
+- **K842** (lead, geri alınır) Eval satırı 0.12.0'dan sonraki sürümlerde zorunlu; sayaç 1'den başlar, üst sınır yok.
+- **K843** (bakımcı) T116 uygulayıcı oturumu olmadan bu oturumda, kart ve değişiklik tek PR'da (T113 gibi).
+
+İki kural da 0.12.0'da yok, sonraki sürümle çıkar; README, site ve CHANGELOG metinleri ile ilk `Evals:` satırı o sürüm
+kartına kaldı (metinler T116 kartında).
+
+Son güncelleme (47): 2026-12-27, main `c6e0628` üstünde.
