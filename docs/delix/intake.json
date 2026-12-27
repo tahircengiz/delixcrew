@@ -2129,6 +2129,31 @@
         "at": "2026-12-26T12:46:13Z"
       },
       "work": null
+    },
+    {
+      "id": "I100",
+      "title": "The feedback rule also denies an API call that only reads issues, although it is meant for calls that write",
+      "refs": [
+        "lead.2026-12-26.3"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@c866a53",
+        "covered_by": null
+      },
+      "decision": "accept",
+      "basis": "maintainer",
+      "reason": "The table gives defer for a single event. The maintainer accepts it: T116 lets one plain read call pass and keeps the denial for every other shape.",
+      "consent": {
+        "decision": "accept",
+        "table": "defer",
+        "events": 1,
+        "at": "2026-12-27T13:45:00Z"
+      },
+      "work": "T116"
     }
   ]
 }
