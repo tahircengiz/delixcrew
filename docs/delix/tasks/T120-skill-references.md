@@ -126,8 +126,8 @@ Find:
   `delixcrew:architect`.
 ```
 
-3. **Green.** Run the Verification commands. Commit the two files by name:
-   `T120: review and intake name the right sections (I041, I099)`. Push, open the PR with `## How I tested` (the red and the
+3. **Green.** Run Verification 1 to 3. Commit the two files by name:
+   `T120: review and intake name the right sections (I041, I099)`. Run Verification 4, push, open the PR with `## How I tested` (the red and the
    green run).
 
 ## Verification command → expected output
@@ -164,7 +164,7 @@ CHANGELOG entry:
 ## Lead check (prototype on `65716fe`, 2026-12-27)
 The card's text alone was applied to a fresh copy of the base: 2 edits, every Find exactly once.
 - Red: two `FAIL `, two `ok`. Green: `ALL PASSED`, 4 `ok`; the same on Python 3.9.6 and 3.13, and on the T118 branch.
-- Full suite with this card and T121 together: 46 files, all passed, 284 s.
+- Full suite with this card and T121 together: 46 files, all passed, 236 s.
 - Architect: FIX (1 P1, 1 P2 for this card), both applied: the order after T119, and a wider check for line-number
   citations is out, because the two intake items do not ask for it.
 
