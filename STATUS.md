@@ -1,6 +1,6 @@
 # STATUS: delixcrew güncel durum
 
-**Son güncelleme:** 2026-12-27 · Sıradaki K numarası: K843
+**Son güncelleme:** 2026-12-27 · Sıradaki K numarası: K844
 
 - **delixcrew:** 0.12.0 (2026-12-26; etiket `v0.12.0` `1354a09`'da, GitHub Release aynı gün)
 - **delix-board:** 0.3.1 (2026-12-25)
@@ -24,21 +24,22 @@ satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 46) de ora
 | # | Adım | Durum |
 |---|---|---|
 | 47.1 | Kart T116 (boy S · Tier 3, dalga 74) ve intake I100; architect ve security okudu, bulgular prototipte işlendi | ✔ |
-| 47.2 | Kapı 1: kart onayı ve I100 kararı | bakımcıda |
-| 47.3 | Uygulama, inceleme, kapı 2 | ◻ |
+| 47.2 | Kapı 1: kart onayı, bakımcı 2026-12-27; I100 kararı bekliyor | ✔ |
+| 47.3 | Uygulama, inceleme, kapı 2 | ◐ |
 
 - **K839** (bakımcı) `lead.py check` yan oturumu reddettiği için kayıtlar bakımcının onayıyla bu dalda yazıldı; kayıtlı
   lead değişmedi.
 - **K840** (bakımcı) O8 ve O5 tek kart ve tek PR olur.
 - **K841** (lead, geri alınır) O8 izin listesidir: yalnız tek ve düz bir okuma çağrısı geçer, her başka biçim reddedilir.
 - **K842** (lead, geri alınır) Eval satırı 0.12.0'dan sonraki sürümlerde zorunlu; sayaç 1'den başlar, üst sınır yok.
+- **K843** (bakımcı) T116 uygulayıcı oturumu olmadan bu oturumda, kart ve değişiklik tek PR'da (T113 gibi).
 
 ## Açık iş
 
 Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart T116; 84 kart `accepted`.
 
 **Bakımcıda**
-- T116 için kapı 1 ve I100 kararı (§47).
+- I100 kararı ve T116 için kapı 2 (§47).
 - Claude dizinine başvuru, iki plugin ayrı ayrı (§36.3).
 - VS Code'da gerçek pano koşusu ve M1 ölçümü (§31.7, §32.8).
 - Güvenlik duyurusu taslakları (§20.5, §29) ve 0.9.0 sonrası bakımcı adımları (§28.5; doğrulanmadı).

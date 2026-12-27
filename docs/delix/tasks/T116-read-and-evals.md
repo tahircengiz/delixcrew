@@ -4,9 +4,11 @@
 |---|---|---|---|---|---|
 | T116 | S | 3 | backend | 74 | open |
 
-> 🔐 Tier 3: `plugins/delixcrew/scripts/bash_gate.py` is a protected path (`docs/delix/delix.json`). The lead adds the
-> `🔐 Approved:` line here after the maintainer's item-specific yes in chat and commits it to main before the session
-> starts. Without that line, stop with `NEEDS_CONTEXT`.
+**🔐 Approved:** 2026-12-27 tahircengiz
+
+> 🔐 Tier 3: `plugins/delixcrew/scripts/bash_gate.py` is a protected path (`docs/delix/delix.json`). The
+> maintainer approved the card in chat. Card and change go in one PR from the lead's side session, without an implementer
+> session (K843).
 
 **Goal (1 sentence):** (A) A `gh api` command that names `issues` passes the Bash hook when the whole command is one plain
 read, and is denied as today in every other shape; (B) every delixcrew version above 0.12.0 has one checked line in its
@@ -16,9 +18,8 @@ without a shared file, in one card and one PR on the maintainer's choice (K840).
 
 **Today, part A** (reproduced on `c866a53`): in every session the hook denies each `gh api` command that names
 `issues` and delixcrew (or runs where a remote is delixcrew), also `gh api repos/tahircengiz/delixcrew/issues`, with
-"feedback is sent
-only by the user". `gh issue view` and `gh api …/pulls` pass. The rule stands twice: `bash_gate.py:54-63` (text) and
-`:450-451` (bash's words); both change.
+"feedback is sent only by the user". `gh issue view` and `gh api …/pulls` pass. The rule stands twice:
+`bash_gate.py:54-63` (text) and `:450-451` (bash's words); both change.
 
 ## Files (disjoint ownership; do not touch files owned by another card)
 - Create: `tests/gh_api_read_tests.sh` (A)

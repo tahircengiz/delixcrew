@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/L-contrarian-review.md",
   "size": "M",
-  "updated": "2026-12-27T13:26:58Z",
+  "updated": "2026-12-27T13:43:12Z",
   "env_owner": null,
   "waves": [
     {
@@ -482,7 +482,7 @@
       "cards": [
         "T116"
       ],
-      "note": "Report O8 and O5 in one card and one PR on the maintainer's choice (K839-K842). Tier 3 (scripts/bash_gate.py): one plain API read of issues passes the feedback rule; every release says in the CHANGELOG whether the paid evals ran. Gate 1 pending. From a side session; the registered lead did not change."
+      "note": "Report O8 and O5 in one card and one PR on the maintainer's choice (K839-K842). Tier 3 (scripts/bash_gate.py): one plain API read of issues passes the feedback rule; every release says in the CHANGELOG whether the paid evals ran. Gate 1 2026-12-27; card and change in one PR without an implementer session (K843). From a side session; the registered lead did not change."
     }
   ],
   "cards": {
@@ -4722,7 +4722,7 @@
       "file": "docs/delix/tasks/T116-read-and-evals.md",
       "role": "backend",
       "tier": 3,
-      "status": "open",
+      "status": "in_progress",
       "pr": null,
       "rounds": 0,
       "cost_usd": null,
