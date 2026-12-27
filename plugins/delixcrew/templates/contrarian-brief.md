@@ -17,7 +17,12 @@
   options: for `git diff`, `git log` and `git show`, `--stat`, `--name-only`, `--name-status`, `--oneline`, `-n <N>`,
   `-p`, `--no-ext-diff` and `--no-textconv`, then revisions and `-- <paths>`; and for `grep` no option that names a
   command or a file to write or read options from: only `-n`, `-r`, `-F`, `-E`, `-i`, `-c`, `-l`, `-e <pattern>` and
-  repository paths. Any other form goes to the user with the command.
+  repository paths. A pattern stands in single quotes and does not begin with `-`. Every other word is made only
+  of letters, digits and `. / _ - @ ^ ~ : = , +`, does not begin with `~`, `^` or `=`, and is one of the options above
+  when it begins with `-`.
+  Any other form goes to the user with the command.
+  A Read, Grep or Glob of a path that is not in the repository, or of a file that may hold a secret (`.env`, a key, a
+  credentials file), goes to the user too.
 - At most 2 rounds per call point. No new round after `PROCEED` or `FILL GAPS`. A round 2 only when the decision
   itself was rewritten (after `STOP`, or a fill's result rewrote it): fill `Previous round:` with the closed items and
   the fills done. After round 2 the remaining items go to the user; there is no round 3.
