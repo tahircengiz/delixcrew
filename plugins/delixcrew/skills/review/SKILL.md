@@ -30,10 +30,10 @@ put the line `Lead check: skipped (terminal)` in your reply and go on (K575).
   `git diff <default_branch>...<sha> > .delix/diff.patch`, shipping to the remote test environment with
   `git archive <sha>`; **never from the worktree directory** (Desktop reuses worktree directory names; a directory may
   hold another card's content). The SHA goes into the acceptance record and `STATE.json.pr`.
-  For the remote isolated unit test, if the `delix.json.verify` block exists, use the `/delixcrew:verify` step 3 recipe
-  (separate directory and image, `{name}` = card number); **per-test env** comes from the `case $t in …` inside the
-  `unit_test` command (K46), do not complete the command by hand; a test red only from a missing env is not an
-  implementer finding but a `delix.json` fix (protected path, 🔐).
+  For the remote isolated unit test, if the `delix.json.verify` block exists, use the **Remote isolated unit test**
+  recipe of `/delixcrew:verify` §1 (separate directory and image, `{name}` = card number); **per-test env** comes from
+  the `case $t in …` inside the `unit_test` command (K46), do not complete the command by hand; a test red only from a
+  missing env is not an implementer finding but a `delix.json` fix (protected path, 🔐).
 - **Red commit** (a card with a failing test, implement §1): write the commit list, oldest first, from the same SHA:
   `git log --reverse --no-renames --name-status --format='commit %H %s' <default_branch>..<sha> > .delix/commits.txt`.
   See red yourself only in doubt, and only for the tests this round added (none added: skip): the report shows no red
