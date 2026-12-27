@@ -34,6 +34,14 @@ put the line `Lead check: skipped (terminal)` in your reply and go on (K575).
   (separate directory and image, `{name}` = card number); **per-test env** comes from the `case $t in …` inside the
   `unit_test` command (K46), do not complete the command by hand; a test red only from a missing env is not an
   implementer finding but a `delix.json` fix (protected path, 🔐).
+- **Red commit** (a card with a failing test, implement §1): write the commit list, oldest first, from the same SHA:
+  `git log --reverse --no-renames --name-status --format='commit %H %s' <default_branch>..<sha> > .delix/commits.txt`.
+  See red yourself only in doubt, and only for the tests this round added (none added: skip): the report shows no red
+  output for them, their commit is not tests alone, or a later commit of this round changes them. In a new temporary
+  directory unpack `git archive <base>` and over it `git archive <sha> <test files and their fixtures>` (`<base>`: the
+  merge base; in a fix round the SHA of the round before), and run only those tests. A file that holds both code and
+  its tests: unpack the test commit alone instead. Red for the missing or wrong behaviour: go on. Red for a missing
+  dependency or environment proves nothing. All green: the tests do not prove the change, a finding of this gate.
 - **One test environment = one owner (K23):** before running in the shared test environment check that
   `STATE.json.env_owner` is empty; if taken, wait, never seize it. While running write
   `{"card": "T<nnn>", "who": "lead", "since": "<ISO>"}`; when done, return the environment to the default
@@ -47,6 +55,7 @@ With the `Agent` tool, at the same time:
 - `delixcrew:qa` — diff path, card path, SPEC path, round count and both test output files
   (`.delix/test-result.txt`, `.delix/evidence/verification.txt`); when the card's branch has
   `.claude/skills/verify-app/SKILL.md`, also the path of `.delix/evidence/app.md`, even when the file is missing.
+  Also the path of `.delix/commits.txt` when step 1 wrote it.
   Expected: `ACCEPT | ACCEPT_WITH_NOTES | REJECT | ESCALATE`.
 - Tier ≥ 2: `delixcrew:security` — same inputs + tier + protected paths. Expected: `CLEAN | FIX | 🔐 HUMAN_APPROVAL`.
 - Tier 3 with the `/security-review` skill available: run it too; with Claude Security installed, "scan changes" at
