@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/L-contrarian-review.md",
   "size": "M",
-  "updated": "2026-12-27",
+  "updated": "2026-12-27T08:47:25Z",
   "env_owner": null,
   "waves": [
     {
@@ -4575,7 +4575,7 @@
       "file": "docs/delix/tasks/T115-red-commit.md",
       "role": "docs",
       "tier": 2,
-      "status": "in_review",
+      "status": "accepted",
       "pr": 183,
       "rounds": 0,
       "cost_usd": null,
@@ -4608,7 +4608,13 @@
           "verdict": "CLEAN",
           "at": "2026-12-27T08:43:41Z"
         }
-      ]
+      ],
+      "merged": {
+        "sha": "517fd08250ceb106f0d1e7924abe8b6b0074cc2c",
+        "head": "868619f31c60de919c72dc8a2c0f17c0cc0ab21c",
+        "at": "2026-12-27T08:47:25Z"
+      },
+      "archived_at": "2026-12-27T08:47:51Z"
     }
   },
   "status_values": [

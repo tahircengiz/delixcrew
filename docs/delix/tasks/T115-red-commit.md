@@ -229,6 +229,14 @@ English and Turkish pairs, same place in both files. Line numbers against `1354a
   committed first, not what was written first.
 - The other "failing test first" lines (`site/index.html:50, 74, 257` and their Turkish twins) stay true.
 
+CHANGELOG entry:
+
+- **The failing test is a commit of its own** (T115): on a card with a failing test the implementer commits the test
+  first, as `T<nnn>: test <what>`, and the implementation after it; the report has a `Red commit` line for the failing
+  output. In the review the lead writes the commit list to `.delix/commits.txt` and `qa` reads it: a wrong order alone is
+  P2, a test that also passes without the change is a finding that opens a fix round. No hook enforces it. Docs, CI and
+  release cards, refactors and tests for existing behaviour are exempt.
+
 ## Lead check (prototype on `6966c55`, 2026-12-26)
 An independent applier read this card's text and applied it to a copy of `6966c55`: 8 edits, every Find exactly once.
 - Red (test only): 1 `ok`, 18 `FAIL `, exit 1. Green: 19 `ok`, `ALL PASSED`; the same on Python 3.13.13.
@@ -260,3 +268,4 @@ After sha256 (16 hex); a difference is not a failure by itself, the Verification
   one can list foreign commits; "a finding of this gate" does not name its next step (qa). Three from security, in the
   off-repo note.
 - Implementer tokens (one session, to the end of round 1): output 12.0K, cache read 2.19M, cache write 121K.
+- Gate 2: maintainer 2026-12-27; merged as `517fd08`.
