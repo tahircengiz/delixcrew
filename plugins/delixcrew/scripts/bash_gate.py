@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""PreToolUse (Bash): reviewer roles may run only read-only commands; in the implementer worktree, gitleaks runs
+"""PreToolUse (Bash): a call that cannot be read is denied; reviewer roles may run only read-only commands; in the
+implementer worktree, gitleaks runs
 before commit, shell writes to protected paths are blocked, a push goes only to the card's own branch on origin,
 `gh pr merge` is denied, and git commands that write refs or remotes are denied."""
 import os
@@ -478,17 +479,184 @@ if re.search(r"\bgh\b", checked) and re.search(r"\b(?:issue|label|api)\b", check
         if api and (GH_API_WRITE.search(checked) or any(v.upper() != "GET" for v in GH_API_METHOD.findall(checked))):
             deny(TRIAGE_DENY if re.search(r"\b(?:labels|graphql)\b", checked) else REPO_DENY)
 
-GIT = r"git\s+(?:-C\s+(?:\"[^\"]*\"|'[^']*'|\S+)\s+)?"  # `git -C <worktree>`: the reviewer reads another checkout
-WRITING = re.compile(r"(^|[\s;&|(])(rm|mv|cp|tee|sed\s+-i|chmod|chown|truncate|mkdir|touch|dd|" + GIT + r"(add|commit|push|"
-                     r"checkout|switch|reset|rebase|merge|stash|apply|cherry-pick|tag|branch\s+-[dD]))\b|>>?\s*[^&\s]|"
-                     r"\bpip\s+install\b|\bnpm\s+(i|install|ci)\b|\buv\s+(add|sync|pip)\b|\bbrew\s+install\b")
+# T118: the security role runs only what READS lists. The whole command is read, not its first word: plain words, quoted
+# text that nothing expands, the operators | || && ; and a newline between commands, 2>&1 and a redirect to /dev/null.
+# Every command needs an entry and every word that starts with "-" must be one of its options, also where it would be
+# the value of the option before it; what is not listed is denied. The first pattern matches one token at a time and its
+# parts are disjoint classes (ReDoS).
+_TOK = re.compile(r"(?P<blank>[ \t]+)|(?P<op>&&|\|\|?|;|\n)|(?P<plain>[A-Za-z0-9_./:@%+=,^~*?-]+)|'(?P<sq>[^']*)'|"
+                  r"\"(?P<dq>(?:[^\"\\$`]|\\[\s\S]|\$(?=[\"|) ?]))*)\"")
+_NULL = re.compile(r"(?:2>&1|(?:[12]?>|&>)[ \t]*/dev/null)(?=[ \t\n;|]|\Z)")
+_LINES = re.compile(r"(?:(?:[0-9]+|\$)(?:,(?:[0-9]+|\$))?p(?:;|\Z))+")  # the only sed scripts: print these lines
+_REVS = re.compile(r"(?:(?:--all|--no-merges|--first-parent|-[0-9]+|-n|[A-Za-z0-9_][A-Za-z0-9_./^~@-]*)(?: +|\Z))+")
+_DIFF = ("p u s w b a R m c z @ U G S M C n L @ --stat --numstat --shortstat --name-only --name-status --raw "
+         "--summary --no-index --no-ext-diff --no-textconv --color --no-color --word-diff --color-moved --exit-code "
+         "--quiet --check --cached --staged --merge-base --abbrev --no-abbrev --unified --function-context "
+         "--minimal --patience --histogram --ignore-all-space --ignore-space-change --ignore-blank-lines "
+         "--no-renames --find-renames --find-copies --find-copies-harder --diff-filter --ignore-submodules --patch "
+         "--no-patch --text --full-index --pickaxe-regex --pickaxe-all --oneline --format --pretty --date --all "
+         "--branches --tags --remotes --no-walk --decorate --no-decorate --reverse --follow --graph --merges "
+         "--no-merges --first-parent --grep --author --since --until --after --before --max-count --skip "
+         "--abbrev-commit --parents --topo-order --no-show-signature --notes --no-notes")
+_GREP = ("--line-number --recursive --ignore-case --count --files-with-matches --files-without-match --only-matching "
+         "--invert-match --word-regexp --fixed-strings --extended-regexp --perl-regexp --regexp --after-context "
+         "--before-context --context --max-count --no-filename --with-filename --no-messages --text --color --version")
+READS = {k: [set(p.split()) for p in v.split("@")] for k, v in {  # short options @ short ones with a value @ long ones
+    "cat": "n b v e t A E T s @ @", "head": "q v @ n c @", "tail": "q v @ n c @", "wc": "l c m w L @ @",
+    "ls": "1 a A d e F h l n r R S t u T @ @", "cut": "s @ b c d f @", "sort": "n r u f b h V g @ k t @",
+    "uniq": "c d u i @ @", "tr": "c C d s @ @", "shasum": "b @ a @", "which": "a @ @", "sed": "n @ @",
+    "jq": "r c e s n S j @ @",
+    "find": "@ @ -name -iname -path -ipath -not -o -a -type -maxdepth -mindepth -size -newer -mtime -empty -print",
+    "grep": "n r R i c l L h H o v w x E F P G s q a I @ e A B C m @ --include --exclude --exclude-dir " + _GREP,
+    "rg": "n i l c o v w x F P N I H s S U a L u q p @ g t T e m A B C M E d r @ --files --hidden --max-columns "
+          "--max-columns-preview --no-heading --heading --no-ignore --type --type-not --glob --iglob --pcre2 "
+          "--max-depth --max-filesize --count-matches --no-line-number --smart-case --multiline --replace --stats "
+          "--sort --no-config --json --trim " + _GREP,
+    "gitleaks": "v h @ s c l @ --source --no-git --no-banner --redact --verbose --config --log-opts --no-color "
+                "--exit-code --staged --log-level --ignore-gitleaks-allow --pipe --report-format --help --version",
+    "semgrep": "q v @ e l f @ --config --quiet --metrics --disable-version-check --error --version --include --exclude "
+               "--json --sarif --severity --lang --pattern --no-git-ignore --timeout --verbose",
+    "trivy": "q @ f s @ --version --quiet --skip-db-update --skip-java-db-update --skip-check-update --offline-scan "
+             "--scanners --severity --format --exit-code --ignore-unfixed --no-progress --skip-dirs --skip-files",
+    "pip-audit": "@ r @ --version --disable-pip --no-deps", "osv-scanner": "@ @ --version --lockfile --format",
+    "bandit": "r q v l i @ f x s t @ --version --severity-level --confidence-level",
+    "git diff": _DIFF, "git log": _DIFF, "git show": _DIFF,
+    "git status": "s b u z @ @ --short --branch --porcelain --ignored --untracked-files",
+    "git ls-files": "s c o m d z @ @ --stage --cached --others --modified --deleted --exclude-standard --error-unmatch",
+    "git ls-tree": "r l t d z @ @ --name-only --long --full-tree",
+    "git rev-parse": "@ @ --short --verify --quiet --abbrev-ref --show-toplevel --git-dir --git-common-dir",
+    "git grep": "n i l c L h H o v w E F P G q a W p I @ e A B C m @ --cached --untracked --no-index " + _GREP,
+}.items()}
+FIRST = {"gitleaks": {"detect", "dir", "git", "protect", "stdin", "version"}, "trivy": {"fs", "config", "version"},
+         "semgrep": {"scan"}}  # the subcommand, always the first word
+GLOBS = ("--include=", "--exclude=", "--exclude-dir=", "--glob=", "--iglob=")  # only here may an option hold a wildcard
+
+
+def plain_commands(text):
+    """T118: the commands of `text` as lists of words, or None when a part of it is not in the plain form."""
+    out, word, i = [[]], None, 0
+    while i < len(text):
+        m = _NULL.match(text, i) if word is None else None
+        if m:
+            i = m.end()
+            continue
+        m = _TOK.match(text, i)
+        if not m:
+            return None
+        i, kind, v = m.end(), m.lastgroup, m.group(m.lastgroup)
+        if kind in ("blank", "op"):
+            if word is not None:
+                out[-1].append(word)
+            word = None
+            if kind == "op":
+                if not out[-1] and v != "\n":
+                    return None  # an operator needs a command before it
+                out.append([])
+            continue
+        if kind == "plain":
+            # what a shell may expand never makes a new option or a new first character: the word starts as written
+            wild = re.search(r"[*?^~]", v)
+            if word is None and v[0] in "=~^*?":
+                return None
+            head = (word or "") + (v[:wild.start()] if wild else "")
+            if wild and (not head or (head[0] == "-" and "=" not in head)):
+                return None
+            v = re.sub(r"[*?^~]", "\0", v)  # reads_only sees that the shell may put file names here
+        if kind == "dq":  # $? becomes a number, so it is marked too; an escaped one stays as text
+            v = re.sub(r"\$\?|\\([\\\"$`]|\n)", lambda x: "\0" if x.group(1) is None else x.group(1).strip("\n"), v)
+        word = (word or "") + v
+    if word is not None:
+        out[-1].append(word)
+    return [c for c in out if c]
+
+
+def bare_repo(path):
+    """T118: True when git, started in `path`, would take a directory that holds the files of a git dir itself (a bare
+    repository) before it finds a .git: a tree under review can carry one, and its config names programs. No tree can
+    carry a .git."""
+    d = os.path.realpath(os.path.join(cwd, path))
+    while not os.path.lexists(os.path.join(d, ".git")):
+        if os.path.lexists(os.path.join(d, "HEAD")) and any(
+                os.path.lexists(os.path.join(d, x)) for x in ("objects", "commondir")):
+            return True
+        if os.path.dirname(d) == d:
+            break
+        d = os.path.dirname(d)
+    return False
+
+
+def reads_only(words):
+    """T118: True when the command `words` is one that READS lists, with its options only."""
+    name, args = words[0], words[1:]
+    if name == "echo":
+        return True
+    if name == "python3":  # -I: without it python runs a pip.py of the directory it starts in
+        return args[:5] == ["-I", "-m", "pip", "index", "versions"] and len(args) == 6 and args[5][:1] not in ("-", "")
+    if name == "git":
+        at = "."
+        if args[:1] == ["-C"] and len(args) > 2:
+            at, args = args[1], args[2:]
+        name, args = "git " + (args[0] if args else ""), args[1:]
+        # %G runs the program for signatures
+        if "\0" in at or bare_repo(at) or any(re.search(r"%[-+ ]?G", a) for a in args):
+            return False
+    if name not in READS:
+        return False
+    flags, valued, longs = READS[name]
+    rest = [a for a in args if a[:1] != "-" or a == "-"]
+    for a in args:
+        if a[:1] != "-" or a in ("-", "--"):  # "--" may be the value of an option: the words after it are read too
+            continue
+        if "\0" in a and not a.startswith(GLOBS):
+            return False
+        if name == "find":
+            if a not in longs:
+                return False
+        elif a.startswith("--"):
+            if a.partition("=")[0] not in longs:
+                return False
+        else:
+            for c in a[1:]:
+                if c in valued:
+                    break
+                if c not in flags and not c.isdigit():
+                    return False
+    if name in FIRST:
+        if not args or (args[0] not in FIRST[name] and args not in (["--version"], ["--help"])):
+            return False
+        if name == "trivy" and os.path.lexists(os.path.join(cwd, "trivy.yaml")):
+            return False  # trivy reads its options from it
+        for a in args:
+            opt, eq, v = a.partition("=")
+            if opt == "--log-opts":  # gitleaks hands them to git log
+                if not _REVS.fullmatch(v):
+                    return False
+                continue
+            at = v if a[:2] == "--" else re.sub(r"\A=", "", a.partition("s")[2]) if a[:1] == "-" else a
+            if "\0" in at or bare_repo(at):
+                return False
+    if name == "sed":
+        return args[:1] == ["-n"] and len(args) > 1 and bool(_LINES.fullmatch(args[1]))
+    if name == "uniq":
+        return not rest  # its second file is written
+    if name == "jq":
+        return not rest or not re.search(r"\0|\b(?:env|ENV|import|include)\b", rest[0])
+    if name == "pip-audit":  # without --disable-pip it installs the packages of the file, which runs their code
+        return args == ["--version"] or (
+            len(rest) == 1 and "\0" not in rest[0] and {"-r", "--disable-pip", "--no-deps"} <= set(args))
+    if name == "osv-scanner":
+        return bool(args) and not rest
+    return True
+
+
 if agent in REVIEWERS:
     if agent.endswith("security"):
-        allowed = re.compile(r"^(gitleaks|semgrep|pip-audit|trivy|osv-scanner|bandit|" + GIT + r"(diff|log|show|status|"
-                             r"ls-files|grep)|rg|grep|cat|head|tail|wc|ls|find|jq|python3?\s+-m\s+pip\s+index)\b")
-        if WRITING.search(cmd) or not allowed.match(cmd):
+        calls = plain_commands(_raw)
+        if not calls or not all(reads_only(c) for c in calls):
             deny("delixcrew: role 'security' may run only read-only scanners and git read commands "
-                 "(gitleaks, semgrep, pip-audit, trivy, git [-C <dir>] diff/log/show, rg/grep/cat).")
+                 "(gitleaks, semgrep, pip-audit, trivy, git [-C <dir>] diff/log/show, rg/grep/cat), each in a plain "
+                 "form: listed options only, patterns in single quotes, no variable, substitution, cd or redirect to a "
+                 "file. Use Read, Grep or Glob for the rest.")
         sys.exit(0)
     deny(f"delixcrew: role '{agent}' is read-only; it cannot run Bash.")
 
@@ -499,6 +667,9 @@ try:
 except CardUnknown as e:
     deny(GIT_DENY.format(e.args[0]))
 git_budget(None)
+if not g:  # T118: read_input gives {} for input it cannot parse; no rule above saw the command, in any session
+    deny("delixcrew: the hook could not read this tool call, so none of its rules can be applied. Send the command "
+         "again in a simpler form.")
 if not card:
     sys.exit(0)
 

@@ -2,6 +2,29 @@
 
 Earlier versions: git history and the [v0.2.0 release](https://github.com/tahircengiz/delixcrew/releases/tag/v0.2.0).
 
+## 0.13.1 — 2026-12-27
+
+- **Security: the security reviewer's Bash rule reads the whole command** (🔐 T118): the hook that keeps
+  `delixcrew:security` read-only checked how a command line began and looked for known write commands. A line that began
+  with an allowed command could still start another program or write a file, through a second command, a substitution or
+  an option of an allowed tool. The role reads the change under review, so text in that change could have led it there.
+  Now every command of the line has to be on the hook's list, with listed options and in a plain form; everything else is
+  denied. Git, gitleaks, semgrep and trivy also do not start where git would take a folder without `.git` as a
+  repository.
+  Affected: every version up to 0.13.0; update to 0.13.1. A security advisory follows the release.
+- **What you notice in a review:** `cd`, `awk`, `diff`, `python3 -c` and most `sed` scripts are now denied anywhere in
+  the role's command line; before, they passed after an allowed first command. The role uses `git -C <dir>`, Read, Grep
+  and Glob instead, and its prompt says so. A quoted `>` in a search pattern is no longer
+  taken for a redirect. Your project files need no change. An agent of your own project that is named `security` gets the
+  same rule, as before.
+- **The Bash hook denies a call that it cannot read, in every session** (🔐 T118): input that is not JSON or is nested too
+  deep passed without any rule. Now it is denied with a message, as the write hook does in a card's worktree since 0.12.0.
+  No normal call is known to look like this.
+- **A check that job E proposes has a narrower form** (T118): `templates/contrarian-brief.md` now says which characters a
+  command may hold for the lead to run it without asking you. A read outside the repository, or of a file that may hold a
+  secret, goes to you first. This is skill text, not a hook.
+- Evals: skipped, no case covers the security role, its Bash rule or the job E brief; 1 in a row.
+
 ## 0.13.0 — 2026-12-27
 
 - **The failing test is a commit of its own** (T115, #183): on a card with a failing test the implementer commits the
