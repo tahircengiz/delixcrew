@@ -2,6 +2,19 @@
 
 Earlier versions: git history and the [v0.2.0 release](https://github.com/tahircengiz/delixcrew/releases/tag/v0.2.0).
 
+## 0.13.2 — 2026-12-27
+
+- **The Bash write rule reads the two forms that Known limits named, and one more** (🔐 T121, I035, K389, K390): in a card
+  worktree it now sees a protected target after a redirect operator that a backslash newline splits (`>\` newline
+  `|auth/x.py`), and in a `cp`, `mv` or `tee` command after a `$'…'` word that holds an escaped quote and then a `;`, `&`
+  or `|` (`cp $'a\'b;c' auth/x.py`). It also reads a target written as `$'path'` or `$"path"` the way it reads `'path'`
+  and `"path"`. Every command denied before is still denied. The rule still reads words, not the shell's grammar, so
+  another form can hide a target.
+- **Two skill references point to the right section** (T120, I041, I099): the review skill named a step of the verify
+  skill that holds no recipe; it now names the **Remote isolated unit test** gate in §1. The intake skill cited old line
+  numbers of the architect role; it now names job D, **Feature**. `tests/skill_refs_tests.sh` checks both.
+- Evals: skipped, no case covers the Bash write rule or the two skill references; 2 in a row.
+
 ## 0.13.1 — 2026-12-27
 
 - **Security: the security reviewer's Bash rule reads the whole command** (🔐 T118): the hook that keeps
