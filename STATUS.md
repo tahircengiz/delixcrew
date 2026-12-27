@@ -43,14 +43,12 @@ Son kapanan bölüm §49 (0.13.1 sürümü, T118 ve T119).
 Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart: T120, T121 (§50); 88 kart `accepted`.
 
 **Bakımcıda**
-- 0.13.1'in güvenlik duyurusu: taslak depo dışı notta, yayın kararı bekliyor (§49).
 - Claude dizinine başvuru, iki plugin ayrı ayrı (§36.3).
 - VS Code'da gerçek pano koşusu ve M1 ölçümü (§31.7, §32.8).
 - Güvenlik duyurusu taslakları (§20.5, §29) ve 0.9.0 sonrası bakımcı adımları (§28.5; doğrulanmadı).
 - GitHub issue'ları: #100 triage bekliyor; #11 `deferred`, #12 `accepted`, #13 `needs-info`.
 
 **Lead'de**
-- I020 0.13.1'de yeniden üretilip karara bağlanacak (T118'in lead adımı, §49).
 - T121 incelemesinden bir Low, depo dışı notta (K418); karar bekliyor (§50).
 - Intake'te karar bekleyen: I060, I061. Kalan `needs-info` ve `defer`
   öğeleri `docs/delix/intake.json`'da.

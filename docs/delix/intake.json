@@ -412,13 +412,18 @@
         "misleading_doc": false,
         "blocks_flow": false,
         "against_principle": false,
-        "reproduced": "not-tried",
-        "covered_by": null
+        "reproduced": "no",
+        "covered_by": "T118"
       },
-      "decision": "needs-info",
+      "decision": "duplicate",
       "basis": "table",
-      "reason": "Not reproduced on current main yet; the table asks for a reproduction before a decision.",
-      "consent": null,
+      "reason": "Fixed on main by T118 (0.13.1): the rule reads the whole line, so a quoted greater-than sign passes and a real redirect to a file is still denied.",
+      "consent": {
+        "decision": "duplicate",
+        "table": "duplicate",
+        "events": 1,
+        "at": "2026-12-27T16:54:06Z"
+      },
       "work": null
     },
     {
