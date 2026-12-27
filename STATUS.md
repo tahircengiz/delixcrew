@@ -1,6 +1,6 @@
 # STATUS: delixcrew güncel durum
 
-**Son güncelleme:** 2026-12-27 · Sıradaki K numarası: K850
+**Son güncelleme:** 2026-12-27 · Sıradaki K numarası: K854
 
 - **delixcrew:** 0.13.0 (2026-12-27; etiket `v0.13.0`, GitHub Release)
 - **delix-board:** 0.3.1 (2026-12-25)
@@ -13,7 +13,7 @@ satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 48) de ora
 - En fazla 8.192 bayt; `tests/status_tests.sh` boyutu, delixcrew sürümünü ve K numarasını denetler.
 - Süren işin bölümü burada yazılır; iş kapanınca `STATUS-history.md`'nin sonuna taşınır, açık kalanı "Açık iş"e tek
   satır iner. Geçmişteki satırlar değişmez, yalnız sona eklenir.
-- Sıradaki bölüm §49; karar numarası yukarıdaki satırda. Numara almadan önce `git fetch` ile
+- Sıradaki bölüm §50; karar numarası yukarıdaki satırda. Numara almadan önce `git fetch` ile
   `origin/main`'e ve açık PR'lara bak.
 - Repo public: düzeltilmemiş güvenlik bulgusunun özü buraya yazılmaz, yalnız "depo dışı notta" denir (K418).
 
@@ -21,11 +21,22 @@ satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 48) de ora
 
 Son kapanan bölüm §48 (0.13.0 sürümü, T117).
 
-Süren iş yok.
+### 49. Spec L'den kalan security notları (2026-12-27, T118 🔐, yan oturum)
+
+| # | Adım | Durum |
+|---|---|---|
+| 49.1 | Kart T118 (boy S · Tier 3, dalga 76); architect FIX ve security 🔐 HUMAN_APPROVAL, bulgular prototipte işlendi; kapı 1: bakımcı 2026-12-27 | ✔ |
+| 49.2 | Uygulama, yerel commit'ler; push edilmeden durur | ◐ |
+| 49.3 | Belge ve sürüm kartı; PR, merge ve sürüm aynı gün, her biri ayrı onayla | ◻ |
+
+- **K850** (bakımcı) T112'den kalan Low da T118'dedir; ayrıntı düzeltme çıkana dek yalnız depo dışı notta (K418).
+- **K851** (bakımcı) `lead.py check` yan oturumu reddettiği için kayıtlar bu dalda yazılır; kayıtlı lead değişmedi.
+- **K852** (bakımcı) T118 uygulayıcı oturumu olmadan bu oturumda uygulanır (T116 gibi).
+- **K853** (bakımcı) T118, sürüm kartı hazır olana dek push edilmez (K811 gibi).
 
 ## Açık iş
 
-Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart yok; 86 kart `accepted`.
+Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart: T118 (§49); 86 kart `accepted`.
 
 **Bakımcıda**
 - Claude dizinine başvuru, iki plugin ayrı ayrı (§36.3).
@@ -34,11 +45,8 @@ Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık ka
 - GitHub issue'ları: #100 triage bekliyor; #11 `deferred`, #12 `accepted`, #13 `needs-info`.
 
 **Lead'de**
-- Sırada: Spec L incelemelerinden kalan security notları için tek Tier 3 kart; ayrıntı depo dışı notta (K826).
 - Intake, kabul edilmiş ama işe bağlanmamış: I035, I041, I099. Karar bekleyen: I060, I061. Kalan `needs-info` ve `defer`
   öğeleri `docs/delix/intake.json`'da.
-- T112 incelemesinden bir Low, depo dışı notta (K418); karar bekliyor (§43). Intake'e
-  bakımcının kararından sonra yazılır (intake skill'i, `add` 2).
 - #158 incelemesinden iki düşük not; biri raporda, biri depo dışı notta (§37).
 
 **Canlı denenmedi**

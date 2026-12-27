@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/L-contrarian-review.md",
   "size": "M",
-  "updated": "2026-12-27T14:42:13Z",
+  "updated": "2026-12-27T15:47:32Z",
   "env_owner": null,
   "waves": [
     {
@@ -490,6 +490,13 @@
         "T117"
       ],
       "note": "Release 0.13.0 (K844-K849): version, CHANGELOG with the first Evals line, README and site texts of T115 and T116. Tier 3 (plugin.json). The evals run once before the merge, after the maintainer's own yes for the run. From a side session; the registered lead did not change."
+    },
+    {
+      "wave": 76,
+      "cards": [
+        "T118"
+      ],
+      "note": "Tier 3 card (scripts/bash_gate.py): the remaining notes of the Spec L security reviews (K826, K850-K853, details outside the repository, K418). Gate 1 2026-12-27. Not pushed before its release card is ready. From a side session; the registered lead did not change."
     }
   ],
   "cards": {
@@ -4794,6 +4801,18 @@
         "at": "2026-12-27T14:38:28Z"
       },
       "archived_at": null
+    },
+    "T118": {
+      "file": "docs/delix/tasks/T118-reviewer-side-notes.md",
+      "role": "backend",
+      "tier": 3,
+      "status": "in_progress",
+      "pr": null,
+      "rounds": 0,
+      "cost_usd": null,
+      "spec": null,
+      "session_id": null,
+      "agents": []
     }
   },
   "status_values": [
