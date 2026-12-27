@@ -30,7 +30,7 @@ change. In doubt, `add`.
 Read the spec and the repo; split the work into the fewest cards with **disjoint file sets**. Every card carries all
 fields of `templates/task-card.md`: id, size, tier, role tag (backend / frontend / ui-ux / devops / docs), goal + REQ link, **Files**
 (full paths; create / modify with line range / test), **Interfaces**, **Global Constraints**, **Steps** (failing test →
-red → implement → green → commit), **Verification command + expected output**, **Review Focus**, **Don'ts**,
+red → test commit → implement → green → commit), **Verification command + expected output**, **Review Focus**, **Don'ts**,
 **Report contract**. Cards are written for "a junior with no project context who is reluctant to test": leave nothing
 to guess. Under the verification command, `**App flow:**` names the steps to try in the running app and what is seen,
 when the project has `.claude/skills/verify-app/SKILL.md` and the card changes running behaviour or the `verify-app`

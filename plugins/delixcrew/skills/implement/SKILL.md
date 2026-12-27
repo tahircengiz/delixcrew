@@ -36,6 +36,16 @@ role tag.
 ## 1. Test-first
 - For every WHEN/THEN of the card write a **failing test** first (a new test file or a new test function only; changing
   an existing test, adding `skip/xfail`, deleting an assert are **forbidden**). Run it, see red; note the output.
+- **Red commit:** commit these tests alone, before any implementation, as `T<nnn>: test <what>`: test files and their
+  fixtures only. The implementation starts in the next commit. Put the failing lines into the report's `Red commit`
+  line. A card without a failing test (docs, CI or release only, a refactor, or tests for behaviour that already exists)
+  skips this and writes `none: <why>` there.
+  - Do not end the turn or push while the tests are red, except to stop with `NEEDS_CONTEXT` or `BLOCKED`: the Stop gate
+    runs them at every stop, CI at every push.
+  - In a fix round, a finding that needs a new test gets its own test commit before the fix.
+  - If the project's own commit hook refuses red tests, never use `--no-verify`: make one commit and write why in the
+    `Red commit` line. The same line says it when the order went wrong; never rewrite commits to make the order look
+    right.
 - If a test is wrong or contradicts the spec, stop and explain (`NEEDS_CONTEXT`); do not bend the test.
 
 ## 2. Implement

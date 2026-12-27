@@ -19,7 +19,8 @@
 - …
 
 ## Steps
-1. Write a failing test (`tests/test_x.py::test_y`), run it, see **red**.
+1. Write a failing test (`tests/test_x.py::test_y`), run it, see **red**; commit it alone:
+   `T<nnn>: test <what>`.
 2. Implement (only the paths in Files).
 3. Run, see **green**; `ruff`/`mypy` clean.
 4. Commit: `T<nnn>: <what>`; open a PR, body includes "How I tested" (command + output).
