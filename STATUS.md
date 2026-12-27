@@ -2,11 +2,11 @@
 
 **Son güncelleme:** 2026-12-27 · Sıradaki K numarası: K850
 
-- **delixcrew:** 0.13.0 (2026-12-27; etiket ve GitHub Release merge'den sonra)
+- **delixcrew:** 0.13.0 (2026-12-27; etiket `v0.13.0`, GitHub Release)
 - **delix-board:** 0.3.1 (2026-12-25)
 
-**Geçmiş:** §1–§47, K1–K843 ve eski `STATUS.md:<satır>` atıfları artık [STATUS-history.md](STATUS-history.md)'dedir;
-satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 47) de orayı gösterir.
+**Geçmiş:** §1–§48, K1–K849 ve eski `STATUS.md:<satır>` atıfları artık [STATUS-history.md](STATUS-history.md)'dedir;
+satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 48) de orayı gösterir.
 
 ## Bu dosya nasıl yazılır
 
@@ -19,31 +19,16 @@ satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 47) de ora
 
 ## Süren iş
 
-Son kapanan bölüm §47 (O8 ve O5, T116).
+Son kapanan bölüm §48 (0.13.0 sürümü, T117).
 
-### 48. 0.13.0 sürümü (2026-12-27, T117 🔐, yan oturum)
-
-| # | Adım | Durum |
-|---|---|---|
-| 48.1 | Kart T117 (boy S · Tier 3, dalga 75); 30 düzenleme karalama kopyasında denendi, architect ve security okudu | ✔ |
-| 48.2 | Kapı 1: kart onayı, bakımcı 2026-12-27 | ✔ |
-| 48.3 | Uygulama ve eval koşusu (bakımcı onayıyla, 2026-12-27): 6 case'in 6'sı geçti, 5,48 USD, 197 sn | ✔ |
-| 48.4 | PR #188; inceleme tek tur: qa ACCEPT_WITH_NOTES (2 P2, düzeltildi), security 🔐 HUMAN_APPROVAL (yalnız korumalı yol) | ✔ |
-| 48.5 | Kapı 2 (merge), etiket ve GitHub Release; her biri ayrı onay | ◻ |
-
-- **K844** (bakımcı) `lead.py check` yan oturumu reddettiği için kayıtlar bu dalda yazılır; kayıtlı lead değişmedi.
-- **K845** (bakımcı) Sürüm 0.13.0: T115 akışa bir adım, incelemeye bir denetim ekler (0.11.0 gibi).
-- **K846** (bakımcı) Eval paketi bu sürümde bir kez, merge'den önce koşar; koşudan hemen önce ayrıca sorulur.
-- **K847** (bakımcı, kapı 1 ile) Uygulayıcı oturumu yok; kart ve değişiklik tek PR'da.
-- **K848** (lead, geri alınır) Yeni Known limits metni README ile birlikte kullanım sayfalarına da girer.
-- **K849** (lead, geri alınır) `dispatch` düzeltmesi CHANGELOG'da ayrı madde; `.delix/commits.txt` dosya listelerine girmez.
+Süren iş yok.
 
 ## Açık iş
 
-Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart T117; 85 kart `accepted`.
+Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart yok; 86 kart `accepted`.
 
 **Bakımcıda**
-- T117: kapı 2 (PR #188), etiket ve GitHub Release onayları (§48).
+- Kurulu delixcrew kopyasını 0.13.0'a güncellemek (ana checkout, `/mac-change`; §48).
 - Claude dizinine başvuru, iki plugin ayrı ayrı (§36.3).
 - VS Code'da gerçek pano koşusu ve M1 ölçümü (§31.7, §32.8).
 - Güvenlik duyurusu taslakları (§20.5, §29) ve 0.9.0 sonrası bakımcı adımları (§28.5; doğrulanmadı).

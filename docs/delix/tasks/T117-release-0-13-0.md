@@ -432,3 +432,5 @@ outputs, the eval command with its cost, and the result of the live check of the
 - Round 1 (`df334a4`, PR #188): qa ACCEPT_WITH_NOTES (2 P2), security 🔐 HUMAN_APPROVAL for the protected path only, no
   finding. The lead fixed both P2 before the merge: one CHANGELOG sentence (the fetch refreshes `origin/<card branch>`, not
   the branch) and three missing Verification lines in the PR body. No fix round.
+- Delta after round 1 (four files, records and one CHANGELOG sentence): qa ACCEPT. Gate 2: the maintainer, 2026-12-27;
+  squash merge `be29c3c`. Tag `v0.13.0` and the GitHub Release followed, each on its own yes.
