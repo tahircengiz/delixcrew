@@ -4,13 +4,14 @@
 |---|---|---|---|---|---|
 | T121 | S | 3 | backend | 78 | open |
 
-> 🔐 Tier 3: `plugins/delixcrew/scripts/bash_gate.py` is a protected path (`docs/delix/delix.json`). The lead adds the
-> `**🔐 Approved:**` line under the table after the maintainer's own yes for this card in chat. Without that line, stop
-> with `NEEDS_CONTEXT`.
+**🔐 Approved:** 2026-12-27 tahircengiz
+
+> 🔐 Tier 3: `plugins/delixcrew/scripts/bash_gate.py` is a protected path (`docs/delix/delix.json`). Without the
+> `**🔐 Approved:**` line above, stop with `NEEDS_CONTEXT`.
 >
-> **Starts after T118 and its release card T119 are merged.** T118 edits another part of the same file, and T119 cuts a
-> release whose Known limits still name these two forms. The lead then refreshes the base, the line numbers and the
-> sha256s below, applies the card to the new main once more, and only then dispatches it.
+> **Do not start from this copy (as T112, K418).** It is the text of gate 1 on the base `65716fe`. The lead gives the
+> final text, refreshed on the current main, to the card session in its own worktree; it replaces this file with the card's
+> PR, which waits for the release card.
 
 **Goal (1 sentence):** In a card worktree the Bash hook also denies a write to a protected path when a backslash newline
 stands between the characters of a redirect operator (K389), or when a `$'…'` word with an escaped quote stands before the

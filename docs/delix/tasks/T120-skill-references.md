@@ -4,14 +4,13 @@
 |---|---|---|---|---|---|
 | T120 | S | 1 | docs | 78 | open |
 
-> **Merged after the release card T119**, so that no release ships it without its CHANGELOG line. It shares no file
-> with T118, T119 or T121.
+> Its CHANGELOG line goes with the next release card. It shares no file with T121.
 
 **Goal (1 sentence):** The review skill sends the lead to the section of the verify skill that holds the remote unit-test
 recipe, the intake skill names the architect section that holds the delix principles, and a test keeps both true. ·
 **Spec:** none (size S; gate 1 is this card's approval). Source: intake I041 (F045) and I099 (L.close.4), both `accept`.
 
-**Today** (reproduced on `65716fe`):
+**Today** (reproduced on `d21650b`):
 - `skills/review/SKILL.md:33` says "use the `/delixcrew:verify` step 3 recipe". The verify skill numbers its sections;
   section 3 is "Verdict and report" (`skills/verify/SKILL.md:75`). The recipe is item 3 of section 1, "Deterministic
   gates" (`:41`).
@@ -24,7 +23,7 @@ recipe, the intake skill names the architect section that holds the delix princi
 - Modify: `plugins/delixcrew/skills/review/SKILL.md` (one sentence in §1)
 - Modify: `plugins/delixcrew/skills/intake/SKILL.md` (E6 in "Evidence")
 
-**Docs/site:** none. README and site do not name either reference. The CHANGELOG line goes with the release card after T119
+**Docs/site:** none. README and site do not name either reference. The CHANGELOG line goes with the next release card
 (text at the end).
 
 ## Interfaces
@@ -37,7 +36,7 @@ recipe, the intake skill names the architect section that holds the delix princi
 - English; added lines have at most 120 characters. No new dependency. No rule of either skill changes, only where it points.
 
 ## Steps
-Base `65716fe`; line numbers are against it. Use the Edit tool; every Find occurs exactly once. If one does not match, stop
+Base `d21650b`; line numbers are against it. Use the Edit tool; every Find occurs exactly once. If one does not match, stop
 with `NEEDS_CONTEXT`.
 
 1. **Failing test.** Create the file with exactly this text:
@@ -127,8 +126,8 @@ Find:
 ```
 
 3. **Green.** Run Verification 1 to 3. Commit the two files by name:
-   `T120: review and intake name the right sections (I041, I099)`. Run Verification 4, push, open the PR with `## How I tested` (the red and the
-   green run).
+   `T120: review and intake name the right sections (I041, I099)`. Run Verification 4, push,
+   open the PR with `## How I tested` (the red and the green run).
 
 ## Verification command → expected output
 1. `bash tests/skill_refs_tests.sh | tail -n 1` → `ALL PASSED`; `bash tests/skill_refs_tests.sh | grep -c '^ok '` → `4`
@@ -161,11 +160,12 @@ CHANGELOG entry:
   skill that holds no recipe; it now names the **Remote isolated unit test** gate in §1. The intake skill cited old line
   numbers of the architect role; it now names job D, **Feature**. `tests/skill_refs_tests.sh` checks both.
 
-## Lead check (prototype on `65716fe`, 2026-12-27)
+## Lead check (prototype on `d21650b`, 2026-12-27)
 The card's text alone was applied to a fresh copy of the base: 2 edits, every Find exactly once.
-- Red: two `FAIL `, two `ok`. Green: `ALL PASSED`, 4 `ok`; the same on Python 3.9.6 and 3.13, and on the T118 branch.
-- Full suite with this card and T121 together: 46 files, all passed, 236 s.
-- Architect: FIX (1 P1, 1 P2 for this card), both applied: the order after T119, and a wider check for line-number
+- Red: two `FAIL `, two `ok`. Green: `ALL PASSED`, 4 `ok`; the same on Python 3.9.6 and 3.13, and on main before 0.13.1.
+- Refreshed on `d21650b` (0.13.1) after gate 1: every Find still occurs exactly once at the same lines.
+- Full suite with this card and T121 together: 46 files, all passed, 236 s (on `65716fe`).
+- Architect: FIX (1 P1, 1 P2 for this card), both applied: the order after the release card of the day, and a wider check for line-number
   citations is out, because the two intake items do not ask for it.
 
 After sha256 (16 hex); a difference is not a failure by itself, the Verification outputs decide:

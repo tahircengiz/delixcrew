@@ -1,6 +1,6 @@
 # STATUS: delixcrew güncel durum
 
-**Son güncelleme:** 2026-12-27 · Sıradaki K numarası: K856
+**Son güncelleme:** 2026-12-27 · Sıradaki K numarası: K862
 
 - **delixcrew:** 0.13.1 (2026-12-27; etiket `v0.13.1`, GitHub Release)
 - **delix-board:** 0.3.1 (2026-12-25)
@@ -13,7 +13,7 @@ satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 49) de ora
 - En fazla 8.192 bayt; `tests/status_tests.sh` boyutu, delixcrew sürümünü ve K numarasını denetler.
 - Süren işin bölümü burada yazılır; iş kapanınca `STATUS-history.md`'nin sonuna taşınır, açık kalanı "Açık iş"e tek
   satır iner. Geçmişteki satırlar değişmez, yalnız sona eklenir.
-- Sıradaki bölüm §50; karar numarası yukarıdaki satırda. Numara almadan önce `git fetch` ile
+- Sıradaki bölüm §51; karar numarası yukarıdaki satırda. Numara almadan önce `git fetch` ile
   `origin/main`'e ve açık PR'lara bak.
 - Repo public: düzeltilmemiş güvenlik bulgusunun özü buraya yazılmaz, yalnız "depo dışı notta" denir (K418).
 
@@ -21,11 +21,26 @@ satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 49) de ora
 
 Son kapanan bölüm §49 (0.13.1 sürümü, T118 ve T119).
 
-Süren iş yok.
+### 50. T120 ve T121 kartları (2026-12-27, I035, I041, I099, yan oturum)
+
+| # | Adım | Durum |
+|---|---|---|
+| 50.1 | Üç intake öğesi yeniden üretildi; T120 (boy S · Tier 1) ve T121 🔐 (boy S · Tier 3), dalga 78, prototipte denendi | ✔ |
+| 50.2 | Architect FIX ve security 🔐 HUMAN_APPROVAL, bulgular işlendi; kapı 1: bakımcı 2026-12-27 | ✔ |
+| 50.3 | T120 uygulaması, PR | ◻ |
+| 50.4 | T121 uygulaması, yerel commit'ler; push edilmeden durur | ◻ |
+| 50.5 | T121'in sürüm kartı; ikisi birlikte push ve merge, her biri ayrı onayla | ◻ |
+
+- **K856** T121, T118 ve T119 birleştikten sonra başlar (birleşti; kart `d21650b` üzerinde tazelendi).
+- **K857** T120 ile T121 ayrı kart kalır; katmanları ve riskleri farklı.
+- **K858** T121 eski okumayı değiştirmez, yalnız okuma ekler; önce reddedilen komut reddedilmeye devam eder.
+- **K859** Skill'lerde satır numaralı atfı genel olarak yasaklayan bir denetim T120'nin kapsamında değil.
+- **K860** T121'in son metni lead'in yerel dalında; buradaki kopyadan başlanmaz (K418).
+- **K861** T121, sürüm kartı hazır olana dek push edilmez (K853 gibi).
 
 ## Açık iş
 
-Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart yok; 88 kart `accepted`.
+Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart: T120, T121 (§50); 88 kart `accepted`.
 
 **Bakımcıda**
 - 0.13.1'in güvenlik duyurusu: taslak depo dışı notta, yayın kararı bekliyor (§49).
@@ -36,7 +51,8 @@ Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık ka
 
 **Lead'de**
 - I020 0.13.1'de yeniden üretilip karara bağlanacak (T118'in lead adımı, §49).
-- Intake, kabul edilmiş ama işe bağlanmamış: I035, I041, I099. Karar bekleyen: I060, I061. Kalan `needs-info` ve `defer`
+- T121 incelemesinden bir Low, depo dışı notta (K418); karar bekliyor (§50).
+- Intake'te karar bekleyen: I060, I061. Kalan `needs-info` ve `defer`
   öğeleri `docs/delix/intake.json`'da.
 - #158 incelemesinden iki düşük not; biri raporda, biri depo dışı notta (§37).
 
