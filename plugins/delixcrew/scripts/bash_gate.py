@@ -701,14 +701,25 @@ protected = cfg.get("protected_paths") or []
 # blanks, `;`, `&`, `|`) and also at `<` and `>`, stripped of quotes, `(`, `)` and backticks. Each step is a disjoint
 # class, a bounded repeat or a quote scan (ReDoS), and a substitution ends at its first `)` even inside quotes; each
 # distinct target is matched once.
-_WORDS = re.compile(r"""\b(?:cp|mv|tee)\b((?:[$<>]\([^()]*\)|`[^`]*`"""
-                    r"""|&?[<>]+[&|!]{0,2}|[^;&|\\'"]|\\[\s\S]|'[^']*'|"(?:[^"\\]|\\[\s\S])*"|['"\\])*)""", re.I)
+# T121: the text is read as it is and, with `_AWORDS`, without its backslash newlines, which bash drops also between the
+# characters of an operator (K389); there a `$'...'` word ends at its first quote no backslash escapes (K390).
+_LIST = (r"""[$<>]\([^()]*\)|`[^`]*`"""
+         r"""|&?[<>]+[&|!]{0,2}|[^;&|\\'"]|\\[\s\S]|'[^']*'|"(?:[^"\\]|\\[\s\S])*"|['"\\]""")
+_WORDS = re.compile(r"\b(?:cp|mv|tee)\b((?:" + _LIST + ")*)", re.I)
+_AWORDS = re.compile(r"\b(?:cp|mv|tee)\b((?:\$'(?:[^'\\]|\\[\s\S])*'|" + _LIST + ")*)", re.I)
 _REDIR = re.compile(r">[>|&!]{0,3}(?:\s|\\\n)*([^\s;&|<>]+)")
-targets = [m.group(1) for m in re.finditer(r">>?\s+([^\s;&|]+)", cmd)]
-targets += [p for m in _REDIR.finditer(cmd) for p in (m.group(1), *re.split(r"[()`]+", m.group(1)))]
-for m in _WORDS.finditer(cmd):
-    targets += [w for w in re.split(r"[\s;&|]+", m.group(1)) if w]
-    targets += [w.strip("()`'\"") for w in re.split(r"[\s<>;&|]+", m.group(1)) if w]
+# An escaped pair stays, and so does a backslash newline before cp, mv or tee: it can end a comment. After `$$` (the
+# process id) zsh reads `$'...'` as in `_joined`, bash a plain quote as in `_plain`.
+_joined = re.sub(r"(\\\n(?!(?:cp|mv|tee)\b))|\\[\s\S]", lambda m: "" if m.group(1) else m.group(), cmd, flags=re.I)
+_plain = re.sub(r"\\[\s\S]|\$\$(?!\()", lambda m: "0" if m.group() == "$$" else m.group(), _joined)
+targets = []
+for text, pattern in ((cmd, _WORDS), (_joined, _AWORDS), (_plain, _AWORDS)):
+    targets += [m.group(1) for m in re.finditer(r">>?\s+([^\s;&|]+)", text)]
+    targets += [p for m in _REDIR.finditer(text) for p in (m.group(1), *re.split(r"[()`]+", m.group(1)))]
+    for m in pattern.finditer(text):
+        targets += [w for w in re.split(r"[\s;&|]+", m.group(1)) if w]
+        targets += [w.strip("()`'\"") for w in re.split(r"[\s<>;&|]+", m.group(1)) if w]
+targets += [t[1:] for t in targets if t[:2] in ("$'", '$"')]  # these quote as '...' and "..." do
 for t in dict.fromkeys(targets):
     target = t.strip("'\"")
     d = matches(target, protected, cwd)
