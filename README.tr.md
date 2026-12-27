@@ -88,7 +88,7 @@ Kendi sürümü vardır: `claude plugin marketplace update delixcrew` komutundan
 | 1 | `/delixcrew:start <istek>` | Bağlam okunur; isteğin 1–3 kontrol edilebilir ölçütle yeniden yazılır, **size** (S/M/L: süreç ağırlığı) ve **tier** (1/2/3: kapılar) önerilir; kabul edince `docs/delix/` kurulur. S ise tek kart. Kesin satırları tek mesaja sığan S boyunda, Tier 1 bir değişiklikte kart da gerekmez (`Mode: direct`): lead düzenlemeleri ve dalı gösterir; yalnız evet'inden sonra yapar, testleri koşar ve o dala commit'ler. |
 | 2 | `/delixcrew:spec` | Grill (tek soru, önerili) → `docs/delix/SPEC.md` (SHALL + WHEN/THEN); `architect` (+ Tier 3'te `security`) inceler; L'de EGM. Yalnız UI işinde bir design system adımı: spec `DESIGN.md`'ye (ya da repodaki token dosyasına) bağlanır, ikisi de yoksa `DESIGN.md` üretilir. M ve L'de kapı 1'den önce salt-okunur `architect` mihenk (contrarian look, job E) yapar, yani spec'in premortem'ini: spec uygulandı ve başarısız oldu varsayar, olası nedenleri her birine tek somut tamamlamayla tavsiye olarak yazar; mihengi sohbette her karar için sen de isteyebilirsin (aynı alt ajan ya da, istersen, ayrı oturum). **Kapı 1.** |
 | 3 | `/delixcrew:dispatch` | `architect` kartları ve wave planını yazar; çakışma kontrolü; dispatch prompt'ları; uygulayıcı oturumları (en çok 3 paralel). Her repoda bir kez, ilk oturumdan önce, Stop gate komutlarını ana checkout'ta kendi terminalinizden onaylarsınız: `python3 <plugin dir>/scripts/trust.py allow`, sonra `TRUST <hash>` yazarak (bkz. [Bu plugin makinende ne yapar](#bu-plugin-makinende-ne-yapar)). `STATE.json`'daki her kart kaydı `file` alır: uygulayıcının `.delix/card`'a yazdığı kart yolunun aynısı; hook'lar bir kartı yalnız bununla bitmiş sayar. İlk oturumdan önce ekip lideri `git symbolic-ref --short refs/remotes/origin/HEAD` komutunun `origin/<default_branch>` yazdığını denetler; `default_branch`'i ana checkout'taki `docs/delix/delix.json`'dan okur, kart dalının değiştirebileceği kart worktree'si kopyasından asla. Yazmıyorsa `git remote set-head origin <default_branch>` komutunu ana checkout'ta çalıştırıp çalıştırmayacağını sorar ve yalnız siz seçince çalıştırır. O dosyada `default_branch` yoksa (şablon `"main"` yazar) onu remote'unuzun varsayılan dalıyla ekleyin, sonra dosyayı ilk oturumdan önce commit edip push edin: denetim ona dayanır, o olmadan da yazma hook'u başka yeri gösteren bir origin/HEAD için `Cause:` cümlesi eklemez. |
-| 4 | `/delixcrew:implement <kart>` | Uygulayıcı oturumda: test-first, yalnız kartın dosyaları, PR, `.delix/report.md`. Projende kendi `.claude/skills/verify-app/SKILL.md` dosyan (uygulama yerelde nasıl açılır ve kullanılır) varsa ve kart çalışan davranışı değiştiriyorsa uygulayıcı kartın App flow satırı için onu da uygular, `qa` sonucu `.delix/evidence/app.md`'den okur; bu skill yoksa bir şey değişmez. |
+| 4 | `/delixcrew:implement <kart>` | Uygulayıcı oturumda: test-first, başarısız test ayrı ve ilk commit, yalnız kartın dosyaları, PR, `.delix/report.md`. Projende kendi `.claude/skills/verify-app/SKILL.md` dosyan (uygulama yerelde nasıl açılır ve kullanılır) varsa ve kart çalışan davranışı değiştiriyorsa uygulayıcı kartın App flow satırı için onu da uygular, `qa` sonucu `.delix/evidence/app.md`'den okur; bu skill yoksa bir şey değişmez. |
 | 5 | `/delixcrew:review <kart>` | Deterministik kapılar → `qa` (+ `security`) sıfır bağlamla → ≤ 3 düzeltme turu → **Kapı 2 (merge, insan).** Merge'den sonra lead bunu kaydeder: kart `accepted` olur; merge edilen uç inceleyicilerin gördüğü commit değilse `escalated` (K297). Kart tur sınırını aşınca seçeneklerden önce kartın yaklaşımı için mihenk (job E) çalışır. |
 | 6 | `/delixcrew:close` | STATUS/CHANGELOG, ölçüm (maliyet, tur, job E çağrıları ve tamamlamaları), drift kontrolü, dersler önerilmeden önce kapanış taslağına mihenk (job E), onaylı bellek yazımı, worktree temizliği. |
 | kısa yol | `/delixcrew:verify <dal\|commit\|dizin>` | Kartsız yapılmış işi (tek oturum ya da sen) **yalnız doğrular** (K43): gitleaks, yerel test, uzak **izole** birim testi (ayrı dizin + ayrı imaj, canlı stack'e dokunmaz), istenirse `--full`; `qa` (+ `security`) **tek geçiş**, düzeltme turu yok → `docs/delix/verifications/<tarih>-<ad>.md` raporu (ACCEPT / FIX, 🔐) ve `STATE.json.verifications`. S/M + iyi tarif + Tier ≤ 2 işte `/delixcrew:start` bunu önerir ve kabul edince brief'i (ölçütler, test-first kuralları) yazar: onu yeni bir oturuma yapıştırır, sonra `--request` ile verirsin; tam akış Tier 3 / paralel kart / belirsiz spec'e. |
@@ -319,8 +319,9 @@ silin, veya terimleri `enable --terms` ile yeniden verin. Kapalıyken hiçbir ş
    bekler. Önizlemeden sonra metin değiştiyse durur ve yeniden önizleme ister.
 
 Claude için bilinen gönderme yolları kapalıdır: hook'lar her oturumda `feedback.py send`'i, `feedback.py`'yi `script`, `expect`, `unbuffer` ya da
-`pty.spawn` altında çalıştırmayı, delixcrew'u hedefleyen `gh issue create|comment|edit` ve `gh api … issues`
-komutlarını ve kuyruk dizinine Write/Edit'i `delixcrew: feedback is sent only by the user from their own terminal`
+`pty.spawn` altında çalıştırmayı, delixcrew'u hedefleyen `gh issue create|comment|edit` komutlarını, yine
+delixcrew'u hedefleyen, `issues` geçen ve tek bir düz okuma olmayan her `gh api` komutunu ve kuyruk dizinine
+Write/Edit'i `delixcrew: feedback is sent only by the user from their own terminal`
 mesajıyla reddeder.
 
 **Gönderim için gerekenler:** `PATH`'te `gitleaks` ve oturumu açık `gh`. `gitleaks` yoksa her taslak `BLOCKED` olur;
@@ -497,6 +498,10 @@ sağlayıcı ayarını ayar klasörünüzdeki `settings.json`'un `env` bloğunda
 testi orada hiçbir hook denetlemez, commit'ini de gizli bilgi için taramaz; çünkü uygulayıcı kapıları yalnız
 `.delix/card` varken çalışır. Skill, lead'e commit'inden önce stage edilen dosyalarda `gitleaks protect --staged`
 çalıştırmasını söyler.
+
+Kartın başarısız testinin ayrı ve ilk commit olması (T115) skill metni ve incelemedeki bir denetimdir: hiçbir hook
+zorlamaz. Sıra neyin önce yazıldığını değil, neyin önce commit edildiğini gösterir. Yalnız sıranın yanlış olması P2'dir
+ve düzeltme turu açmaz.
 
 Yazma kapısı (`scripts/write_gate.py`) yolu yalnız Write/Edit/MultiEdit/NotebookEdit araçlarından okur;
 uygulayıcının Bash ile dosya yazması (`echo >`, `sed -i`, `tee`) bu hook'un kapsamı dışıdır (`bash_gate.py` yalnız worktree içindeki

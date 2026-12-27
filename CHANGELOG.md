@@ -2,6 +2,26 @@
 
 Earlier versions: git history and the [v0.2.0 release](https://github.com/tahircengiz/delixcrew/releases/tag/v0.2.0).
 
+## 0.13.0 — 2026-12-27
+
+- **The failing test is a commit of its own** (T115, #183): on a card with a failing test the implementer commits the
+  test first, as `T<nnn>: test <what>`, and the implementation after it; the report has a `Red commit` line for the
+  failing output. In the review the lead writes the commit list to `.delix/commits.txt` and `qa` reads it: a wrong order
+  alone is P2. Only in doubt does the lead run the new tests without the change; if they all pass there, that is a
+  finding that opens a fix round. No hook enforces the order. Docs, CI and release cards, refactors and tests for existing
+  behaviour are exempt. A card that is open when you update gets at most a P2 for the missing commit.
+- **One plain read of issues with `gh api` is no longer denied** (🔐 T116, #186): the Bash hook denied every `gh api`
+  command that names `issues` and is aimed at delixcrew, reads too. Now one plain read passes: a single `gh api` command
+  with a literal path under `repos/` or `search/` and read-only options, with at most `2>&1` or `2>/dev/null` and one pipe
+  into `head` or `tail`. Every other shape is denied as before (a field, an input file, another method, a variable, a
+  second command), and the message shows the form that passes. The rules for `gh issue`, `gh label` and other `gh api`
+  writes did not change.
+- **Adding `allowed_tools` for a running card fetches only the default branch** (#185): `/delixcrew:dispatch` told the
+  card's session to run a plain `git fetch origin` before the rebase. That also refreshes the card branch, so the later
+  `git push --force-with-lease` could overwrite a commit that someone else had pushed there. Now the step names the
+  default branch, as the upgrade note of 0.12.0 already does.
+- Evals: ran <day>, <passed> of 6 passed.
+
 ## 0.12.0 — 2026-12-26
 
 - **Security: a gap in the implementer gates is closed** (🔐 T112): in a card's worktree

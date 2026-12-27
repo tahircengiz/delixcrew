@@ -2,7 +2,7 @@
 
 **Son güncelleme:** 2026-12-27 · Sıradaki K numarası: K850
 
-- **delixcrew:** 0.12.0 (2026-12-26; etiket `v0.12.0` `1354a09`'da, GitHub Release aynı gün)
+- **delixcrew:** 0.13.0 (2026-12-27; etiket ve GitHub Release merge'den sonra)
 - **delix-board:** 0.3.1 (2026-12-25)
 
 **Geçmiş:** §1–§47, K1–K843 ve eski `STATUS.md:<satır>` atıfları artık [STATUS-history.md](STATUS-history.md)'dedir;
