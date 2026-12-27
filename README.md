@@ -159,8 +159,12 @@ What runs locally, what it writes and when it uses the network. What a feedback 
   Exactly one `cat > <path> <<'EOF'` heredoc (`>>` too; a quoted delimiter, nothing after the closing line, a path
   outside `~/.claude/delixcrew/`) is checked on its first line only, like one `feedback.py add` or `triage.py record`
   heredoc; the rule for a command naming the record and the protected-path redirect check still see the full text.
-  The security reviewer may run only commands that start with an
-  allowlisted scanner or read command and match no known write pattern; this is a pattern check, not a sandbox. The
+  In every session it also denies a call that it cannot read (not JSON, nested too deep; T118).
+  The security reviewer may run only the scanners and read commands that the hook lists, with the options it lists and
+  in a plain form (T118). The hook reads every command of the line, not only the first: between commands only `|`,
+  `||`, `&&`, `;` or a new line, a redirect only as `2>&1` or to `/dev/null`, and no variable, substitution or `cd`
+  (`git -C <dir>` passes). Git, gitleaks, semgrep and trivy do not start where git would take a folder without
+  `.git` as a repository. This is a check on the command's text, not a sandbox (see [Known limits](#known-limits)). The
   other reviewers get no Bash. In an implementer worktree it denies shell writes into a protected path inside the
   worktree. Before a `git commit` runs, `gitleaks git` reads the index as a commit on top of HEAD, with the same options
   as the scan before a push; the hook makes that commit with `git mktree` and `git commit-tree`, no ref names it, the
@@ -275,6 +279,8 @@ by these commands, each with your own accounts:
   which the lead starts in a terminal through `scripts/run_card.py` after your yes in chat (`/delixcrew:dispatch`,
   and a fix round in `/delixcrew:review`). Claude runs `gh pr merge` only after you pick it in
   the gate 2 question, and a Git actions push only after you pick it in `/delixcrew:status` (K640).
+- The security reviewer runs them in a review, when they are installed: `python3 -I -m pip index versions` asks your
+  package index, and `pip-audit`, `osv-scanner`, `trivy` and `semgrep` may ask their own services.
 - Only you run them, in your own terminal (they need a TTY and a typed `SEND <hash>` or `APPLY <hash>`):
   `feedback.py send` (`gh issue list`, `gh issue create`) and `triage.py apply` (`gh label`,
   `gh issue comment|edit|close`). Both are fixed to `github.com/tahircengiz/delixcrew` and drop `GH_HOST` and `GH_REPO` from the environment.
@@ -472,7 +478,8 @@ rule under [Feedback](#feedback) covers `gh api` here too.
 Plugin agents ignore the `permissionMode`, `hooks` and `mcpServers` fields (the constraint is `tools` + `hooks/hooks.json`).
 Hooks load in every session where the plugin is installed; the implementer gates run only when the shell's directory, or
 one above it, is the root of a card worktree (a local `.delix/card`), the reviewer gates only when `agent_type` is
-`delixcrew:*`. Experimental Agent Teams are not used. There is no plugin monitor:
+`delixcrew:*` or a bare role name (`architect`, `qa`, `security`, `scout`).
+Experimental Agent Teams are not used. There is no plugin monitor:
 the former watcher never started in the pilot and 3 diagnostic runs and was removed on 2026-11-01 (retro A9, K35).
 `/delixcrew:status` also works under `-p`. When `gitleaks` is installed, a secret scan runs before every
 implementer commit and push that the Bash hook recognises (the limits of both scans are below); otherwise a note is
@@ -500,6 +507,15 @@ changed test there, and no hook scans its commit for secrets, because the implem
 
 That a card's failing test is its own first commit (T115) is skill text and a check in the review: no hook enforces it.
 The order shows what was committed first, not what was written first. A wrong order alone is a P2 and opens no fix round.
+
+The security reviewer's Bash rule (T118) reads the text of a command. It does not see what an allowed program does on its
+own: a scanner can read settings from the files under review. gitleaks follows a `.gitleaks.toml`, a `.gitleaksignore` and
+`gitleaks:allow` comments there, so a change can hide a secret from the role's scan; `bandit` reads a `.bandit` file
+(semgrep, trivy and bandit were not measured). Some of the commands use the network: `pip index`, `pip-audit`,
+`osv-scanner`, `trivy` and `semgrep` with a config from the network. Your own git configuration, `PATH` and shell
+functions are trusted. The role can read every file that you can read, also outside the repository, as its Read tool does.
+It denies harmless commands too, such as `awk`, `diff`, `python3 -c` and `sed` other than printing lines by number; the
+role then uses Read, Grep or Glob. An agent of your own project that is named `security` gets the same rule.
 
 The write gate (`scripts/write_gate.py`) reads paths only from the Write/Edit/MultiEdit/NotebookEdit tools;
 an implementer writing files through Bash (`echo >`, `sed -i`, `tee`) is outside this hook (`bash_gate.py` intercepts

@@ -158,9 +158,13 @@ bölümünde. Güvenlik bildirimi: [SECURITY.md](SECURITY.md).
   bir `cat > <path> <<'EOF'` heredoc'u (`>>` de; tırnaklı sınırlayıcı, kapanış satırından sonra hiçbir şey,
   `~/.claude/delixcrew/` dışında bir yol) tek bir `feedback.py add` ya da `triage.py record` heredoc'u gibi yalnız ilk
   satırından denetlenir; kaydı adlandıran komut kuralı ve korunan yola yönlendirme denetimi yine tam metni görür.
-  security inceleyicisi yalnız izinli bir
-  tarayıcı ya da okuma komutuyla başlayan ve bilinen hiçbir yazma kalıbına uymayan komutları çalıştırabilir; bu bir kalıp
-  denetimidir, sandbox değildir. Diğer inceleyicilere Bash verilmez.
+  Her oturumda, okuyamadığı bir çağrıyı da (JSON değil, çok derin iç içe; T118) reddeder.
+  security inceleyicisi yalnız hook'un listelediği tarayıcı ve okuma komutlarını, listelediği seçeneklerle ve düz bir
+  biçimde çalıştırabilir (T118). Hook satırın yalnız ilk komutunu değil her komutunu okur: komutların arasında yalnız
+  `|`, `||`, `&&`, `;` ya da yeni satır, yönlendirme yalnız `2>&1` ya da `/dev/null`'a; değişken, komut yerleştirme ve
+  `cd` yok (`git -C <dizin>` geçer). Git, gitleaks, semgrep ve trivy, git'in `.git`'i olmayan bir klasörü repo
+  sayacağı yerde başlamaz. Bu, komutun metni üzerinde bir denetimdir, sandbox değildir
+  (bkz. [Bilinen sınırlar](#bilinen-sınırlar)). Diğer inceleyicilere Bash verilmez.
   Uygulayıcı worktree'sinde, worktree içindeki korumalı yola kabuk yazmasını reddeder. Bir `git commit` çalışmadan önce
   `gitleaks git`, index'i HEAD'in üstünde bir commit olarak, push öncesi taramayla aynı seçeneklerle okur; hook o
   commit'i `git mktree` ve `git commit-tree` ile yapar, hiçbir ref onu adlandırmaz, index yalnız okunur ve git o
@@ -276,6 +280,8 @@ komutlar kullanır, her biri sizin hesaplarınızla:
   lead bunları terminalde sohbetteki evet'inizden sonra `scripts/run_card.py` ile başlatır (`/delixcrew:dispatch` ve
   `/delixcrew:review`'daki düzeltme turu). Claude `gh pr merge`'ü yalnız kapı 2 sorusunda
   siz seçince, bir Git actions push'unu da yalnız `/delixcrew:status`'ta siz seçince çalıştırır (K640).
+- security inceleyicisi bir incelemede, kuruluysa çalıştırır: `python3 -I -m pip index versions` paket dizininize sorar;
+  `pip-audit`, `osv-scanner`, `trivy` ve `semgrep` kendi servislerine sorabilir.
 - Yalnız siz, kendi terminalinizde çalıştırırsınız (TTY ve elle yazılmış `SEND <hash>` ya da `APPLY <hash>` ister):
   `feedback.py send` (`gh issue list`, `gh issue create`) ve `triage.py apply` (`gh label`,
   `gh issue comment|edit|close`). İkisi de `github.com/tahircengiz/delixcrew`'a sabittir ve ortamdan `GH_HOST` ile
@@ -474,7 +480,8 @@ altındaki `permissions.deny` kuralı burada da `gh api`'yi kapsar.
 Plugin agent'ları `permissionMode`, `hooks`, `mcpServers` alanlarını yok sayar (kısıt `tools` + `hooks/hooks.json`).
 Hook'lar plugin kurulu her oturumda yüklenir; uygulayıcı kapıları yalnız shell'in klasörü ya da
 üstündeki bir klasör bir kart worktree'sinin köküyse (yerel bir `.delix/card`), inceleyici kapıları yalnız `agent_type`
-`delixcrew:*` ise çalışır. Deneysel Agent Teams kullanılmaz. Plugin monitor'ı yok: eski izleyici pilotta
+`delixcrew:*` ya da yalın bir rol adı (`architect`, `qa`, `security`, `scout`) ise çalışır.
+Deneysel Agent Teams kullanılmaz. Plugin monitor'ı yok: eski izleyici pilotta
 ve 3 teşhis koşusunda hiç başlamadı, 2026-11-01'de kaldırıldı (retro A9, K35). `/delixcrew:status` `-p`'de de çalışır.
 `gitleaks` kuruluysa uygulayıcının, Bash hook'unun tanıdığı her commit'inden ve push'undan önce sır taraması yapılır
 (iki taramanın sınırları aşağıda); yoksa `.delix/warnings.log`'a not düşer.
@@ -502,6 +509,15 @@ testi orada hiçbir hook denetlemez, commit'ini de gizli bilgi için taramaz; ç
 Kartın başarısız testinin ayrı ve ilk commit olması (T115) skill metni ve incelemedeki bir denetimdir: hiçbir hook
 zorlamaz. Sıra neyin önce yazıldığını değil, neyin önce commit edildiğini gösterir. Yalnız sıranın yanlış olması P2'dir
 ve düzeltme turu açmaz.
+
+security inceleyicisinin Bash kuralı (T118) komutun metnini okur. İzinli bir programın kendi başına ne yaptığını görmez:
+bir tarayıcı, incelenen dosyalardan ayar okuyabilir. gitleaks oradaki bir `.gitleaks.toml`'a, `.gitleaksignore`'a ve
+`gitleaks:allow` yorumlarına uyar, yani bir değişiklik bir sırrı rolün taramasından gizleyebilir; `bandit` bir `.bandit`
+dosyasını okur (semgrep, trivy ve bandit ölçülmedi). Komutların bir kısmı ağı kullanır: `pip index`, `pip-audit`,
+`osv-scanner`, `trivy` ve ayarını ağdan alan `semgrep`. Kendi git ayarlarınıza, `PATH`'inize ve shell fonksiyonlarınıza
+güvenilir. Rol, sizin okuyabildiğiniz her dosyayı, repo dışındakileri de, Read aracı gibi okuyabilir. Zararsız komutları
+da reddeder: örneğin `awk`, `diff`, `python3 -c` ve satırları numarayla yazdırmak dışında `sed`; rol o zaman Read, Grep ya
+da Glob kullanır. Projenizin adı `security` olan kendi ajanı da aynı kurala uyar.
 
 Yazma kapısı (`scripts/write_gate.py`) yolu yalnız Write/Edit/MultiEdit/NotebookEdit araçlarından okur;
 uygulayıcının Bash ile dosya yazması (`echo >`, `sed -i`, `tee`) bu hook'un kapsamı dışıdır (`bash_gate.py` yalnız worktree içindeki
