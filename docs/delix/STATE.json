@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/L-contrarian-review.md",
   "size": "M",
-  "updated": "2026-12-27T17:06:56Z",
+  "updated": "2026-12-27T17:07:47Z",
   "env_owner": null,
   "waves": [
     {
@@ -4891,7 +4891,7 @@
       "file": "docs/delix/tasks/T120-skill-references.md",
       "role": "docs",
       "tier": 1,
-      "status": "in_review",
+      "status": "accepted",
       "pr": 195,
       "rounds": 1,
       "cost_usd": null,
@@ -4916,7 +4916,12 @@
           "verdict": "ACCEPT",
           "at": "2026-12-27T17:06:56Z"
         }
-      ]
+      ],
+      "merged": {
+        "sha": "46dd2ba2d58da1508a092a4617c81e7f8e8006a3",
+        "head": "c4494e909ba55d4739c72c813f9b3d42dc075d61",
+        "at": "2026-12-27T17:07:47Z"
+      }
     },
     "T121": {
       "file": "docs/delix/tasks/T121-split-write-forms.md",

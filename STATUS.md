@@ -27,8 +27,8 @@ Son kapanan bölüm §49 (0.13.1 sürümü, T118 ve T119).
 |---|---|---|
 | 50.1 | Üç intake öğesi yeniden üretildi; T120 (boy S · Tier 1) ve T121 🔐 (boy S · Tier 3), dalga 78, prototipte denendi | ✔ |
 | 50.2 | Architect FIX ve security 🔐 HUMAN_APPROVAL, bulgular işlendi; kapı 1: bakımcı 2026-12-27 | ✔ |
-| 50.3 | T120 uygulaması, PR | ◻ |
-| 50.4 | T121 uygulaması, yerel commit'ler; push edilmeden durur | ◻ |
+| 50.3 | T120 uygulandı; qa ACCEPT, kapı 2: bakımcı 2026-12-27 (#195) | ✔ |
+| 50.4 | T121 uygulaması, yerel commit'ler; push edilmeden durur | ◐ |
 | 50.5 | T121'in sürüm kartı; ikisi birlikte push ve merge, her biri ayrı onayla | ◻ |
 
 - **K856** T121, T118 ve T119 birleştikten sonra başlar (birleşti; kart `d21650b` üzerinde tazelendi).
@@ -40,7 +40,7 @@ Son kapanan bölüm §49 (0.13.1 sürümü, T118 ve T119).
 
 ## Açık iş
 
-Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart: T120, T121 (§50); 88 kart `accepted`.
+Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart: T121 (§50); 89 kart `accepted`.
 
 **Bakımcıda**
 - Claude dizinine başvuru, iki plugin ayrı ayrı (§36.3).
