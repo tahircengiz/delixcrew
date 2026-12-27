@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/L-contrarian-review.md",
   "size": "M",
-  "updated": "2026-12-27T16:28:38Z",
+  "updated": "2026-12-27T16:36:11Z",
   "env_owner": null,
   "waves": [
     {
@@ -504,6 +504,14 @@
         "T119"
       ],
       "note": "Release 0.13.1 (K854, K855): version, CHANGELOG, README and site texts of T118. Tier 3 (plugin.json). Gate 1 2026-12-27. One PR with T118. From a side session; the registered lead did not change."
+    },
+    {
+      "wave": 78,
+      "cards": [
+        "T120",
+        "T121"
+      ],
+      "note": "Intake items I041 and I099 (T120, two skill references) and I035 (T121, Tier 3, scripts/bash_gate.py: K389, K390). Gate 1 2026-12-27 for both. T121 is not pushed before its release card is ready. From a side session; the registered lead did not change."
     }
   ],
   "cards": {
@@ -4878,6 +4886,28 @@
         "at": "2026-12-27T16:24:14Z"
       },
       "archived_at": null
+    },
+    "T120": {
+      "file": "docs/delix/tasks/T120-skill-references.md",
+      "role": "docs",
+      "tier": 1,
+      "status": "open",
+      "pr": null,
+      "rounds": 0,
+      "cost_usd": null,
+      "spec": null,
+      "session_id": null
+    },
+    "T121": {
+      "file": "docs/delix/tasks/T121-split-write-forms.md",
+      "role": "backend",
+      "tier": 3,
+      "status": "open",
+      "pr": null,
+      "rounds": 0,
+      "cost_usd": null,
+      "spec": null,
+      "session_id": null
     }
   },
   "status_values": [
