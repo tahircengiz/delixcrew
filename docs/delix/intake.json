@@ -2159,6 +2159,26 @@
         "at": "2026-12-27T13:45:00Z"
       },
       "work": "T116"
+    },
+    {
+      "id": "I101",
+      "title": "Two code comments cite a line number in another file that points to the wrong line now",
+      "refs": [
+        "lead.2026-12-27"
+      ],
+      "evidence": {
+        "gate_open": false,
+        "misleading_doc": false,
+        "blocks_flow": false,
+        "against_principle": false,
+        "reproduced": "main@6d7a476",
+        "covered_by": null
+      },
+      "decision": "defer",
+      "basis": "table",
+      "reason": "One event, comments only; no rule or test result depends on them. Name the function or section instead of the line when either file is next changed. A third comment of the same kind is still right today.",
+      "consent": null,
+      "work": null
     }
   ]
 }

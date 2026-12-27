@@ -357,3 +357,7 @@ After sha256 (16 hex); a difference is not a failure by itself, the Verification
 - `162866a92fe33b16` `plugins/delixcrew/scripts/bash_gate.py` on `d21650b`
 
 ## Review findings (filled by the lead)
+- Round 1, local, before the push (`7b3d721`): qa ACCEPT_WITH_NOTES (its only note was the Stop gate that still ran; it
+  ended with exit 0), security 🔐 HUMAN_APPROVAL for the protected path, no finding caused by the change. No fix round.
+  Rebased without a change (`6e47f58`, `f626560`, `ae1e85e`). Gate 2: the maintainer, 2026-12-27; squash merge `6d7a476`
+  (PR #198, with T122).

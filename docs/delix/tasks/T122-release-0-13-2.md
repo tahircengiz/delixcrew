@@ -229,3 +229,6 @@ the four site pages after the deploy.
   architect's second read: ACCEPT.
 
 ## Review findings (filled by the lead)
+- Round 1, local, before the push (`330cdb5`): qa ACCEPT, security 🔐 HUMAN_APPROVAL for the protected path only, no finding.
+  No fix round. Gate 2: the maintainer, 2026-12-27; squash merge `6d7a476` (PR #198, with T121). Tag `v0.13.2` and the
+  GitHub Release followed.

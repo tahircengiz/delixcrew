@@ -2287,3 +2287,31 @@ Son güncelleme (48): 2026-12-27, main `be29c3c` üstünde.
 Bakımcının kurulu kopyası bu işte güncellenmedi. Güvenlik duyurusunun taslağı depo dışında; yayını ayrı karar.
 
 Son güncelleme (49): 2026-12-27, main `16fa453` üstünde.
+
+## 50. T120 ve T121 kartları (2026-12-27, I035, I041, I099, yan oturum)
+
+| # | Adım | Durum |
+|---|---|---|
+| 50.1 | Üç intake öğesi yeniden üretildi; T120 (boy S · Tier 1) ve T121 🔐 (boy S · Tier 3), dalga 78, prototipte denendi | ✔ |
+| 50.2 | Architect FIX ve security 🔐 HUMAN_APPROVAL, bulgular işlendi; kapı 1: bakımcı 2026-12-27 | ✔ |
+| 50.3 | T120 uygulandı; qa ACCEPT, kapı 2: bakımcı 2026-12-27 (#195) | ✔ |
+| 50.4 | T121 uygulandı, yerelde; tur 1: qa ACCEPT_WITH_NOTES, security 🔐 HUMAN_APPROVAL | ✔ |
+| 50.5 | Sürüm kartı T122 🔐 (boy S · Tier 3, dalga 79); architect ve security okudu; kapı 1: bakımcı 2026-12-27 | ✔ |
+| 50.6 | Yerel inceleme, push'tan önce: qa ACCEPT, security 🔐 HUMAN_APPROVAL (yalnız korumalı yol); tam takım `330cdb5`'te yeşil | ✔ |
+| 50.7 | PR #198, T121 ve T122 birlikte; kapı 2: bakımcı 2026-12-27, `6d7a476`; main CI yeşil, canlı sitenin dört sayfası 0.13.2 | ✔ |
+| 50.8 | `v0.13.2` etiketi `6d7a476`'da ve GitHub Release (Latest), bakımcı onayıyla, 2026-12-27; temiz profilde kurulum 0.13.2 verdi | ✔ |
+
+- **K856** T121, T118 ve T119 birleştikten sonra başlar (birleşti; kart `d21650b` üzerinde tazelendi).
+- **K857** T120 ile T121 ayrı kart kalır; katmanları ve riskleri farklı.
+- **K858** T121 eski okumayı değiştirmez, yalnız okuma ekler; önce reddedilen komut reddedilmeye devam eder.
+- **K859** Skill'lerde satır numaralı atfı genel olarak yasaklayan bir denetim T120'nin kapsamında değil.
+- **K860** T121'in son metni lead'in yerel dalında; buradaki kopyadan başlanmaz (K418).
+- **K861** T121, sürüm kartı hazır olana dek push edilmez (K853 gibi).
+- **K865** (bakımcı) Sürüm 0.13.2: yeni komut, anahtar ya da adım yok. K862–K864 kullanılmadı.
+- **K866** (bakımcı) Ücretli eval'ler bu sürümde koşmaz.
+- **K867** (bakımcı) T121 ve T122 tek PR'da; `lead.py check` yan oturumu reddettiği için kayıtlar bu dalda yazılır.
+- **K868** (bakımcı) Bu sürüm için güvenlik duyurusu yok; gerekçe kartta.
+
+Bakımcının kurulu kopyası bu işte güncellenmedi.
+
+Son güncelleme (50): 2026-12-27, main `6d7a476` üstünde.
