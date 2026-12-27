@@ -2243,3 +2243,25 @@ Son güncelleme (43): 2026-12-27, main `95de43c` üstünde.
 kartına kaldı (metinler T116 kartında).
 
 Son güncelleme (47): 2026-12-27, main `c6e0628` üstünde.
+
+## 48. 0.13.0 sürümü (2026-12-27, T117 🔐, yan oturum)
+
+| # | Adım | Durum |
+|---|---|---|
+| 48.1 | Kart T117 (boy S · Tier 3, dalga 75); 30 düzenleme karalama kopyasında denendi, architect ve security okudu | ✔ |
+| 48.2 | Kapı 1: kart onayı, bakımcı 2026-12-27 | ✔ |
+| 48.3 | Uygulama ve eval koşusu (bakımcı onayıyla, 2026-12-27): 6 case'in 6'sı geçti, 5,48 USD, 197 sn | ✔ |
+| 48.4 | PR #188; inceleme tek tur: qa ACCEPT_WITH_NOTES (2 P2, düzeltildi), security 🔐 HUMAN_APPROVAL (yalnız korumalı yol) | ✔ |
+| 48.5 | Kapı 2: bakımcı 2026-12-27, #188 (`be29c3c`); main CI yeşil, canlı sitenin dört sayfası 0.13.0 | ✔ |
+| 48.6 | `v0.13.0` etiketi `be29c3c`'de ve GitHub Release (Latest), ikisi de bakımcı onayıyla, 2026-12-27; temiz profilde kurulum 0.13.0 verdi | ✔ |
+
+- **K844** (bakımcı) `lead.py check` yan oturumu reddettiği için kayıtlar bu dalda yazılır; kayıtlı lead değişmedi.
+- **K845** (bakımcı) Sürüm 0.13.0: T115 akışa bir adım, incelemeye bir denetim ekler (0.11.0 gibi).
+- **K846** (bakımcı) Eval paketi bu sürümde bir kez, merge'den önce koşar; koşudan hemen önce ayrıca sorulur.
+- **K847** (bakımcı, kapı 1 ile) Uygulayıcı oturumu yok; kart ve değişiklik tek PR'da.
+- **K848** (lead, geri alınır) Yeni Known limits metni README ile birlikte kullanım sayfalarına da girer.
+- **K849** (lead, geri alınır) `dispatch` düzeltmesi CHANGELOG'da ayrı madde; `.delix/commits.txt` dosya listelerine girmez.
+
+Bakımcının kurulu kopyası bu işte güncellenmedi.
+
+Son güncelleme (48): 2026-12-27, main `be29c3c` üstünde.
