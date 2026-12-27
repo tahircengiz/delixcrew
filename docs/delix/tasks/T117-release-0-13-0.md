@@ -367,8 +367,8 @@ Replace:
   second command), and the message shows the form that passes. The rules for `gh issue`, `gh label` and other `gh api`
   writes did not change.
 - **Adding `allowed_tools` for a running card fetches only the default branch** (#185): `/delixcrew:dispatch` told the
-  card's session to run a plain `git fetch origin` before the rebase. That also refreshes the card branch, so the later
-  `git push --force-with-lease` could overwrite a commit that someone else had pushed there. Now the step names the
+  card's session to run a plain `git fetch origin` before the rebase. That also refreshes `origin/<card branch>`, so the
+  later `git push --force-with-lease` could overwrite a commit that someone else had pushed to that branch. Now the step names the
   default branch, as the upgrade note of 0.12.0 already does.
 - Evals: ran <day>, <passed> of 6 passed.
 
@@ -429,3 +429,6 @@ outputs, the eval command with its cost, and the result of the live check of the
 ## Review findings (filled by the lead)
 - Eval run on `c1eb0a6`, the maintainer's yes 2026-12-27, Claude Code 2.1.358, with `-j 3` added to the command: exit 0, 6 of
   6 cases at 1.00 (3 runs each), 5.48 USD, 197 s. Nothing under `plugins/delixcrew/` changed after it.
+- Round 1 (`df334a4`, PR #188): qa ACCEPT_WITH_NOTES (2 P2), security 🔐 HUMAN_APPROVAL for the protected path only, no
+  finding. The lead fixed both P2 before the merge: one CHANGELOG sentence (the fetch refreshes `origin/<card branch>`, not
+  the branch) and three missing Verification lines in the PR body. No fix round.

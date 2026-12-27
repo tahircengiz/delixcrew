@@ -17,8 +17,8 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
   second command), and the message shows the form that passes. The rules for `gh issue`, `gh label` and other `gh api`
   writes did not change.
 - **Adding `allowed_tools` for a running card fetches only the default branch** (#185): `/delixcrew:dispatch` told the
-  card's session to run a plain `git fetch origin` before the rebase. That also refreshes the card branch, so the later
-  `git push --force-with-lease` could overwrite a commit that someone else had pushed there. Now the step names the
+  card's session to run a plain `git fetch origin` before the rebase. That also refreshes `origin/<card branch>`, so the
+  later `git push --force-with-lease` could overwrite a commit that someone else had pushed to that branch. Now the step names the
   default branch, as the upgrade note of 0.12.0 already does.
 - Evals: ran 2026-12-27, 6 of 6 passed.
 
