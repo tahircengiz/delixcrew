@@ -368,8 +368,8 @@ Replace:
   writes did not change.
 - **Adding `allowed_tools` for a running card fetches only the default branch** (#185): `/delixcrew:dispatch` told the
   card's session to run a plain `git fetch origin` before the rebase. That also refreshes `origin/<card branch>`, so the
-  later `git push --force-with-lease` could overwrite a commit that someone else had pushed to that branch. Now the step names the
-  default branch, as the upgrade note of 0.12.0 already does.
+  later `git push --force-with-lease` could overwrite a commit that someone else had pushed to that branch. Now the step
+  names the default branch, as the upgrade note of 0.12.0 already does.
 - Evals: ran <day>, <passed> of 6 passed.
 
 ## 0.12.0 — 2026-12-26
