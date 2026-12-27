@@ -16,9 +16,9 @@ Earlier versions: git history and the [v0.2.0 release](https://github.com/tahirc
   except three of Claude Desktop's own. If your cards use one, such as a browser for screenshots, add its full name (or a
   prefix that ends in `*`) to `docs/delix/delix.json` on your default branch and push it:
   `"allowed_tools": ["mcp__<server>__<tool>"]`. No hook checks what a listed tool does, so prefer tools that only read. A
-  card that is already running gets the key in its worktree: commit the work in progress, then `git fetch origin` and
-  `git rebase origin/<default branch>`; a card branch that was already pushed then needs
-  `git push --force-with-lease origin <card branch>`. A merge commit would be denied at the push. The change needs no new `trust.py allow`.
+  card that is already running gets the key in its worktree: commit the work in progress, then
+  `git fetch origin <default branch>` and `git rebase origin/<default branch>`; a card branch that was already pushed
+  then needs `git push --force-with-lease origin <card branch>`. A merge commit would be denied at the push. The change needs no new `trust.py allow`.
 - **The check on a skill's commands needs Claude Code 2.1.332 or later.** Older versions ignore that hook entry; the other
   hooks work there as before (measured with 2.1.309 and 2.1.331).
 - **Sessions without a card behave as before, with two exceptions.** Without `python3` the newly checked tools are blocked

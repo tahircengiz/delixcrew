@@ -95,3 +95,8 @@ the four sha256s; the `**PR:**` line (at the stop before the push:
 `none (<branch> @ <sha>)`, the number after it); assumptions; every hook denial of your own commands.
 
 ## Review findings (filled by the lead)
+- Fix round 1 came before the push (table above); the five files on the PR head have the card's hashes.
+- Review round 1 (`0eaaff5`, PR #180): CI green. qa first gave REJECT (1 P1) and withdrew it after the lead's live probe:
+  ACCEPT_WITH_NOTES, no P0 or P1; its one P2 was met by the green CI. security 🔐 HUMAN_APPROVAL for the protected paths,
+  nothing above Low; one Low, in the off-repo note (K418).
+- Gate 2: maintainer 2026-12-26; merged as `4725390`.

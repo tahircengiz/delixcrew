@@ -445,7 +445,7 @@
         </svg>
       </div>
       <p class="swipe">Scroll the diagram sideways.</p>
-      <figcaption><strong>write_gate decision order.</strong> <code>scripts/write_gate.py</code> asks these questions in this order and stops at the first "yes". The diagram is for the Write, Edit, MultiEdit and NotebookEdit tools; for the other tools the script asks only whether the session has a card and whether the tool is allowed by name. A new test file is free; an existing test file can be written only if it is in the card's Files list.</figcaption>
+      <figcaption><strong>write_gate decision order.</strong> <code>scripts/write_gate.py</code> asks these questions in this order and stops at the first "yes". The diagram is for the Write, Edit, MultiEdit and NotebookEdit tools; for the other tools the script asks whether the call runs in a card worktree, or comes from a card session's subagent that works outside it (denied), whether <code>docs/delix/delix.json</code> can be read (if not, denied) and whether the tool is allowed by name; a subagent without <code>isolation</code> is allowed. A new test file is free; an existing test file can be written only if it is in the card's Files list.</figcaption>
     </figure>
 
     <div class="notes">

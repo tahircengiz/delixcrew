@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/L-contrarian-review.md",
   "size": "M",
-  "updated": "2026-12-27T08:47:25Z",
+  "updated": "2026-12-27T08:59:46Z",
   "env_owner": null,
   "waves": [
     {
@@ -458,9 +458,10 @@
     {
       "wave": 71,
       "cards": [
-        "T112"
+        "T112",
+        "T113"
       ],
-      "note": "Tier 3 fix card: a gap in the implementer gates (K810, details outside the repository, K418). From a side session; the registered lead did not change. T113 (docs and release) follows."
+      "note": "Tier 3 fix card: a gap in the implementer gates (K810, details outside the repository, K418). From a side session; the registered lead did not change. T113 (docs and release 0.12.0) followed the same day, card and change in one PR, without an implementer session (K830)."
     },
     {
       "wave": 72,
@@ -4518,13 +4519,107 @@
       "file": "docs/delix/tasks/T112-hooks-gate-coverage.md",
       "role": "backend",
       "tier": 3,
-      "status": "open",
-      "pr": null,
-      "rounds": 0,
+      "status": "accepted",
+      "pr": 180,
+      "rounds": 1,
       "cost_usd": null,
       "spec": null,
-      "session_id": null,
-      "agents": []
+      "session_id": "local_d711f4a9-eb27-4e78-885a-e10393538d31",
+      "agents": [
+        {
+          "role": "implementer",
+          "by": "claude/kapi-kapsami-b61d75",
+          "round": 0,
+          "sha": null,
+          "verdict": null,
+          "at": "2026-12-26T12:02:57Z",
+          "branch": "claude/optimistic-dubinsky-1c35e5",
+          "session": "delix | T112 uygulay\u0131c\u0131 kap\u0131lar\u0131"
+        },
+        {
+          "role": "qa",
+          "by": "claude/strange-yalow-3146c4",
+          "round": 1,
+          "sha": "0eaaff5e79ff0e7be24e82979b1c0348fbf6d1d3",
+          "verdict": "ACCEPT_WITH_NOTES",
+          "at": "2026-12-26T13:39:07Z"
+        },
+        {
+          "role": "security",
+          "by": "claude/strange-yalow-3146c4",
+          "round": 1,
+          "sha": "0eaaff5e79ff0e7be24e82979b1c0348fbf6d1d3",
+          "verdict": "\ud83d\udd10 HUMAN_APPROVAL",
+          "at": "2026-12-26T13:40:59Z"
+        }
+      ],
+      "merged": {
+        "sha": "47253904cbaec2a56c1ec79502c08afdd5628e87",
+        "head": "0eaaff5e79ff0e7be24e82979b1c0348fbf6d1d3",
+        "at": "2026-12-26T13:41:16Z"
+      },
+      "archived_at": "2026-12-26T13:55:45Z"
+    },
+    "T113": {
+      "file": "docs/delix/tasks/T113-release-0-12-0.md",
+      "role": "docs",
+      "tier": 3,
+      "status": "accepted",
+      "pr": 181,
+      "rounds": 1,
+      "cost_usd": null,
+      "spec": null,
+      "session_id": "local_7f8768d9-20ab-4996-baf2-f3fa7e031f9b",
+      "agents": [
+        {
+          "role": "implementer",
+          "by": "claude/strange-yalow-3146c4",
+          "round": 0,
+          "sha": null,
+          "verdict": null,
+          "at": "2026-12-26T12:02:57Z",
+          "branch": "docs/t113-release-0-12-0",
+          "session": "delix | T113 belge ve 0.12.0 s\u00fcr\u00fcm kart\u0131"
+        },
+        {
+          "role": "security",
+          "by": "claude/strange-yalow-3146c4",
+          "round": 1,
+          "sha": "f970982eb129cb550d59bf755862500c6a1961ca",
+          "verdict": "\ud83d\udd10 HUMAN_APPROVAL",
+          "at": "2026-12-26T14:00:24Z"
+        },
+        {
+          "role": "qa",
+          "by": "claude/strange-yalow-3146c4",
+          "round": 1,
+          "sha": "f970982eb129cb550d59bf755862500c6a1961ca",
+          "verdict": "ACCEPT_WITH_NOTES",
+          "at": "2026-12-26T14:00:43Z"
+        },
+        {
+          "role": "security",
+          "by": "claude/strange-yalow-3146c4",
+          "round": 2,
+          "sha": "892e8dde5af021adfd66ba246f17da280776912c",
+          "verdict": "\ud83d\udd10 HUMAN_APPROVAL",
+          "at": "2026-12-26T14:05:48Z"
+        },
+        {
+          "role": "qa",
+          "by": "claude/strange-yalow-3146c4",
+          "round": 2,
+          "sha": "892e8dde5af021adfd66ba246f17da280776912c",
+          "verdict": "ACCEPT_WITH_NOTES",
+          "at": "2026-12-26T14:05:48Z"
+        }
+      ],
+      "merged": {
+        "sha": "1354a091cf34b733b096844091277107cd3edfb2",
+        "head": "892e8dde5af021adfd66ba246f17da280776912c",
+        "at": "2026-12-26T14:09:30Z"
+      },
+      "archived_at": "2026-12-26T14:14:22Z"
     },
     "T114": {
       "file": "docs/delix/tasks/T114-parallel-tests.md",

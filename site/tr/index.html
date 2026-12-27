@@ -445,7 +445,7 @@
         </svg>
       </div>
       <p class="swipe">Diyagramı yatay kaydırın.</p>
-      <figcaption><strong>write_gate karar sırası.</strong> <code>scripts/write_gate.py</code> soruları bu sırayla sorar ve ilk "evet"te durur. Diyagram Write, Edit, MultiEdit ve NotebookEdit araçları içindir; öteki araçlarda betik yalnız oturumun kartı var mı ve araca adıyla izin verilmiş mi diye bakar. Yeni test dosyası serbesttir, var olan test dosyasına yalnız kartın Files listesindeyse yazılabilir.</figcaption>
+      <figcaption><strong>write_gate karar sırası.</strong> <code>scripts/write_gate.py</code> soruları bu sırayla sorar ve ilk "evet"te durur. Diyagram Write, Edit, MultiEdit ve NotebookEdit araçları içindir; öteki araçlarda betik çağrı bir kart worktree'sinde mi çalışıyor, yoksa kart oturumunun o worktree dışında çalışan alt ajanından mı geliyor (reddedilir), <code>docs/delix/delix.json</code> okunabiliyor mu (okunamıyorsa reddedilir) ve araca adıyla izin verilmiş mi diye bakar; <code>isolation</code> verilmeyen alt ajana izin vardır. Yeni test dosyası serbesttir, var olan test dosyasına yalnız kartın Files listesindeyse yazılabilir.</figcaption>
     </figure>
 
     <div class="notes">

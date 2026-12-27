@@ -2195,3 +2195,31 @@ Son güncelleme (44): 2026-12-26, main `d41619c` üstünde.
 sonraki sürümle çıkar; README, site ve CHANGELOG satırları o sürüm kartına kaldı (metinler T115 kartında).
 
 Son güncelleme (45): 2026-12-27, main `517fd08` üstünde.
+
+## 43. Uygulayıcı kapılarında bir boşluk ve sürüm 0.12.0 (2026-12-26, T112 🔐 ve T113 🔐, yan oturum)
+
+| # | Adım | Durum |
+|---|---|---|
+| 43.1 | Kart T112 (boy S · Tier 3, dalga 71); architect FIX, security 🔐 HUMAN_APPROVAL, iki tur inceleme prototipte işlendi, eski sürüm ölçümü yapıldı; kapı 1: bakımcı 2026-12-26 | ✔ |
+| 43.2 | T112 uygulaması ve push'tan önce bir düzeltme turu; qa ACCEPT_WITH_NOTES, security 🔐 HUMAN_APPROVAL; kapı 2: bakımcı 2026-12-26, #180 (`4725390`) | ✔ |
+| 43.3 | T113 (belgeler, `allowed_tools`, 0.12.0); iki tur, qa ACCEPT_WITH_NOTES, security 🔐 HUMAN_APPROVAL; kapı 2: bakımcı 2026-12-26, #181 (`1354a09`) | ✔ |
+| 43.4 | `v0.12.0` etiketi `1354a09`'da ve GitHub Release, 2026-12-26 | ✔ |
+| 43.5 | T113'ün son turundan kalan iki metin notu kayıt PR'ında düzeltildi | ✔ |
+
+- **K810** (bakımcı) Boşluk ayrı bir Tier 3 kartla kapatılır; ayrıntı düzeltme çıkana dek yalnız depo dışı notta (K418).
+- **K811** (bakımcı) T112, T113 hazır olana dek push edilmez; güvenlik duyurusu sürümden sonra.
+- **K830** T113 uygulayıcı oturumu olmadan, kart ve değişiklik tek PR'da (T111 gibi).
+- **K831** Sürüm 0.12.0: yeni anahtar var ve kart oturumları, proje listeleyene dek MCP araçlarını kaybediyor.
+- **K832** `skills/start` değişmez; anahtarı şablon taşır, `dispatch` §2 sorar.
+- **K833** Rol notları değişmez; kanıt kuralı `implement` §3'te.
+- **K834** Bu repo 11 yerleşik tarayıcı aracına tam adıyla izin verir.
+- **K835** Known limits, anahtarı ayarlayanın bilmesi gerekenleri yazar.
+- **K836** (lead, geri alınır) T112 düzeltme turunun kuralı dar tutuldu; daha genişi Stop gate testlerini bozabilirdi.
+- **K837** (lead, geri alınır) Kayıtlı lead başka oturum olduğu için inceleme sonuçları önce depo dışı nota yazıldı; STATE
+  kaydı sürümden sonraki kayıt PR'ına kaldı.
+- **K838** (lead, geri alınır) T113'ün ilk turundaki P2 ve Low notları merge'den önce düzeltildi, iki inceleme yeni commit'te
+  tekrarlandı; ikinci turun iki notu kayıt PR'ına kaldı.
+
+K819 ve K827–K829 repoda geçmiyor. Açık: T112 incelemesinden bir Low, depo dışı notta (K418).
+
+Son güncelleme (43): 2026-12-27, main `95de43c` üstünde.

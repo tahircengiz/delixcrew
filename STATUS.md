@@ -1,12 +1,12 @@
 # STATUS: delixcrew güncel durum
 
-**Son güncelleme:** 2026-12-27 · Sıradaki K numarası: K827
+**Son güncelleme:** 2026-12-27 · Sıradaki K numarası: K839
 
-- **delixcrew:** 0.12.0 (2026-12-26; etiket ve GitHub Release bu PR'ın merge'ünden sonra)
+- **delixcrew:** 0.12.0 (2026-12-26; etiket `v0.12.0` `1354a09`'da, GitHub Release aynı gün)
 - **delix-board:** 0.3.1 (2026-12-25)
 
-**Geçmiş:** §1–§42, §44–§46, K1–K809 ve eski `STATUS.md:<satır>` atıfları artık [STATUS-history.md](STATUS-history.md)'dedir;
-satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 42, 44–46) de orayı gösterir.
+**Geçmiş:** §1–§46, K1–K838 ve eski `STATUS.md:<satır>` atıfları artık [STATUS-history.md](STATUS-history.md)'dedir;
+satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 46) de orayı gösterir.
 
 ## Bu dosya nasıl yazılır
 
@@ -19,22 +19,11 @@ satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 42, 44–4
 
 ## Süren iş
 
-Son kapanan bölüm §45 (başarısız test ilk commit, T115).
-
-### 43. Uygulayıcı kapılarında bir boşluk (2026-12-26, T112 🔐, yan oturum)
-
-| # | Adım | Durum |
-|---|---|---|
-| 43.1 | Kart T112 (boy S · Tier 3, dalga 71); architect FIX, security 🔐 HUMAN_APPROVAL, iki tur inceleme prototipte işlendi, eski sürüm ölçümü yapıldı; kapı 1: bakımcı 2026-12-26 | ✔ |
-| 43.2 | T112 uygulaması; commit'ten sonra push edilmeden durur | ◻ |
-| 43.3 | T113 (belge ve sürüm kartı) hazırlanır; iki PR, merge ve sürüm aynı gün | ◻ |
-
-- **K810** (bakımcı) Boşluk ayrı bir Tier 3 kartla kapatılır; ayrıntı düzeltme çıkana dek yalnız depo dışı notta (K418).
-- **K811** (bakımcı) T112, T113 hazır olana dek push edilmez; güvenlik duyurusu sürümden sonra.
+Yok. Son kapanan bölüm §43 (uygulayıcı kapıları, T112 ve T113, 0.12.0).
 
 ## Açık iş
 
-Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart: T112 (§43); 82 kart `accepted`.
+Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart yok; 84 kart `accepted`.
 
 **Bakımcıda**
 - Raporun kalan kabul önerileri O5, O8: hangisi kart ya da intake öğesi olur (§41.6).
@@ -45,9 +34,11 @@ Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık ka
 
 **Lead'de**
 - Sonraki sürüm kartı: T115'in README, site ve CHANGELOG satırları (metinler `docs/delix/tasks/T115-red-commit.md`'de, §45).
-- T113'ten sonra: Spec L incelemelerinden kalan security notları için tek Tier 3 kart; ayrıntı depo dışı notta (K826).
+- Sırada: Spec L incelemelerinden kalan security notları için tek Tier 3 kart; ayrıntı depo dışı notta (K826).
 - Intake, kabul edilmiş ama işe bağlanmamış: I035, I041, I099. Karar bekleyen: I060, I061. Kalan `needs-info` ve `defer`
   öğeleri `docs/delix/intake.json`'da.
+- T112 incelemesinden bir Low, depo dışı notta (K418); karar bekliyor (§43). Intake'e
+  bakımcının kararından sonra yazılır (intake skill'i, `add` 2).
 - #158 incelemesinden iki düşük not; biri raporda, biri depo dışı notta (§37).
 
 **Canlı denenmedi**
