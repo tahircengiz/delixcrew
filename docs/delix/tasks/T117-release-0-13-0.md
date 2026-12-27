@@ -4,9 +4,11 @@
 |---|---|---|---|---|---|
 | T117 | S | 3 | docs | 75 | open |
 
-> 🔐 Tier 3: `plugins/delixcrew/.claude-plugin/plugin.json` is a protected path. Proposed as for T113 and T116: card and
-> change share one PR from the lead's side session, without an implementer session (K847). The registered lead does not
-> change.
+**🔐 Approved:** 2026-12-27 tahircengiz
+
+> 🔐 Tier 3: `plugins/delixcrew/.claude-plugin/plugin.json` is a protected path. The maintainer approved the card in chat.
+> Card and change share one PR from the lead's side session, without an implementer session (K847), as for T113 and
+> T116. The registered lead does not change.
 
 **Goal (1 sentence):** Ship what is on main since `v0.12.0` as delixcrew **0.13.0**, with README, site and CHANGELOG
 texts that say exactly what changed, and with the first `Evals:` line from a real run. · **Spec:** none (size S; gate 1 is
@@ -38,7 +40,7 @@ rules "Site (GitHub Pages)" and "Releases".
 - **K845** (maintainer): the version is 0.13.0. T115 adds a step to the flow and a check to the review, as 0.11.0 did.
 - **K846** (maintainer): the evals run for this release, once, after the edits and before the merge. The lead asks again
   right before the run, because it costs money.
-- **K847** (lead, for gate 1): no implementer session; card and change in one PR.
+- **K847** (maintainer, with gate 1): no implementer session; card and change in one PR.
 - **K848** (lead): the new Known limits text goes into the README and into the usage pages, which carry the same list.
 - **K849** (lead): the `dispatch` correction gets its own CHANGELOG bullet. `.delix/commits.txt` stays out of the file
   lists: it is a working file of the lead's review, like `.delix/diff.patch`, which is not listed either.

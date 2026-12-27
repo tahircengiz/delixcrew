@@ -26,13 +26,13 @@ Son kapanan bölüm §47 (O8 ve O5, T116).
 | # | Adım | Durum |
 |---|---|---|
 | 48.1 | Kart T117 (boy S · Tier 3, dalga 75); 30 düzenleme karalama kopyasında denendi, architect ve security okudu | ✔ |
-| 48.2 | Kapı 1: kart onayı | ◻ bakımcıda |
-| 48.3 | Uygulama, eval koşusu (ayrı onay), PR, merge, etiket, GitHub Release; her biri ayrı onay | ◻ |
+| 48.2 | Kapı 1: kart onayı, bakımcı 2026-12-27 | ✔ |
+| 48.3 | Uygulama; eval koşusu, PR, merge, etiket ve GitHub Release için ayrı ayrı onay | ◐ |
 
 - **K844** (bakımcı) `lead.py check` yan oturumu reddettiği için kayıtlar bu dalda yazılır; kayıtlı lead değişmedi.
 - **K845** (bakımcı) Sürüm 0.13.0: T115 akışa bir adım, incelemeye bir denetim ekler (0.11.0 gibi).
 - **K846** (bakımcı) Eval paketi bu sürümde bir kez, merge'den önce koşar; koşudan hemen önce ayrıca sorulur.
-- **K847** (lead, kapı 1'de onaya sunulur) Uygulayıcı oturumu yok; kart ve değişiklik tek PR'da.
+- **K847** (bakımcı, kapı 1 ile) Uygulayıcı oturumu yok; kart ve değişiklik tek PR'da.
 - **K848** (lead, geri alınır) Yeni Known limits metni README ile birlikte kullanım sayfalarına da girer.
 - **K849** (lead, geri alınır) `dispatch` düzeltmesi CHANGELOG'da ayrı madde; `.delix/commits.txt` dosya listelerine girmez.
 
@@ -41,7 +41,7 @@ Son kapanan bölüm §47 (O8 ve O5, T116).
 Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart T117; 85 kart `accepted`.
 
 **Bakımcıda**
-- T117 için kapı 1 (§48).
+- T117: eval koşusu, PR, kapı 2, etiket ve GitHub Release onayları (§48).
 - Claude dizinine başvuru, iki plugin ayrı ayrı (§36.3).
 - VS Code'da gerçek pano koşusu ve M1 ölçümü (§31.7, §32.8).
 - Güvenlik duyurusu taslakları (§20.5, §29) ve 0.9.0 sonrası bakımcı adımları (§28.5; doğrulanmadı).
