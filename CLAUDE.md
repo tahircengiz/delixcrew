@@ -27,6 +27,27 @@ closed: another host, path, attribute or attribute order, `async`, a second tag,
 `<head>` or the nil-uuid placeholder fails; its cases are in `tests/site_umami_cases.txt`. The footer of every page
 says this in one "Visit statistics" / "Ziyaret istatistiği" line.
 
+## Releases
+
+Every delixcrew version above 0.12.0 has exactly one line in its CHANGELOG section that says whether the paid behaviour
+evals (`claude plugin eval plugins/delixcrew`, README) ran for it, as one bullet that is not wrapped:
+
+```text
+- Evals: ran 2027-01-05, 6 of 6 passed.
+- Evals: skipped, no skill, agent or hook text changed; 1 in a row.
+```
+
+- `ran`: the day of the run, not before the release below and later than the last run named here, and how many cases
+  passed of all cases in `plugins/delixcrew/evals`. A failed case is written as it is (`5 of 6 passed`); the bullet that
+  explains it is a separate one. A run of only some cases is `skipped`, with that as the reason.
+- `skipped`: the reason without a `;`, then how many releases in a row had no run. A run starts the count again; the
+  count began with the first version above 0.12.0.
+- A bullet about a change to the evals themselves does not start with `Evals:`.
+- The evals cost money: the maintainer decides on each release whether they run.
+
+`bash tests/changelog_tests.sh` checks the line, counts the row itself, and fails when the newest section is not the
+version in `plugin.json`. Older versions stay as they are.
+
 ## Trying the board and plugins by hand
 - Open a cardless test worktree from `origin/main`, not from a local main that holds unpushed STATE commits: the board
   counts such a worktree as a lead (R9, branch in the source STATE), so it opens on Pano instead of Özet (Spec K).

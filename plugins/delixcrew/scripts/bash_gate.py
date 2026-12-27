@@ -51,16 +51,37 @@ checked = m.group(1) if m and m.group(3) not in m.group(4).split("\n") else cmd
 if re.search(r"\bfeedback\.py['\"]?(?:\s*,\s*|\s+)(?:-\S+\s+)*['\"]?send\b", checked) or (
         re.search(r"\bfeedback\.py\b", checked) and re.search(r"\b(script|expect|unbuffer)\b|\bpty\.spawn\b", checked)):
     deny(FEEDBACK_DENY)
-if re.search(r"\bgh\s+issue\s+(create|new|comment|edit)\b", checked) or (re.search(r"\bgh\s+api\b", checked)
-                                                                 and re.search(r"\bissues\b", checked)):
+# T116: a gh api command that names issues passes only when the whole command is one plain read (an allowlist):
+# `gh api`, one literal path under repos/ or search/, options that cannot change the method or add a body, then at most
+# `2>&1` or `2>/dev/null` and one pipe into head or tail. Any other shape is denied: a variable, a substitution, a
+# backslash, a second command, an unknown option. Each repeated part is one character class, or begins with blanks and
+# then differs from what may follow within a fixed prefix; tests/gh_api_read_tests.sh measures the growth (ReDoS).
+_SP = r"[ \t]+"
+_URL = r"/?(?:repos|search)/(?!\S*://)"  # with `://` in it gh takes the path for a full URL
+_ENDPOINT = (r"(?:" + _URL + r"(?:[A-Za-z0-9_./:@%+=,-]|\{(?:owner|repo)\})+|'" + _URL + r"[^'\s]*'|"
+             r"\"" + _URL + r"[^\"\s$`\\!]*\")")
+_VALUE = r"(?:'[^']*'|\"[^\"$`\\!]*\"|[A-Za-z0-9_.][A-Za-z0-9_./:@%+=,-]*)"
+_HEADER = r"(?:Accept|X-GitHub-Api-Version):[A-Za-z0-9 _.,;=/+*-]*"
+_FLAG = (r"(?:--paginate|--slurp|--silent|--include|-i|(?:--jq|-q|--template|-t)(?:=|" + _SP + r")" + _VALUE +
+         r"|(?:--header|-H)(?:=|" + _SP + r")(?:'" + _HEADER + r"'|\"" + _HEADER + r"\")"
+         r"|(?:--method(?:=|" + _SP + r")|-X(?:=|" + _SP + r")?)(?:GET|get)|--cache(?:=|" + _SP + r")[0-9]+[smh])")
+GH_API_READ = re.compile(r"gh" + _SP + r"api(?:" + _SP + _FLAG + r")*" + _SP + _ENDPOINT + r"(?:" + _SP + _FLAG + r")*"
+                         r"(?:" + _SP + r"2>(?:&1|[ \t]*/dev/null))?"
+                         r"(?:[ \t]*\|[ \t]*(?:head|tail)(?:" + _SP + r"-(?:[nc][ \t]*)?[0-9]+)?)?")
+api_read = GH_API_READ.fullmatch(_raw.strip(" \t\n"))
+ISSUES_DENY = (FEEDBACK_DENY + "; a gh api command that names issues passes only as one plain read, for example: "
+               "gh api repos/<owner>/<repo>/issues --jq '<filter>'")
+gh_i = re.search(r"\bgh\s+issue\s+(create|new|comment|edit)\b", checked)
+if gh_i or (not api_read and re.search(r"\bgh\s+api\b", checked) and re.search(r"\bissues\b", checked)):
+    msg = FEEDBACK_DENY if gh_i else ISSUES_DENY
     if "delixcrew" in checked.lower():
-        deny(FEEDBACK_DENY)
+        deny(msg)
     try:
         remotes = subprocess.run(["git", "-C", cwd, "remote", "-v"], capture_output=True, text=True, timeout=5).stdout
     except (OSError, subprocess.SubprocessError):
         remotes = ""
     if re.search(r"[/:]tahircengiz/delixcrew(\.git)?/?\s", remotes, re.I):
-        deny(FEEDBACK_DENY)
+        deny(msg)
 
 # REQ-7 (0.6.0): known triage write paths, in every session; (a)/(b) unconditional, (c)/(d) only for delixcrew (K125)
 TRIAGE_DENY = "delixcrew: triage decisions are applied only by the user from their own terminal"
@@ -447,8 +468,10 @@ if re.search(r"\bgh\b", checked) and re.search(r"\b(?:issue|label|api)\b", check
             deny(DEEP_DENY)
         subs = {x for group, x in calls if group == "issue"}
         api = ("api", "") in calls
-        if subs & {"create", "new", "comment", "edit"} or (api and re.search(r"\bissues\b", checked)):
+        if subs & {"create", "new", "comment", "edit"}:
             deny(FEEDBACK_DENY)
+        if api and not api_read and re.search(r"\bissues\b", checked):
+            deny(ISSUES_DENY)
         if ("label", "") in calls or subs & {"close", "reopen", "lock", "unlock", "delete", "transfer", "pin", "unpin",
                                              "develop"}:
             deny(TRIAGE_DENY)
