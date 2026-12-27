@@ -2,11 +2,11 @@
 
 **Son güncelleme:** 2026-12-27 · Sıradaki K numarası: K869
 
-- **delixcrew:** 0.13.2 (2026-12-27; etiket ve GitHub Release merge'den sonra)
+- **delixcrew:** 0.13.2 (2026-12-27; etiket `v0.13.2`, GitHub Release)
 - **delix-board:** 0.3.1 (2026-12-25)
 
-**Geçmiş:** §1–§49, K1–K855 ve eski `STATUS.md:<satır>` atıfları artık [STATUS-history.md](STATUS-history.md)'dedir;
-satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 49) de orayı gösterir.
+**Geçmiş:** §1–§50, K1–K868 ve eski `STATUS.md:<satır>` atıfları artık [STATUS-history.md](STATUS-history.md)'dedir;
+satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 50) de orayı gösterir.
 
 ## Bu dosya nasıl yazılır
 
@@ -19,35 +19,16 @@ satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 49) de ora
 
 ## Süren iş
 
-Son kapanan bölüm §49 (0.13.1 sürümü, T118 ve T119).
+Son kapanan bölüm §50 (0.13.2 sürümü, T120, T121 ve T122).
 
-### 50. T120 ve T121 kartları (2026-12-27, I035, I041, I099, yan oturum)
-
-| # | Adım | Durum |
-|---|---|---|
-| 50.1 | Üç intake öğesi yeniden üretildi; T120 (boy S · Tier 1) ve T121 🔐 (boy S · Tier 3), dalga 78, prototipte denendi | ✔ |
-| 50.2 | Architect FIX ve security 🔐 HUMAN_APPROVAL, bulgular işlendi; kapı 1: bakımcı 2026-12-27 | ✔ |
-| 50.3 | T120 uygulandı; qa ACCEPT, kapı 2: bakımcı 2026-12-27 (#195) | ✔ |
-| 50.4 | T121 uygulandı, yerelde; tur 1: qa ACCEPT_WITH_NOTES, security 🔐 HUMAN_APPROVAL | ✔ |
-| 50.5 | Sürüm kartı T122 🔐 (boy S · Tier 3, dalga 79); architect ve security okudu; kapı 1: bakımcı 2026-12-27 | ✔ |
-| 50.6 | T121 ve T122 tek PR'da; push, merge, etiket ve Release aynı oturuşta, her biri ayrı onayla | ◻ |
-
-- **K856** T121, T118 ve T119 birleştikten sonra başlar (birleşti; kart `d21650b` üzerinde tazelendi).
-- **K857** T120 ile T121 ayrı kart kalır; katmanları ve riskleri farklı.
-- **K858** T121 eski okumayı değiştirmez, yalnız okuma ekler; önce reddedilen komut reddedilmeye devam eder.
-- **K859** Skill'lerde satır numaralı atfı genel olarak yasaklayan bir denetim T120'nin kapsamında değil.
-- **K860** T121'in son metni lead'in yerel dalında; buradaki kopyadan başlanmaz (K418).
-- **K861** T121, sürüm kartı hazır olana dek push edilmez (K853 gibi).
-- **K865** (bakımcı) Sürüm 0.13.2: yeni komut, anahtar ya da adım yok. K862–K864 kullanılmadı.
-- **K866** (bakımcı) Ücretli eval'ler bu sürümde koşmaz.
-- **K867** (bakımcı) T121 ve T122 tek PR'da; `lead.py check` yan oturumu reddettiği için kayıtlar bu dalda yazılır.
-- **K868** (bakımcı) Bu sürüm için güvenlik duyurusu yok; gerekçe kartta.
+Süren iş yok.
 
 ## Açık iş
 
-Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart: T121, T122 (§50); 89 kart `accepted`.
+Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart yok; 91 kart `accepted`.
 
 **Bakımcıda**
+- Kurulu delixcrew kopyasını 0.13.2'ye güncellemek (ana checkout, `/mac-change`; §50).
 - Claude dizinine başvuru, iki plugin ayrı ayrı (§36.3).
 - VS Code'da gerçek pano koşusu ve M1 ölçümü (§31.7, §32.8).
 - Güvenlik duyurusu taslakları (§20.5, §29) ve 0.9.0 sonrası bakımcı adımları (§28.5; doğrulanmadı).
@@ -60,6 +41,7 @@ Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık ka
 - #158 incelemesinden iki düşük not; biri raporda, biri depo dışı notta (§37).
 
 **Canlı denenmedi**
+- Bash yazma kuralının yeni okumaları gerçek bir kart oturumunda (§50).
 - security rolünün yeni Bash kuralı tam bir incelemede; gerçek alt ajanda dört komutla denendi, 2026-12-27 (§49).
 - Job E'nin kapı 1 öncesi ve tur sınırı çağrıları yalnız metin testinde; ilk gerçek çağrı kendi yarısını kapatır (§46).
 - Claude dizini portalının kendi doğrulaması ve davranış eval'leri; başvurudan önce koşulmadı (§36).
