@@ -28,7 +28,6 @@ Süren iş yok.
 Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart yok; 91 kart `accepted`.
 
 **Bakımcıda**
-- Kurulu delixcrew kopyasını 0.13.2'ye güncellemek (ana checkout, `/mac-change`; §50).
 - Claude dizinine başvuru, iki plugin ayrı ayrı (§36.3).
 - VS Code'da gerçek pano koşusu ve M1 ölçümü (§31.7, §32.8).
 - Güvenlik duyurusu taslakları (§20.5, §29) ve 0.9.0 sonrası bakımcı adımları (§28.5; doğrulanmadı).
