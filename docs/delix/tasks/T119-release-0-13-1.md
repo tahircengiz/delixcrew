@@ -94,3 +94,5 @@ the four site pages after the deploy.
 - Round 1, local, before the push (`6ce85fe`, T118 and T119 together): qa ACCEPT for T118 and ACCEPT_WITH_NOTES for T119
   (2 P2, texts); security 🔐 HUMAN_APPROVAL for both, for the protected paths only, no finding. The lead fixed both P2 in
   the next commit. No fix round.
+- Delta after round 1 (`4a28a50`, texts only): qa ACCEPT, security no finding; the last change was a rewrap of three README
+  lines. Gate 2: the maintainer, 2026-12-27; squash merge `16fa453` (PR #191). Tag `v0.13.1` and the GitHub Release followed.

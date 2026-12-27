@@ -2265,3 +2265,25 @@ Son güncelleme (47): 2026-12-27, main `c6e0628` üstünde.
 Bakımcının kurulu kopyası bu işte güncellenmedi.
 
 Son güncelleme (48): 2026-12-27, main `be29c3c` üstünde.
+
+## 49. Spec L'den kalan security notları (2026-12-27, T118 🔐, yan oturum)
+
+| # | Adım | Durum |
+|---|---|---|
+| 49.1 | Kart T118 (boy S · Tier 3, dalga 76); architect FIX ve security 🔐 HUMAN_APPROVAL, bulgular prototipte işlendi; kapı 1: bakımcı 2026-12-27 | ✔ |
+| 49.2 | Uygulama, yerel commit'ler; sürüm kartı hazır olana dek push edilmedi | ✔ |
+| 49.3 | Sürüm kartı T119 (boy S · Tier 3, dalga 77); architect ve security okudu; kapı 1: bakımcı 2026-12-27 | ✔ |
+| 49.4 | Yerel inceleme, push'tan önce: qa T118 ACCEPT, T119 ACCEPT_WITH_NOTES (2 P2, düzeltildi); security iki kartta 🔐 HUMAN_APPROVAL (yalnız korumalı yol); tam takım `4a28a50`'de yeşil | ✔ |
+| 49.5 | PR #191, T118 ve T119 birlikte; kapı 2: bakımcı 2026-12-27, `16fa453`; main CI yeşil, canlı sitenin dört sayfası 0.13.1 | ✔ |
+| 49.6 | `v0.13.1` etiketi `16fa453`'te ve GitHub Release (Latest), bakımcı onayıyla, 2026-12-27; temiz profilde kurulum 0.13.1 verdi | ✔ |
+
+- **K850** (bakımcı) T112'den kalan Low da T118'dedir; ayrıntı düzeltme çıkana dek yalnız depo dışı notta (K418).
+- **K851** (bakımcı) `lead.py check` yan oturumu reddettiği için kayıtlar bu dalda yazılır; kayıtlı lead değişmedi.
+- **K852** (bakımcı) T118 uygulayıcı oturumu olmadan bu oturumda uygulanır (T116 gibi).
+- **K853** (bakımcı) T118, sürüm kartı hazır olana dek push edilmez (K811 gibi).
+- **K854** (bakımcı) Sürüm 0.13.1: yeni komut, anahtar ya da adım yok, projelerin bir şey değiştirmesi gerekmiyor.
+- **K855** (bakımcı) Ücretli eval'ler bu sürümde koşmaz.
+
+Bakımcının kurulu kopyası bu işte güncellenmedi. Güvenlik duyurusunun taslağı depo dışında; yayını ayrı karar.
+
+Son güncelleme (49): 2026-12-27, main `16fa453` üstünde.
