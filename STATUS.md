@@ -28,7 +28,6 @@ Süren iş yok.
 Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart yok; 88 kart `accepted`.
 
 **Bakımcıda**
-- Kurulu delixcrew kopyasını 0.13.1'e güncellemek (ana checkout, `/mac-change`; §49).
 - 0.13.1'in güvenlik duyurusu: taslak depo dışı notta, yayın kararı bekliyor (§49).
 - Claude dizinine başvuru, iki plugin ayrı ayrı (§36.3).
 - VS Code'da gerçek pano koşusu ve M1 ölçümü (§31.7, §32.8).
@@ -42,7 +41,7 @@ Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık ka
 - #158 incelemesinden iki düşük not; biri raporda, biri depo dışı notta (§37).
 
 **Canlı denenmedi**
-- security rolünün yeni Bash kuralı gerçek bir incelemede (§49).
+- security rolünün yeni Bash kuralı tam bir incelemede; gerçek alt ajanda dört komutla denendi, 2026-12-27 (§49).
 - Job E'nin kapı 1 öncesi ve tur sınırı çağrıları yalnız metin testinde; ilk gerçek çağrı kendi yarısını kapatır (§46).
 - Claude dizini portalının kendi doğrulaması ve davranış eval'leri; başvurudan önce koşulmadı (§36).
 - Panonun 0.3.1 hali ve Stop gate'in ortak süre bütçesi (§37, §38).
