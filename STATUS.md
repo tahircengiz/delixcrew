@@ -1,6 +1,6 @@
 # STATUS: delixcrew güncel durum
 
-**Son güncelleme:** 2026-12-27 · Sıradaki K numarası: K862
+**Son güncelleme:** 2026-12-27 · Sıradaki K numarası: K869
 
 - **delixcrew:** 0.13.1 (2026-12-27; etiket `v0.13.1`, GitHub Release)
 - **delix-board:** 0.3.1 (2026-12-25)
@@ -29,7 +29,8 @@ Son kapanan bölüm §49 (0.13.1 sürümü, T118 ve T119).
 | 50.2 | Architect FIX ve security 🔐 HUMAN_APPROVAL, bulgular işlendi; kapı 1: bakımcı 2026-12-27 | ✔ |
 | 50.3 | T120 uygulandı; qa ACCEPT, kapı 2: bakımcı 2026-12-27 (#195) | ✔ |
 | 50.4 | T121 uygulandı, yerelde; tur 1: qa ACCEPT_WITH_NOTES, security 🔐 HUMAN_APPROVAL | ✔ |
-| 50.5 | T121'in sürüm kartı; ikisi birlikte push ve merge, her biri ayrı onayla | ◻ |
+| 50.5 | Sürüm kartı T122 🔐 (boy S · Tier 3, dalga 79); architect ve security okudu; kapı 1: bakımcı 2026-12-27 | ✔ |
+| 50.6 | T121 ve T122 tek PR'da; push, merge, etiket ve Release aynı oturuşta, her biri ayrı onayla | ◻ |
 
 - **K856** T121, T118 ve T119 birleştikten sonra başlar (birleşti; kart `d21650b` üzerinde tazelendi).
 - **K857** T120 ile T121 ayrı kart kalır; katmanları ve riskleri farklı.
@@ -37,10 +38,14 @@ Son kapanan bölüm §49 (0.13.1 sürümü, T118 ve T119).
 - **K859** Skill'lerde satır numaralı atfı genel olarak yasaklayan bir denetim T120'nin kapsamında değil.
 - **K860** T121'in son metni lead'in yerel dalında; buradaki kopyadan başlanmaz (K418).
 - **K861** T121, sürüm kartı hazır olana dek push edilmez (K853 gibi).
+- **K865** (bakımcı) Sürüm 0.13.2: yeni komut, anahtar ya da adım yok. K862–K864 kullanılmadı.
+- **K866** (bakımcı) Ücretli eval'ler bu sürümde koşmaz.
+- **K867** (bakımcı) T121 ve T122 tek PR'da; `lead.py check` yan oturumu reddettiği için kayıtlar bu dalda yazılır.
+- **K868** (bakımcı) Bu sürüm için güvenlik duyurusu yok; gerekçe kartta.
 
 ## Açık iş
 
-Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart: T121 (§50); 89 kart `accepted`.
+Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart: T121, T122 (§50); 89 kart `accepted`.
 
 **Bakımcıda**
 - Claude dizinine başvuru, iki plugin ayrı ayrı (§36.3).

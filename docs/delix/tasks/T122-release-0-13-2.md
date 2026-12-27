@@ -4,6 +4,8 @@
 |---|---|---|---|---|---|
 | T122 | S | 3 | docs | 79 | open |
 
+**🔐 Approved:** 2026-12-27 tahircengiz (gate 1: 0.13.2, evals skipped, one PR, no advisory)
+
 > 🔐 Tier 3: `plugins/delixcrew/.claude-plugin/plugin.json` is a protected path. Without an `**🔐 Approved:**` line under
 > the table, stop with `NEEDS_CONTEXT`. The change is applied in the lead's side session, without an implementer session,
 > as for T113, T117 and T119. The registered lead does not change.
@@ -221,8 +223,8 @@ the four site pages after the deploy.
 - 15 edits in 9 files, every Find exactly once; Verification 2 to 8 as written.
 - The forms of the CHANGELOG entry, tried on both hooks: 0.13.1 lets them pass, this branch denies them.
 - Full suite: 47 files, all passed, 230 s; on the final text with `init.defaultBranch=master` and no gitleaks: 199 s.
-- `lead.py check` refuses this side session (exit 5, K586), so STATE.json and STATUS are written only after the
-  maintainer's answer at gate 1.
+- `lead.py check` refuses this side session (exit 5, K586), so STATE.json and STATUS were written only after the
+  maintainer's yes to that at gate 1.
 - Architect: FIX (1 P1, 4 P2). Security: 🔐 HUMAN_APPROVAL, 4 Low on the texts and step 5. All applied; the
   architect's second read: ACCEPT.
 
