@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/L-contrarian-review.md",
   "size": "M",
-  "updated": "2026-12-27T13:53:10Z",
+  "updated": "2026-12-27T14:10:01Z",
   "env_owner": null,
   "waves": [
     {
@@ -483,6 +483,13 @@
         "T116"
       ],
       "note": "Report O8 and O5 in one card and one PR on the maintainer's choice (K839-K842). Tier 3 (scripts/bash_gate.py): one plain API read of issues passes the feedback rule; every release says in the CHANGELOG whether the paid evals ran. Gate 1 2026-12-27; card and change in one PR without an implementer session (K843). From a side session; the registered lead did not change."
+    },
+    {
+      "wave": 75,
+      "cards": [
+        "T117"
+      ],
+      "note": "Release 0.13.0 (K844-K849): version, CHANGELOG with the first Evals line, README and site texts of T115 and T116. Tier 3 (plugin.json). The evals run once before the merge, after the maintainer's own yes for the run. From a side session; the registered lead did not change."
     }
   ],
   "cards": {
@@ -4751,6 +4758,20 @@
         "head": "528c57c378d70afc662bb3f9453f776fd84080c9",
         "at": "2026-12-27T13:52:48Z"
       },
+      "archived_at": null
+    },
+    "T117": {
+      "file": "docs/delix/tasks/T117-release-0-13-0.md",
+      "role": "docs",
+      "tier": 3,
+      "status": "open",
+      "pr": null,
+      "rounds": 0,
+      "cost_usd": null,
+      "spec": null,
+      "session_id": null,
+      "agents": [],
+      "merged": null,
       "archived_at": null
     }
   },

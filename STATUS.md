@@ -1,6 +1,6 @@
 # STATUS: delixcrew güncel durum
 
-**Son güncelleme:** 2026-12-27 · Sıradaki K numarası: K844
+**Son güncelleme:** 2026-12-27 · Sıradaki K numarası: K850
 
 - **delixcrew:** 0.12.0 (2026-12-26; etiket `v0.12.0` `1354a09`'da, GitHub Release aynı gün)
 - **delix-board:** 0.3.1 (2026-12-25)
@@ -13,27 +13,41 @@ satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 47) de ora
 - En fazla 8.192 bayt; `tests/status_tests.sh` boyutu, delixcrew sürümünü ve K numarasını denetler.
 - Süren işin bölümü burada yazılır; iş kapanınca `STATUS-history.md`'nin sonuna taşınır, açık kalanı "Açık iş"e tek
   satır iner. Geçmişteki satırlar değişmez, yalnız sona eklenir.
-- Sıradaki bölüm §48; karar numarası yukarıdaki satırda. Numara almadan önce `git fetch` ile
+- Sıradaki bölüm §49; karar numarası yukarıdaki satırda. Numara almadan önce `git fetch` ile
   `origin/main`'e ve açık PR'lara bak.
 - Repo public: düzeltilmemiş güvenlik bulgusunun özü buraya yazılmaz, yalnız "depo dışı notta" denir (K418).
 
 ## Süren iş
 
-Süren iş yok. Son kapanan bölüm §47 (O8 ve O5, T116).
+Son kapanan bölüm §47 (O8 ve O5, T116).
+
+### 48. 0.13.0 sürümü (2026-12-27, T117 🔐, yan oturum)
+
+| # | Adım | Durum |
+|---|---|---|
+| 48.1 | Kart T117 (boy S · Tier 3, dalga 75); 30 düzenleme karalama kopyasında denendi, architect ve security okudu | ✔ |
+| 48.2 | Kapı 1: kart onayı | ◻ bakımcıda |
+| 48.3 | Uygulama, eval koşusu (ayrı onay), PR, merge, etiket, GitHub Release; her biri ayrı onay | ◻ |
+
+- **K844** (bakımcı) `lead.py check` yan oturumu reddettiği için kayıtlar bu dalda yazılır; kayıtlı lead değişmedi.
+- **K845** (bakımcı) Sürüm 0.13.0: T115 akışa bir adım, incelemeye bir denetim ekler (0.11.0 gibi).
+- **K846** (bakımcı) Eval paketi bu sürümde bir kez, merge'den önce koşar; koşudan hemen önce ayrıca sorulur.
+- **K847** (lead, kapı 1'de onaya sunulur) Uygulayıcı oturumu yok; kart ve değişiklik tek PR'da.
+- **K848** (lead, geri alınır) Yeni Known limits metni README ile birlikte kullanım sayfalarına da girer.
+- **K849** (lead, geri alınır) `dispatch` düzeltmesi CHANGELOG'da ayrı madde; `.delix/commits.txt` dosya listelerine girmez.
 
 ## Açık iş
 
-Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart yok; 85 kart `accepted`.
+Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart T117; 85 kart `accepted`.
 
 **Bakımcıda**
+- T117 için kapı 1 (§48).
 - Claude dizinine başvuru, iki plugin ayrı ayrı (§36.3).
 - VS Code'da gerçek pano koşusu ve M1 ölçümü (§31.7, §32.8).
 - Güvenlik duyurusu taslakları (§20.5, §29) ve 0.9.0 sonrası bakımcı adımları (§28.5; doğrulanmadı).
 - GitHub issue'ları: #100 triage bekliyor; #11 `deferred`, #12 `accepted`, #13 `needs-info`.
 
 **Lead'de**
-- Sonraki sürüm kartı: T115 ve T116'nın README, site ve CHANGELOG satırları (metinler kendi kartlarında; §45, §47) ve
-  ilk `Evals:` satırı.
 - Sırada: Spec L incelemelerinden kalan security notları için tek Tier 3 kart; ayrıntı depo dışı notta (K826).
 - Intake, kabul edilmiş ama işe bağlanmamış: I035, I041, I099. Karar bekleyen: I060, I061. Kalan `needs-info` ve `defer`
   öğeleri `docs/delix/intake.json`'da.
