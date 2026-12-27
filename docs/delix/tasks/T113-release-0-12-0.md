@@ -66,3 +66,9 @@ an MCP tool, what an existing project does when it upgrades, and what the gates 
 - No change to hook scripts or tests. Add files by name, not with `git add -A` (`__pycache__` is not ignored).
 
 ## Review findings (filled by the lead)
+- Round 1 (`f970982`, PR #181): qa ACCEPT_WITH_NOTES (3 P2), security 🔐 HUMAN_APPROVAL for the protected paths only, one
+  Low on the text. The lead fixed them before the merge (K838).
+- Round 2 (`892e8dd`): CI green. qa ACCEPT_WITH_NOTES (1 P2), security 🔐 HUMAN_APPROVAL for the protected paths only, one
+  Low. Both are text and are fixed in the records PR: the `write_gate` caption of the site said "only", and the upgrade step
+  now fetches one branch, so that `--force-with-lease` still notices a commit someone else pushed to the card branch.
+- Gate 2: maintainer 2026-12-26; merged as `1354a09`; tag `v0.12.0` and the GitHub Release the same day.
