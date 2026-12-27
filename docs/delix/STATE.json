@@ -6,7 +6,7 @@
   },
   "spec": "docs/delix/specs/L-contrarian-review.md",
   "size": "M",
-  "updated": "2026-12-27T13:48:38Z",
+  "updated": "2026-12-27T13:53:10Z",
   "env_owner": null,
   "waves": [
     {
@@ -4722,9 +4722,9 @@
       "file": "docs/delix/tasks/T116-read-and-evals.md",
       "role": "backend",
       "tier": 3,
-      "status": "in_review",
+      "status": "accepted",
       "pr": 186,
-      "rounds": 1,
+      "rounds": 0,
       "cost_usd": null,
       "spec": null,
       "session_id": null,
@@ -4746,7 +4746,11 @@
           "at": "2026-12-27T13:48:38Z"
         }
       ],
-      "merged": null,
+      "merged": {
+        "sha": "c6e06288fd109f1001665606c2dd80e0958bfc1b",
+        "head": "528c57c378d70afc662bb3f9453f776fd84080c9",
+        "at": "2026-12-27T13:52:48Z"
+      },
       "archived_at": null
     }
   },

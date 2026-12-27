@@ -532,3 +532,4 @@ After sha256 (16 hex); a difference is not a failure by itself, the Verification
 ## Review findings (filled by the lead)
 - Round 1 (`5eec058`, PR #186): qa ACCEPT, security 🔐 HUMAN_APPROVAL for the protected path only; no findings. Lead: red
   at `d9845f4` (156 of 178; one FAIL), green at `5eec058` (178; ALL PASSED), `run_all.sh` 44 files, 216 s, CI green.
+- Gate 2: maintainer 2026-12-27, squash merge on green CI; merged as `c6e0628`. No fix round.
