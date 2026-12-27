@@ -2176,3 +2176,22 @@ Son güncelleme (46): 2026-12-26, main `bf4c517` üstünde.
 - **K818** (bakımcı) Test komutu PR'ı T113 beklenmeden birleşti; eski sıralı komut T114'ün kapısında 540 sn'yi aşmıştı.
 
 Son güncelleme (44): 2026-12-26, main `d41619c` üstünde.
+
+## 45. Başarısız test ayrı ve ilk commit (2026-12-26, T115, yan oturum; raporun O4 maddesi)
+
+| # | Adım | Durum |
+|---|---|---|
+| 45.1 | Kart T115 (boy S · Tier 2, dalga 73); architect FIX, 7 bulgu işlendi, prototip yeşil; kapı 1: bakımcı 2026-12-26 | ✔ |
+| 45.2 | Kartın çapaları T113'lü main'e göre tazelendi (#182); uygulama #183, iki ayrı commit, düzeltme turu yok | ✔ |
+| 45.3 | İnceleme tek tur: qa ACCEPT, security CLEAN; kapı 2: bakımcı 2026-12-27, #183 (`517fd08`) | ✔ |
+
+- **K820** (bakımcı) Başarısız testi olan kartta test ilk commit'tir; kuralı hook değil inceleme denetler.
+- **K821** (bakımcı) Yalnız sıra yanlışsa P2; test değişiklik olmadan da geçiyorsa düzeltme turu açılır.
+- **K822** (bakımcı) Lead kırmızıyı yalnız şüphede ve yalnız o turun testleri için, taban arşivinde görür.
+- **K823** (bakımcı) Belge ve site satırları sürüm kartıyla gider; site yayımlanmamış kuralı anlatmaz.
+- **K824** (bakımcı) T115, T113'ten sonra uygulanır; güvenlik düzeltmesini bekletmez.
+
+İnceleme, `lead.py check` yan oturumu reddettiği için bakımcının açık onayıyla bu oturumda yapıldı. Kural 0.12.0'da yok,
+sonraki sürümle çıkar; README, site ve CHANGELOG satırları o sürüm kartına kaldı (metinler T115 kartında).
+
+Son güncelleme (45): 2026-12-27, main `517fd08` üstünde.

@@ -1,12 +1,12 @@
 # STATUS: delixcrew güncel durum
 
-**Son güncelleme:** 2026-12-26 · Sıradaki K numarası: K827
+**Son güncelleme:** 2026-12-27 · Sıradaki K numarası: K827
 
 - **delixcrew:** 0.12.0 (2026-12-26; etiket ve GitHub Release bu PR'ın merge'ünden sonra)
 - **delix-board:** 0.3.1 (2026-12-25)
 
-**Geçmiş:** §1–§42, §44, §46, K1–K809 ve eski `STATUS.md:<satır>` atıfları artık [STATUS-history.md](STATUS-history.md)'dedir;
-satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 42, 44, 46) de orayı gösterir.
+**Geçmiş:** §1–§42, §44–§46, K1–K809 ve eski `STATUS.md:<satır>` atıfları artık [STATUS-history.md](STATUS-history.md)'dedir;
+satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 42, 44–46) de orayı gösterir.
 
 ## Bu dosya nasıl yazılır
 
@@ -19,7 +19,7 @@ satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 42, 44, 46
 
 ## Süren iş
 
-Son kapanan bölüm §44 (paralel test takımı, T114).
+Son kapanan bölüm §45 (başarısız test ilk commit, T115).
 
 ### 43. Uygulayıcı kapılarında bir boşluk (2026-12-26, T112 🔐, yan oturum)
 
@@ -32,23 +32,9 @@ Son kapanan bölüm §44 (paralel test takımı, T114).
 - **K810** (bakımcı) Boşluk ayrı bir Tier 3 kartla kapatılır; ayrıntı düzeltme çıkana dek yalnız depo dışı notta (K418).
 - **K811** (bakımcı) T112, T113 hazır olana dek push edilmez; güvenlik duyurusu sürümden sonra.
 
-### 45. Başarısız test ayrı ve ilk commit (2026-12-26, T115, yan oturum; raporun O4 maddesi)
-
-| # | Adım | Durum |
-|---|---|---|
-| 45.1 | Kart T115 (boy S · Tier 2, dalga 73); architect FIX, 7 bulgu işlendi, prototip yeşil; kapı 1: bakımcı 2026-12-26 | ✔ |
-| 45.2 | Kartın çapaları ve özetleri T113'lü main'e (`1354a09`) göre tazelendi (2026-12-26); 0.12.0 kuruldu, sırada uygulayıcı oturumu | ◐ |
-| 45.3 | İnceleme ve kapı 2; README, site ve CHANGELOG satırları sonraki sürüm kartıyla (metinler kartta) | ◻ |
-
-- **K820** (bakımcı) Başarısız testi olan kartta test ilk commit'tir; kuralı hook değil inceleme denetler.
-- **K821** (bakımcı) Yalnız sıra yanlışsa P2; test değişiklik olmadan da geçiyorsa düzeltme turu açılır.
-- **K822** (bakımcı) Lead kırmızıyı yalnız şüphede ve yalnız o turun testleri için, taban arşivinde görür.
-- **K823** (bakımcı) Belge ve site satırları sürüm kartıyla gider; site yayımlanmamış kuralı anlatmaz.
-- **K824** (bakımcı) T115, T113'ten sonra uygulanır; güvenlik düzeltmesini bekletmez.
-
 ## Açık iş
 
-Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart: T112 (§43), T115 (§45); 81 kart `accepted`.
+Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart: T112 (§43); 82 kart `accepted`.
 
 **Bakımcıda**
 - Raporun kalan kabul önerileri O5, O8: hangisi kart ya da intake öğesi olur (§41.6).
@@ -58,13 +44,13 @@ Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık ka
 - GitHub issue'ları: #100 triage bekliyor; #11 `deferred`, #12 `accepted`, #13 `needs-info`.
 
 **Lead'de**
+- Sonraki sürüm kartı: T115'in README, site ve CHANGELOG satırları (metinler `docs/delix/tasks/T115-red-commit.md`'de, §45).
 - T113'ten sonra: Spec L incelemelerinden kalan security notları için tek Tier 3 kart; ayrıntı depo dışı notta (K826).
 - Intake, kabul edilmiş ama işe bağlanmamış: I035, I041, I099. Karar bekleyen: I060, I061. Kalan `needs-info` ve `defer`
   öğeleri `docs/delix/intake.json`'da.
 - #158 incelemesinden iki düşük not; biri raporda, biri depo dışı notta (§37).
 
 **Canlı denenmedi**
-- Gerçek bir kartın Stop gate'i yeni paralel komutla; ilk kart T114'ten sonra dallanan olur (§44).
 - Job E'nin kapı 1 öncesi ve tur sınırı çağrıları yalnız metin testinde; ilk gerçek çağrı kendi yarısını kapatır (§46).
 - Claude dizini portalının kendi doğrulaması ve davranış eval'leri; başvurudan önce koşulmadı (§36).
 - Panonun 0.3.1 hali ve Stop gate'in ortak süre bütçesi (§37, §38).
