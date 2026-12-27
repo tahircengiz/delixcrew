@@ -40,8 +40,9 @@ A boolean is true or false, never "partly".
 - E4 events: `len(refs)`; each event of the same problem is one ref.
 - E5 `covered_by`: fixed on main (`T<nnn>`), a known limit with a K decision (`K<n>`)
   or an issue in triage (`#<n>`).
-- E6 `against_principle`: a principle in `agents/architect.md:55-58` fails (the simplest change, both human gates,
-  a constraint in the harness, no rights beyond the role); for a feature item you may ask `delixcrew:architect`.
+- E6 `against_principle`: a principle in `agents/architect.md` (job D, **Feature**) fails (the simplest change,
+  both human gates, a constraint in the harness, no rights beyond the role); for a feature item you may ask
+  `delixcrew:architect`.
 - `reproduced`: observed on current main (`main@<sha>`), not observed (`no`), not tried (`not-tried`).
 
 ## add
