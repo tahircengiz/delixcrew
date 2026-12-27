@@ -24,7 +24,7 @@ satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 46) de ora
 | # | Adım | Durum |
 |---|---|---|
 | 47.1 | Kart T116 (boy S · Tier 3, dalga 74) ve intake I100; architect ve security okudu, bulgular prototipte işlendi | ✔ |
-| 47.2 | Kapı 1: kart onayı, bakımcı 2026-12-27; I100 kararı bekliyor | ✔ |
+| 47.2 | Kapı 1: kart onayı, bakımcı 2026-12-27; I100 kabul edildi | ✔ |
 | 47.3 | Uygulama, inceleme, kapı 2 | ◐ |
 
 - **K839** (bakımcı) `lead.py check` yan oturumu reddettiği için kayıtlar bakımcının onayıyla bu dalda yazıldı; kayıtlı
@@ -39,7 +39,7 @@ satır numaraları aynıdır. Başka belgelerdeki `STATUS §n` (n ≤ 46) de ora
 Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart T116; 84 kart `accepted`.
 
 **Bakımcıda**
-- I100 kararı ve T116 için kapı 2 (§47).
+- T116 için kapı 2, PR #186 (§47).
 - Claude dizinine başvuru, iki plugin ayrı ayrı (§36.3).
 - VS Code'da gerçek pano koşusu ve M1 ölçümü (§31.7, §32.8).
 - Güvenlik duyurusu taslakları (§20.5, §29) ve 0.9.0 sonrası bakımcı adımları (§28.5; doğrulanmadı).
