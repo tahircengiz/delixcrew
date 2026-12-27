@@ -1,6 +1,6 @@
 # STATUS: delixcrew güncel durum
 
-**Son güncelleme:** 2026-12-27 · Sıradaki K numarası: K854
+**Son güncelleme:** 2026-12-27 · Sıradaki K numarası: K856
 
 - **delixcrew:** 0.13.0 (2026-12-27; etiket `v0.13.0`, GitHub Release)
 - **delix-board:** 0.3.1 (2026-12-25)
@@ -27,16 +27,19 @@ Son kapanan bölüm §48 (0.13.0 sürümü, T117).
 |---|---|---|
 | 49.1 | Kart T118 (boy S · Tier 3, dalga 76); architect FIX ve security 🔐 HUMAN_APPROVAL, bulgular prototipte işlendi; kapı 1: bakımcı 2026-12-27 | ✔ |
 | 49.2 | Uygulama, yerel commit'ler; push edilmeden durur | ◐ |
-| 49.3 | Belge ve sürüm kartı; PR, merge ve sürüm aynı gün, her biri ayrı onayla | ◻ |
+| 49.3 | Sürüm kartı T119 (boy S · Tier 3, dalga 77); architect ve security okudu; kapı 1: bakımcı 2026-12-27 | ✔ |
+| 49.4 | T118 ve T119 tek PR'da; push, merge, etiket ve Release aynı oturuşta, her biri ayrı onayla | ◻ |
 
 - **K850** (bakımcı) T112'den kalan Low da T118'dedir; ayrıntı düzeltme çıkana dek yalnız depo dışı notta (K418).
 - **K851** (bakımcı) `lead.py check` yan oturumu reddettiği için kayıtlar bu dalda yazılır; kayıtlı lead değişmedi.
 - **K852** (bakımcı) T118 uygulayıcı oturumu olmadan bu oturumda uygulanır (T116 gibi).
 - **K853** (bakımcı) T118, sürüm kartı hazır olana dek push edilmez (K811 gibi).
+- **K854** (bakımcı) Sürüm 0.13.1: yeni komut, anahtar ya da adım yok, projelerin bir şey değiştirmesi gerekmiyor.
+- **K855** (bakımcı) Ücretli eval'ler bu sürümde koşmaz.
 
 ## Açık iş
 
-Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart: T118 (§49); 86 kart `accepted`.
+Parantez içi § numaraları geçmiş dosyasındadır. `STATE.json`'da açık kart: T118, T119 (§49); 86 kart `accepted`.
 
 **Bakımcıda**
 - Claude dizinine başvuru, iki plugin ayrı ayrı (§36.3).
