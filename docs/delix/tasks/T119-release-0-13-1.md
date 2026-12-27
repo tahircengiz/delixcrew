@@ -91,3 +91,6 @@ The lead writes the evidence into the PR body (`## How I tested`): the Verificat
 the four site pages after the deploy.
 
 ## Review findings (filled by the lead)
+- Round 1, local, before the push (`6ce85fe`, T118 and T119 together): qa ACCEPT for T118 and ACCEPT_WITH_NOTES for T119
+  (2 P2, texts); security 🔐 HUMAN_APPROVAL for both, for the protected paths only, no finding. The lead fixed both P2 in
+  the next commit. No fix round.

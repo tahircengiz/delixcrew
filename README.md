@@ -163,9 +163,10 @@ What runs locally, what it writes and when it uses the network. What a feedback 
   The security reviewer may run only the scanners and read commands that the hook lists, with the options it lists and
   in a plain form (T118). The hook reads every command of the line, not only the first: between commands only `|`,
   `||`, `&&`, `;` or a new line, a redirect only as `2>&1` or to `/dev/null`, and no variable, substitution or `cd`
-  (`git -C <dir>` passes). Git, gitleaks, semgrep and trivy do not start where git would take a folder without
-  `.git` as a repository. This is a check on the command's text, not a sandbox (see [Known limits](#known-limits)). The
-  other reviewers get no Bash. In an implementer worktree it denies shell writes into a protected path inside the
+  (`git -C <dir>` passes, and so does `$?` in double quotes). Git, gitleaks, semgrep and trivy do not start where git
+  would take a folder without `.git` as a repository. This is a check on the command's text, not a sandbox
+  (see [Known limits](#known-limits)). The other reviewers get no Bash.
+  In an implementer worktree it denies shell writes into a protected path inside the
   worktree. Before a `git commit` runs, `gitleaks git` reads the index as a commit on top of HEAD, with the same options
   as the scan before a push; the hook makes that commit with `git mktree` and `git commit-tree`, no ref names it, the
   index is only read, and git's own clean-up removes it. A finding or a scan that fails denies the commit. There a push

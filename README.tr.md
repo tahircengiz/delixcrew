@@ -162,7 +162,8 @@ bölümünde. Güvenlik bildirimi: [SECURITY.md](SECURITY.md).
   security inceleyicisi yalnız hook'un listelediği tarayıcı ve okuma komutlarını, listelediği seçeneklerle ve düz bir
   biçimde çalıştırabilir (T118). Hook satırın yalnız ilk komutunu değil her komutunu okur: komutların arasında yalnız
   `|`, `||`, `&&`, `;` ya da yeni satır, yönlendirme yalnız `2>&1` ya da `/dev/null`'a; değişken, komut yerleştirme ve
-  `cd` yok (`git -C <dizin>` geçer). Git, gitleaks, semgrep ve trivy, git'in `.git`'i olmayan bir klasörü repo
+  `cd` yok (`git -C <dizin>` ve çift tırnak içinde `$?` geçer).
+  Git, gitleaks, semgrep ve trivy, git'in `.git`'i olmayan bir klasörü repo
   sayacağı yerde başlamaz. Bu, komutun metni üzerinde bir denetimdir, sandbox değildir
   (bkz. [Bilinen sınırlar](#bilinen-sınırlar)). Diğer inceleyicilere Bash verilmez.
   Uygulayıcı worktree'sinde, worktree içindeki korumalı yola kabuk yazmasını reddeder. Bir `git commit` çalışmadan önce
